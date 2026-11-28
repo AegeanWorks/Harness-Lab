@@ -106,7 +106,9 @@ pub fn run_round(
 
     // One bounded retry when the model completely ignored the protocol.
     let first_check = check_protocol(&probe.raw);
-    if !first_check.had_need_lines && !first_check.declared_none {
+    if (!first_check.had_need_lines && !first_check.declared_none)
+        || crate::core::echoes_task(&task.prompt, &probe.raw)
+    {
         let retry_brief = TaskBrief {
             task_id: task.task_id.clone(),
             prompt: build_retry_prompt(&task.prompt),
