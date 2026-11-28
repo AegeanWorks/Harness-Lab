@@ -107,6 +107,7 @@ pub struct Analysis {
     /// Generated-test verification results.
     pub self_tests: Vec<SelfTest>,
     pub incomplete_tasks: usize,
+    pub cap_rate: f64,
 }
 
 fn zip_pairs(left: Vec<String>, right: Vec<String>) -> Vec<(String, String)> {
@@ -390,6 +391,12 @@ pub fn analyze(lines: &[String]) -> Analysis {
             ));
         }
     }
+    if cap_rate > 0.0 {
+        findings.push(format!(
+            "long-task cap hit in {:.0}% of sessions -- raise max_steps or shorten the task",
+            cap_rate * 100.0
+        ));
+    }
     if incomplete_tasks > 0 {
         findings.push(format!(
             "{} long task(s) ended without DONE -- check the turn budget or the task prompt",
@@ -423,6 +430,14 @@ pub fn analyze(lines: &[String]) -> Analysis {
         findings.push("no function was requested by more than one model".to_string());
     }
 
+    let finished_tasks = autopilot_cycles.len() + crate::harness::count_task_completed(&lines);
+    let total_tasks = finished_tasks + incomplete_tasks;
+    let cap_rate = if total_tasks == 0 {
+        0.0
+    } else {
+        incomplete_tasks as f64 / total_tasks as f64
+    };
+
     Analysis {
         rounds,
         models: model_map.into_values().collect(),
@@ -434,6 +449,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         autopilot_cycles,
         self_tests,
         incomplete_tasks,
+        cap_rate,
     }
 }
 

@@ -54,6 +54,7 @@ pub struct Arm {
     pub context_pct: u128,
     pub adherence_rate: f64,
     pub incomplete_rate: f64,
+    pub cap_rate: f64,
 }
 
 impl Arm {
@@ -104,13 +105,14 @@ impl Arm {
                 &rounds.iter().map(|r| r.raw_probe.clone()).collect::<Vec<_>>(),
             ),
             incomplete_rate: 0.0,
+            cap_rate: 0.0,
         }
     }
 
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"adherence_rate\":{},\"incomplete_rate\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{}}}",
             escape(&self.model),
             escape(&self.tag),
             escape(&self.conversation),
@@ -136,7 +138,8 @@ impl Arm {
             self.answer_rate,
             self.context_pct,
             self.adherence_rate,
-            self.incomplete_rate
+            self.incomplete_rate,
+            self.cap_rate
         )
     }
 }
@@ -657,6 +660,7 @@ mod tests {
             context_pct: 0,
             adherence_rate: 1.0,
             incomplete_rate: 0.0,
+            cap_rate: 0.0,
         }
     }
 

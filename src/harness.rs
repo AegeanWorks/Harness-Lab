@@ -93,6 +93,13 @@ pub fn apply_removals(inventory: &[String], drops: &[String]) -> Vec<String> {
 
 /// True when a judge's evidence citation names a field actually present in
 /// the audit log. Stops unverifiable claims from being published as evidence.
+pub fn count_task_completed(lines: &[String]) -> usize {
+    lines
+        .iter()
+        .filter(|line| line.contains("\"kind\":\"task_completed\""))
+        .count()
+}
+
 pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
     let field = citation.trim();
     if field.is_empty() {
@@ -110,6 +117,16 @@ mod tests {
         let inventory = vec!["add".into(), "formatter".into()];
         let drops = vec!["formatter".into(), "reverse".into()];
         assert_eq!(apply_removals(&inventory, &drops), vec!["formatter"]);
+    }
+
+    #[test]
+    fn counts_completed_tasks() {
+        let lines = vec![
+            "{\"kind\":\"task_completed\"}".to_string(),
+            "{\"kind\":\"task_incomplete\"}".to_string(),
+            "{\"kind\":\"task_completed\"}".to_string(),
+        ];
+        assert_eq!(count_task_completed(&lines), 2);
     }
 
     #[test]
