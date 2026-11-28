@@ -153,11 +153,14 @@ before/after evidence for each wave.
 
 ## Compile check
 
-`cargo run --bin compile_check -- --dir lab [--write lab/generated_functions.rs]`
-recovers the declared functions from `lab/events.jsonl`, withholds stubs and
-placeholders, renders the inventory as Rust module source and compiles it with
-`rustc --emit metadata` under a bounded wait. The main harness applies the
-same conformance gate before a function enters the inventory and logs
+`cargo run --bin compile_check -- --dir lab [--write lab/generated_functions.rs]
+[--verify tasks.txt]` recovers the declared functions from `lab/events.jsonl`,
+withholds stubs and placeholders, renders the inventory as Rust module source
+and compiles it with `rustc --emit metadata` under a bounded wait. With
+`--verify`, it also builds and runs a small verifier that calls each recovered
+function with the sample arguments in the task brief and asserts the expected
+result (`compile-check: ok: add(2, 3) = 5`). The main harness applies the same
+conformance gate before a function enters the inventory and logs
 `function_rejected` when it does not.
 
 ## Remaining work

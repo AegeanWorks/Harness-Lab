@@ -19,7 +19,12 @@ pub struct CallCheck {
 /// Parse `answer: name(args) = expected` from a task brief. Checks naming a
 /// function that is not in the current inventory are ignored.
 pub fn parse_check(line: &str, available: &BTreeSet<String>) -> Option<CallCheck> {
-    let text = line.trim().strip_prefix("answer:")?.trim();
+    // Task briefs are tab-separated; the sample answer is the last field.
+    let text = line
+        .split('\t')
+        .filter_map(|field| field.trim().strip_prefix("answer:"))
+        .next()
+        .map(str::trim)?;
     let (call, expected) = text.split_once('=')?;
     let call = call.trim();
     let expected = expected.trim();
@@ -77,6 +82,17 @@ mod tests {
         );
         assert_eq!(parse_check("answer: missing(1) = 1", &available), None);
         assert_eq!(parse_check("NEED|add|fn()|1|sum", &available), None);
+        assert_eq!(
+            parse_check(
+                "sum-pair\tadd two integers\tNEED|add|fn()|1|sum\tanswer: add(2, 3) = 5",
+                &available
+            ),
+            Some(CallCheck {
+                function: "add".into(),
+                call: "add(2, 3)".into(),
+                expected: "5".into(),
+            })
+        );
     }
 
     #[test]
