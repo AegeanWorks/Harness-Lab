@@ -877,11 +877,12 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .iter()
             .filter(|line| extract_str(line, "tag").as_deref() == Some(tag.as_str()))
             .collect();
-        let review_line = cycle_lines
+        // `ai_analysis` events carry the judge's own conversation id, not the
+        // task tag, so take the most recent review logged by this session.
+        let review_line = lines
             .iter()
             .rev()
             .find(|line| line.contains("\"kind\":\"ai_analysis\""))
-            .cloned()
             .cloned()
             .unwrap_or_default();
         let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
