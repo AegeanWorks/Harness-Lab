@@ -64,6 +64,18 @@ pub fn build_analysis_prompt(brief: &TaskBrief, answer: &str) -> String {
 }
 
 pub fn build_analysis_prompt_with_draft(brief: &TaskBrief, answer: &str, draft: &[String]) -> String {
+    build_cold_start_review(brief, answer, draft, "unknown")
+}
+
+/// A judge prompt that is complete on first contact: the bridge agent has no
+/// memory of earlier waves, so the subject, inventory, task, transcript and
+/// evidence draft must all travel in the prompt itself.
+pub fn build_cold_start_review(
+    brief: &TaskBrief,
+    answer: &str,
+    draft: &[String],
+    model: &str,
+) -> String {
     let draft_section = if draft.is_empty() {
         String::new()
     } else {
@@ -72,8 +84,16 @@ pub fn build_analysis_prompt_with_draft(brief: &TaskBrief, answer: &str, draft: 
             draft.join("\n")
         )
     };
+    let inventory = if brief.available_functions.is_empty() {
+        "none".to_string()
+    } else {
+        brief.available_functions.join(", ")
+    };
     format!(
-        "You are reviewing an agent's answer and the harness it used. Be concrete and evidence-backed.\n\
+        "COLD START: you have no prior conversation or memory. Decide only from the facts below.\n\
+         Review subject: model={}, task={}, phase={}, tag={}, conversation={}, step={}/{}\n\
+         Harness inventory: {}\n\
+         You are reviewing an agent's answer and the harness it used. Be concrete and evidence-backed.\n\
          Task: {}\n\
          Agent answer:\n{}\n{}\
          Reply with these protocol lines; omit a line only when you have nothing to say.\n\
@@ -88,7 +108,17 @@ pub fn build_analysis_prompt_with_draft(brief: &TaskBrief, answer: &str, draft: 
          RISK|<what may fail next>|<mitigation>\n\
          EVIDENCE|<log field or observation that supports your review>\n\
          You may add prose after those lines.",
-        brief.prompt, answer, draft_section
+        model,
+        brief.task_id,
+        brief.phase,
+        brief.tag,
+        brief.conversation,
+        brief.step,
+        brief.steps_total,
+        inventory,
+        brief.prompt,
+        answer,
+        draft_section
     )
 }
 
@@ -240,6 +270,27 @@ mod tests {
             step: 0,
             steps_total: 0,
         }
+    }
+
+    #[test]
+    fn cold_start_review_carries_all_context() {
+        let mut b = brief("analyze", vec!["add".into()]);
+        b.tag = "after".into();
+        b.conversation = "conv-judge".into();
+        b.step = 2;
+        b.steps_total = 3;
+        let text = build_cold_start_review(
+            &b,
+            "answer: add(2,3)=5",
+            &["NEED|add|requested by the docked model".to_string()],
+            "llama",
+        );
+        assert!(text.starts_with("COLD START:"));
+        assert!(text.contains("model=llama, task=sum-pair, phase=analyze, tag=after"));
+        assert!(text.contains("conversation=conv-judge, step=2/3"));
+        assert!(text.contains("Harness inventory: add"));
+        assert!(text.contains("NEED|add|requested by the docked model"));
+        assert!(text.contains("VERDICT|"));
     }
 
     #[test]

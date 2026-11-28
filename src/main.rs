@@ -51,7 +51,7 @@ use harness_lab::judge::{
     CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentAnswerer, StdioAgentJudge,
 };
 use harness_lab::prompt::{
-    adapt_budget, build_analysis_prompt_with_draft, build_short_answer_prompt, cap_prompt,
+    adapt_budget, build_short_answer_prompt, cap_prompt,
 };
 use harness_lab::model::{ModelAdapter, ScriptedAdapter, TaskBrief};
 use harness_lab::needs::{ask_question, is_finished, parse_needs};
@@ -884,19 +884,20 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             .join("\n");
         let review_brief = TaskBrief {
             task_id: task_id.clone(),
-            prompt: build_analysis_prompt_with_draft(
+            prompt: harness_lab::prompt::build_cold_start_review(
                 &TaskBrief {
                     task_id: task_id.clone(),
                     prompt: task_prompt.clone(),
-                    available_functions: Vec::new(),
-                    phase: "probe".into(),
+                    available_functions: registry.names(),
+                    phase: "analyze".into(),
                     tag: tag.clone(),
                     conversation: conversation.clone(),
-                    step: 0,
-                    steps_total: 0,
+                    step: transcript.len(),
+                    steps_total: max_steps,
                 },
                 &transcript_text,
                 &analyze::draft_review(&EventLog::read_lines(&path).unwrap_or_default()),
+                &model,
             ),
             available_functions: Vec::new(),
             phase: "analyze".into(),
@@ -2170,10 +2171,11 @@ fn cmd_blind(map: &HashMap<String, String>) -> Result<(), String> {
         // The reviewer is a separate call with a complete prompt of its own.
         let review_brief = TaskBrief {
             task_id: task_id.clone(),
-            prompt: harness_lab::prompt::build_analysis_prompt_with_draft(
+            prompt: harness_lab::prompt::build_cold_start_review(
                 &brief,
                 &answer.raw,
                 &analyze::draft_review(&EventLog::read_lines(&path).unwrap_or_default()),
+                &model,
             ),
             available_functions: Vec::new(),
             phase: "analyze".into(),
