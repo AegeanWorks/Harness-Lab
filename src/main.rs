@@ -730,7 +730,9 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             steps_total: 0,
         };
         let mut judge_usage = (0u128, 0u128, 0u128, 0u128);
-        let review_raw = if analyzer_model == "self" {
+        let review_raw = if let Some(text) = map.get("judge-text") {
+            text.clone()
+        } else if analyzer_model == "self" {
             println!("=== AI JUDGE (self) ===\n{}", review_brief.prompt);
             read_stdin_until_blank()?
         } else {
@@ -808,6 +810,18 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         .cloned()
         .unwrap_or_else(|| "self".to_string());
     let answer = map.get("answer-model").cloned();
+    // Optional judge transcripts: one paragraph per cycle. This is the seam
+    // for an external agent (me, Antigravity, Claude) to judge without stdin.
+    let judge_blocks: Vec<String> = match map.get("judge-file") {
+        Some(path) => fs::read_to_string(path)
+            .map_err(|e| format!("read {}: {}", path, e))?
+            .split("\n\n")
+            .map(str::trim)
+            .filter(|block| !block.is_empty())
+            .map(String::from)
+            .collect(),
+        None => Vec::new(),
+    };
     let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
     if !config_path().exists() {
         write_config(config_keep_last())?;
@@ -833,6 +847,9 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             inner.insert("answer-model".into(), helper.clone());
         }
         inner.insert("analyzer-model".into(), judge.clone());
+        if let Some(block) = judge_blocks.get(cycle - 1) {
+            inner.insert("judge-text".into(), block.clone());
+        }
         if judge != "self" {
             inner.insert("analyzer-endpoint".into(), endpoint.clone());
         }
