@@ -4,6 +4,7 @@
 use std::fs;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::path::Path;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -290,6 +291,55 @@ fn multi_task_keeps_one_conversation_until_the_agent_reports_done() {
         .find(|line| line.contains("\"kind\":\"ai_analysis\""))
         .unwrap();
     assert_ne!(field(judge_line, "conversation"), field(steps[0], "conversation"));
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn judge_command_delegates_review_to_another_agent() {
+    let dir = std::env::temp_dir().join(format!("harness-judge-cmd-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    let answers = dir.join("answers.txt");
+    fs::write(&answers, "use 5\n").unwrap();
+
+    run(bin, &["init", "--dir", &d]);
+    let command = format!(
+        "python {}",
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/support/judge.py")
+            .display()
+    );
+    let answers_arg = answers.to_string_lossy().to_string();
+    let out = run(
+        bin,
+        &[
+            "multi",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--task",
+            "sum-pair",
+            "--answers",
+            &answers_arg,
+            "--judge-command",
+            &command,
+            "--max-steps",
+            "6",
+        ],
+    );
+    assert!(out.contains("task done"), "{}", out);
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    assert!(raw.contains("\"verdict\":\"accept\""));
+    assert!(raw.contains("\"need_capability\":[\"formatter\"]"));
     fs::remove_dir_all(&dir).unwrap();
 }
 

@@ -33,12 +33,13 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::fs;
-use std::io::{BufRead, Write};
+use std::io::{BufRead, Read, Write};
 use std::io;
 use std::path::PathBuf;
-use std::process::ExitCode;
+use std::process::{Command as ProcessCommand, ExitCode, Stdio};
 use std::str::FromStr;
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::thread;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use harness_lab::analyze::{analyze, parse_ai_analysis, render};
 use harness_lab::bench::summarize;
@@ -404,6 +405,51 @@ fn cmd_sweep(map: &HashMap<String, String>) -> Result<(), String> {
 
 /// Agent-facing operating guide. An agent should be able to start from this
 /// alone, without reading the source or the chat history.
+/// Delegate judging to another agent process (Antigravity, Claude, ...).
+/// The prompt goes to stdin, the review comes from stdout, bounded by a
+/// timeout so a stuck agent cannot hang the harness.
+fn run_judge_command(command: &str, prompt: &str) -> Result<String, String> {
+    let mut parts = command.split_whitespace();
+    let program = parts.next().ok_or_else(|| "empty --judge-command".to_string())?;
+    let mut child = ProcessCommand::new(program)
+        .args(parts)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("cannot start judge '{}': {}", program, e))?;
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin
+            .write_all(prompt.as_bytes())
+            .map_err(|e| format!("judge stdin failed: {}", e))?;
+    }
+    let deadline = Instant::now() + Duration::from_secs(120);
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) => {
+                if Instant::now() >= deadline {
+                    let _ = child.kill();
+                    return Err(format!("judge '{}' timed out", program));
+                }
+                thread::sleep(Duration::from_millis(20));
+            }
+            Err(error) => return Err(format!("judge wait failed: {}", error)),
+        }
+    };
+    if !status.success() {
+        return Err(format!("judge '{}' exited with {}", program, status));
+    }
+    let mut output = String::new();
+    child
+        .stdout
+        .take()
+        .ok_or_else(|| "judge produced no stdout".to_string())?
+        .read_to_string(&mut output)
+        .map_err(|e| e.to_string())?;
+    Ok(output)
+}
+
 /// Read a multi-line answer from the operator agent (e.g. me) until a blank
 /// line. Used when the judge or helper is `self` instead of a remote model.
 fn read_stdin_until_blank() -> Result<String, String> {
@@ -747,7 +793,9 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             steps_total: 0,
         };
         let mut judge_usage = (0u128, 0u128, 0u128, 0u128);
-        let review_raw = if let Some(text) = map.get("judge-text") {
+        let review_raw = if let Some(command) = map.get("judge-command") {
+            run_judge_command(command, &review_brief.prompt)?
+        } else if let Some(text) = map.get("judge-text") {
             text.clone()
         } else if analyzer_model == "self" {
             println!("=== AI JUDGE (self) ===\n{}", review_brief.prompt);
@@ -864,6 +912,9 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             inner.insert("answer-model".into(), helper.clone());
         }
         inner.insert("analyzer-model".into(), judge.clone());
+        if let Some(command) = map.get("judge-command") {
+            inner.insert("judge-command".into(), command.clone());
+        }
         if let Some(block) = judge_blocks.get(cycle - 1) {
             inner.insert("judge-text".into(), block.clone());
         }
