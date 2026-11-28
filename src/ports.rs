@@ -31,6 +31,12 @@ pub trait Judge {
     fn review(&self, prompt: &str) -> Result<String, String>;
 }
 
+/// An answerer responds to questions a working agent asks mid-task. The
+/// default is the external agent over the conversation bridge.
+pub trait Answerer {
+    fn answer(&self, question: &str, context: &str) -> Result<String, String>;
+}
+
 /// Default strategy: render the declaration in place.
 pub struct DefaultSynthesizer;
 

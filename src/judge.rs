@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use crate::ports::Judge;
+use crate::ports::{Answerer, Judge};
 
 /// A judge whose review text is already known (typed by an agent beforehand).
 pub struct LiteralJudge {
@@ -158,6 +158,36 @@ impl Judge for StdioAgentJudge {
         }
         crate::json::string_field(&line, "text")
             .ok_or_else(|| "review message has no 'text' field".to_string())
+    }
+}
+
+/// Conversational bridge for mid-task questions: the harness emits a
+/// `question` JSON line and an external agent replies with an `answer` line.
+pub struct StdioAgentAnswerer;
+
+impl Answerer for StdioAgentAnswerer {
+    fn answer(&self, question: &str, context: &str) -> Result<String, String> {
+        let request = format!(
+            "{{\"type\":\"question\",\"question\":\"{}\",\"context\":\"{}\"}}\n",
+            crate::json::escape(question),
+            crate::json::escape(context)
+        );
+        print!("{}", request);
+        std::io::stdout().flush().map_err(|e| e.to_string())?;
+        let mut line = String::new();
+        let count = std::io::stdin()
+            .lock()
+            .read_line(&mut line)
+            .map_err(|e| e.to_string())?;
+        if count == 0 {
+            return Err("agent closed the connection before answering".to_string());
+        }
+        let kind = crate::json::string_field(&line, "type").unwrap_or_default();
+        if kind != "answer" {
+            return Err(format!("expected an 'answer' message, got '{}'", kind));
+        }
+        crate::json::string_field(&line, "text")
+            .ok_or_else(|| "answer message has no 'text' field".to_string())
     }
 }
 

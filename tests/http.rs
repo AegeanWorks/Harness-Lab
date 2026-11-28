@@ -28,6 +28,28 @@ fn run(bin: &str, args: &[&str]) -> String {
     String::from_utf8_lossy(&output.stdout).into_owned()
 }
 
+fn run_with_stdin(bin: &str, args: &[&str], input: &str) -> String {
+    use std::process::Stdio;
+    let mut child = Command::new(bin)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn harness-lab");
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin.write_all(input.as_bytes()).expect("write stdin");
+    }
+    let output = child.wait_with_output().expect("wait harness-lab");
+    assert!(
+        output.status.success(),
+        "command failed: {:?}\nstderr: {}",
+        args,
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8_lossy(&output.stdout).into_owned()
+}
+
 fn json_escape(text: &str) -> String {
     text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n")
 }
@@ -342,6 +364,49 @@ fn judge_command_delegates_review_to_another_agent() {
     let raw = run(bin, &["report", "--dir", &d, "--json"]);
     assert!(raw.contains("\"verdict\":\"accept\""));
     assert!(raw.contains("\"need_capability\":[\"formatter\"]"));
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn conversation_bridge_answers_questions_and_judges_by_default() {
+    let dir = std::env::temp_dir().join(format!("harness-bridge-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    run(bin, &["init", "--dir", &d]);
+    let input = concat!(
+        "{\"type\":\"answer\",\"text\":\"use 5\"}\n",
+        "{\"type\":\"review\",\"text\":\"VERDICT|accept|bridge judged it\\nSCORE|8|fine\\n\"}\n"
+    );
+    let out = run_with_stdin(
+        bin,
+        &[
+            "multi",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--task",
+            "sum-pair",
+            "--max-steps",
+            "6",
+        ],
+        input,
+    );
+    assert!(out.contains("task done"), "{}", out);
+    assert!(out.contains("\"type\":\"question\""), "{}", out);
+    assert!(out.contains("\"type\":\"review_request\""), "{}", out);
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    assert!(raw.contains("\"kind\":\"task_answer\""));
+    assert!(raw.contains("\"kind\":\"ai_analysis\""));
+    assert!(raw.contains("\"verdict\":\"accept\""));
     fs::remove_dir_all(&dir).unwrap();
 }
 

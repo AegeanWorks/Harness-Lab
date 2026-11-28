@@ -46,10 +46,12 @@ use harness_lab::bench::summarize;
 use harness_lab::events::{extract_list, extract_num, extract_str, EventLog, Value};
 use harness_lab::harness::{FunctionRegistry, FunctionSpec};
 use harness_lab::http::{Api, HttpAdapter};
-use harness_lab::judge::{CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentJudge};
+use harness_lab::judge::{
+    CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentAnswerer, StdioAgentJudge,
+};
 use harness_lab::model::{ModelAdapter, ScriptedAdapter, TaskBrief};
 use harness_lab::needs::{ask_question, is_finished, parse_needs};
-use harness_lab::ports::{DefaultSynthesizer, Judge};
+use harness_lab::ports::{Answerer, DefaultSynthesizer, Judge};
 use harness_lab::prompt::{build_analysis_prompt, build_answer_prompt, build_continue_prompt, build_prompt};
 use harness_lab::revision;
 use harness_lab::state::{blind_transition, BlindPhase, BlindSignal};
@@ -696,14 +698,8 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                         .raw
                     }
                 } else {
-                    print!("agent asks: {}\nyour answer: ", question);
-                    std::io::stdout().flush().map_err(|e| e.to_string())?;
-                    let mut line = String::new();
-                    std::io::stdin()
-                        .lock()
-                        .read_line(&mut line)
-                        .map_err(|e| e.to_string())?;
-                    line.trim().to_string()
+                    // Default: the external agent answers over the bridge.
+                    StdioAgentAnswerer.answer(&question, &task_prompt)?
                 };
 
                 transcript.push((format!("Question: {}", question), answer.clone()));
