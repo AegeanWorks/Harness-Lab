@@ -433,3 +433,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - The live judge template now uses two placeholders for two arguments.
 - Honest note: the real-model cycle produced a capability but it was not
   executable until this gate fix; no real-model success-rate gain is claimed.
+
+## Wave 23 -- real-model long-task bracket (2026-11-29)
+
+- Identical multi runs on the real local model (sum-pair, 6 max steps, same
+  judge text), clean revisions fc6fbb5 -> b943b24. Raw logs in
+  lab/real-long-bracket/raw/.
+- Both legs: 3 task_step, 1 task_completed, 1 task_answer_repair, 0
+  placeholder_completion. No measurable long-task reliability difference on
+  this small model from the word/placeholder recovery fixes; those fixes are
+  validated by failing-first unit tests, not by this real-model bracket.
+- Honest conclusion: no real-model success-rate improvement demonstrated.
