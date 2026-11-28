@@ -50,7 +50,7 @@ Protocols are parsed purely; raw responses are always logged verbatim.
 ```bash
 cargo test
 cargo run -- help                         # agent operating guide
-cargo run -- init   --dir lab
+cargo run -- init   --dir lab          # one lab only (G-025); experiments in lab/<name>/
 cargo run -- tasks
 cargo run -- run    --dir lab --task sum-pair --model local-x \
                     --probe probe.txt --answer answer.txt   # scripted

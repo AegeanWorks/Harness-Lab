@@ -188,7 +188,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.completion_tokens = extract_num(line, "completion_tokens_total")
                     .or_else(|| extract_num(line, "completion_tokens"))
                     .unwrap_or(0);
-                entry.model_call_ms = extract_num(line, "model_call_ms").unwrap_or(0);
+                entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
                 entry.before_count = extract_num(line, "functions_before").unwrap_or(0);
                 entry.after_count = extract_num(line, "functions_after").unwrap_or(0);
             }
