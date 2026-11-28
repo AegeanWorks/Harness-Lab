@@ -902,6 +902,15 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 ("defect_observed".into(), Value::List(review.defects.iter().map(|d| d.0.clone()).collect())),
                 ("defect_expected".into(), Value::List(review.defects.iter().map(|d| d.1.clone()).collect())),
                 ("defect_severity".into(), Value::List(review.defects.iter().map(|d| d.2.clone()).collect())),
+                ("drop_element".into(), Value::List(review.drops.iter().map(|d| d.0.clone()).collect())),
+                ("drop_why".into(), Value::List(review.drops.iter().map(|d| d.1.clone()).collect())),
+                ("edit_element".into(), Value::List(review.edits.iter().map(|e| e.0.clone()).collect())),
+                ("edit_new_behaviour".into(), Value::List(review.edits.iter().map(|e| e.1.clone()).collect())),
+                ("edit_why".into(), Value::List(review.edits.iter().map(|e| e.2.clone()).collect())),
+                ("strength".into(), Value::List(review.strengths.iter().map(|s| s.0.clone()).collect())),
+                ("strength_evidence".into(), Value::List(review.strengths.iter().map(|s| s.1.clone()).collect())),
+                ("risk".into(), Value::List(review.risks.iter().map(|r| r.0.clone()).collect())),
+                ("risk_mitigation".into(), Value::List(review.risks.iter().map(|r| r.1.clone()).collect())),
                 ("evidence".into(), Value::List(review.evidence.clone())),
                 ("prompt_tokens".into(), Value::Num(judge_usage.0)),
                 ("completion_tokens".into(), Value::Num(judge_usage.1)),
@@ -1206,6 +1215,14 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         section(
             "Fix defect",
             review_add_pairs(&review_line, "defect_observed", "defect_expected"),
+        );
+        section(
+            "Strengths",
+            review_add_pairs(&review_line, "strength", "strength_evidence"),
+        );
+        section(
+            "Risks",
+            review_add_pairs(&review_line, "risk", "risk_mitigation"),
         );
         section("Evidence", extract_list(&review_line, "evidence"));
         fs::write(
