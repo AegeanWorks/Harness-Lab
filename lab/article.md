@@ -140,6 +140,7 @@ Shared across models:
 | 1 | revise | capability exists but response is unstructured | 42660 | 33290 | 877887 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 44009 | 34373 | 885931 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 44194 | 34385 | 886049 | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | 45392 | 35298 | 893255 | 3 | formatter |
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
