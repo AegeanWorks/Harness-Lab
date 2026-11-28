@@ -289,6 +289,7 @@ Shared across models: add
 | 3 | tests/autopilot_cycle_83_bench.rs | true | 2176 |
 | 1 | tests/autopilot_cycle_84_bench.rs | true | 2340 |
 | 1 | tests/autopilot_cycle_85_bench.rs | true | 3039 |
+| 1 | tests/autopilot_cycle_86_bench.rs | false | 43169 |
 
 ## Wave trend
 
@@ -312,6 +313,6 @@ Shared across models: add
 - round 432 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 4 at 5033ms (llama-adopt-r144 / uppercase)
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- long-task turns 432: completed 25, placeholder DONE 160 (37%), answer repair 143 (33%) -- tighten the DONE prompt or repair rule
+- long-task turns 438: completed 25, placeholder DONE 161 (37%), answer repair 149 (34%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
