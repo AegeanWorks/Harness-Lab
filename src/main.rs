@@ -927,6 +927,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             &analyzer_model,
             vec![
                 ("subject".into(), Value::Str(model.clone())),
+                ("prompt_text".into(), Value::Str(review_brief.prompt.clone())),
                 ("verdict".into(), Value::Str(review.verdict.clone().unwrap_or_default())),
                 ("reason".into(), Value::Str(review.score_reason.clone())),
                 ("score".into(), Value::Num(review.score.unwrap_or(0) as u128)),
@@ -1888,6 +1889,7 @@ fn cmd_blind(map: &HashMap<String, String>) -> Result<(), String> {
             &analyzer_model,
             vec![
                 ("subject".into(), Value::Str(model.clone())),
+                ("prompt_text".into(), Value::Str(review_brief.prompt.clone())),
                 ("verdict".into(), Value::Str(review.verdict.clone().unwrap_or_default())),
                 ("verdict_reason".into(), Value::Str(review.verdict_reason.clone())),
                 ("score".into(), Value::Num(review.score.unwrap_or(0) as u128)),
