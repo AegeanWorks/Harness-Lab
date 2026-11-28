@@ -261,6 +261,8 @@ fn multi_task_keeps_one_conversation_until_the_agent_reports_done() {
             "sum-pair",
             "--analyzer-model",
             "judge",
+            "--analyzer-endpoint",
+            &endpoint,
             "--answers",
             &answers_arg,
             "--max-steps",

@@ -10,6 +10,7 @@ pub mod core;
 pub mod events;
 pub mod harness;
 pub mod http;
+pub mod judge;
 pub mod json;
 pub mod model;
 pub mod needs;

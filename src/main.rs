@@ -46,9 +46,10 @@ use harness_lab::bench::summarize;
 use harness_lab::events::{extract_list, extract_num, extract_str, EventLog, Value};
 use harness_lab::harness::{FunctionRegistry, FunctionSpec};
 use harness_lab::http::{Api, HttpAdapter};
+use harness_lab::judge::{CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentJudge};
 use harness_lab::model::{ModelAdapter, ScriptedAdapter, TaskBrief};
 use harness_lab::needs::{ask_question, is_finished, parse_needs};
-use harness_lab::ports::DefaultSynthesizer;
+use harness_lab::ports::{DefaultSynthesizer, Judge};
 use harness_lab::prompt::{build_analysis_prompt, build_answer_prompt, build_continue_prompt, build_prompt};
 use harness_lab::revision;
 use harness_lab::state::{blind_transition, BlindPhase, BlindSignal};
@@ -800,14 +801,25 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             step: 0,
             steps_total: 0,
         };
-        let mut judge_usage = (0u128, 0u128, 0u128, 0u128);
-        let review_raw = if let Some(command) = map.get("judge-command") {
-            run_judge_command(command, &review_brief.prompt)?
+        let selected_judge: Option<Box<dyn Judge>> = if let Some(command) = map.get("judge-command") {
+            Some(Box::new(CommandJudge::new(command, timeout)))
         } else if let Some(text) = map.get("judge-text") {
-            text.clone()
+            Some(Box::new(LiteralJudge::new(text.clone())))
+        } else if let Some(file) = map.get("judge-file") {
+            Some(Box::new(FileJudge::new(file)))
+        } else if map.contains_key("judge-stdio") {
+            Some(Box::new(StdioAgentJudge))
         } else if analyzer_model == "self" {
-            println!("=== AI JUDGE (self) ===\n{}", review_brief.prompt);
-            read_stdin_until_blank()?
+            Some(Box::new(StdinJudge))
+        } else if map.contains_key("analyzer-endpoint") {
+            // Explicit model judge; the bridge is the default (G-024).
+            None
+        } else {
+            Some(Box::new(StdioAgentJudge))
+        };
+        let mut judge_usage = (0u128, 0u128, 0u128, 0u128);
+        let review_raw = if let Some(selected) = selected_judge {
+            selected.review(&review_brief.prompt)?
         } else {
             let judged = judge
                 .respond(&review_brief)
@@ -881,7 +893,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
     let judge = map
         .get("analyzer-model")
         .cloned()
-        .unwrap_or_else(|| "self".to_string());
+        .unwrap_or_else(|| "bridge".to_string());
     let answer = map.get("answer-model").cloned();
     // Optional judge transcripts: one paragraph per cycle. This is the seam
     // for an external agent (me, Antigravity, Claude) to judge without stdin.
@@ -923,10 +935,15 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         if let Some(command) = map.get("judge-command") {
             inner.insert("judge-command".into(), command.clone());
         }
+        if map.contains_key("judge-stdio") {
+            inner.insert("judge-stdio".into(), "1".into());
+        }
         if let Some(block) = judge_blocks.get(cycle - 1) {
             inner.insert("judge-text".into(), block.clone());
         }
-        if judge != "self" {
+        if judge == "bridge" {
+            inner.insert("judge-stdio".into(), "1".into());
+        } else if judge != "self" {
             inner.insert("analyzer-endpoint".into(), endpoint.clone());
         }
         cmd_multi(&inner)?;

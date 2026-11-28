@@ -25,6 +25,12 @@ pub trait FunctionSynthesizer {
     fn synthesize(&self, need: &DeclaredNeed, origin: &str) -> FunctionSpec;
 }
 
+/// A judge reviews a completed session and returns protocol lines. An agent
+/// (me, Antigravity, Claude) can implement this instead of a local model.
+pub trait Judge {
+    fn review(&self, prompt: &str) -> Result<String, String>;
+}
+
 /// Default strategy: render the declaration in place.
 pub struct DefaultSynthesizer;
 
