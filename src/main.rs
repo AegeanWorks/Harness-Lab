@@ -27,10 +27,6 @@
 //!   autopilot --dir <lab> --endpoint <url> --task <id> --models a
 //!            [--cycles n] [--analyzer-model self|name] [--answer-model name]
 //!                                              AI-driven closed loop with commits
-//!   goal-add --id <id> [--prompt text] [--task id] [--models a,b] [--every secs]
-//!   goal-list                                  list goal triggers
-//!   autotrigger --dir <lab> --endpoint <url> [--judge-file path]
-//!                                              fire due goals via autopilot
 //!   help                                       agent-facing operating guide
 //!   benchmark --dir <lab> [--json] [--write]   per-model timings, median, verdicts
 //!   article --dir <lab> --out <file>           Markdown write-up from the log
@@ -50,7 +46,6 @@ use harness_lab::core::echoes_task;
 use harness_lab::bench::summarize;
 use harness_lab::events::{extract_list, extract_num, extract_str, EventLog, Value};
 use harness_lab::harness::{FunctionRegistry, FunctionSpec};
-use harness_lab::goals::{self, Goal};
 use harness_lab::http::{Api, HttpAdapter};
 use harness_lab::judge::{
     CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentAnswerer, StdioAgentJudge,
@@ -1455,105 +1450,6 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
     Ok(())
 }
 
-fn cmd_goal_add(map: &HashMap<String, String>) -> Result<(), String> {
-    let mut all = goals::load()?;
-    let id = required(map, "id")?.to_string();
-    let goal = Goal {
-        prompt: map
-            .get("prompt")
-            .cloned()
-            .unwrap_or_else(|| "continue autonomous harness work".to_string()),
-        task: map
-            .get("task")
-            .cloned()
-            .unwrap_or_else(|| "long-report".to_string()),
-        models: map
-            .get("models")
-            .cloned()
-            .unwrap_or_else(|| "llama-adopt-r144".to_string()),
-        every_secs: map
-            .get("every")
-            .and_then(|value| value.parse::<u64>().ok())
-            .unwrap_or(1800),
-        enabled: !map.contains_key("disabled"),
-        last_run_ms: 0,
-        run_count: 0,
-        id,
-    };
-    if let Some(existing) = all.iter_mut().find(|item| item.id == goal.id) {
-        *existing = goal;
-    } else {
-        all.push(goal);
-    }
-    goals::save(&all)?;
-    println!("goal saved: {} (every {}s)", all.last().unwrap().id, all.last().unwrap().every_secs);
-    Ok(())
-}
-
-fn cmd_goal_list(_map: &HashMap<String, String>) -> Result<(), String> {
-    for goal in goals::load()? {
-        println!(
-            "{} | every {}s | enabled={} | runs={} | task={} | models={}",
-            goal.id, goal.every_secs, goal.enabled, goal.run_count, goal.task, goal.models
-        );
-    }
-    Ok(())
-}
-
-/// Fire every goal whose interval has elapsed, one autopilot cycle each.
-fn cmd_autotrigger(map: &HashMap<String, String>) -> Result<(), String> {
-    let endpoint = required(map, "endpoint")?.to_string();
-    let mut all = goals::load()?;
-    let now = goals::now_ms();
-    let mut fired = 0usize;
-    for index in 0..all.len() {
-        if !goals::is_due(&all[index], now) {
-            continue;
-        }
-        let goal = all[index].clone();
-        let mut inner: HashMap<String, String> = HashMap::new();
-        inner.insert("dir".into(), required(map, "dir")?.to_string());
-        inner.insert("endpoint".into(), endpoint.clone());
-        inner.insert("api".into(), map.get("api").cloned().unwrap_or_else(|| "openai".into()));
-        if let Some(judge) = map.get("judge-file") {
-            inner.insert("judge-file".into(), judge.clone());
-        }
-        inner.insert("task".into(), goal.task.clone());
-        inner.insert("models".into(), goal.models.clone());
-        inner.insert("cycles".into(), "1".into());
-        inner.insert("tag".into(), format!("goal-{}", goal.id));
-        if let Some(tasks) = map.get("tasks") {
-            inner.insert("tasks".into(), tasks.clone());
-        }
-        cmd_autopilot(&inner)?;
-
-        let fired_at = goals::now_ms();
-        all[index].last_run_ms = fired_at;
-        all[index].run_count += 1;
-        let event_path = event_path(map)?;
-        let mut log = EventLog::open(&event_path).map_err(|e| e.to_string())?;
-        log.append(
-            all[index].run_count as u64,
-            "goal_triggered",
-            &goal.id,
-            vec![
-                ("goal".into(), Value::Str(goal.id.clone())),
-                ("prompt".into(), Value::Str(goal.prompt.clone())),
-                ("task".into(), Value::Str(goal.task.clone())),
-                ("models".into(), Value::Str(goal.models.clone())),
-                ("fired_at_ms".into(), Value::Num(fired_at)),
-                ("run_count".into(), Value::Num(all[index].run_count as u128)),
-            ],
-        )
-        .map_err(|e| e.to_string())?;
-        println!("goal fired: {} (run {})", goal.id, all[index].run_count);
-        fired += 1;
-    }
-    goals::save(&all)?;
-    println!("autotrigger done: {} goal(s) fired", fired);
-    Ok(())
-}
-
 fn cmd_check_tests(_map: &HashMap<String, String>) -> Result<(), String> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let missing = harness_lab::quality::untested_functions(&root);
@@ -2135,9 +2031,6 @@ fn main() -> ExitCode {
             "test-run" => cmd_test_run(&map),
             "test-multi" => cmd_test_multi(&map),
             "autopilot" => cmd_autopilot(&map),
-            "goal-add" => cmd_goal_add(&map),
-            "goal-list" => cmd_goal_list(&map),
-            "autotrigger" => cmd_autotrigger(&map),
             "check-tests" => cmd_check_tests(&map),
             other => Err(format!(
                 "unknown command '{}'; run `help` for the agent guide",

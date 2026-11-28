@@ -5,11 +5,11 @@
 //! Every phase is appended to a durable JSONL audit log.
 
 pub mod analyze;
+pub mod answer;
 pub mod bench;
 pub mod core;
 pub mod events;
 pub mod harness;
-pub mod goals;
 pub mod http;
 pub mod judge;
 pub mod json;

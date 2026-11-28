@@ -4,6 +4,7 @@
 //! data comes out. The imperative shell (`round.rs`, `main.rs`) performs every
 //! effect and writes the drafted events.
 
+use crate::answer::extract_result;
 use crate::events::Value;
 use crate::harness::{FunctionRegistry, FunctionSpec};
 use crate::needs::{check_protocol, DeclaredNeed};
@@ -311,6 +312,10 @@ pub fn finish_round(mut plan: ProbePlan, input: &FinishInput) -> Result<RoundPla
                 Value::Str((plan.success && !input.echo_detected).to_string()),
             ),
             ("echo_detected".into(), Value::Str(input.echo_detected.to_string())),
+            (
+                "final_answer".into(),
+                Value::Str(extract_result(&input.answer_raw).unwrap_or_default()),
+            ),
             (
                 "prompt_tokens_total".into(),
                 Value::Num(

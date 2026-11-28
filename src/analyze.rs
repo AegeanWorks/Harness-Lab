@@ -38,6 +38,7 @@ pub struct RoundAnalysis {
     pub tool_calls: Vec<String>,
     pub tool_call_success: bool,
     pub echo_detected: bool,
+    pub final_answer: String,
     pub raw_probe: String,
     pub final_response: String,
 }
@@ -147,7 +148,6 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "task_incomplete"
                 | "task_completed"
                 | "placeholder_completion"
-                | "goal_triggered"
                 | "autopilot_rejected"
                 | "autopilot_tune"
                 | "autopilot_stopped"
@@ -268,6 +268,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.after_count = extract_num(line, "functions_after").unwrap_or(0);
                 entry.success = extract_str(line, "success").as_deref() == Some("true");
                 entry.echo_detected = extract_str(line, "echo_detected").as_deref() == Some("true");
+                entry.final_answer = extract_str(line, "final_answer").unwrap_or_default();
             }
             _ => {}
         }

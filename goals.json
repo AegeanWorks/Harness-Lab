@@ -1,1 +1,0 @@
-{"goals":[{"id":"harness-continue","prompt":"Continue autonomous harness work","task":"long-report","models":"llama-adopt-r144","every_secs":1800,"enabled":true,"last_run_ms":1795863987254,"run_count":1},{"id":"quiet-goal","prompt":"Idle","task":"long-report","models":"llama-adopt-r144","every_secs":3600,"enabled":false,"last_run_ms":0,"run_count":0}]}
