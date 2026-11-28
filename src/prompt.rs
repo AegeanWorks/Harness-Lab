@@ -9,7 +9,7 @@ pub fn build_prompt(brief: &TaskBrief) -> String {
     if brief.phase == "blind" {
         return build_blind_prompt(brief);
     }
-    if brief.phase == "analyze" || brief.phase == "continue" {
+    if brief.phase == "analyze" || brief.phase == "continue" || brief.phase == "retry" {
         // These briefs are already complete prompts.
         return brief.prompt.clone();
     }
@@ -73,6 +73,18 @@ pub fn build_analysis_prompt(brief: &TaskBrief, answer: &str) -> String {
          EVIDENCE|<log field or observation that supports your review>\n\
          You may add prose after those lines.",
         brief.prompt, answer
+    )
+}
+
+/// A single retry after the model ignored the declaration protocol.
+pub fn build_retry_prompt(original_prompt: &str) -> String {
+    format!(
+        "Your previous reply did not declare any functions.\n\
+         Task: {}\n\
+         Reply NOW with one NEED line per function you need, using this example:\n\
+         NEED|add|fn(a: i64, b: i64) -> i64|a + b|add two integers\n\
+         If you truly need nothing, write NEED_NONE.\n",
+        original_prompt
     )
 }
 

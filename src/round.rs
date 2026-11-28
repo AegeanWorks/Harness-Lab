@@ -7,11 +7,13 @@ use std::io;
 use std::time::Instant;
 
 use crate::core::{finish_round, probe_round, Failure, FinishInput, ProbeInput};
+use crate::events::Value;
 use crate::harness::FunctionRegistry;
 use crate::model::{ModelAdapter, TaskBrief};
 use crate::needs::DeclaredNeed;
+use crate::needs::check_protocol;
 use crate::ports::{EvidenceSink, FunctionSynthesizer};
-use crate::prompt::build_prompt;
+use crate::prompt::{build_prompt, build_retry_prompt};
 use crate::revision;
 
 /// Full before/after evidence for a single model round.
@@ -87,7 +89,7 @@ pub fn run_round(
         steps_total: task.steps_total,
     };
     let probe_start = Instant::now();
-    let probe = adapter
+    let mut probe = adapter
         .respond(&probe_brief)
         .map_err(|e| {
             fail(
@@ -101,6 +103,47 @@ pub fn run_round(
             )
         })?;
     let probe_ms = probe_start.elapsed().as_millis();
+
+    // One bounded retry when the model completely ignored the protocol.
+    let first_check = check_protocol(&probe.raw);
+    if !first_check.had_need_lines && !first_check.declared_none {
+        let retry_brief = TaskBrief {
+            task_id: task.task_id.clone(),
+            prompt: build_retry_prompt(&task.prompt),
+            available_functions: before_names.clone(),
+            phase: "retry".into(),
+            tag: task.tag.clone(),
+            conversation: task.conversation.clone(),
+            step: task.step,
+            steps_total: task.steps_total,
+        };
+        let retry_start = Instant::now();
+        match adapter.respond(&retry_brief) {
+            Ok(retried) => {
+                let retry_ms = retry_start.elapsed().as_millis();
+                let _ = sink.record(
+                    round,
+                    "protocol_retry",
+                    &model,
+                    vec![
+                        ("first_raw".into(), Value::Str(probe.raw.clone())),
+                        ("retried_raw".into(), Value::Str(retried.raw.clone())),
+                        ("retry_ms".into(), Value::Num(retry_ms)),
+                        ("conversation".into(), Value::Str(task.conversation.clone())),
+                    ],
+                );
+                probe = retried;
+            }
+            Err(error) => {
+                let _ = sink.record(
+                    round,
+                    "protocol_retry_failed",
+                    &model,
+                    vec![("error".into(), Value::Str(error))],
+                );
+            }
+        }
+    }
 
     // Pure decision: interpret the probe and design the delta.
     let probe_tools = crate::needs::parse_tool_calls(&probe.raw);
