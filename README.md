@@ -161,7 +161,8 @@ and compiles it with `rustc --emit metadata` under a bounded wait. With
 function with the sample arguments in the task brief and asserts the expected
 result (`compile-check: ok: add(2, 3) = 5`). The main harness applies the same
 conformance gate before a function enters the inventory and logs
-`function_rejected` when it does not.
+`capability_withheld` with the concrete reason when a declaration has no
+executable contract.
 
 ## Local defaults
 
@@ -177,3 +178,7 @@ cargo run -- autopilot --dir lab --cycles 2
 ```
 
 Every flag still overrides its default.
+
+## Judge role at cold start (G-028)
+
+The review brief already tells the receiving agent that it is the AI judge, not the worker, that it must answer over the conversation bridge with a single `{"type":"review","text":"..."}` line, and that a new capability should be declared as a full executable contract `NEED|name|fn(args) -> ret|<rust body>|why`. A 2-field `NEED|name|why` asks the harness to recover a built-in contract. No human needs to tell an agent it is the judge after a cold start: the role and the reply shape travel with the brief. Judge instructions are added to `build_cold_start_review` and G-028, not to a one-off session prompt.

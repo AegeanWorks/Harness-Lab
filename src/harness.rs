@@ -4,7 +4,8 @@
 
 use std::collections::BTreeMap;
 
-use crate::needs::DeclaredNeed;
+use crate::needs::{parse_needs, DeclaredNeed};
+use crate::tasks::builtin_tasks;
 
 /// One function living in the harness.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -167,6 +168,30 @@ pub fn conformance_errors(spec: &FunctionSpec) -> Vec<String> {
     errors
 }
 
+/// Recover a real, executable contract for a named capability from the
+/// built-in task briefs. A name with no conforming sample declaration is only
+/// a request, not a capability: callers must withhold it and log why (G-024).
+/// The task briefs are compiled in, so this stays pure (G-001).
+pub fn contract_for(name: &str, origin: &str) -> Option<FunctionSpec> {
+    let target = name.trim();
+    if target.is_empty() {
+        return None;
+    }
+    for task in builtin_tasks() {
+        for sample in task.sample_needs {
+            for need in parse_needs(&sample) {
+                if need.name == target {
+                    let spec = FunctionRegistry::from_need(&need, origin);
+                    if conformance_errors(&spec).is_empty() {
+                        return Some(spec);
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
 /// Insert the declared name into a signature written as `fn(args) -> ret`,
 /// so generated source is a valid Rust item rather than an anonymous `fn`.
 pub fn render_signature(spec: &FunctionSpec) -> String {
@@ -302,6 +327,38 @@ mod tests {
             ..valid.clone()
         };
         assert!(!conformance_errors(&bad_name).is_empty());
+    }
+
+    #[test]
+    fn contract_for_returns_executable_specs_only_for_known_names() {
+        let spec = contract_for("filter_evens", "judge").expect("built-in contract");
+        assert_eq!(spec.name, "filter_evens");
+        assert_eq!(spec.origin, "judge");
+        assert!(spec.body.contains(".filter(|n| n % 2 == 0)"));
+        assert!(conformance_errors(&spec).is_empty());
+        assert!(contract_for("formatter", "judge").is_none());
+        assert!(contract_for("comparison helper", "judge").is_none());
+        assert!(contract_for("", "judge").is_none());
+    }
+
+    #[test]
+    fn every_builtin_task_needs_sample_is_an_executable_contract() {
+        let mut count = 0;
+        for task in builtin_tasks() {
+            for sample in task.sample_needs {
+                for need in parse_needs(&sample) {
+                    let spec = FunctionRegistry::from_need(&need, "test");
+                    assert!(
+                        conformance_errors(&spec).is_empty(),
+                        "{} has a non-executable sample: {:?}",
+                        task.id,
+                        conformance_errors(&spec)
+                    );
+                    count += 1;
+                }
+            }
+        }
+        assert_eq!(count, 5);
     }
 
     #[test]

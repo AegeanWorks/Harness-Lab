@@ -28,6 +28,11 @@ class Handler(BaseHTTPRequestHandler):
                 "RISK|no compile check|add a build gate\n"
                 "EVIDENCE|blind_response.raw"
             )
+        elif "working on this task until it is completely finished" in prompt:
+            # A stand-in for a local model that actually finishes a long task,
+            # so the autopilot reaches its AI review instead of a draft.
+            text = "DONE|sum of 2 and 3 is 5"
+
         elif "Phase: probe" in prompt:
             if model == "alpha":
                 text = (

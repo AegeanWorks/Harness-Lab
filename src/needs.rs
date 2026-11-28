@@ -29,6 +29,23 @@ fn valid_name(name: &str) -> bool {
     !["name", "signature", "body", "why", "function"].contains(&name.to_ascii_lowercase().as_str())
 }
 
+/// Split a `NEED|` payload into its four fields. The body is the middle
+/// field and may legally contain '|' (Rust closures do), so the first two
+/// separators come from the left and the final separator from the right.
+/// Fewer than four fields is malformed; the caller decides what to do.
+fn split_need_fields(rest: &str) -> Option<(&str, &str, &str, &str)> {
+    let first = rest.find('|')?;
+    let name = &rest[..first];
+    let after_name = &rest[first + 1..];
+    let second = after_name.find('|')?;
+    let signature = &after_name[..second];
+    let after_signature = &after_name[second + 1..];
+    let last = after_signature.rfind('|')?;
+    let body = &after_signature[..last];
+    let why = &after_signature[last + 1..];
+    Some((name, signature, body, why))
+}
+
 /// Strict schema for one declaration. A small model frequently copies the
 /// protocol example with empty fields or a prose "signature"; those lines must
 /// be reported as malformed instead of becoming unusable functions.
@@ -58,11 +75,10 @@ pub fn parse_needs(raw: &str) -> Vec<DeclaredNeed> {
         let Some(rest) = line.trim().strip_prefix("NEED|") else {
             continue;
         };
-        let mut parts = rest.splitn(4, '|');
-        let name = parts.next().unwrap_or("").trim();
-        let signature = parts.next().unwrap_or("").trim();
-        let body = parts.next().unwrap_or("").trim();
-        let why = parts.next().unwrap_or("").trim();
+        let Some((name, signature, body, why)) = split_need_fields(rest) else {
+            continue;
+        };
+        let (name, signature, body, why) = (name.trim(), signature.trim(), body.trim(), why.trim());
         if !well_formed_need(name, signature, body, why)
             || needs.iter().any(|need| need.name == name)
         {
@@ -167,11 +183,11 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
             malformed.push(line.to_string());
             continue;
         };
-        let mut parts = rest.splitn(4, '|');
-        let name = parts.next().unwrap_or("").trim();
-        let signature = parts.next().unwrap_or("").trim();
-        let body = parts.next().unwrap_or("").trim();
-        let why = parts.next().unwrap_or("").trim();
+        let Some((name, signature, body, why)) = split_need_fields(rest) else {
+            malformed.push(line.to_string());
+            continue;
+        };
+        let (name, signature, body, why) = (name.trim(), signature.trim(), body.trim(), why.trim());
         if !well_formed_need(name, signature, body, why) {
             malformed.push(line.to_string());
             continue;
@@ -418,6 +434,32 @@ mod tests {
         let needs = parse_needs("NEED||fn()||nothing\nNEED|ok|fn() -> i64|1|fine");
         assert_eq!(needs.len(), 1);
         assert_eq!(needs[0].name, "ok");
+    }
+
+    #[test]
+    fn splits_four_fields_with_pipes_inside_the_body() {
+        assert_eq!(
+            split_need_fields("add|fn()|a | b|sum"),
+            Some(("add", "fn()", "a | b", "sum"))
+        );
+        assert!(split_need_fields("only-three|fn()").is_none());
+        assert!(split_need_fields("no-pipes").is_none());
+    }
+
+    #[test]
+    fn body_may_contain_rust_closure_pipes() {
+        // A Rust closure uses '|', the same character the NEED protocol uses
+        // as a field separator. The body (field 3) must survive intact or the
+        // synthesized function cannot compile -- an unevaluable declaration.
+        let raw = "NEED|filter_evens|fn(xs: &[i64]) -> Vec<i64>|xs.iter().copied().filter(|n| n % 2 == 0).collect()|keep only even numbers";
+        let needs = parse_needs(raw);
+        assert_eq!(needs.len(), 1, "declaration with closure pipes must be accepted");
+        assert_eq!(
+            needs[0].body,
+            "xs.iter().copied().filter(|n| n % 2 == 0).collect()"
+        );
+        assert_eq!(needs[0].why, "keep only even numbers");
+        assert!(check_protocol(raw).malformed.is_empty());
     }
 
     #[test]

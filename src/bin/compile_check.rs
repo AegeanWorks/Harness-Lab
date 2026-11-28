@@ -13,7 +13,7 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use harness_lab::events::EventLog;
-use harness_lab::harness::{conformance_errors, render_module, FunctionRegistry, FunctionSpec};
+use harness_lab::harness::{conformance_errors, contract_for, render_module, FunctionRegistry, FunctionSpec};
 use harness_lab::needs::parse_needs;
 use harness_lab::verify::{parse_check, render_runner};
 
@@ -63,6 +63,36 @@ fn collect_specs(lines: &[String]) -> Vec<FunctionSpec> {
             }
             let spec = FunctionRegistry::from_need(&need, "log");
             if conformance_errors(&spec).is_empty() {
+                specs.push(spec);
+            }
+        }
+    }
+    // Autopilot capabilities are logged by name only. Recover their real
+    // contract so the compile gate covers the whole inventory, not just the
+    // needs a model declared. Names without a contract are withheld.
+    for line in lines {
+        if !line.contains("\"kind\":\"functions_added\"") {
+            continue;
+        }
+        let added = harness_lab::events::extract_list(line, "added");
+        let signatures = harness_lab::events::extract_list(line, "signature");
+        let bodies = harness_lab::events::extract_list(line, "body");
+        for (index, name) in added.iter().enumerate() {
+            if specs.iter().any(|spec| spec.name == *name) {
+                continue;
+            }
+            let persisted = signatures.get(index).zip(bodies.get(index)).map(|(s, b)| {
+                FunctionSpec {
+                    name: name.clone(),
+                    signature: s.clone(),
+                    body: b.clone(),
+                    origin: "log".into(),
+                }
+            });
+            let spec = persisted
+                .filter(|spec| conformance_errors(spec).is_empty())
+                .or_else(|| contract_for(name, "log"));
+            if let Some(spec) = spec {
                 specs.push(spec);
             }
         }
@@ -257,6 +287,28 @@ fn main() {
 mod tests {
     use super::*;
     use harness_lab::events::{Event, Value};
+
+    #[test]
+    fn collect_specs_recovers_contracts_for_logged_capabilities() {
+        let lines = vec![Event {
+            seq: 1,
+            ts_ms: 1,
+            round: 1,
+            kind: "functions_added".into(),
+            model: "judge".into(),
+            payload: vec![(
+                "added".into(),
+                Value::List(vec!["filter_evens".into(), "formatter".into()]),
+            )],
+        }
+        .to_json()];
+        let specs = collect_specs(&lines);
+        assert_eq!(
+            specs.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(),
+            vec!["filter_evens"]
+        );
+        assert!(specs[0].body.contains(".filter(|n| n % 2 == 0)"));
+    }
 
     #[test]
     fn build_command_asks_for_metadata_only() {

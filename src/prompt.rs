@@ -93,6 +93,8 @@ pub fn build_cold_start_review(
         "COLD START: you have no prior conversation or memory. Decide only from the facts below.\n\
          Review subject: model={}, task={}, phase={}, tag={}, conversation={}, step={}/{}\n\
          Harness inventory: {}\n\
+         You are the AI JUDGE, not the worker agent. Do not solve the task yourself.\n\
+         This role is stated here so a cold start needs no human reminder.\n\
          You are reviewing an agent's answer and the harness it used. Be concrete and evidence-backed.\n\
          Task: {}\n\
          Agent answer:\n{}\n{}\
@@ -100,13 +102,16 @@ pub fn build_cold_start_review(
          VERDICT|<accept|reject|revise>|<one sentence reason>\n\
          SCORE|<0-10>|<reason>\n\
          CONFIDENCE|<0-100>\n\
-         NEED|<capability the harness must gain>|<why>\n\
+         NEED|<capability>|<why>   (name only; harness recovers a built-in executable contract)\n\
+         NEED|<name>|fn(<args>) -> <ret>|<rust body>|<why>   (full executable contract; prefer for new capabilities)\n\
          DROP|<element that should be removed>|<why>\n\
          EDIT|<element>|<new behaviour>|<why>\n\
          DEFECT|<observed behaviour>|<expected behaviour>|<blocker|major|minor>\n\
          STRENGTH|<what works>|<evidence from the answer or log>\n\
          RISK|<what may fail next>|<mitigation>\n\
          EVIDENCE|<log field or observation that supports your review>\n\
+         A declared capability without a conforming signature and executable body is withheld, not gained.\n\
+         Over the conversation bridge, reply with one JSON line: {{\"type\":\"review\",\"text\":\"<protocol lines>\"}}\n\
          You may add prose after those lines.",
         model,
         brief.task_id,
@@ -291,6 +296,10 @@ mod tests {
         assert!(text.contains("Harness inventory: add"));
         assert!(text.contains("NEED|add|requested by the docked model"));
         assert!(text.contains("VERDICT|"));
+        assert!(text.contains("You are the AI JUDGE"));
+        assert!(text.contains("cold start needs no human reminder"));
+        assert!(text.contains("NEED|<name>|fn(<args>) -> <ret>|<rust body>|<why>"));
+        assert!(text.contains("\"type\":\"review\""));
     }
 
     #[test]

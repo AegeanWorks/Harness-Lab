@@ -45,7 +45,7 @@ use harness_lab::defaults;
 use harness_lab::answer::recover_summary;
 use harness_lab::bench::summarize;
 use harness_lab::events::{extract_list, extract_num, extract_str, EventLog, Value};
-use harness_lab::harness::{FunctionRegistry, FunctionSpec};
+use harness_lab::harness::{conformance_errors, contract_for, FunctionRegistry, FunctionSpec};
 use harness_lab::http::{Api, HttpAdapter};
 use harness_lab::judge::{
     CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentAnswerer, StdioAgentJudge,
@@ -54,7 +54,7 @@ use harness_lab::prompt::{
     adapt_budget, build_short_answer_prompt, cap_prompt,
 };
 use harness_lab::model::{ModelAdapter, ScriptedAdapter, TaskBrief};
-use harness_lab::needs::{ask_question, is_finished, parse_needs};
+use harness_lab::needs::{ask_question, is_finished, parse_needs, DeclaredNeed};
 use harness_lab::ports::{Answerer, DefaultSynthesizer, Judge};
 use harness_lab::prompt::{build_answer_prompt, build_continue_prompt, build_prompt};
 use harness_lab::revision;
@@ -143,19 +143,39 @@ fn count_rounds(path: &PathBuf) -> io::Result<u64> {
     Ok(count)
 }
 
-/// Recover the harness inventory from the last logged round, so docking the
-/// next model starts from the state the previous model left behind.
+/// Recover the harness inventory from the log (G-006). A name without a
+/// conforming contract is not an executable capability and is withheld here;
+/// the autopilot logs the reason when it declines a judge request.
 fn load_registry(path: &PathBuf) -> io::Result<FunctionRegistry> {
     let mut registry = FunctionRegistry::new();
     for line in EventLog::read_lines(path)? {
-        if line.contains("\"kind\":\"functions_added\"") {
-            for name in extract_list(&line, "available_after") {
-                registry.insert(FunctionSpec {
+        if !line.contains("\"kind\":\"functions_added\"") {
+            continue;
+        }
+        // Contracts persisted with the event take precedence: they can be
+        // judge-supplied and newer than the built-in task briefs.
+        let added = extract_list(&line, "added");
+        let signatures = extract_list(&line, "signature");
+        let bodies = extract_list(&line, "body");
+        for (index, name) in added.iter().enumerate() {
+            if let (Some(signature), Some(body)) = (signatures.get(index), bodies.get(index)) {
+                let spec = FunctionSpec {
                     name: name.clone(),
-                    signature: String::new(),
-                    body: String::new(),
+                    signature: signature.clone(),
+                    body: body.clone(),
                     origin: "prior-round".into(),
-                });
+                };
+                if conformance_errors(&spec).is_empty() {
+                    registry.insert(spec);
+                }
+            }
+        }
+        // Older events only carry names; recover their built-in contract.
+        for name in extract_list(&line, "available_after") {
+            if registry.get(&name).is_none() {
+                if let Some(spec) = contract_for(&name, "prior-round") {
+                    registry.insert(spec);
+                }
             }
         }
     }
@@ -938,6 +958,10 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             judged.raw
         };
         let review = parse_ai_analysis(&review_raw);
+        // A judge may declare a full executable contract (5-field NEED) or
+        // just a name (2-field NEED). Both are preserved verbatim in the log
+        // so the autopilot can install only conforming functions.
+        let judge_contracts = parse_needs(&review_raw);
         log.append(
             round,
             "ai_analysis",
@@ -951,6 +975,10 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 ("confidence".into(), Value::Num(review.confidence.unwrap_or(0) as u128)),
                 ("need_capability".into(), Value::List(review.needs.iter().map(|n| n.0.clone()).collect())),
                 ("need_why".into(), Value::List(review.needs.iter().map(|n| n.1.clone()).collect())),
+                ("contract_name".into(), Value::List(judge_contracts.iter().map(|n| n.name.clone()).collect())),
+                ("contract_signature".into(), Value::List(judge_contracts.iter().map(|n| n.signature.clone()).collect())),
+                ("contract_body".into(), Value::List(judge_contracts.iter().map(|n| n.body.clone()).collect())),
+                ("contract_why".into(), Value::List(judge_contracts.iter().map(|n| n.why.clone()).collect())),
                 ("defect_observed".into(), Value::List(review.defects.iter().map(|d| d.0.clone()).collect())),
                 ("defect_expected".into(), Value::List(review.defects.iter().map(|d| d.1.clone()).collect())),
                 ("defect_severity".into(), Value::List(review.defects.iter().map(|d| d.2.clone()).collect())),
@@ -1313,6 +1341,7 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         // A `reject` verdict blocks changes: the judge owns that decision.
         let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
         let mut added = Vec::new();
+        let mut added_specs: Vec<FunctionSpec> = Vec::new();
         let low_confidence = judge_confidence < config_min_confidence();
         if low_confidence {
             log.append(
@@ -1344,6 +1373,10 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         } else {
             extract_list(&review_line, "need_capability")
         };
+        let contract_names = extract_list(&review_line, "contract_name");
+        let contract_signatures = extract_list(&review_line, "contract_signature");
+        let contract_bodies = extract_list(&review_line, "contract_body");
+        let contract_whys = extract_list(&review_line, "contract_why");
         let (fresh, present) = harness_lab::harness::new_capabilities(&requested, &registry.names());
         if !present.is_empty() {
             log.append(
@@ -1355,14 +1388,51 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
             .map_err(|e| e.to_string())?;
         }
         for capability in fresh {
-            let need = harness_lab::needs::DeclaredNeed {
-                name: capability,
-                signature: String::new(),
-                body: String::new(),
-                why: "autopilot AI review".into(),
+            // A judge-declared capability is only a request until it has a
+            // real signature and an executable body. Prefer the full contract
+            // from the review; otherwise recover one from the task briefs.
+            let supplied = contract_names
+                .iter()
+                .position(|name| name == &capability)
+                .map(|index| DeclaredNeed {
+                    name: capability.clone(),
+                    signature: contract_signatures.get(index).cloned().unwrap_or_default(),
+                    body: contract_bodies.get(index).cloned().unwrap_or_default(),
+                    why: contract_whys
+                        .get(index)
+                        .cloned()
+                        .unwrap_or_else(|| "autopilot AI review".into()),
+                });
+            let candidate = supplied
+                .map(|need| FunctionRegistry::from_need(&need, &judge))
+                .or_else(|| contract_for(&capability, &judge));
+            let withheld = match candidate {
+                Some(spec) => {
+                    let errors = conformance_errors(&spec);
+                    if errors.is_empty() {
+                        if registry.insert(spec.clone()) {
+                            added.push(capability.clone());
+                            added_specs.push(spec);
+                        }
+                        None
+                    } else {
+                        Some(errors.join("; "))
+                    }
+                }
+                None => Some("no executable contract for this capability".into()),
             };
-            if registry.insert(FunctionRegistry::from_need(&need, &judge)) {
-                added.push(need.name.clone());
+            if let Some(reason) = withheld {
+                log.append(
+                    cycle as u64,
+                    "capability_withheld",
+                    "autopilot",
+                    vec![
+                        ("name".into(), Value::Str(capability)),
+                        ("reason".into(), Value::Str(reason)),
+                        ("conversation".into(), Value::Str(conversation_for(map)?)),
+                    ],
+                )
+                .map_err(|e| e.to_string())?;
             }
         }
         // Persist new capabilities as inventory evidence. Without this the
@@ -1375,6 +1445,8 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 vec![
                     ("count".into(), Value::Num(added.len() as u128)),
                     ("added".into(), Value::List(added.clone())),
+                    ("signature".into(), Value::List(added_specs.iter().map(|s| s.signature.clone()).collect())),
+                    ("body".into(), Value::List(added_specs.iter().map(|s| s.body.clone()).collect())),
                     ("available_after".into(), Value::List(registry.names())),
                     ("origin".into(), Value::Str(judge.clone())),
                 ],
@@ -1785,9 +1857,12 @@ fn cmd_help(_map: &HashMap<String, String>) -> Result<(), String> {
            older session cannot pollute this session's metrics. Two waves with\n\
            the same verdict, reason and capability set log `autopilot_stagnant`\n\
            and stop the loop. `lab/waves.md` journals harness + lab changes.\n\n\
+           The review brief already says you are the AI judge, not the\\n\
+           worker, and how to reply over the bridge (G-028). No cold-start\\n\
+           reminder from a human is needed.\n\
          AI REVIEW PROTOCOL\n\
            VERDICT|accept|reject|revise|<reason> / SCORE|0-10|<reason> /\n\
-           CONFIDENCE|0-100 / NEED|capability|why / DROP|element|why /\n\
+           CONFIDENCE|0-100 / NEED|capability|why (or NEED|name|fn(..)->..|body|why)\n\
            EDIT|element|new behaviour|why /\n\
            DEFECT|observed|expected|blocker|major|minor /\n\
            STRENGTH|what works|evidence / RISK|risk|mitigation /\n\
@@ -1795,7 +1870,7 @@ fn cmd_help(_map: &HashMap<String, String>) -> Result<(), String> {
          RULES\n\
            Core modules are pure; I/O lives in the shell. Round and blind\n\
            workflows are explicit state machines. Failures are typed.\n\
-           Full binding rules: .aikit/guidelines.md (G-001..G-016).\n\
+           Full binding rules: .aikit/guidelines.md (G-001..G-028).\n\
            Behaviour change => add a test first, then `cargo test` green.\n"
     );
     Ok(())

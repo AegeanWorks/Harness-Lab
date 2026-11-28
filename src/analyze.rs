@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::events::{extract_list, extract_num, extract_str};
+use crate::needs::parse_needs;
 
 /// Interpreted evidence for one round.
 #[derive(Clone, Debug, Default)]
@@ -630,8 +631,15 @@ pub fn parse_ai_analysis(raw: &str) -> AiAnalysis {
             }
         } else if let Some(parts) = fields(line, "CONFIDENCE|", 1) {
             result.confidence = parts[0].parse::<u8>().ok().filter(|value| *value <= 100);
-        } else if let Some(parts) = fields(line, "NEED|", 2) {
-            result.needs.push((parts[0].clone(), parts[1].clone()));
+        } else if line.starts_with("NEED|") {
+            // A full 5-field declaration carries its executable contract;
+            // the 2-field form is just a named request. Both are capabilities
+            // the harness is asked to provide, so both reach the autopilot.
+            if let Some(need) = parse_needs(line).into_iter().next() {
+                result.needs.push((need.name, need.why));
+            } else if let Some(parts) = fields(line, "NEED|", 2) {
+                result.needs.push((parts[0].clone(), parts[1].clone()));
+            }
         } else if let Some(parts) = fields(line, "DROP|", 2) {
             result.drops.push((parts[0].clone(), parts[1].clone()));
         } else if let Some(parts) = fields(line, "EDIT|", 3) {
@@ -893,6 +901,24 @@ mod tests {
         assert_eq!(review.risks.len(), 1);
         assert_eq!(review.evidence, vec!["round_end.functions_added"]);
     }
+
+    #[test]
+    fn full_contract_and_named_needs_reach_the_autopilot() {
+        let raw = [
+            "VERDICT|revise|add a helper",
+            "NEED|sum_three|fn(a: i64, b: i64, c: i64) -> i64|a + b + c|sum three ints",
+            "NEED|formatter|format the answer",
+        ].join("\n");
+        let review = parse_ai_analysis(&raw);
+        assert_eq!(
+            review.needs,
+            vec![
+                ("sum_three".into(), "sum three ints".into()),
+                ("formatter".into(), "format the answer".into()),
+            ]
+        );
+    }
+
 
     #[test]
     fn malformed_protocol_lines_are_ignored() {

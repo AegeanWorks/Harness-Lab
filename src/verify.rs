@@ -42,6 +42,24 @@ pub fn parse_check(line: &str, available: &BTreeSet<String>) -> Option<CallCheck
     })
 }
 
+/// Escape text for embedding in a generated Rust string literal. A task
+/// sample answer such as format_result("sum", 5) contains quotes; without
+/// escaping, the verifier would not compile and nothing would be executable.
+fn escape_rust_string(text: &str) -> String {
+    let mut out = String::new();
+    for ch in text.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            other => out.push(other),
+        }
+    }
+    out
+}
+
 /// Render a runner that calls each generated function and asserts its result.
 /// `Debug` formatting is compared with surrounding quotes removed so both
 /// integers and strings use the brief's concise `expected` text.
@@ -50,15 +68,15 @@ pub fn render_runner(checks: &[CallCheck], specs: &[FunctionSpec]) -> String {
     source.push_str("\nfn main() {\n");
     for check in checks {
         source.push_str(&format!(
-            "    let got = format!(\"{{:?}}\", harness_functions::{});\n\
+            "    let got = format!(\"{{:?}}\", harness_functions::{0});\n\
              \x20   let got = got.trim_matches('\"');\n\
-             \x20   assert_eq!(got, {}, \"{} failed\");\n\
-             \x20   println!(\"ok: {} = {}\");\n",
+             \x20   assert_eq!(got, {1}, \"{2} failed\");\n\
+             \x20   println!(\"ok: {3} = {4}\");\n",
             check.call,
             format!("{:?}", check.expected),
             check.function,
-            check.call,
-            check.expected
+            escape_rust_string(&check.call),
+            escape_rust_string(&check.expected)
         ));
     }
     source.push_str("}\n");
@@ -96,6 +114,34 @@ mod tests {
     }
 
     #[test]
+    fn escape_rust_string_escapes_quotes_and_backslashes() {
+        assert_eq!(escape_rust_string(r#"a"b\c"#), r#"a\"b\\c"#);
+        assert_eq!(escape_rust_string("plain"), "plain");
+    }
+
+    #[test]
+    fn runner_escapes_quotes_in_printed_call_labels() {
+        let spec = FunctionSpec {
+            name: "format_result".into(),
+            signature: "fn(label: &str, value: i64) -> String".into(),
+            body: "format!(\"{label}={value}\")".into(),
+            origin: "log".into(),
+        };
+        let check = CallCheck {
+            function: "format_result".into(),
+            call: "format_result(\"sum\", 5)".into(),
+            expected: "sum=5".into(),
+        };
+        let source = render_runner(&[check], &[spec]);
+        assert!(
+            source.contains(r#"println!("ok: format_result(\"sum\", 5) = sum=5");"#),
+            "string arguments must be escaped: {}"
+        , source
+        );
+        assert!(!source.contains(r#"println!("ok: format_result("sum""#));
+    }
+
+    #[test]
     fn runner_calls_each_function_and_asserts_results() {
         let spec = FunctionSpec {
             name: "add".into(),
@@ -112,6 +158,6 @@ mod tests {
         assert!(source.contains("pub fn add(a: i64, b: i64) -> i64"));
         assert!(source.contains("harness_functions::add(2, 3)"));
         assert!(source.contains("assert_eq!(got, \"5\""));
-        assert!(source.contains("ok: add(2, 3) = 5"));
+        assert!(source.contains("ok: add(2, 3) = 5"), "{}", source);
     }
 }

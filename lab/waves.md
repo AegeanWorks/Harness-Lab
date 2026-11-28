@@ -326,3 +326,46 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Verification: `cargo test` exit 0 (117 lib tests + full suite), `check-tests`
   exit 0.
 - Commit: `31f14ea feat(judge): make bridge review brief cold-start compatible`.
+
+## Wave 19 -- executable contracts for judge capabilities (2026-11-28)
+
+- Goal: judge-declared capabilities were name-only `DeclaredNeed`s inserted
+  directly, bypassing the conformance gate; the rendered module was not
+  executable (`pub { ... }` / truncated closure bodies).
+- Harness: pipe-safe `NEED` body splitting (Rust closures contain '|'); pure
+  `harness::contract_for` recovered from built-in task briefs; every registry
+  insertion now passes `conformance_errors`; non-conforming requests are
+  withheld and logged as `capability_withheld`; full judge contracts are
+  persisted in `functions_added` and recovered by `load_registry` and
+  `compile_check`; the verifier escapes quoted call arguments.
+- Cold start: the review brief now states that the receiving agent is the AI
+  judge (not the worker), the 5-field executable NEED form and the bridge
+  reply shape. Guideline G-028, README and `help` carry the same rule, so no
+  human reminder is needed after a cold start.
+- Failing-first tests: `body_may_contain_rust_closure_pipes` (body truncated to
+  `xs.iter().copied().filter(`) and `runner_escapes_quotes_in_printed_call_labels`
+  (verifier did not compile). Both were red before the fix.
+- Measurement: `compile_check --dir lab --verify tasks.txt` before = exit 1
+  (mismatched closing delimiter); after = exit 0 with 5 compiled functions and
+  five `ok:` execution checks, including `filter_evens(...) = [2, 4, 6]`.
+- Verification: `cargo test` green (123 lib tests plus the full suite),
+  `cargo test --test executable_contract` green, `check-tests` green.
+
+- Automated loop: with the mock local-model endpoint on 127.0.0.1:8765,
+  `autopilot ... --judge-command "python tests/support/judge_bridge.py"`
+  emitted one `review_request`, I answered it with a full executable NEED, and
+  the harness installed `triple_value|fn(x: i64) -> i64|x * 3|triple a number`.
+  Log: `functions_added` carries its signature/body and `autopilot_cycle`
+  records `added=[triple_value]`, generated test green, commit `f3bccc0`.
+  A literal judge review earlier installed `sum_three` with the same path
+  (commit `b668cd6`). `compile_check --verify` then compiled 7 functions and
+  ran all five task checks green.
+- Honest limit: no real llama server is running here (8250 is dead, no
+  llama binary). The local-model stand-in is `tests/support/mock_server.py`.
+  `llm()` hit a free usage limit, so the judge reply in the bridge loop was
+  authored by me directly, not a second model call. No real-model success-rate
+  improvement is claimed.
+- Verdict: Adopt. Keep = +2 executable judge capabilities and a compiling
+  inventory; revert = non-compiling `pub { ... }`, zero executable judge
+  capabilities. Speed is unchanged; success_rate was not measured on a real
+  model, so no cross-model claim is made (G-007, G-022).
