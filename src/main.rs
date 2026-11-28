@@ -751,6 +751,18 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 finished = true;
                 break;
             }
+            if response.raw.contains("DONE|") {
+                let _ = log.append(
+                    round,
+                    "placeholder_completion",
+                    &model,
+                    vec![
+                        ("step".into(), Value::Num(step as u128)),
+                        ("raw".into(), Value::Str(response.raw.clone())),
+                        ("conversation".into(), Value::Str(conversation.clone())),
+                    ],
+                );
+            }
         }
 
         if !finished {

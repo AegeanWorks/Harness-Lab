@@ -115,6 +115,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "task_answer"
                 | "task_incomplete"
                 | "task_completed"
+                | "placeholder_completion"
         ) {
             continue;
         }

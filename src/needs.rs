@@ -74,10 +74,16 @@ pub fn is_finished(raw: &str) -> Option<String> {
         let line = line.trim();
         if let Some(summary) = line.strip_prefix("DONE|") {
             let summary = summary.trim();
-            if !summary.is_empty() {
+            // `DONE|<summary>` is a prompt placeholder, not a real finish.
+            // The local model repeatedly copied it verbatim.
+            let placeholder = summary.is_empty()
+                || summary.contains('<')
+                || summary.contains('>')
+                || summary.eq_ignore_ascii_case("short summary");
+            if !placeholder {
                 return Some(summary.to_string());
             }
-            return Some(String::new());
+            continue;
         }
         let lower = line.to_ascii_lowercase();
         if lower == "done" || lower.starts_with("task complete") || lower.starts_with("finished") {
@@ -234,6 +240,9 @@ mod tests {
         assert_eq!(is_finished("DONE|report written"), Some("report written".into()));
         assert_eq!(is_finished("DONE"), Some("DONE".into()));
         assert!(is_finished("Task complete: all parts done").is_some());
+        assert_eq!(is_finished("DONE|<summary>"), None);
+        assert_eq!(is_finished("DONE|<short summary>"), None);
+        assert_eq!(is_finished("DONE|report written"), Some("report written".into()));
         assert!(is_finished("not finished yet").is_none());
     }
 
