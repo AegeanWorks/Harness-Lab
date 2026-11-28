@@ -4,7 +4,7 @@
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: sum-pair, uppercase, long-report
+Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 ## Results
 
@@ -13,7 +13,7 @@ Tasks used: sum-pair, uppercase, long-report
 |  () | 2 | 0 | 0 | 0 | 0 | 0 |
 | llama-adopt-r144 (after) | 2 | 1 | 3780 | 3780 | 2527 | 5033 |
 | strict-need-fixture (after) | 1 | 0 | 113 | 113 | 113 | 113 |
-| llama-adopt-r144 (before) | 2 | 0 | 1444 | 1444 | 1287 | 1602 |
+| llama-adopt-r144 (before) | 2 | 1 | 1444 | 1444 | 1287 | 1602 |
 | strict-need-fixture (before) | 1 | 1 | 101 | 101 | 101 | 101 |
 | alpha (capability-check) | 5 | 0 | 96 | 99 | 75 | 115 |
 | beta (capability-check) | 5 | 0 | 73 | 73 | 73 | 76 |
@@ -247,6 +247,7 @@ Shared across models: add
 | 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 510 | 72 | 642 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 510 | 54 | 567 | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | 646 | 194 | 5890 | 3 | formatter |
 
 ## Generated test verification
 
@@ -299,10 +300,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_85_bench.rs | true | 3039 |
 | 1 | tests/autopilot_cycle_86_bench.rs | false | 43169 |
 | 1 | tests/autopilot_cycle_86_bench.rs | true | 187137 |
+| 1 | tests/autopilot_cycle_87_bench.rs | true | 2373 |
 
 ## Wave trend
 
-85 waves: score 6 -> 6 (stable), tokens 830 -> 510 (shrinking (-320)), 80 declarations, 1 distinct capabilities
+86 waves: score 6 -> 6 (stable), tokens 830 -> 646 (shrinking (-184)), 81 declarations, 1 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -323,6 +325,6 @@ Shared across models: add
 - round 443 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 4 at 5033ms (llama-adopt-r144 / uppercase)
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- long-task turns 443: completed 26, placeholder DONE 162 (37%), answer repair 152 (34%) -- tighten the DONE prompt or repair rule
+- long-task turns 445: completed 26, placeholder DONE 162 (36%), answer repair 155 (35%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
