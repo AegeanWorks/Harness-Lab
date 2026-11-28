@@ -1,16 +1,16 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- revise
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
+Tasks used: sum-pair, uppercase, long-report
 
 ## Results
 
 | Model | Rounds | Functions added | Mean ms | Median ms | Min ms | Max ms |
 |---|---:|---:|---:|---:|---:|---:|
-|  () | 1 | 0 | 0 | 0 | 0 | 0 |
+|  () | 2 | 0 | 0 | 0 | 0 | 0 |
 | llama-adopt-r144 (after) | 2 | 1 | 3780 | 3780 | 2527 | 5033 |
 | strict-need-fixture (after) | 1 | 0 | 113 | 113 | 113 | 113 |
 | llama-adopt-r144 (before) | 2 | 0 | 1444 | 1444 | 1287 | 1602 |
@@ -30,7 +30,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | beta | 5 | 100% | 0% | 100% | 73 |
 | alpha | 5 | 100% | 0% | 100% | 99 |
 | strict-need-fixture | 2 | 50% | 0% | 100% | 101 |
-|  | 1 | 0% | 0% | 0% | 0 |
+|  | 2 | 0% | 0% | 0% | 0 |
 | llama-adopt-r144 | 4 | 0% | 0% | 0% | 1444 |
 
 ## Harness evolution
@@ -141,6 +141,14 @@ Shared across models: add
   - RISK token growth -- mitigation: lower context pressure threshold
   - EVIDENCE task_step.raw
 - conversation conv-8052-1795870552064-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - ADD formatter -- label the final result
+  - REMOVE none -- nothing redundant
+  - EDIT probe prompt -> keep concrete NEED example -- small model copies placeholders
+  - DEFECT [major] echoed task -> expected give final answer
+  - STRENGTH bounded context (evidence: no overflow observed)
+  - RISK token growth -- mitigation: lower context pressure threshold
+  - EVIDENCE task_step.raw
+- conversation conv-24684-1795881355645-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
   - ADD formatter -- label the final result
   - REMOVE none -- nothing redundant
   - EDIT probe prompt -> keep concrete NEED example -- small model copies placeholders
@@ -290,6 +298,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_84_bench.rs | true | 2340 |
 | 1 | tests/autopilot_cycle_85_bench.rs | true | 3039 |
 | 1 | tests/autopilot_cycle_86_bench.rs | false | 43169 |
+| 1 | tests/autopilot_cycle_86_bench.rs | true | 187137 |
 
 ## Wave trend
 
@@ -311,8 +320,9 @@ Shared across models: add
 - round 15 (beta / uppercase): 1 requested but 0 added (already present or duplicate)
 - round 16 (beta / max-of-two): 1 requested but 0 added (already present or duplicate)
 - round 432 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 443 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 4 at 5033ms (llama-adopt-r144 / uppercase)
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- long-task turns 438: completed 25, placeholder DONE 161 (37%), answer repair 149 (34%) -- tighten the DONE prompt or repair rule
+- long-task turns 443: completed 26, placeholder DONE 162 (37%), answer repair 152 (34%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
