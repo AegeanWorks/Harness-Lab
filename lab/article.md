@@ -41,6 +41,8 @@ Shared across models:
   - EVIDENCE task_step.raw
 - conversation conv-12564-1795843955668-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(8) | confidence Some(0)
   - ADD formatter -- report should be formatted
+- conversation conv-18324-1795844050346-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(8) | confidence Some(0)
+  - ADD formatter -- report should be formatted
 
 ## Findings
 
