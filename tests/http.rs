@@ -346,6 +346,8 @@ fn missing_protocol_triggers_one_retry_and_is_logged() {
             &endpoint,
             "--api",
             "ollama",
+            "--model",
+            "alpha",
             "--models",
             "alpha",
             "--task",
