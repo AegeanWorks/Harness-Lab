@@ -1,4 +1,4 @@
-# Autopilot cycle 3 -- revise
+# Autopilot cycle 1 -- revise
 
 ## Method
 
@@ -227,6 +227,7 @@ Shared across models: add
 | 2 | revise | capability exists but response is unstructured | 100 | 35 | 997 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
 | 2 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
+| 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
 
 ## Generated test verification
 
@@ -272,10 +273,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_78_bench.rs | true | 2168 |
 | 2 | tests/autopilot_cycle_79_bench.rs | true | 2113 |
 | 3 | tests/autopilot_cycle_80_bench.rs | true | 2090 |
+| 1 | tests/autopilot_cycle_81_bench.rs | true | 2129 |
 
 ## Wave trend
 
-79 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 74 declarations, 1 distinct capabilities
+80 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 75 declarations, 1 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
