@@ -1,1 +1,1 @@
-{"keep_last":3}
+{"keep_last":3,"context_pct_limit":45,"reply_chars":300,"max_steps":6}
