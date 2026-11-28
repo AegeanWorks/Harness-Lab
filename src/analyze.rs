@@ -36,6 +36,7 @@ pub struct RoundAnalysis {
     pub success: bool,
     pub tool_calls: Vec<String>,
     pub tool_call_success: bool,
+    pub echo_detected: bool,
     pub raw_probe: String,
     pub final_response: String,
 }
@@ -203,6 +204,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.before_count = extract_num(line, "functions_before").unwrap_or(0);
                 entry.after_count = extract_num(line, "functions_after").unwrap_or(0);
                 entry.success = extract_str(line, "success").as_deref() == Some("true");
+                entry.echo_detected = extract_str(line, "echo_detected").as_deref() == Some("true");
             }
             _ => {}
         }

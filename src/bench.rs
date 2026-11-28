@@ -48,6 +48,7 @@ pub struct Arm {
     pub avg_call_ms: u128,
     pub success_rate: f64,
     pub tool_call_success_rate: f64,
+    pub echo_rate: f64,
 }
 
 impl Arm {
@@ -86,13 +87,14 @@ impl Arm {
                 .filter(|r| r.tool_call_success)
                 .count() as f64
                 / count.max(1) as f64,
+            echo_rate: rounds.iter().filter(|r| r.echo_detected).count() as f64 / count.max(1) as f64,
         }
     }
 
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{}}}",
             escape(&self.model),
             escape(&self.tag),
             escape(&self.rev),
@@ -112,7 +114,8 @@ impl Arm {
             self.completion_tokens,
             self.avg_call_ms,
             self.success_rate,
-            self.tool_call_success_rate
+            self.tool_call_success_rate,
+            self.echo_rate
         )
     }
 }
@@ -144,6 +147,7 @@ pub struct Comparison {
     pub revert_function_delta: i64,
     pub revert_speed_ratio: f64,
     pub success_delta: f64,
+    pub echo_delta: f64,
     pub verdict: Verdict,
 }
 
@@ -165,6 +169,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let revision_committed =
         revision_is_committed(&before.rev) && revision_is_committed(&after.rev);
     let success_delta = after.success_rate - before.success_rate;
+    let echo_delta = after.echo_rate - before.echo_rate;
     let verdict = if !same_tasks {
         // A capability delta measured on different tasks says nothing about
         // the models; an honest article must not present it as a verdict.
@@ -175,9 +180,9 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         // Same source and same commit: the speed difference is caching, not a
         // harness improvement (G-021).
         Verdict::NoChange
-    } else if success_delta < -0.01 {
-        // A drop in success outranks any speed or capability gain: the change
-        // made the harness worse at its actual job (G-022).
+    } else if success_delta < -0.01 || echo_delta > 0.01 {
+        // A drop in success or a rise in echoed answers outranks any speed or
+        // capability gain: the change made the harness worse at its job (G-022).
         Verdict::Reject
     } else if function_delta > 0 {
         Verdict::Adopt
@@ -205,6 +210,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         revert_function_delta: -function_delta,
         revert_speed_ratio,
         success_delta,
+        echo_delta,
         verdict,
     }
 }
@@ -256,13 +262,14 @@ impl BenchmarkReport {
             .iter()
             .map(|(before, _after, comparison)| {
                 format!(
-                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"verdict\":\"{:?}\",\"same_tasks\":{}}}",
+                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"verdict\":\"{:?}\",\"same_tasks\":{}}}",
                     escape(&before.model),
                     comparison.before_ms,
                     comparison.after_ms,
                     comparison.speed_ratio,
                     comparison.function_delta,
                     comparison.success_delta,
+                    comparison.echo_delta,
                     comparison.verdict,
                     comparison.same_tasks
                 )
@@ -485,6 +492,7 @@ mod tests {
             avg_call_ms: 0,
             success_rate: 1.0,
             tool_call_success_rate: 1.0,
+            echo_rate: 0.0,
         }
     }
 

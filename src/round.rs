@@ -182,6 +182,8 @@ pub fn run_round(
         plan,
         &FinishInput {
             answer_raw: final_response.raw.clone(),
+            task_prompt: task.prompt.clone(),
+            echo_detected: crate::core::echoes_task(&task.prompt, &final_response.raw),
             probe_prompt_tokens: probe.prompt_tokens,
             probe_completion_tokens: probe.completion_tokens,
             answer_prompt_tokens: final_response.prompt_tokens,

@@ -81,6 +81,24 @@ pub fn revision_is_committed(revision: &str) -> bool {
         && parts[2] == "clean"
 }
 
+/// Pure check for the most common local-model failure: restating the task
+/// instead of producing the result. Derived from the recurring backlog DEFECT.
+pub fn echoes_task(prompt: &str, answer: &str) -> bool {
+    let normalize = |text: &str| -> String {
+        text.to_ascii_lowercase()
+            .chars()
+            .filter(|ch| ch.is_alphanumeric() || ch.is_whitespace())
+            .collect()
+    };
+    let task = normalize(prompt);
+    let reply = normalize(answer);
+    if task.chars().count() < 20 || reply.is_empty() {
+        return false;
+    }
+    let prefix: String = task.chars().take(60).collect();
+    reply.contains(&prefix)
+}
+
 fn step(machine: &mut RoundMachine, signal: Signal) -> Result<(), CoreError> {
     machine.advance(signal).map(|_| ()).map_err(|rejection| CoreError {
         from: rejection.from,
@@ -233,6 +251,8 @@ pub fn probe_round(
 #[derive(Clone, Debug)]
 pub struct FinishInput {
     pub answer_raw: String,
+    pub task_prompt: String,
+    pub echo_detected: bool,
     pub probe_prompt_tokens: Option<u64>,
     pub probe_completion_tokens: Option<u64>,
     pub answer_prompt_tokens: Option<u64>,
@@ -265,6 +285,7 @@ pub fn finish_round(mut plan: ProbePlan, input: &FinishInput) -> Result<RoundPla
                 Value::List(plan.after_names.clone()),
             ),
             ("raw".into(), Value::Str(input.answer_raw.clone())),
+            ("echo_detected".into(), Value::Str(input.echo_detected.to_string())),
             ("prompt_tokens".into(), Value::Num(input.answer_prompt_tokens.unwrap_or(0) as u128)),
             ("completion_tokens".into(), Value::Num(input.answer_completion_tokens.unwrap_or(0) as u128)),
             ("tool_calls".into(), Value::List(input.tool_calls.clone())),
@@ -285,6 +306,7 @@ pub fn finish_round(mut plan: ProbePlan, input: &FinishInput) -> Result<RoundPla
             ("answer_ms".into(), Value::Num(input.answer_ms)),
             ("total_ms".into(), Value::Num(input.total_ms)),
             ("success".into(), Value::Str(plan.success.to_string())),
+            ("echo_detected".into(), Value::Str(input.echo_detected.to_string())),
             (
                 "prompt_tokens_total".into(),
                 Value::Num(
@@ -372,6 +394,8 @@ mod tests {
             plan,
             &FinishInput {
                 answer_raw: "ok".into(),
+                task_prompt: "add two integers".into(),
+                echo_detected: false,
                 probe_prompt_tokens: Some(100),
                 probe_completion_tokens: Some(5),
                 answer_prompt_tokens: Some(120),
@@ -392,6 +416,14 @@ mod tests {
         let end = finished.drafts.last().unwrap();
         assert!(end.payload.contains(&("functions_before".into(), Value::Num(1))));
         assert!(end.payload.contains(&("functions_after".into(), Value::Num(2))));
+    }
+
+    #[test]
+    fn detects_task_echo_in_answers() {
+        let prompt = "Add two integers and report the sum of 2 and 3";
+        assert!(echoes_task(prompt, "Task: add two integers and report the sum of 2 and 3"));
+        assert!(!echoes_task(prompt, "Sum = 5"));
+        assert!(!echoes_task("short", "short"));
     }
 
     #[test]
@@ -427,6 +459,8 @@ mod tests {
             plan,
             &FinishInput {
                 answer_raw: String::new(),
+                task_prompt: "add two integers".into(),
+                echo_detected: false,
                 probe_prompt_tokens: None,
                 probe_completion_tokens: None,
                 answer_prompt_tokens: None,
