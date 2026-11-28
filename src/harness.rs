@@ -195,11 +195,15 @@ pub fn contract_for(name: &str, origin: &str) -> Option<FunctionSpec> {
 /// Insert the declared name into a signature written as `fn(args) -> ret`,
 /// so generated source is a valid Rust item rather than an anonymous `fn`.
 pub fn render_signature(spec: &FunctionSpec) -> String {
+    let name = spec.name.trim();
     let signature = spec.signature.trim();
-    match signature.strip_prefix("fn") {
-        Some(rest) => format!("fn {}{}", spec.name.trim(), rest),
-        None => signature.to_string(),
+    let rest = signature.strip_prefix("fn").unwrap_or(signature).trim_start();
+    // Judges often write `fn name(args)` instead of `fn(args)`; keep that
+    // spelling instead of emitting `fn name name(args)`.
+    if rest.starts_with(name) && rest[name.len()..].trim_start().starts_with('(') {
+        return format!("fn {}", rest);
     }
+    format!("fn {}{}", name, rest)
 }
 
 /// Render the current inventory as compilable module source. The shell can
@@ -362,6 +366,21 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn render_signature_does_not_duplicate_a_name_already_present() {
+        // A judge may write `fn name(args)` instead of `fn(args)`.
+        let spec = FunctionSpec {
+            name: "label_result".into(),
+            signature: "fn label_result(label: &str, value: i32) -> String".into(),
+            body: "format!(\"{}: {}\", label, value)".into(),
+            origin: "judge".into(),
+        };
+        assert_eq!(
+            render_signature(&spec),
+            "fn label_result(label: &str, value: i32) -> String"
+        );
+    }
+
     fn render_signature_inserts_the_declared_name() {
         let spec = FunctionSpec {
             name: "add".into(),

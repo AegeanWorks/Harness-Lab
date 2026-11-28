@@ -369,3 +369,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   inventory; revert = non-compiling `pub { ... }`, zero executable judge
   capabilities. Speed is unchanged; success_rate was not measured on a real
   model, so no cross-model claim is made (G-007, G-022).
+
+## Wave 20 -- long-task and live-judge hardening (2026-11-29)
+
+- Failing-first tests: `a_bare_textual_answer_does_not_need_a_repair_turn`
+  (HARNESS was sent to answer repair) and
+  `recovers_a_textual_result_written_around_a_placeholder_done` (a word
+  result beside DONE|<summary> was discarded). Both red before, green after.
+  Commit `9122dc1`.
+- `render_signature_does_not_duplicate_a_name_already_present` was red when a
+  judge wrote `fn name(args)`; rendering now keeps that form instead of
+  emitting `fn name name(args)`.
+- The judge relay waits up to 600s so a live agent can answer a review
+  request; autopilot is invoked with `--timeout 600`.

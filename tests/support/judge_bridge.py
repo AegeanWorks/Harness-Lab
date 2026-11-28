@@ -29,7 +29,7 @@ def main():
     with open(REQUESTS, "a", encoding="utf-8") as handle:
         handle.write(json.dumps({"index": index, "prompt": prompt}) + "\n")
 
-    deadline = time.time() + 110
+    deadline = time.time() + 600  # a live agent may take a minute to review
     while time.time() < deadline:
         for line in read_lines(REVIEWS):
             try:
