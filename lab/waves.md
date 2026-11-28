@@ -308,3 +308,21 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Verification: `cargo test` exit 0 (116 lib tests + full suite), `check-tests`
   exit 0.
 - Commit: `ee556d8 feat(defaults): use local llama endpoint and agent judge by default`.
+
+## Wave 18 -- cold-start bridge judge (2026-11-28)
+
+- Goal: "you being the judge should be cold start compatible". The bridge judge
+  sees one JSON `review_request` with no shared conversation history, so the
+  prompt must carry every fact needed for a verdict.
+- Harness: pure `prompt::build_cold_start_review` prepends a COLD START notice,
+  model/task/phase/tag/conversation/step, the actual harness inventory, the
+  raw transcript/answer, the evidence-backed draft and the reply protocol;
+  `multi` and `blind` now use it (still bounded by `cap_prompt`).
+- Failing-first test: `cold_start_review_carries_all_context`.
+- Measurement: bridged `autopilot --dir lab --cycles 1` (no endpoint/models/task
+  flags) with my reply piped on stdin produced a `review_request` containing
+  `COLD START`, `model=llama, task=sum-pair`, `Harness inventory`, and a real
+  cycle `verdict=revise | tokens 380+920 | calls 5320ms | commit=7e66b70`.
+- Verification: `cargo test` exit 0 (117 lib tests + full suite), `check-tests`
+  exit 0.
+- Commit: `31f14ea feat(judge): make bridge review brief cold-start compatible`.
