@@ -29,6 +29,7 @@ pub fn median(values: &[u128]) -> u128 {
 pub struct Arm {
     pub model: String,
     pub tag: String,
+    pub conversation: String,
     pub rev: String,
     pub tasks: Vec<String>,
     pub rounds: usize,
@@ -65,6 +66,7 @@ impl Arm {
         Self {
             model: model.to_string(),
             tag: rounds.first().map(|r| r.tag.clone()).unwrap_or_default(),
+            conversation: rounds.first().map(|r| r.conversation.clone()).unwrap_or_default(),
             rev: rounds.first().map(|r| r.harness_rev.clone()).unwrap_or_default(),
             tasks,
             rounds: count,
@@ -94,9 +96,10 @@ impl Arm {
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{}}}",
             escape(&self.model),
             escape(&self.tag),
+            escape(&self.conversation),
             escape(&self.rev),
             self.tasks.iter().map(|t| format!("\"{}\"", escape(t))).collect::<Vec<_>>().join(","),
             self.rounds,
@@ -524,6 +527,7 @@ mod tests {
         Arm {
             model: name.into(),
             tag: String::new(),
+            conversation: format!("conv-{}", name),
             rev: if name == "before" {
                 "0123456789abcdef:aaaaaaa:clean".into()
             } else {
