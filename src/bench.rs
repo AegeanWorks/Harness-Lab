@@ -635,7 +635,7 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert_eq!(comparison.function_delta, 0);
         assert_eq!(comparison.verdict, Verdict::Adopt);
-        assert_eq!(comparison.reason, "success improved");
+        assert_eq!(comparison.reason, "committed internal speed gain");
         assert!(comparison.revert_speed_ratio < 1.0);
     }
 
