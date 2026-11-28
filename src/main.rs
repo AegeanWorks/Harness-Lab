@@ -1753,7 +1753,13 @@ fn cmd_help(_map: &HashMap<String, String>) -> Result<(), String> {
            analyze --dir lab\n\
            benchmark --dir lab --write\n\
            article --dir lab --out lab/article.md\n\
-           report --dir lab --json\n\n\
+           report --dir lab --json\n\
+           check-tests                           # every function has a test\n\
+         AUTONOMOUS WAVES (G-024)\n\
+           `autopilot` gives each session a unique tag suffix; `cycle1` from an\n\
+           older session cannot pollute this session's metrics. Two waves with\n\
+           the same verdict, reason and capability set log `autopilot_stagnant`\n\
+           and stop the loop. `lab/waves.md` journals harness + lab changes.\n\n\
          AI REVIEW PROTOCOL\n\
            VERDICT|accept|reject|revise|<reason> / SCORE|0-10|<reason> /\n\
            CONFIDENCE|0-100 / NEED|capability|why / DROP|element|why /\n\

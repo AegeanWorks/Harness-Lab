@@ -138,8 +138,20 @@ tests/bench.rs        benchmark artifacts
 tests/integration.rs  CLI round flows
 ```
 
+## Autonomous waves
+
+`autopilot` tags each wave with a per-session suffix, so a `cycle1` in one
+session cannot leak stale token or speed metrics into another. It stops early
+and logs `autopilot_stagnant` when two consecutive waves repeat the same
+judge verdict, reason and capability set: an unchanged review is not progress.
+Strict `NEED` validation rejects declarations with empty fields, a missing
+signature or a copied placeholder; such lines are reported as malformed and
+no longer count as protocol adherence. The article's wave trend reports
+distinct capabilities and only scores actually emitted by a judge.
+`lab/waves.md` is the append-only journal of these improvements, with the
+before/after evidence for each wave.
+
 ## Remaining work
 
-1. Strict `NEED` schema validation with explicit findings for malformed output.
-2. Compile and conformance-test generated functions before handing them on.
-3. Point `sweep`/`blind` at the real local model URLs when they are running.
+1. Compile and conformance-test generated functions before handing them on.
+2. Point `sweep`/`blind` at the real local model URLs when they are running.
