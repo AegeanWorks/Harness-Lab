@@ -78,9 +78,25 @@ pub fn untested_functions(root: &Path) -> Vec<String> {
     missing
 }
 
+/// Decide whether a stale lock may be taken over, based on the recorded PID
+/// and the observed PID list. Pure so the policy can be tested.
+pub fn lock_available(lock_pid: Option<u32>, live_pids: &[u32]) -> bool {
+    match lock_pid {
+        None => true,
+        Some(pid) => !live_pids.contains(&pid),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stale_locks_can_be_taken_over() {
+        assert!(lock_available(None, &[]));
+        assert!(!lock_available(Some(42), &[42, 43]));
+        assert!(lock_available(Some(42), &[43]));
+    }
 
     #[test]
     fn extracts_function_names() {
