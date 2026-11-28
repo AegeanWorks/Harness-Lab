@@ -510,13 +510,18 @@ fn config_pct_limit() -> u64 {
     config_number("context_pct_limit", 50)
 }
 
-fn write_config(keep_last: usize, pct_limit: u64) -> Result<(), String> {
+fn config_reply_chars() -> usize {
+    config_number("reply_chars", 150) as usize
+}
+
+fn write_config(keep_last: usize, pct_limit: u64, reply_chars: usize) -> Result<(), String> {
     fs::write(
         config_path(),
         format!(
-            "{{\"keep_last\":{},\"context_pct_limit\":{}}}\n",
+            "{{\"keep_last\":{},\"context_pct_limit\":{},\"reply_chars\":{}}}\n",
             keep_last.clamp(1, 8),
-            pct_limit.clamp(10, 100)
+            pct_limit.clamp(10, 100),
+            reply_chars.clamp(40, 600)
         ),
     )
     .map_err(|e| e.to_string())
@@ -612,7 +617,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             round += 1;
             // Keep the transcript bounded: the docked llama has a 1024-token
             // context and an unbounded replay overflowed it at turn 4.
-            let prompt_text = build_continue_prompt(&task_prompt, &transcript, keep);
+            let prompt_text = build_continue_prompt(&task_prompt, &transcript, keep, config_reply_chars());
             let brief = TaskBrief {
                 task_id: task_id.clone(),
                 prompt: prompt_text.clone(),
@@ -926,7 +931,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
     };
     let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
     if !config_path().exists() {
-        write_config(config_keep_last(), config_pct_limit())?;
+        write_config(config_keep_last(), config_pct_limit(), config_reply_chars())?;
     }
 
     for cycle in 1..=cycles {
@@ -1002,7 +1007,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             before_keep
         };
         if after_keep != before_keep {
-            write_config(after_keep, config_pct_limit())?;
+            write_config(after_keep, config_pct_limit(), config_reply_chars())?;
             log.append(
                 cycle as u64,
                 "autopilot_tune",
@@ -1383,7 +1388,7 @@ fn cmd_test_multi(map: &HashMap<String, String>) -> Result<(), String> {
     for (index, file) in steps {
         round += 1;
         let raw = fs::read_to_string(&file).map_err(|e| e.to_string())?;
-        let prompt_text = build_continue_prompt(task.trim(), &transcript, 3);
+        let prompt_text = build_continue_prompt(task.trim(), &transcript, 3, config_reply_chars());
         log.append(
             round,
             "task_step",

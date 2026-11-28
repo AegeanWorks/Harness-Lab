@@ -82,6 +82,7 @@ pub fn build_continue_prompt(
     task: &str,
     transcript: &[(String, String)],
     keep_last: usize,
+    reply_chars: usize,
 ) -> String {
     let mut out = format!(
         "You are working on this task until it is completely finished.\nTask: {}\n",
@@ -94,14 +95,15 @@ pub fn build_continue_prompt(
     if !visible.is_empty() {
         out.push_str("\nConversation so far (most recent turns):\n");
         for (turn, (user, reply)) in visible.iter().enumerate() {
-            let short_reply: String = reply.chars().take(300).collect();
+            let limit = reply_chars.max(40);
+            let short_reply: String = reply.chars().take(limit).collect();
             out.push_str(&format!(
                 "Turn {} User: {}\nTurn {} Agent: {}{}\n",
                 skip + turn + 1,
                 user.chars().take(200).collect::<String>(),
                 skip + turn + 1,
                 short_reply,
-                if reply.chars().count() > 300 { " ...[trimmed]" } else { "" }
+                if reply.chars().count() > limit { " ...[trimmed]" } else { "" }
             ));
         }
     }
@@ -190,10 +192,19 @@ mod tests {
             ("old".into(), "old reply".into()),
             ("new".into(), "new reply".into()),
         ];
-        let text = build_continue_prompt("task", &transcript, 1);
+        let text = build_continue_prompt("task", &transcript, 1, 40);
         assert!(!text.contains("old reply"));
         assert!(text.contains("new reply"));
         assert!(text.contains("Turn 2"));
+    }
+
+    #[test]
+    fn replayed_replies_are_truncated_to_the_configured_limit() {
+        let long = "x".repeat(200);
+        let text = build_continue_prompt("task", &[("u".into(), long)], 1, 40);
+        assert!(text.contains("...[trimmed]"));
+        let short = build_continue_prompt("task", &[("u".into(), "ok".into())], 1, 40);
+        assert!(!short.contains("...[trimmed]"));
     }
 
     #[test]
@@ -211,7 +222,7 @@ mod tests {
     #[test]
     fn continue_prompt_keeps_one_task_and_the_transcript() {
         let transcript = vec![("start".into(), "still working".into())];
-        let text = build_continue_prompt("write a report", &transcript, 2);
+        let text = build_continue_prompt("write a report", &transcript, 2, 300);
         assert!(text.contains("Task: write a report"));
         assert!(text.contains("Turn 1 Agent: still working"));
         assert!(text.contains("DONE|<short summary>"));
