@@ -1531,6 +1531,8 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             vec![
                 ("verdict".into(), Value::Str(verdict.clone())),
                 ("reason".into(), Value::Str(judge_reason.clone())),
+                ("score".into(), Value::Num(judge_score as u128)),
+                ("confidence".into(), Value::Num(judge_confidence as u128)),
                 ("prompt_tokens".into(), Value::Num(prompt_tokens)),
                 ("completion_tokens".into(), Value::Num(completion_tokens)),
                 ("call_ms".into(), Value::Num(call_ms)),
