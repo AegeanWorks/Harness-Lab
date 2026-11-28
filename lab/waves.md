@@ -400,3 +400,22 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   llama binary, no HF weights; .gguf files are 100-byte fixtures), so a
   real-model before/after sweep and success-rate verdict cannot be produced
   without user-provisioned model access.
+
+## Wave 21 -- real-model bracket (2026-11-29)
+
+- Provisioned a real local model: downloaded HuggingFaceTB/SmolLM2-135M-Instruct
+  (269 MB) into gitignored `lab/models/` and served it OpenAI-compatible at
+  `http://127.0.0.1:8250/v1/chat/completions` via
+  `tests/support/local_model_server.py` (commit `42753e4`).
+- Identical 5-task sweeps (`sum-pair`, `format-report`, `filter-evens`,
+  `uppercase`, `max-of-two`), separate conversations and clean committed
+  revisions: before `fc6fbb5`, after `42753e4`. Raw logs preserved in
+  `lab/real-bracket/raw/`.
+- `benchmark --dir lab/real-bracket`: success 100% -> 100%, answer 40% -> 40%,
+  echo 0%, tool_ok 100%, median 13631ms -> 10593ms (x1.29).
+  Verdict derived from the log: **Adopt (committed internal speed gain)**;
+  functions +0, success_delta 0. Keep x1.29 faster / revert x0.78 slower.
+- Honest reading: no real-model success-rate improvement was demonstrated;
+  the speed gain on five rounds with a 135M model is weak evidence and may
+  be generation variance. The tiny model still answers 11 for max-of-two,
+  matching the reported behaviour of the original small llama.
