@@ -524,6 +524,10 @@ fn config_satisfied_score() -> u8 {
     config_number("satisfied_score", 8) as u8
 }
 
+fn config_score_drop_limit() -> u8 {
+    config_number("score_drop_limit", 2) as u8
+}
+
 fn write_config(
     keep_last: usize,
     pct_limit: u64,
@@ -1023,6 +1027,13 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .unwrap_or_default();
         let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
         let judge_score = extract_num(&review_line, "score").unwrap_or(0) as u8;
+        let score_delta = lines
+            .iter()
+            .rev()
+            .find(|line| line.contains("\"kind\":\"autopilot_cycle\""))
+            .and_then(|line| extract_num(line, "score"))
+            .map(|previous| judge_score as i64 - previous as i64)
+            .unwrap_or(0);
         if verdict.eq_ignore_ascii_case("reject") {
             consecutive_rejects += 1;
         } else {
@@ -1149,12 +1160,13 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         fs::write(
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(state_file),
             format!(
-                "{{\"cycle\":{},\"verdict\":\"{}\",\"keep_last\":{},\"max_steps\":{},\"score\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"call_ms\":{},\"added\":[{}]}}\n",
+                "{{\"cycle\":{},\"verdict\":\"{}\",\"keep_last\":{},\"max_steps\":{},\"score\":{},\"score_delta\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"call_ms\":{},\"added\":[{}]}}\n",
                 cycle,
                 rust_string(&verdict),
                 after_keep,
                 config_max_steps(),
                 judge_score,
+                score_delta,
                 prompt_tokens,
                 completion_tokens,
                 call_ms,
@@ -1257,6 +1269,20 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             test_file,
             committed
         );
+        if score_delta <= -(config_score_drop_limit() as i64) {
+            log.append(
+                cycle as u64,
+                "autopilot_score_regression",
+                "autopilot",
+                vec![
+                    ("score".into(), Value::Num(judge_score as u128)),
+                    ("score_delta".into(), Value::Str(score_delta.to_string())),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+            eprintln!("autopilot stopped: judge score dropped by {}", -score_delta);
+            break;
+        }
         if judge_score >= config_satisfied_score() {
             log.append(
                 cycle as u64,
