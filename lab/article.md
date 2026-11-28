@@ -281,6 +281,7 @@ Shared across models: add
 | 2 | revise | one labelled answer appeared but arithmetic is still unstable | 197 | 71 | 890 | 3 |  |
 | 1 | revise | one labelled answer appeared but arithmetic is still unstable | 408 | 63 | 506 | 3 |  |
 | 1 |  |  | 197 | 80 | 786 | 3 |  |
+| 1 | revise | prompt carried all context | 380 | 920 | 5320 | 3 |  |
 
 ## Generated test verification
 
@@ -341,10 +342,12 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_92_bench.rs | true | 2347 |
 | 1 | tests/autopilot_cycle_93_bench.rs | true | 1592 |
 | 1 | tests/autopilot_cycle_94_bench.rs | true | 1749 |
+| 1 | tests/autopilot_cycle_95_bench.rs | true | 9074 |
+| 1 | tests/autopilot_cycle_95_bench.rs | true | 4197 |
 
 ## Wave trend
 
-93 waves: score 6 -> 4 (degrading), tokens 830 -> 197 (shrinking (-633)), 82 declarations, 1 distinct capabilities
+94 waves: score 6 -> 5 (degrading), tokens 830 -> 380 (shrinking (-450)), 82 declarations, 1 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -391,6 +394,6 @@ Shared across models: add
 - round 443 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - judge repeated the same verdict/capability pair 22 times -- reviews are template-driven, not independent evidence
-- long-task turns 465: completed 31, placeholder DONE 163 (35%), answer repair 170 (37%) -- tighten the DONE prompt or repair rule
+- long-task turns 469: completed 31, placeholder DONE 163 (35%), answer repair 176 (38%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
