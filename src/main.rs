@@ -511,7 +511,9 @@ fn config_pct_limit() -> u64 {
 }
 
 fn config_reply_chars() -> usize {
-    config_number("reply_chars", 150) as usize
+    // Reverted from 150: the 150-char replay benchmark cut success from
+    // 50% to 0% (lab/tokenlimit), so restore the longer bound by default.
+    config_number("reply_chars", 300) as usize
 }
 
 fn write_config(keep_last: usize, pct_limit: u64, reply_chars: usize) -> Result<(), String> {
