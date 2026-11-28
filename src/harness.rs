@@ -72,9 +72,30 @@ impl FunctionRegistry {
     }
 }
 
+/// Capabilities never used by any reviewed session are removal candidates.
+/// Pure: callers decide whether to actually drop them.
+pub fn removal_candidates(inventory: &[String], used: &[String]) -> Vec<String> {
+    inventory
+        .iter()
+        .filter(|name| !used.contains(name))
+        .cloned()
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finds_unused_capabilities_for_removal() {
+        let inventory = vec!["add".into(), "formatter".into(), "reverse".into()];
+        let used = vec!["add".into()];
+        assert_eq!(
+            removal_candidates(&inventory, &used),
+            vec!["formatter", "reverse"]
+        );
+        assert!(removal_candidates(&inventory, &inventory).is_empty());
+    }
 
     #[test]
     fn insert_is_ordered_and_reports_freshness() {

@@ -512,6 +512,21 @@ pub fn render(analysis: &Analysis) -> String {
         ));
     }
 
+    let inventory: Vec<String> = analysis.all_functions.iter().cloned().collect();
+    let used: Vec<String> = analysis
+        .rounds
+        .iter()
+        .flat_map(|r| r.needs.iter().chain(r.added.iter()))
+        .cloned()
+        .collect();
+    let candidates = crate::harness::removal_candidates(&inventory, &used);
+    if !candidates.is_empty() {
+        out.push_str(&format!(
+            "\nRemoval candidates (never used): {}\n",
+            candidates.join(", ")
+        ));
+    }
+
     out.push_str("\nPer model:\n");
     for m in &analysis.models {
         let avg = if m.rounds == 0 {
