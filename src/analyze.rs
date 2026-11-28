@@ -471,6 +471,13 @@ pub fn analyze(lines: &[String]) -> Analysis {
     }
 }
 
+/// How many judge reviews are still needed for a requested number of waves.
+/// A wave without a supplied review silently falls back to another judge,
+/// which is not what an operator passing `--judge-file` expects.
+pub fn missing_judge_blocks(cycles: usize, blocks: usize) -> usize {
+    cycles.saturating_sub(blocks)
+}
+
 /// Select log lines belonging to one wave. Tags carry a session suffix, so a
 /// `cycle1` from an older session can never enter this session's metrics.
 /// Seq numbers are not unique when several sessions append to one log.
@@ -828,6 +835,14 @@ mod tests {
         assert!(review.defects.is_empty());
         assert!(review.score.is_none());
         assert!(review.needs.is_empty());
+    }
+
+    #[test]
+    fn missing_judge_blocks_is_counted() {
+        assert_eq!(missing_judge_blocks(4, 4), 0);
+        assert_eq!(missing_judge_blocks(5, 2), 3);
+        assert_eq!(missing_judge_blocks(2, 5), 0);
+        assert_eq!(missing_judge_blocks(3, 0), 3);
     }
 
     #[test]

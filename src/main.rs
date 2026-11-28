@@ -33,13 +33,12 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::fs;
-use std::io::{BufRead, Read, Write};
+use std::io::{BufRead, Write};
 use std::io;
 use std::path::PathBuf;
-use std::process::{Command as ProcessCommand, ExitCode, Stdio};
+use std::process::{Command as ProcessCommand, ExitCode};
 use std::str::FromStr;
-use std::thread;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use harness_lab::analyze::{self, analyze, parse_ai_analysis, render};
 use harness_lab::bench::summarize;
@@ -405,53 +404,6 @@ fn cmd_sweep(map: &HashMap<String, String>) -> Result<(), String> {
         registry.len()
     );
     Ok(())
-}
-
-/// Agent-facing operating guide. An agent should be able to start from this
-/// alone, without reading the source or the chat history.
-/// Delegate judging to another agent process (Antigravity, Claude, ...).
-/// The prompt goes to stdin, the review comes from stdout, bounded by a
-/// timeout so a stuck agent cannot hang the harness.
-fn run_judge_command(command: &str, prompt: &str) -> Result<String, String> {
-    let mut parts = command.split_whitespace();
-    let program = parts.next().ok_or_else(|| "empty --judge-command".to_string())?;
-    let mut child = ProcessCommand::new(program)
-        .args(parts)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|e| format!("cannot start judge '{}': {}", program, e))?;
-    if let Some(mut stdin) = child.stdin.take() {
-        stdin
-            .write_all(prompt.as_bytes())
-            .map_err(|e| format!("judge stdin failed: {}", e))?;
-    }
-    let deadline = Instant::now() + Duration::from_secs(120);
-    let status = loop {
-        match child.try_wait() {
-            Ok(Some(status)) => break status,
-            Ok(None) => {
-                if Instant::now() >= deadline {
-                    let _ = child.kill();
-                    return Err(format!("judge '{}' timed out", program));
-                }
-                thread::sleep(Duration::from_millis(20));
-            }
-            Err(error) => return Err(format!("judge wait failed: {}", error)),
-        }
-    };
-    if !status.success() {
-        return Err(format!("judge '{}' exited with {}", program, status));
-    }
-    let mut output = String::new();
-    child
-        .stdout
-        .take()
-        .ok_or_else(|| "judge produced no stdout".to_string())?
-        .read_to_string(&mut output)
-        .map_err(|e| e.to_string())?;
-    Ok(output)
 }
 
 /// Read a multi-line answer from the operator agent (e.g. me) until a blank
@@ -1085,6 +1037,18 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
             .collect(),
         None => Vec::new(),
     };
+    if map.contains_key("judge-file") {
+        let missing = harness_lab::analyze::missing_judge_blocks(cycles, judge_blocks.len());
+        if missing > 0 {
+            return Err(format!(
+                "--judge-file has {} review(s) but --cycles asks for {}; missing {}. Why: a wave without a block silently falls back to a different judge. Fix: add {} review(s) or lower --cycles.",
+                judge_blocks.len(),
+                cycles,
+                missing,
+                missing
+            ));
+        }
+    }
     let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
     // Cycle tags get a session suffix so events from concurrent or older
     // autopilot runs cannot leak into this session's token and speed metrics.
