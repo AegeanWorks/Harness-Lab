@@ -83,6 +83,14 @@ Shared across models:
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
+- conversation conv-5148-1795857383510-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - ADD formatter -- label the final result
+  - REMOVE none -- nothing redundant
+  - EDIT probe prompt -> keep concrete NEED example -- small model copies placeholders
+  - DEFECT [major] echoed task -> expected give final answer
+  - STRENGTH bounded context (evidence: no overflow observed)
+  - RISK token growth -- mitigation: lower context pressure threshold
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -130,6 +138,7 @@ Shared across models:
 | 1 | revise | capability exists but response is unstructured | 39883 | 31391 | 864239 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 41134 | 32305 | 870814 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 42660 | 33290 | 877887 | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | 44009 | 34373 | 885931 | 3 | formatter |
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED

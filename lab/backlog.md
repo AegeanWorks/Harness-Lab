@@ -8,9 +8,25 @@ Generated from the AI review of the session. Every item cites the logged evidenc
 
 - formatter -- label the final result
 
+## Remove
+
+- none -- nothing redundant
+
+## Edit
+
+- probe prompt -- keep concrete NEED example
+
 ## Fix defect
 
 - echoed task -- give final answer
+
+## Strengths
+
+- bounded context -- no overflow observed
+
+## Risks
+
+- token growth -- lower context pressure threshold
 
 ## Evidence
 
