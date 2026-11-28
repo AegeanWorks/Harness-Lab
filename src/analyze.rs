@@ -25,6 +25,7 @@ pub struct RoundAnalysis {
     pub had_need_lines: bool,
     pub declared_none: bool,
     pub malformed: Vec<String>,
+    pub duplicates: Vec<String>,
     pub added: Vec<String>,
     pub probe_ms: u128,
     pub evolve_ms: u128,
@@ -209,6 +210,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.had_need_lines = extract_str(line, "had_need_lines").as_deref() == Some("true");
                 entry.declared_none = extract_str(line, "declared_none").as_deref() == Some("true");
                 entry.malformed = extract_list(line, "malformed");
+                entry.duplicates = extract_list(line, "duplicates");
                 entry.raw_probe = extract_str(line, "raw_probe").unwrap_or_default();
                 entry.probe_ms = extract_num(line, "probe_ms").unwrap_or(0);
                 entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
@@ -325,6 +327,23 @@ pub fn analyze(lines: &[String]) -> Analysis {
             "slowest round: {} at {}ms ({} / {})",
             slowest.round, slowest.total_ms, slowest.model, slowest.task_id
         ));
+    }
+    for r in &rounds {
+        if !r.duplicates.is_empty() {
+            findings.push(format!(
+                "round {} ({} / {}): duplicate needs ignored: {}",
+                r.round,
+                r.model,
+                r.task_id,
+                r.duplicates.join(", ")
+            ));
+        }
+        if !r.tool_calls.is_empty() && !r.tool_call_success {
+            findings.push(format!(
+                "round {} ({} / {}): a requested tool call was not available",
+                r.round, r.model, r.task_id
+            ));
+        }
     }
     if shared.is_empty() && model_map.len() > 1 {
         findings.push("no function was requested by more than one model".to_string());
