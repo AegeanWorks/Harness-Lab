@@ -62,6 +62,20 @@ pub struct AiEntry {
     pub review: AiAnalysis,
 }
 
+/// One recorded autopilot cycle, rendered into articles for audit.
+#[derive(Clone, Debug, Default)]
+pub struct AutopilotCycle {
+    pub round: u64,
+    pub verdict: String,
+    pub reason: String,
+    pub prompt_tokens: u128,
+    pub completion_tokens: u128,
+    pub call_ms: u128,
+    pub keep_last: u128,
+    pub added: Vec<String>,
+    pub test_file: String,
+}
+
 /// Whole-lab analysis.
 #[derive(Debug, Default)]
 pub struct Analysis {
@@ -76,6 +90,8 @@ pub struct Analysis {
     pub findings: Vec<String>,
     /// AI reviews of blind responses, in log order.
     pub ai: Vec<AiEntry>,
+    /// Autonomous sessions, in log order.
+    pub autopilot_cycles: Vec<AutopilotCycle>,
 }
 
 fn zip_pairs(left: Vec<String>, right: Vec<String>) -> Vec<(String, String)> {
@@ -99,6 +115,7 @@ fn zip_triples(
 pub fn analyze(lines: &[String]) -> Analysis {
     let mut by_round: BTreeMap<u64, RoundAnalysis> = BTreeMap::new();
     let mut ai_entries: Vec<AiEntry> = Vec::new();
+    let mut autopilot_cycles: Vec<AutopilotCycle> = Vec::new();
 
     for line in lines {
         let Some(round) = extract_num(line, "round") else {
@@ -118,7 +135,6 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "task_completed"
                 | "placeholder_completion"
                 | "autopilot_rejected"
-                | "autopilot_cycle"
                 | "autopilot_tune"
                 | "autopilot_stopped"
                 | "autopilot_satisfied"
@@ -156,6 +172,20 @@ pub fn analyze(lines: &[String]) -> Analysis {
                     risks: zip_pairs(extract_list(line, "risk"), extract_list(line, "risk_mitigation")),
                     evidence: extract_list(line, "evidence"),
                 },
+            });
+            continue;
+        }
+        if kind == "autopilot_cycle" {
+            autopilot_cycles.push(AutopilotCycle {
+                round: round as u64,
+                verdict: extract_str(line, "verdict").unwrap_or_default(),
+                reason: extract_str(line, "reason").unwrap_or_default(),
+                prompt_tokens: extract_num(line, "prompt_tokens").unwrap_or(0),
+                completion_tokens: extract_num(line, "completion_tokens").unwrap_or(0),
+                call_ms: extract_num(line, "call_ms").unwrap_or(0),
+                keep_last: extract_num(line, "keep_last").unwrap_or(0),
+                added: extract_list(line, "added"),
+                test_file: extract_str(line, "test_file").unwrap_or_default(),
             });
             continue;
         }
@@ -308,6 +338,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         unique,
         findings,
         ai: ai_entries,
+        autopilot_cycles,
     }
 }
 

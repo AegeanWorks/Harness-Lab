@@ -534,6 +534,25 @@ impl BenchmarkReport {
             out.push('\n');
         }
 
+        if !self.analysis.autopilot_cycles.is_empty() {
+            out.push_str("\n## Autonomous sessions\n\n");
+            out.push_str("| Cycle | Verdict | Reason | Prompt tok | Completion tok | Call ms | Keep last | Added |\n");
+            out.push_str("|---:|---|---|---:|---:|---:|---:|---|\n");
+            for cycle in &self.analysis.autopilot_cycles {
+                out.push_str(&format!(
+                    "| {} | {} | {} | {} | {} | {} | {} | {} |\n",
+                    cycle.round,
+                    cycle.verdict,
+                    cycle.reason,
+                    cycle.prompt_tokens,
+                    cycle.completion_tokens,
+                    cycle.call_ms,
+                    cycle.keep_last,
+                    cycle.added.join(",")
+                ));
+            }
+        }
+
         out.push_str("## Findings\n\n");
         for finding in &self.analysis.findings {
             out.push_str(&format!("- {}\n", finding));
