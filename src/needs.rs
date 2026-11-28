@@ -183,6 +183,31 @@ pub fn adherence(raw_responses: &[String]) -> f64 {
     followed as f64 / raw_responses.len() as f64
 }
 
+/// True when the last few replies are effectively identical: continuing would
+/// burn tokens without progress.
+pub fn no_progress(replies: &[String], window: usize) -> bool {
+    if replies.len() < window || window < 2 {
+        return false;
+    }
+    let tail = &replies[replies.len() - window..];
+    tail.iter()
+        .all(|reply| reply.trim() == tail[0].trim())
+}
+
+#[cfg(test)]
+mod progress_tests {
+    use super::*;
+
+    #[test]
+    fn repeated_replies_mean_no_progress() {
+        let repeated = vec!["same".into(), "same".into(), "same".into()];
+        assert!(no_progress(&repeated, 3));
+        let moving = vec!["one".into(), "two".into(), "same".into()];
+        assert!(!no_progress(&moving, 3));
+        assert!(!no_progress(&repeated, 1));
+    }
+}
+
 /// Lower the context-pressure threshold when the judge reported token growth.
 pub fn mitigate_token_risk(risks: &[String], current: u8) -> u8 {
     let has_token_risk = risks

@@ -693,6 +693,25 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 }
             }
             transcript.push(("Continue the task".into(), response.raw.clone()));
+            let replies: Vec<String> = transcript
+                .iter()
+                .map(|(_, reply)| reply.clone())
+                .collect();
+            if harness_lab::needs::no_progress(&replies, 3) {
+                log.append(
+                    round,
+                    "early_stop",
+                    &model,
+                    vec![
+                        ("step".into(), Value::Num(step as u128)),
+                        ("reason".into(), Value::Str("repeated replies".into())),
+                        ("conversation".into(), Value::Str(conversation.clone())),
+                    ],
+                )
+                .map_err(|e| e.to_string())?;
+                eprintln!("early stop at step {}: repeated replies", step);
+                break;
+            }
             // Context budget is a diagnostic, not a gate: trim the replay and
             // keep working. A 1024-token local context needs a short tail.
             let (new_keep, new_chars) = adapt_budget(
