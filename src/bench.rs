@@ -143,6 +143,7 @@ pub struct Comparison {
     /// What reverting to `before` would do to capability and speed.
     pub revert_function_delta: i64,
     pub revert_speed_ratio: f64,
+    pub success_delta: f64,
     pub verdict: Verdict,
 }
 
@@ -163,6 +164,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let same_rev = before.rev == after.rev;
     let revision_committed =
         revision_is_committed(&before.rev) && revision_is_committed(&after.rev);
+    let success_delta = after.success_rate - before.success_rate;
     let verdict = if !same_tasks {
         // A capability delta measured on different tasks says nothing about
         // the models; an honest article must not present it as a verdict.
@@ -173,6 +175,10 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         // Same source and same commit: the speed difference is caching, not a
         // harness improvement (G-021).
         Verdict::NoChange
+    } else if success_delta < -0.01 {
+        // A drop in success outranks any speed or capability gain: the change
+        // made the harness worse at its actual job (G-022).
+        Verdict::Reject
     } else if function_delta > 0 {
         Verdict::Adopt
     } else if function_delta < 0 {
@@ -198,6 +204,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         revision_committed,
         revert_function_delta: -function_delta,
         revert_speed_ratio,
+        success_delta,
         verdict,
     }
 }
@@ -249,12 +256,13 @@ impl BenchmarkReport {
             .iter()
             .map(|(before, _after, comparison)| {
                 format!(
-                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"verdict\":\"{:?}\",\"same_tasks\":{}}}",
+                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"verdict\":\"{:?}\",\"same_tasks\":{}}}",
                     escape(&before.model),
                     comparison.before_ms,
                     comparison.after_ms,
                     comparison.speed_ratio,
                     comparison.function_delta,
+                    comparison.success_delta,
                     comparison.verdict,
                     comparison.same_tasks
                 )
@@ -312,9 +320,9 @@ impl BenchmarkReport {
                 comparison.before_ms, comparison.after_ms, comparison.speed_ratio, comparison.verdict, note
             ));
             out.push_str(&format!(
-                "    keep: functions {:+}, speed x{:.2} | revert: functions {:+}, speed x{:.2}\n",
-                comparison.function_delta, comparison.speed_ratio,
-                comparison.revert_function_delta, comparison.revert_speed_ratio
+                "    keep: functions {:+}, speed x{:.2}, success {:+} | revert: functions {:+}, speed x{:.2}, success {:+}\n",
+                comparison.function_delta, comparison.speed_ratio, comparison.success_delta,
+                comparison.revert_function_delta, comparison.revert_speed_ratio, -comparison.success_delta
             ));
         }
         out
@@ -371,9 +379,9 @@ impl BenchmarkReport {
                 comparison.before_ms, comparison.after_ms, comparison.speed_ratio, comparison.verdict, note
             ));
             out.push_str(&format!(
-                "  - keep: capability {:+}, speed x{:.2}; revert: capability {:+}, speed x{:.2}\n",
-                comparison.function_delta, comparison.speed_ratio,
-                comparison.revert_function_delta, comparison.revert_speed_ratio
+                "  - keep: capability {:+}, speed x{:.2}, success {:+}; revert: capability {:+}, speed x{:.2}, success {:+}\n",
+                comparison.function_delta, comparison.speed_ratio, comparison.success_delta,
+                comparison.revert_function_delta, comparison.revert_speed_ratio, -comparison.success_delta
             ));
         }
         out.push_str("\n## Harness evolution\n\n");
@@ -504,6 +512,17 @@ mod tests {
         let tied = compare_arms(&before, &equal);
         assert_eq!(tied.verdict, Verdict::Tradeoff);
         assert!(tied.speed_ratio < 1.0);
+    }
+
+    #[test]
+    fn success_regression_outranks_speed_and_capability() {
+        let mut before = arm("before", 1, 100);
+        before.success_rate = 1.0;
+        let mut after = arm("after", 2, 10);
+        after.success_rate = 0.5;
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.success_delta, -0.5);
+        assert_eq!(comparison.verdict, Verdict::Reject);
     }
 
     #[test]
