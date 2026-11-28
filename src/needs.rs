@@ -33,25 +33,27 @@ pub struct DeclaredNeed {
 /// Lines that are not declarations are ignored so models can explain
 /// themselves in prose before or after the protocol lines.
 pub fn parse_needs(raw: &str) -> Vec<DeclaredNeed> {
-    raw.lines()
-        .filter_map(|line| {
-            let rest = line.trim().strip_prefix("NEED|")?;
-            let mut parts = rest.splitn(4, '|');
-            let name = parts.next()?.trim();
-            let signature = parts.next()?.trim();
-            let body = parts.next()?.trim();
-            let why = parts.next()?.trim();
-            if !valid_name(name) {
-                return None;
-            }
-            Some(DeclaredNeed {
-                name: name.to_string(),
-                signature: signature.to_string(),
-                body: body.to_string(),
-                why: why.to_string(),
-            })
-        })
-        .collect()
+    let mut needs: Vec<DeclaredNeed> = Vec::new();
+    for line in raw.lines() {
+        let Some(rest) = line.trim().strip_prefix("NEED|") else {
+            continue;
+        };
+        let mut parts = rest.splitn(4, '|');
+        let name = parts.next().unwrap_or("").trim();
+        if !valid_name(name) || needs.iter().any(|need| need.name == name) {
+            continue; // first declaration wins; duplicates are counted by check_protocol
+        }
+        let signature = parts.next().unwrap_or("").trim();
+        let body = parts.next().unwrap_or("").trim();
+        let why = parts.next().unwrap_or("").trim();
+        needs.push(DeclaredNeed {
+            name: name.to_string(),
+            signature: signature.to_string(),
+            body: body.to_string(),
+            why: why.to_string(),
+        });
+    }
+    needs
 }
 
 /// Detect the agent's completion signal in a long-task response.
@@ -110,6 +112,7 @@ pub struct ProtocolCheck {
     pub had_need_lines: bool,
     pub declared_none: bool,
     pub malformed: Vec<String>,
+    pub duplicates: Vec<String>,
 }
 
 /// Parse needs *and* report protocol problems, so a model that ignores or
@@ -119,6 +122,8 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
     let needs = parse_needs(raw);
     let mut had_need_lines = false;
     let mut malformed = Vec::new();
+    let mut duplicates = Vec::new();
+    let mut seen: Vec<String> = Vec::new();
     for line in raw.lines() {
         let line = line.trim();
         if !line.starts_with("NEED") {
@@ -128,6 +133,13 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
         let parts: Vec<&str> = line.strip_prefix("NEED|").unwrap_or("").split('|').collect();
         if parts.len() < 4 || !valid_name(parts[0].trim()) {
             malformed.push(line.to_string());
+            continue;
+        }
+        let name = parts[0].trim().to_string();
+        if seen.contains(&name) {
+            duplicates.push(name);
+        } else {
+            seen.push(name);
         }
     }
     ProtocolCheck {
@@ -135,6 +147,7 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
         had_need_lines,
         declared_none: raw.contains("NEED_NONE"),
         malformed,
+        duplicates,
     }
 }
 
@@ -155,6 +168,16 @@ mod tests {
         assert_eq!(needs[0].body, "a + b");
         assert_eq!(needs[0].why, "sum two ints");
         assert_eq!(needs[1].name, "shout");
+    }
+
+    #[test]
+    fn deduplicates_repeated_declarations() {
+        let raw = "NEED|add|fn()|1|first\nNEED|add|fn()|2|second\nNEED|shout|fn()|3|third";
+        let needs = parse_needs(raw);
+        assert_eq!(needs.len(), 2);
+        assert_eq!(needs[0].why, "first");
+        let check = check_protocol(raw);
+        assert_eq!(check.duplicates, vec!["add"]);
     }
 
     #[test]

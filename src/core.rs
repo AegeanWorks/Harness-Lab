@@ -188,6 +188,7 @@ pub fn probe_round(
             ("declared_none".into(), Value::Str(check.declared_none.to_string())),
             ("malformed_count".into(), Value::Num(check.malformed.len() as u128)),
             ("malformed".into(), Value::List(check.malformed)),
+            ("duplicates".into(), Value::List(check.duplicates)),
             ("raw_probe".into(), Value::Str(input.probe_raw.clone())),
             ("prompt_tokens".into(), Value::Num(input.prompt_tokens.unwrap_or(0) as u128)),
             ("completion_tokens".into(), Value::Num(input.completion_tokens.unwrap_or(0) as u128)),
