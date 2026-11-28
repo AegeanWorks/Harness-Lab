@@ -75,6 +75,21 @@ pub fn is_finished(raw: &str) -> Option<String> {
     None
 }
 
+/// Parse `TOOL|name|arguments` lines from a scripted model response.
+pub fn parse_tool_calls(raw: &str) -> Vec<String> {
+    raw.lines()
+        .filter_map(|line| {
+            let rest = line.trim().strip_prefix("TOOL|")?;
+            let name = rest.split('|').next()?.trim();
+            if name.is_empty() {
+                None
+            } else {
+                Some(name.to_string())
+            }
+        })
+        .collect()
+}
+
 /// Detect a question the agent asks while working on a long task.
 pub fn ask_question(raw: &str) -> Option<String> {
     for line in raw.lines() {

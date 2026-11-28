@@ -25,7 +25,7 @@ pub fn median(values: &[u128]) -> u128 {
 }
 
 /// One docked model's measured performance.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Arm {
     pub model: String,
     pub tag: String,
@@ -46,6 +46,8 @@ pub struct Arm {
     pub prompt_tokens: u128,
     pub completion_tokens: u128,
     pub avg_call_ms: u128,
+    pub success_rate: f64,
+    pub tool_call_success_rate: f64,
 }
 
 impl Arm {
@@ -78,13 +80,19 @@ impl Arm {
             prompt_tokens: rounds.iter().map(|r| r.prompt_tokens).sum(),
             completion_tokens: rounds.iter().map(|r| r.completion_tokens).sum(),
             avg_call_ms: sum(|r| r.model_call_ms),
+            success_rate: rounds.iter().filter(|r| r.success).count() as f64 / count.max(1) as f64,
+            tool_call_success_rate: rounds
+                .iter()
+                .filter(|r| r.tool_call_success)
+                .count() as f64
+                / count.max(1) as f64,
         }
     }
 
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{}}}",
             escape(&self.model),
             escape(&self.tag),
             escape(&self.rev),
@@ -102,7 +110,9 @@ impl Arm {
             self.avg_answer_ms,
             self.prompt_tokens,
             self.completion_tokens,
-            self.avg_call_ms
+            self.avg_call_ms,
+            self.success_rate,
+            self.tool_call_success_rate
         )
     }
 }
@@ -259,11 +269,11 @@ impl BenchmarkReport {
 
     pub fn render_table(&self) -> String {
         let mut out = String::from(
-            "BENCHMARK\n=========\nmodel            tag      rounds  added  mean    median  min     max     probe/evolve/answer (avg)  prompt_tok  completion_tok  call_ms\n",
+            "BENCHMARK\n=========\nmodel            tag      rounds  added  mean    median  min     max     probe/evolve/answer (avg)  prompt_tok  completion_tok  call_ms  success  tool_ok\n",
         );
         for arm in &self.arms {
             out.push_str(&format!(
-                "{:<16} {:<8} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {}\n",
+                "{:<16} {:<8} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {:<7} {:.0}%    {:.0}%\n",
                 arm.model,
                 arm.tag,
                 arm.rounds,
@@ -277,7 +287,9 @@ impl BenchmarkReport {
                 arm.avg_answer_ms,
                 arm.prompt_tokens,
                 arm.completion_tokens,
-                arm.avg_call_ms
+                arm.avg_call_ms,
+                arm.success_rate * 100.0,
+                arm.tool_call_success_rate * 100.0
             ));
         }
         let pairs = self.before_after();
@@ -463,6 +475,8 @@ mod tests {
             prompt_tokens: 0,
             completion_tokens: 0,
             avg_call_ms: 0,
+            success_rate: 1.0,
+            tool_call_success_rate: 1.0,
         }
     }
 

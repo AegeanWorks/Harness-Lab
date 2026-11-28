@@ -753,6 +753,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 &model,
                 vec![
                     ("step".into(), Value::Num(max_steps as u128)),
+                    ("success".into(), Value::Str("false".into())),
                     ("conversation".into(), Value::Str(conversation.clone())),
                 ],
             )
@@ -776,6 +777,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             &model,
             vec![
                 ("task_id".into(), Value::Str(task_id.clone())),
+                ("success".into(), Value::Str("true".into())),
                 ("summary".into(), Value::Str(summary.clone())),
                 ("steps".into(), Value::Num(transcript.len() as u128)),
                 ("needs".into(), Value::List(all_needs.iter().map(|n| n.name.clone()).collect())),
@@ -1443,7 +1445,10 @@ fn cmd_test_multi(map: &HashMap<String, String>) -> Result<(), String> {
             round,
             "task_incomplete",
             name,
-            vec![("conversation".into(), Value::Str(conversation.clone()))],
+            vec![
+                ("success".into(), Value::Str("false".into())),
+                ("conversation".into(), Value::Str(conversation.clone())),
+            ],
         )
         .map_err(|e| e.to_string())?;
         return Err(format!("fixture '{}' never reported DONE", name));

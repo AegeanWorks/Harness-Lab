@@ -103,6 +103,15 @@ pub fn run_round(
     let probe_ms = probe_start.elapsed().as_millis();
 
     // Pure decision: interpret the probe and design the delta.
+    let probe_tools = crate::needs::parse_tool_calls(&probe.raw);
+    let declared: Vec<String> = crate::needs::parse_needs(&probe.raw)
+        .iter()
+        .map(|need| need.name.clone())
+        .collect();
+    let probe_tool_success = probe_tools
+        .iter()
+        .all(|name| before_names.contains(name) || declared.contains(name));
+
     let core_start = Instant::now();
     let plan = probe_round(
         &ProbeInput {
@@ -120,6 +129,8 @@ pub fn run_round(
             prompt_tokens: probe.prompt_tokens,
             completion_tokens: probe.completion_tokens,
             context_size: 1024,
+            tool_calls: probe_tools.clone(),
+            tool_call_success: probe_tool_success,
             probe_call_ms: probe.call_ms,
             probe_ms,
             evolve_ms: 0,
@@ -176,6 +187,11 @@ pub fn run_round(
             answer_prompt_tokens: final_response.prompt_tokens,
             answer_completion_tokens: final_response.completion_tokens,
             answer_call_ms: final_response.call_ms,
+            tool_calls: final_response.tool_calls.clone(),
+            tool_call_success: final_response
+                .tool_calls
+                .iter()
+                .all(|name| after_names.contains(name)),
             probe_ms,
             evolve_ms,
             answer_ms,

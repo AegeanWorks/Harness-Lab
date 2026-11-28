@@ -108,6 +108,8 @@ pub struct ProbeInput {
     pub prompt_tokens: Option<u64>,
     pub completion_tokens: Option<u64>,
     pub context_size: u64,
+    pub tool_calls: Vec<String>,
+    pub tool_call_success: bool,
     pub probe_call_ms: u128,
     pub probe_ms: u128,
     pub evolve_ms: u128,
@@ -117,6 +119,9 @@ pub struct ProbeInput {
 #[derive(Debug)]
 pub struct ProbePlan {
     pub needs: Vec<DeclaredNeed>,
+    pub had_need_lines: bool,
+    pub declared_none: bool,
+    pub success: bool,
     pub additions: Vec<FunctionSpec>,
     pub after_names: Vec<String>,
     pub drafts: Vec<EventDraft>,
@@ -176,6 +181,8 @@ pub fn probe_round(
                         as u128,
                 ),
             ),
+            ("tool_calls".into(), Value::List(input.tool_calls.clone())),
+            ("tool_call_success".into(), Value::Str(input.tool_call_success.to_string())),
             ("model_call_ms".into(), Value::Num(input.probe_call_ms)),
             ("probe_ms".into(), Value::Num(input.probe_ms)),
         ],
@@ -209,8 +216,12 @@ pub fn probe_round(
         ],
     });
 
+    let success = !needs.is_empty() || check.declared_none;
     Ok(ProbePlan {
         needs,
+        had_need_lines: check.had_need_lines,
+        declared_none: check.declared_none,
+        success,
         additions,
         after_names,
         drafts,
@@ -227,6 +238,8 @@ pub struct FinishInput {
     pub answer_prompt_tokens: Option<u64>,
     pub answer_completion_tokens: Option<u64>,
     pub answer_call_ms: u128,
+    pub tool_calls: Vec<String>,
+    pub tool_call_success: bool,
     pub probe_ms: u128,
     pub evolve_ms: u128,
     pub answer_ms: u128,
@@ -254,6 +267,8 @@ pub fn finish_round(mut plan: ProbePlan, input: &FinishInput) -> Result<RoundPla
             ("raw".into(), Value::Str(input.answer_raw.clone())),
             ("prompt_tokens".into(), Value::Num(input.answer_prompt_tokens.unwrap_or(0) as u128)),
             ("completion_tokens".into(), Value::Num(input.answer_completion_tokens.unwrap_or(0) as u128)),
+            ("tool_calls".into(), Value::List(input.tool_calls.clone())),
+            ("tool_call_success".into(), Value::Str(input.tool_call_success.to_string())),
             ("model_call_ms".into(), Value::Num(input.answer_call_ms)),
             ("answer_ms".into(), Value::Num(input.answer_ms)),
         ],
@@ -269,6 +284,7 @@ pub fn finish_round(mut plan: ProbePlan, input: &FinishInput) -> Result<RoundPla
             ("evolve_ms".into(), Value::Num(input.evolve_ms)),
             ("answer_ms".into(), Value::Num(input.answer_ms)),
             ("total_ms".into(), Value::Num(input.total_ms)),
+            ("success".into(), Value::Str(plan.success.to_string())),
             (
                 "prompt_tokens_total".into(),
                 Value::Num(
@@ -314,6 +330,8 @@ mod tests {
             prompt_tokens: Some(100),
             completion_tokens: Some(5),
             context_size: 1024,
+            tool_calls: vec![],
+            tool_call_success: true,
             probe_call_ms: 1,
             probe_ms: 1,
             evolve_ms: 2,
@@ -359,6 +377,8 @@ mod tests {
                 answer_prompt_tokens: Some(120),
                 answer_completion_tokens: Some(8),
                 answer_call_ms: 1,
+                tool_calls: vec![],
+                tool_call_success: true,
                 probe_ms: 1,
                 evolve_ms: 2,
                 answer_ms: 3,
@@ -412,6 +432,8 @@ mod tests {
                 answer_prompt_tokens: None,
                 answer_completion_tokens: None,
                 answer_call_ms: 0,
+                tool_calls: vec![],
+                tool_call_success: true,
                 probe_ms: 0,
                 evolve_ms: 0,
                 answer_ms: 0,

@@ -91,6 +91,57 @@ pub fn string_field(text: &str, key: &str) -> Option<String> {
     Some(unescape(&body[..end?]))
 }
 
+/// Read every occurrence of a string field (e.g. each tool call's `name`).
+pub fn string_fields(text: &str, key: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    loop {
+        let Some(index) = rest.find('"') else { break };
+        let after_quote = &rest[index + 1..];
+        if !after_quote.starts_with(key) {
+            rest = after_quote;
+            continue;
+        }
+        let after_key = &after_quote[key.len()..];
+        if !after_key.starts_with('"') {
+            rest = after_key;
+            continue;
+        }
+        let Some(after_colon) = after_key[1..].trim_start().strip_prefix(':') else {
+            rest = after_key;
+            continue;
+        };
+        let Some(value_start) = after_colon.trim_start().strip_prefix('"') else {
+            rest = after_key;
+            continue;
+        };
+        let mut escaped = false;
+        let mut end = None;
+        for (position, ch) in value_start.char_indices() {
+            if escaped {
+                escaped = false;
+                continue;
+            }
+            match ch {
+                '\\' => escaped = true,
+                '"' => {
+                    end = Some(position);
+                    break;
+                }
+                _ => {}
+            }
+        }
+        match end {
+            Some(position) => {
+                out.push(unescape(&value_start[..position]));
+                rest = &value_start[position + 1..];
+            }
+            None => break,
+        }
+    }
+    out
+}
+
 /// Read an integer field from a JSON object (llama.cpp `usage` numbers).
 pub fn number_field(text: &str, key: &str) -> Option<u64> {
     let pos = key_end(text, key)?;
@@ -119,6 +170,12 @@ mod tests {
     fn reads_openai_message_content() {
         let body = r#"{"choices":[{"message":{"role":"assistant","content":"answer: 5"}}]}"#;
         assert_eq!(string_field(body, "content").unwrap(), "answer: 5");
+    }
+
+    #[test]
+    fn reads_repeated_tool_names() {
+        let body = r#"{"tool_calls":[{"function":{"name":"add","arguments":"{}"}},{"function":{"name":"format","arguments":"{}"}}]}"#;
+        assert_eq!(string_fields(body, "name"), vec!["add", "format"]);
     }
 
     #[test]

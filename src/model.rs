@@ -51,6 +51,8 @@ pub struct ModelResponse {
     pub total_tokens: Option<u64>,
     /// Wall time of the HTTP call itself, measured at the adapter edge.
     pub call_ms: u128,
+    /// Tool/function names the model asked to call in this response.
+    pub tool_calls: Vec<String>,
 }
 
 impl ModelResponse {
@@ -61,6 +63,7 @@ impl ModelResponse {
             completion_tokens: None,
             total_tokens: None,
             call_ms: 0,
+            tool_calls: Vec::new(),
         }
     }
 }

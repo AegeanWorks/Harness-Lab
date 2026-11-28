@@ -8,7 +8,7 @@ use std::net::{TcpStream, ToSocketAddrs};
 use std::str::FromStr;
 use std::time::{Duration, Instant};
 
-use crate::json::{escape, number_field, string_field};
+use crate::json::{escape, number_field, string_field, string_fields};
 use crate::model::{ModelAdapter, ModelResponse, TaskBrief};
 use crate::prompt::build_prompt;
 
@@ -209,6 +209,11 @@ impl ModelAdapter for HttpAdapter {
             completion_tokens: number_field(&payload, "completion_tokens"),
             total_tokens: number_field(&payload, "total_tokens"),
             call_ms,
+            tool_calls: if payload.contains("tool_calls") || payload.contains("function_call") {
+                string_fields(&payload, "name")
+            } else {
+                Vec::new()
+            },
         })
     }
 }
