@@ -148,6 +148,7 @@ pub struct Comparison {
     pub revert_speed_ratio: f64,
     pub success_delta: f64,
     pub echo_delta: f64,
+    pub tool_call_delta: f64,
     pub verdict: Verdict,
 }
 
@@ -170,6 +171,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         revision_is_committed(&before.rev) && revision_is_committed(&after.rev);
     let success_delta = after.success_rate - before.success_rate;
     let echo_delta = after.echo_rate - before.echo_rate;
+    let tool_call_delta = after.tool_call_success_rate - before.tool_call_success_rate;
     let verdict = if !same_tasks {
         // A capability delta measured on different tasks says nothing about
         // the models; an honest article must not present it as a verdict.
@@ -180,7 +182,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         // Same source and same commit: the speed difference is caching, not a
         // harness improvement (G-021).
         Verdict::NoChange
-    } else if success_delta < -0.01 || echo_delta > 0.01 {
+    } else if success_delta < -0.01 || echo_delta > 0.01 || tool_call_delta < -0.01 {
         // A drop in success or a rise in echoed answers outranks any speed or
         // capability gain: the change made the harness worse at its job (G-022).
         Verdict::Reject
@@ -211,6 +213,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         revert_speed_ratio,
         success_delta,
         echo_delta,
+        tool_call_delta,
         verdict,
     }
 }
@@ -262,7 +265,7 @@ impl BenchmarkReport {
             .iter()
             .map(|(before, _after, comparison)| {
                 format!(
-                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"verdict\":\"{:?}\",\"same_tasks\":{}}}",
+                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"verdict\":\"{:?}\",\"same_tasks\":{}}}",
                     escape(&before.model),
                     comparison.before_ms,
                     comparison.after_ms,
@@ -270,6 +273,7 @@ impl BenchmarkReport {
                     comparison.function_delta,
                     comparison.success_delta,
                     comparison.echo_delta,
+                    comparison.tool_call_delta,
                     comparison.verdict,
                     comparison.same_tasks
                 )
@@ -531,6 +535,17 @@ mod tests {
         after.success_rate = 0.5;
         let comparison = compare_arms(&before, &after);
         assert_eq!(comparison.success_delta, -0.5);
+        assert_eq!(comparison.verdict, Verdict::Reject);
+    }
+
+    #[test]
+    fn failed_tool_calls_reject_a_change() {
+        let mut before = arm("before", 1, 100);
+        before.tool_call_success_rate = 1.0;
+        let mut after = arm("after", 2, 10);
+        after.tool_call_success_rate = 0.5;
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.tool_call_delta, -0.5);
         assert_eq!(comparison.verdict, Verdict::Reject);
     }
 
