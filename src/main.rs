@@ -483,27 +483,41 @@ fn config_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("harness_config.json")
 }
 
-fn config_keep_last() -> usize {
+fn config_number(key: &str, default: u64) -> u64 {
     fs::read_to_string(config_path())
         .ok()
         .and_then(|text| {
-            let needle = "\"keep_last\":";
-            let start = text.find(needle)? + needle.len();
+            let needle = format!("\"{}\":", key);
+            let start = text.find(&needle)? + needle.len();
             text[start..]
                 .trim_start()
                 .chars()
                 .take_while(|ch| ch.is_ascii_digit())
                 .collect::<String>()
-                .parse::<usize>()
+                .parse::<u64>()
                 .ok()
         })
-        .unwrap_or(3)
+        .unwrap_or(default)
 }
 
-fn write_config(keep_last: usize) -> Result<(), String> {
+fn config_keep_last() -> usize {
+    config_number("keep_last", 3) as usize
+}
+
+/// Context-pressure threshold. Lowered to 50 after the AI review flagged
+/// token growth in a long session; it remains configuration, not a gate.
+fn config_pct_limit() -> u64 {
+    config_number("context_pct_limit", 50)
+}
+
+fn write_config(keep_last: usize, pct_limit: u64) -> Result<(), String> {
     fs::write(
         config_path(),
-        format!("{{\"keep_last\":{}}}\n", keep_last.clamp(1, 8)),
+        format!(
+            "{{\"keep_last\":{},\"context_pct_limit\":{}}}\n",
+            keep_last.clamp(1, 8),
+            pct_limit.clamp(10, 100)
+        ),
     )
     .map_err(|e| e.to_string())
 }
@@ -617,7 +631,12 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             transcript.push(("Continue the task".into(), response.raw.clone()));
             // Context budget is a diagnostic, not a gate: trim the replay and
             // keep working. A 1024-token local context needs a short tail.
-            if response.prompt_tokens.unwrap_or(0) > 700 && keep > 1 {
+            let used_pct = response
+                .prompt_tokens
+                .unwrap_or(0)
+                .saturating_mul(100)
+                .saturating_div(1024);
+            if used_pct > config_pct_limit() && keep > 1 {
                 keep -= 1;
                 log.append(
                     round,
@@ -905,7 +924,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
     };
     let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
     if !config_path().exists() {
-        write_config(config_keep_last())?;
+        write_config(config_keep_last(), config_pct_limit())?;
     }
 
     for cycle in 1..=cycles {
@@ -972,7 +991,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .sum();
         let high_context = cycle_lines
             .iter()
-            .any(|line| extract_num(line, "context_pct").unwrap_or(0) > 70);
+            .any(|line| extract_num(line, "context_pct").unwrap_or(0) > config_pct_limit());
 
         let before_keep = config_keep_last();
         let after_keep = if high_context && before_keep > 1 {
@@ -981,7 +1000,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             before_keep
         };
         if after_keep != before_keep {
-            write_config(after_keep)?;
+            write_config(after_keep, config_pct_limit())?;
             log.append(
                 cycle as u64,
                 "autopilot_tune",
