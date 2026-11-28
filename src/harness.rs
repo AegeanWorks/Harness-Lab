@@ -108,6 +108,72 @@ pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
     lines.iter().any(|line| line.contains(&format!("\"{}\"", field)))
 }
 
+/// Check a synthesized function before it enters the inventory. An empty
+/// result means the spec is ready to hand on; otherwise each string is a
+/// concrete reason it was withheld. Pure so the gate is testable without a
+/// compiler, filesystem or model call.
+pub fn conformance_errors(spec: &FunctionSpec) -> Vec<String> {
+    let mut errors = Vec::new();
+    let name = spec.name.trim();
+    let identifier = name.chars().next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_');
+    if !identifier {
+        errors.push(format!("'{}' is not a Rust function name", spec.name));
+    }
+    let signature = spec.signature.trim();
+    if !signature.starts_with("fn") || !signature.contains('(') || !signature.contains(')') {
+        errors.push(format!("'{}' is not a function signature", spec.signature));
+    }
+    // `->` is a valid return arrow, so only flag literal angle placeholders.
+    for placeholder in ["<args>", "<ret>", "<body>", "<why>", "<signature>"] {
+        if signature.contains(placeholder) {
+            errors.push(format!("signature still contains '{}'", placeholder));
+        }
+    }
+    let body = spec.body.trim();
+    let executable: String = body
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("//"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    if executable.trim().is_empty() {
+        errors.push("body has no executable expression".to_string());
+    }
+    for placeholder in ["TODO", "harness-provided", "<body>", "<why>"] {
+        if body.contains(placeholder) {
+            errors.push(format!("body still contains '{}'", placeholder));
+        }
+    }
+    errors
+}
+
+/// Insert the declared name into a signature written as `fn(args) -> ret`,
+/// so generated source is a valid Rust item rather than an anonymous `fn`.
+pub fn render_signature(spec: &FunctionSpec) -> String {
+    let signature = spec.signature.trim();
+    match signature.strip_prefix("fn") {
+        Some(rest) => format!("fn {}{}", spec.name.trim(), rest),
+        None => signature.to_string(),
+    }
+}
+
+/// Render the current inventory as compilable module source. The shell can
+/// feed this to `rustc` in a later step; rendering itself stays pure.
+pub fn render_module(specs: &[FunctionSpec]) -> String {
+    let mut source = String::from("#[allow(dead_code)]\npub mod harness_functions {\n");
+    for spec in specs {
+        source.push_str(&format!(
+            "    pub {} {{\n        {}\n    }}\n",
+            render_signature(spec),
+            spec.body.trim()
+        ));
+    }
+    source.push_str("}\n");
+    source
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -170,6 +236,66 @@ mod tests {
         assert_eq!(r.names(), vec!["alpha", "zeta"]);
         assert_eq!(r.len(), 2);
         assert_eq!(r.snapshot()[0].name, "alpha");
+    }
+
+    #[test]
+    fn conformance_rejects_stubs_and_placeholders() {
+        let valid = FunctionSpec {
+            name: "add".into(),
+            signature: "fn(a: i64, b: i64) -> i64".into(),
+            body: "a + b".into(),
+            origin: "alpha".into(),
+        };
+        assert!(conformance_errors(&valid).is_empty());
+
+        let stub = FunctionSpec {
+            body: "fn() -> i64 { /* harness-provided: why */ }".into(),
+            ..valid.clone()
+        };
+        assert!(!conformance_errors(&stub).is_empty());
+
+        let comment_only = FunctionSpec {
+            body: "  // still thinking".into(),
+            ..valid.clone()
+        };
+        assert!(!conformance_errors(&comment_only).is_empty());
+
+        let placeholder = FunctionSpec {
+            signature: "fn(<args>) -> <ret>".into(),
+            ..valid.clone()
+        };
+        assert!(!conformance_errors(&placeholder).is_empty());
+
+        let bad_name = FunctionSpec {
+            name: "only-three".into(),
+            ..valid.clone()
+        };
+        assert!(!conformance_errors(&bad_name).is_empty());
+    }
+
+    #[test]
+    fn render_signature_inserts_the_declared_name() {
+        let spec = FunctionSpec {
+            name: "add".into(),
+            signature: "fn(a: i64) -> i64".into(),
+            body: "a".into(),
+            origin: "alpha".into(),
+        };
+        assert_eq!(render_signature(&spec), "fn add(a: i64) -> i64");
+    }
+
+    #[test]
+    fn rendered_module_names_each_function() {
+        let spec = FunctionSpec {
+            name: "add".into(),
+            signature: "fn(a: i64, b: i64) -> i64".into(),
+            body: "a + b".into(),
+            origin: "alpha".into(),
+        };
+        let source = render_module(&[spec]);
+        assert!(source.contains("pub fn add(a: i64, b: i64) -> i64"));
+        assert!(source.contains("a + b"));
+        assert!(source.contains("pub mod harness_functions"));
     }
 
     #[test]

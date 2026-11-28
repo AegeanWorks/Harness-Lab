@@ -210,13 +210,33 @@ pub fn probe_round(
 
     step(&mut machine, Signal::Evolved)?;
     let mut additions = Vec::with_capacity(needs.len());
+    let mut rejected_names: Vec<String> = Vec::new();
+    let mut rejected_errors: Vec<String> = Vec::new();
     for need in &needs {
         let spec = synth.synthesize(need, &input.model);
+        // A declaration can parse yet synthesize into a stub a compiler would
+        // reject. Withhold it and leave an explicit finding in the log.
+        let errors = crate::harness::conformance_errors(&spec);
+        if !errors.is_empty() {
+            rejected_names.push(spec.name.clone());
+            rejected_errors.push(errors.join(" | "));
+            continue;
+        }
         let already = registry.get(&spec.name).is_some()
             || additions.iter().any(|existing: &FunctionSpec| existing.name == spec.name);
         if !already {
             additions.push(spec);
         }
+    }
+    if !rejected_names.is_empty() {
+        drafts.push(EventDraft {
+            kind: "function_rejected",
+            payload: vec![
+                ("count".into(), Value::Num(rejected_names.len() as u128)),
+                ("names".into(), Value::List(rejected_names)),
+                ("errors".into(), Value::List(rejected_errors)),
+            ],
+        });
     }
     let mut after_names = input.before_names.clone();
     after_names.extend(additions.iter().map(|addition| addition.name.clone()));
@@ -367,6 +387,36 @@ mod tests {
             probe_ms: 1,
             evolve_ms: 2,
         }
+    }
+
+    struct StubSynthesizer;
+
+    impl crate::ports::FunctionSynthesizer for StubSynthesizer {
+        fn synthesize(&self, need: &DeclaredNeed, origin: &str) -> FunctionSpec {
+            FunctionSpec {
+                name: need.name.clone(),
+                signature: need.signature.clone(),
+                body: "/* harness-provided: stub */".into(),
+                origin: origin.into(),
+            }
+        }
+    }
+
+    #[test]
+    fn nonconforming_generated_functions_are_withheld() {
+        let registry = FunctionRegistry::new();
+        let plan = probe_round(
+            &probe("NEED|add|fn()|1|sum"),
+            &StubSynthesizer,
+            &registry,
+        )
+        .unwrap();
+        assert!(plan.additions.is_empty(), "a stub must not enter the inventory");
+        assert!(plan.after_names.is_empty());
+        assert!(
+            plan.drafts.iter().any(|draft| draft.kind == "function_rejected"),
+            "the rejection must be logged as a finding"
+        );
     }
 
     #[test]
