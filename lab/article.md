@@ -1,10 +1,10 @@
-# Autopilot cycle 1 -- revise
+# Evolving harness: model comparison
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: sum-pair, uppercase, long-report
+Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 ## Results
 
@@ -14,6 +14,8 @@ Tasks used: sum-pair, uppercase, long-report
 | strict-need-fixture (after) | 1 | 0 | 113 | 113 | 113 | 113 |
 | llama-adopt-r144 (before) | 2 | 0 | 1444 | 1444 | 1287 | 1602 |
 | strict-need-fixture (before) | 1 | 1 | 101 | 101 | 101 | 101 |
+| alpha (capability-check) | 5 | 0 | 96 | 99 | 75 | 115 |
+| beta (capability-check) | 5 | 0 | 73 | 73 | 73 | 76 |
 
 - llama-adopt-r144 before -> after on [sum-pair, uppercase]: capability +1, speed 1444ms -> 3780ms (x0.38), **Adopt** -- capability gained
   - keep: capability +1, speed x0.38, success +0; revert: capability -1, speed x2.62, success -0
@@ -24,6 +26,8 @@ Tasks used: sum-pair, uppercase, long-report
 
 | Model | Rounds | Success | Echo | Tool OK | Median ms |
 |---|---:|---:|---:|---:|---:|
+| beta | 5 | 100% | 0% | 100% | 73 |
+| alpha | 5 | 100% | 0% | 100% | 99 |
 | strict-need-fixture | 2 | 50% | 0% | 100% | 101 |
 | llama-adopt-r144 | 4 | 0% | 0% | 0% | 1444 |
 
@@ -232,6 +236,7 @@ Shared across models: add
 | 2 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
 | 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 510 | 72 | 642 | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | 510 | 54 | 567 | 3 | formatter |
 
 ## Generated test verification
 
@@ -285,14 +290,25 @@ Shared across models: add
 
 ## Wave trend
 
-84 waves: score 6 -> 6 (stable), tokens 830 -> 510 (shrinking (-320)), 79 declarations, 1 distinct capabilities
+85 waves: score 6 -> 6 (stable), tokens 830 -> 510 (shrinking (-320)), 80 declarations, 1 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
 - round 2 (llama-adopt-r144 / uppercase): 1 malformed NEED line(s): NEED|fn(a: i64, b: i64) -> i64|a + b|add two integers
 - round 4 (llama-adopt-r144 / uppercase): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 6 (strict-need-fixture / strict-need-fixture): 2 malformed NEED line(s): NEED|add|||the model copied the placeholder but left every field empty | NEED|only-three|fn()
+- round 7 (alpha / sum-pair): 1 requested but 0 added (already present or duplicate)
+- round 8 (alpha / format-report): 1 requested but 0 added (already present or duplicate)
+- round 9 (alpha / filter-evens): 1 requested but 0 added (already present or duplicate)
+- round 10 (alpha / uppercase): 1 requested but 0 added (already present or duplicate)
+- round 11 (alpha / max-of-two): 1 requested but 0 added (already present or duplicate)
+- round 12 (beta / sum-pair): 1 requested but 0 added (already present or duplicate)
+- round 13 (beta / format-report): 1 requested but 0 added (already present or duplicate)
+- round 14 (beta / filter-evens): 1 requested but 0 added (already present or duplicate)
+- round 15 (beta / uppercase): 1 requested but 0 added (already present or duplicate)
+- round 16 (beta / max-of-two): 1 requested but 0 added (already present or duplicate)
 - slowest round: 4 at 5033ms (llama-adopt-r144 / uppercase)
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
+- long-task turns 430: completed 24, placeholder DONE 160 (37%), answer repair 143 (33%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

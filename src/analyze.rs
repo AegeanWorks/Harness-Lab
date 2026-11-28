@@ -450,6 +450,22 @@ pub fn analyze(lines: &[String]) -> Analysis {
             incomplete_tasks as f64 / total_tasks as f64 * 100.0
         ));
     }
+    let steps = lines
+        .iter()
+        .filter(|line| line.contains("\"kind\":\"task_step\""))
+        .count();
+    let (completed, placeholders, repairs) = completion_metrics(&lines);
+    if steps > 0 {
+        findings.push(format!(
+            "long-task turns {}: completed {}, placeholder DONE {} ({:.0}%), answer repair {} ({:.0}%) -- tighten the DONE prompt or repair rule",
+            steps,
+            completed,
+            placeholders,
+            placeholders as f64 * 100.0 / steps as f64,
+            repairs,
+            repairs as f64 * 100.0 / steps as f64
+        ));
+    }
     let cap_rate = if total_tasks == 0 {
         0.0
     } else {
@@ -469,6 +485,24 @@ pub fn analyze(lines: &[String]) -> Analysis {
         incomplete_tasks,
         cap_rate,
     }
+}
+
+/// Long-task outcomes that are written to the log but not carried by
+/// `Analysis`: completed tasks, placeholder DONE lines and answer repairs.
+pub fn completion_metrics(lines: &[String]) -> (usize, usize, usize) {
+    let mut completed = 0;
+    let mut placeholders = 0;
+    let mut repairs = 0;
+    for line in lines {
+        if line.contains("\"kind\":\"task_completed\"") {
+            completed += 1;
+        } else if line.contains("\"kind\":\"placeholder_completion\"") {
+            placeholders += 1;
+        } else if line.contains("\"kind\":\"task_answer_repair\"") {
+            repairs += 1;
+        }
+    }
+    (completed, placeholders, repairs)
 }
 
 /// How many judge reviews are still needed for a requested number of waves.
@@ -835,6 +869,35 @@ mod tests {
         assert!(review.defects.is_empty());
         assert!(review.score.is_none());
         assert!(review.needs.is_empty());
+    }
+
+    #[test]
+    fn analysis_reports_long_task_recovery_rates() {
+        let mut lines: Vec<String> = (0..4)
+            .map(|_| "{\"kind\":\"task_step\"}".to_string())
+            .collect();
+        lines.push("{\"kind\":\"placeholder_completion\"}".to_string());
+        lines.push("{\"kind\":\"task_answer_repair\"}".to_string());
+        lines.push("{\"kind\":\"task_completed\"}".to_string());
+        let findings = analyze(&lines).findings;
+        assert!(
+            findings.iter().any(|f| f.contains("placeholder DONE 1 (25%)")),
+            "findings: {:?}",
+            findings
+        );
+    }
+
+    #[test]
+    fn completion_metrics_count_recovery_events() {
+        let lines = vec![
+            "{\"kind\":\"task_step\"}".to_string(),
+            "{\"kind\":\"placeholder_completion\"}".to_string(),
+            "{\"kind\":\"task_answer_repair\"}".to_string(),
+            "{\"kind\":\"task_completed\"}".to_string(),
+            "{\"kind\":\"task_incomplete\"}".to_string(),
+        ];
+        assert_eq!(completion_metrics(&lines), (1, 1, 1));
+        assert_eq!(completion_metrics(&[]), (0, 0, 0));
     }
 
     #[test]
