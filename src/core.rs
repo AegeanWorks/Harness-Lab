@@ -306,7 +306,10 @@ pub fn finish_round(mut plan: ProbePlan, input: &FinishInput) -> Result<RoundPla
             ("evolve_ms".into(), Value::Num(input.evolve_ms)),
             ("answer_ms".into(), Value::Num(input.answer_ms)),
             ("total_ms".into(), Value::Num(input.total_ms)),
-            ("success".into(), Value::Str(plan.success.to_string())),
+            (
+                "success".into(),
+                Value::Str((plan.success && !input.echo_detected).to_string()),
+            ),
             ("echo_detected".into(), Value::Str(input.echo_detected.to_string())),
             (
                 "prompt_tokens_total".into(),
@@ -425,6 +428,34 @@ mod tests {
         assert!(echoes_task(prompt, "Task: add two integers and report the sum of 2 and 3"));
         assert!(!echoes_task(prompt, "Sum = 5"));
         assert!(!echoes_task("short", "short"));
+    }
+
+    #[test]
+    fn echoed_answers_are_not_successes() {
+        let plan = probe_round(&probe("NEED|add|fn()|1|sum"), &DefaultSynthesizer, &FunctionRegistry::new()).unwrap();
+        let finished = finish_round(
+            plan,
+            &FinishInput {
+                answer_raw: "Task: add two integers and report the sum".into(),
+                task_prompt: "add two integers and report the sum".into(),
+                echo_detected: true,
+                probe_prompt_tokens: None,
+                probe_completion_tokens: None,
+                answer_prompt_tokens: None,
+                answer_completion_tokens: None,
+                answer_call_ms: 0,
+                tool_calls: vec![],
+                tool_call_success: true,
+                probe_ms: 0,
+                evolve_ms: 0,
+                answer_ms: 0,
+                total_ms: 0,
+                functions_before: 0,
+            },
+        )
+        .unwrap();
+        let end = finished.drafts.last().unwrap();
+        assert!(end.payload.contains(&("success".into(), Value::Str("false".into()))));
     }
 
     #[test]
