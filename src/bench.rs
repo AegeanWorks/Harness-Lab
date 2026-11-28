@@ -448,6 +448,43 @@ impl BenchmarkReport {
                 comparison.revert_function_delta, comparison.revert_speed_ratio, -comparison.success_delta
             ));
         }
+        // Per-model ranking: capability/success first, then speed.
+        let mut by_model: BTreeMap<String, Vec<&Arm>> = BTreeMap::new();
+        for arm in &self.arms {
+            by_model.entry(arm.model.clone()).or_default().push(arm);
+        }
+        if by_model.len() > 1 {
+            out.push_str("\n## Docked models\n\n");
+            out.push_str("| Model | Rounds | Success | Echo | Tool OK | Median ms |\n");
+            out.push_str("|---|---:|---:|---:|---:|---:|\n");
+            let mut rows: Vec<(String, usize, f64, f64, f64, u128)> = Vec::new();
+            for (model, arms) in by_model {
+                let rounds: usize = arms.iter().map(|arm| arm.rounds).sum();
+                let total = rounds.max(1) as f64;
+                let success = arms.iter().map(|arm| arm.success_rate * arm.rounds as f64).sum::<f64>() / total;
+                let echo = arms.iter().map(|arm| arm.echo_rate * arm.rounds as f64).sum::<f64>() / total;
+                let tool = arms.iter().map(|arm| arm.tool_call_success_rate * arm.rounds as f64).sum::<f64>() / total;
+                let median = arms.iter().map(|arm| arm.median_ms).min().unwrap_or(0);
+                rows.push((model, rounds, success, echo, tool, median));
+            }
+            rows.sort_by(|a, b| {
+                b.2.partial_cmp(&a.2)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| a.5.cmp(&b.5))
+            });
+            for (model, rounds, success, echo, tool, median) in rows {
+                out.push_str(&format!(
+                    "| {} | {} | {:.0}% | {:.0}% | {:.0}% | {} |\n",
+                    model,
+                    rounds,
+                    success * 100.0,
+                    echo * 100.0,
+                    tool * 100.0,
+                    median
+                ));
+            }
+        }
+
         out.push_str("\n## Harness evolution\n\n");
         out.push_str(&format!(
             "Functions ever requested ({}): {}\n\n",
