@@ -1,0 +1,50 @@
+# Autopilot cycle 1 -- revise
+
+## Method
+
+Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
+
+Tasks used: sum-pair, uppercase, long-report
+
+## Results
+
+| Model | Rounds | Functions added | Mean ms | Median ms | Min ms | Max ms |
+|---|---:|---:|---:|---:|---:|---:|
+| llama-adopt-r144 (after) | 2 | 1 | 3780 | 3780 | 2527 | 5033 |
+| llama-adopt-r144 (before) | 2 | 0 | 1444 | 1444 | 1287 | 1602 |
+
+- llama-adopt-r144 before -> after on [sum-pair, uppercase]: capability +1, speed 1444ms -> 3780ms (x0.38), **Adopt**
+  - keep: capability +1, speed x0.38; revert: capability -1, speed x2.62
+
+## Harness evolution
+
+Functions ever requested (1): add
+
+Shared across models: 
+
+## AI review of blind responses
+
+- conversation conv-203008-1795826174803-judge | subject llama-adopt-r144 | judge self | verdict Some("revise") | score Some(5) | confidence Some(75)
+  - ADD add -- the task requires summing two integers
+  - EVIDENCE task_step.raw
+- conversation conv-203008-1795826196941-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(7) | confidence Some(80)
+  - ADD format_result -- report should be labelled
+  - EVIDENCE autopilot_cycle.prompt_tokens
+- conversation conv-207608-1795826822931-judge | subject llama-adopt-r144 | judge self | verdict Some("revise") | score Some(5) | confidence Some(75)
+  - ADD add -- the task requires summing two integers
+  - EVIDENCE task_step.raw
+- conversation conv-223504-1795827017065-judge | subject llama-adopt-r144 | judge self | verdict Some("revise") | score Some(5) | confidence Some(75)
+  - ADD add -- the task requires summing two integers
+  - EVIDENCE task_step.raw
+- conversation conv-17140-1795843718226-judge | subject llama-adopt-r144 | judge self | verdict Some("revise") | score Some(5) | confidence Some(75)
+  - ADD add -- the task requires summing two integers
+  - EVIDENCE task_step.raw
+
+## Findings
+
+- round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
+- round 2 (llama-adopt-r144 / uppercase): 1 malformed NEED line(s): NEED|fn(a: i64, b: i64) -> i64|a + b|add two integers
+- round 4 (llama-adopt-r144 / uppercase): agent ignored the NEED protocol -- no declaration lines in its raw response
+- slowest round: 4 at 5033ms (llama-adopt-r144 / uppercase)
+
+Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
