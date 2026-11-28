@@ -173,3 +173,23 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Note: a full disk (0 bytes free) was cleared by removing only my cargo
   incremental caches and temp logs; no source or evidence was deleted.
 - Commit: `6a45f4a feat(compile): add log-driven rustc compile-check binary`.
+
+## Wave 11 -- recover answers around placeholder DONE (2026-11-28)
+
+- Goal: act on Wave 9's finding -- 160 of 430 task turns logged
+  `placeholder_completion`. The raws show the real answer written next to a
+  copied `DONE|<summary>`; the harness discarded both and spent another turn.
+- Harness: pure `answer::recover_summary` finds a credible result beside a
+  placeholder DONE, strips XML/placeholder scaffolding and rejects prompt
+  echoes; both `multi` and `test-multi` log `placeholder_recovered` and finish.
+- Failing-first tests: `recovers_a_result_written_around_a_placeholder_done`,
+  `does_not_recover_prompt_echoes_or_plain_answers` (failed before the fix).
+- Measurement: new fixture `lab/tests/placeholder-recovery` with step 2
+  `The 2 + 3 sum equals 5.\n\nDONE|<summary>`:
+  `test-multi done: 2 turns, summary=The 2 + 3 sum equals 5.` (exit 0), with
+  `placeholder_recovered` and `task_completed` events in `lab/events.jsonl`.
+  Regenerated article: `long-task turns 432: completed 25, placeholder DONE 160 (37%), answer repair 143 (33%)`.
+  No speed claim: no live model endpoint for a before/after sweep.
+- Verification: `cargo test` exit 0 (109 lib tests + bin and integration/http),
+  `check-tests` exit 0.
+- Commit: `25451e5 feat(answer): recover real results next to placeholder DONE lines`.
