@@ -193,3 +193,21 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Verification: `cargo test` exit 0 (109 lib tests + bin and integration/http),
   `check-tests` exit 0.
 - Commit: `25451e5 feat(answer): recover real results next to placeholder DONE lines`.
+
+## Wave 12 -- scaffolding-aware repair (2026-11-28)
+
+- Goal: Wave 11 still left 149 `task_answer_repair` events whose raws are full
+  of `<summary>`/`<highlight>` wrappers and copied task briefs. Result
+  extraction treated those artifacts as answers.
+- Harness: pure `answer::clean_answer` strips XML-like tags and drops echoed
+  task/turn/conversation lines; `extract_result` (and therefore `needs_repair`)
+  now reads the cleaned reply.
+- Failing-first tests: `cleans_scaffolding_before_extracting_a_result`
+  (`<highlight>sum=5</highlight>` -> `sum=5`; a `Task: ... is 5` echo -> None).
+- Measurement: regenerated article reports
+  `long-task turns 438: completed 25, placeholder DONE 161 (37%), answer repair 149 (34%)`;
+  counts rose because other sessions appended events, so no reduction is
+  claimed without a live-model before/after sweep.
+- Verification: `cargo test` exit 0 (110 lib tests + bin and integration/http),
+  `check-tests` exit 0.
+- Commit: `a516908 feat(answer): clean scaffolding and prompt echoes before result extraction`.
