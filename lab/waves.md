@@ -211,3 +211,22 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Verification: `cargo test` exit 0 (110 lib tests + bin and integration/http),
   `check-tests` exit 0.
 - Commit: `a516908 feat(answer): clean scaffolding and prompt echoes before result extraction`.
+
+## Wave 13 -- execute generated functions (2026-11-28)
+
+- Goal: answer the honest critique that compile-check proved syntax but never
+  proved a generated function produced the result the task asked for.
+- Harness: pure `verify::{parse_check, render_runner}` parse the tab-separated
+  sample answers in `tasks.txt`, build a runner that calls recovered functions
+  and asserts their formatted output; `compile_check --verify <tasks-file>`
+  compiles and runs it under bounded waits.
+- Failing-first tests: `parses_sample_answers_for_available_functions` (tab
+  field case failed first), `runner_calls_each_function_and_asserts_results`,
+  `build_runner_command_produces_an_executable`.
+- Measurement: `cargo run --bin compile_check -- --dir lab --verify tasks.txt`
+  → `compile-check: 1 function(s) compiled from lab\events.jsonl` and
+  `compile-check: ok: add(2, 3) = 5`, exit 0.
+- Verification: `cargo test` exit 0 (112 lib tests + bin/integration/http),
+  `check-tests` exit 0.
+- Commits: `b19a0c5` (adopted compile_check/lib changes) and
+  `675fb05 feat(verify): execute generated functions against task sample answers`.
