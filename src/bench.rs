@@ -332,13 +332,14 @@ impl BenchmarkReport {
 
     pub fn render_table(&self) -> String {
         let mut out = String::from(
-            "BENCHMARK\n=========\nmodel            tag      rounds  added  mean    median  min     max     probe/evolve/answer (avg)  prompt_tok  completion_tok  call_ms  success  tool_ok  echo\n",
+            "BENCHMARK\n=========\nmodel            tag      conversation                     rounds  added  mean    median  min     max     probe/evolve/answer (avg)  prompt_tok  completion_tok  call_ms  success  tool_ok  echo\n",
         );
         for arm in &self.arms {
             out.push_str(&format!(
-                "{:<16} {:<8} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {:<7} {:.0}%    {:.0}%      {:.0}%\n",
+                "{:<16} {:<8} {:<31} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {:<7} {:.0}%    {:.0}%      {:.0}%\n",
                 arm.model,
                 arm.tag,
+                arm.conversation,
                 arm.rounds,
                 arm.functions_added,
                 arm.mean_ms,
