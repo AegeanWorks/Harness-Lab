@@ -414,8 +414,23 @@ pub fn analyze(lines: &[String]) -> Analysis {
         let tail = &autopilot_cycles[autopilot_cycles.len() - 3..];
         let same_verdict = tail.iter().all(|cycle| cycle.verdict == tail[0].verdict);
         let same_reason = tail.iter().all(|cycle| cycle.reason == tail[0].reason);
-        let no_gain = tail.iter().all(|cycle| cycle.added.is_empty());
-        if same_verdict && same_reason && no_gain {
+        // Re-declaring the same capability is not a gain. Compare the sets of
+        // added names, not just whether the lists are empty: a judge that keeps
+        // asking for `formatter` is as stuck as one that asks for nothing.
+        let baseline: BTreeSet<&str> = tail[0]
+            .added
+            .iter()
+            .map(String::as_str)
+            .collect();
+        let no_new_capability = tail.iter().all(|cycle| {
+            cycle
+                .added
+                .iter()
+                .map(String::as_str)
+                .collect::<BTreeSet<_>>()
+                == baseline
+        });
+        if same_verdict && same_reason && no_new_capability {
             findings.push(format!(
                 "autopilot stagnant: last {} cycles all '{}' with no new capability -- change strategy or stop",
                 tail.len(),
@@ -782,6 +797,56 @@ mod tests {
         assert!(review.defects.is_empty());
         assert!(review.score.is_none());
         assert!(review.needs.is_empty());
+    }
+
+    #[test]
+    fn repeated_capability_review_is_stagnation() {
+        let lines: Vec<String> = (1..=3)
+            .map(|round| {
+                line(
+                    round,
+                    "autopilot_cycle",
+                    "autopilot",
+                    vec![
+                        ("verdict".into(), Value::Str("revise".into())),
+                        (
+                            "reason".into(),
+                            Value::Str("capability exists but response is unstructured".into()),
+                        ),
+                        ("added".into(), Value::List(vec!["formatter".into()])),
+                    ],
+                )
+            })
+            .collect();
+        let findings = analyze(&lines).findings;
+        assert!(
+            findings.iter().any(|f| f.contains("autopilot stagnant")),
+            "findings: {:?}",
+            findings
+        );
+    }
+
+    #[test]
+    fn a_new_capability_breaks_stagnation() {
+        let mut lines: Vec<String> = Vec::new();
+        for (round, added) in [(1, "formatter"), (2, "formatter"), (3, "comparison")] {
+            lines.push(line(
+                round,
+                "autopilot_cycle",
+                "autopilot",
+                vec![
+                    ("verdict".into(), Value::Str("revise".into())),
+                    ("reason".into(), Value::Str("same reason".into())),
+                    ("added".into(), Value::List(vec![added.into()])),
+                ],
+            ));
+        }
+        let findings = analyze(&lines).findings;
+        assert!(
+            !findings.iter().any(|f| f.contains("autopilot stagnant")),
+            "findings: {:?}",
+            findings
+        );
     }
 
     #[test]
