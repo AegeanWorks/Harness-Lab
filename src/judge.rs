@@ -144,20 +144,21 @@ impl Judge for StdioAgentJudge {
         );
         print!("{}", request);
         std::io::stdout().flush().map_err(|e| e.to_string())?;
-        let mut line = String::new();
-        let count = std::io::stdin()
-            .lock()
-            .read_line(&mut line)
-            .map_err(|e| e.to_string())?;
-        if count == 0 {
-            return Err("agent closed the connection before reviewing".to_string());
+        loop {
+            let mut line = String::new();
+            let count = std::io::stdin()
+                .lock()
+                .read_line(&mut line)
+                .map_err(|e| e.to_string())?;
+            if count == 0 {
+                return Err("agent closed the connection before reviewing".to_string());
+            }
+            if crate::json::string_field(&line, "type").as_deref() != Some("review") {
+                continue; // an unused answer or an earlier turn
+            }
+            return crate::json::string_field(&line, "text")
+                .ok_or_else(|| "review message has no 'text' field".to_string());
         }
-        let kind = crate::json::string_field(&line, "type").unwrap_or_default();
-        if kind != "review" {
-            return Err(format!("expected a 'review' message, got '{}'", kind));
-        }
-        crate::json::string_field(&line, "text")
-            .ok_or_else(|| "review message has no 'text' field".to_string())
     }
 }
 
@@ -174,20 +175,21 @@ impl Answerer for StdioAgentAnswerer {
         );
         print!("{}", request);
         std::io::stdout().flush().map_err(|e| e.to_string())?;
-        let mut line = String::new();
-        let count = std::io::stdin()
-            .lock()
-            .read_line(&mut line)
-            .map_err(|e| e.to_string())?;
-        if count == 0 {
-            return Err("agent closed the connection before answering".to_string());
+        loop {
+            let mut line = String::new();
+            let count = std::io::stdin()
+                .lock()
+                .read_line(&mut line)
+                .map_err(|e| e.to_string())?;
+            if count == 0 {
+                return Err("agent closed the connection before answering".to_string());
+            }
+            if crate::json::string_field(&line, "type").as_deref() != Some("answer") {
+                continue; // an earlier review or an unused turn
+            }
+            return crate::json::string_field(&line, "text")
+                .ok_or_else(|| "answer message has no 'text' field".to_string());
         }
-        let kind = crate::json::string_field(&line, "type").unwrap_or_default();
-        if kind != "answer" {
-            return Err(format!("expected an 'answer' message, got '{}'", kind));
-        }
-        crate::json::string_field(&line, "text")
-            .ok_or_else(|| "answer message has no 'text' field".to_string())
     }
 }
 
