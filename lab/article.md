@@ -13,7 +13,7 @@ Tasks used: sum-pair, uppercase, long-report
 | llama-adopt-r144 (after) | 2 | 1 | 3780 | 3780 | 2527 | 5033 |
 | llama-adopt-r144 (before) | 2 | 0 | 1444 | 1444 | 1287 | 1602 |
 
-- llama-adopt-r144 before -> after on [sum-pair, uppercase]: capability +1, speed 1444ms -> 3780ms (x0.38), **Adopt**
+- llama-adopt-r144 before -> after on [sum-pair, uppercase]: capability +1, speed 1444ms -> 3780ms (x0.38), **Adopt** -- capability gained
   - keep: capability +1, speed x0.38, success +0; revert: capability -1, speed x2.62, success -0
 
 ## Harness evolution
