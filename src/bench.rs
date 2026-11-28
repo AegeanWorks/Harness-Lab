@@ -644,6 +644,8 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
             scored[scored.len() - 1].score,
             direction
         )
+    } else if scored.len() == 1 {
+        format!("score {} (only one scored wave)", scored[0].score)
     } else {
         "score not yet scored by a judge".to_string()
     };
@@ -779,6 +781,16 @@ mod tests {
         let summary = trend_summary(&cycles);
         assert!(summary.contains("score 5 -> 8 (improving)"), "{}", summary);
         assert!(!summary.contains("score 0 -> 8"), "{}", summary);
+    }
+
+    #[test]
+    fn trend_summary_reports_a_single_score() {
+        use crate::analyze::AutopilotCycle;
+        let summary = trend_summary(&[AutopilotCycle {
+            score: 6,
+            ..Default::default()
+        }]);
+        assert!(summary.contains("score 6 (only one scored wave)"), "{}", summary);
     }
 
     #[test]
