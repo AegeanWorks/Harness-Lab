@@ -9,7 +9,11 @@ pub fn build_prompt(brief: &TaskBrief) -> String {
     if brief.phase == "blind" {
         return build_blind_prompt(brief);
     }
-    if brief.phase == "analyze" || brief.phase == "continue" || brief.phase == "retry" {
+    if brief.phase == "analyze"
+        || brief.phase == "continue"
+        || brief.phase == "retry"
+        || brief.phase == "repair"
+    {
         // These briefs are already complete prompts.
         return brief.prompt.clone();
     }
@@ -85,6 +89,15 @@ pub fn build_retry_prompt(original_prompt: &str) -> String {
          NEED|add|fn(a: i64, b: i64) -> i64|a + b|add two integers\n\
          If you truly need nothing, write NEED_NONE.\n",
         original_prompt
+    )
+}
+
+/// One bounded repair turn after an answer merely restated the task.
+pub fn build_short_answer_prompt(task_prompt: &str) -> String {
+    format!(
+        "Your answer only repeated the task. Task: {}\n\
+         Give ONLY the final result, one short line, no restatement.\n",
+        task_prompt
     )
 }
 

@@ -13,7 +13,7 @@ use crate::model::{ModelAdapter, TaskBrief};
 use crate::needs::DeclaredNeed;
 use crate::needs::check_protocol;
 use crate::ports::{EvidenceSink, FunctionSynthesizer};
-use crate::prompt::{build_prompt, build_retry_prompt};
+use crate::prompt::{build_prompt, build_retry_prompt, build_short_answer_prompt};
 use crate::revision;
 
 /// Full before/after evidence for a single model round.
@@ -205,7 +205,7 @@ pub fn run_round(
         steps_total: task.steps_total,
     };
     let answer_start = Instant::now();
-    let final_response = adapter
+    let mut final_response = adapter
         .respond(&answer_brief)
         .map_err(|e| {
             fail(
@@ -218,7 +218,46 @@ pub fn run_round(
                 },
             )
         })?;
-    let answer_ms = answer_start.elapsed().as_millis();
+    let mut answer_ms = answer_start.elapsed().as_millis();
+
+    // One bounded repair when the answer only restated the task.
+    if crate::core::echoes_task(&task.prompt, &final_response.raw) {
+        let repair_brief = TaskBrief {
+            task_id: task.task_id.clone(),
+            prompt: build_short_answer_prompt(&task.prompt),
+            available_functions: after_names.clone(),
+            phase: "repair".into(),
+            tag: task.tag.clone(),
+            conversation: task.conversation.clone(),
+            step: task.step,
+            steps_total: task.steps_total,
+        };
+        let repair_start = Instant::now();
+        match adapter.respond(&repair_brief) {
+            Ok(repaired) => {
+                answer_ms += repair_start.elapsed().as_millis();
+                let _ = sink.record(
+                    round,
+                    "answer_repair",
+                    &model,
+                    vec![
+                        ("echoed_raw".into(), Value::Str(final_response.raw.clone())),
+                        ("repaired_raw".into(), Value::Str(repaired.raw.clone())),
+                        ("conversation".into(), Value::Str(task.conversation.clone())),
+                    ],
+                );
+                final_response = repaired;
+            }
+            Err(error) => {
+                let _ = sink.record(
+                    round,
+                    "answer_repair_failed",
+                    &model,
+                    vec![("error".into(), Value::Str(error))],
+                );
+            }
+        }
+    }
 
     let total_ms = total_start.elapsed().as_millis();
     let round_plan = finish_round(
