@@ -1,26 +1,37 @@
-# Autopilot cycle 1 -- revise
+# Evolving harness: model comparison
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: sum-pair, uppercase, long-report
+Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 ## Results
 
 | Model | Rounds | Functions added | Mean ms | Median ms | Min ms | Max ms |
 |---|---:|---:|---:|---:|---:|---:|
 | llama-adopt-r144 (after) | 2 | 1 | 3780 | 3780 | 2527 | 5033 |
+| strict-need-fixture (after) | 1 | 0 | 113 | 113 | 113 | 113 |
 | llama-adopt-r144 (before) | 2 | 0 | 1444 | 1444 | 1287 | 1602 |
+| strict-need-fixture (before) | 1 | 1 | 101 | 101 | 101 | 101 |
 
 - llama-adopt-r144 before -> after on [sum-pair, uppercase]: capability +1, speed 1444ms -> 3780ms (x0.38), **Adopt** -- capability gained
   - keep: capability +1, speed x0.38, success +0; revert: capability -1, speed x2.62, success -0
+- strict-need-fixture before -> after on [strict-need-fixture]: capability +0, speed 101ms -> 113ms (x0.89), **InsufficientData** -- fewer than two rounds in a leg -- fewer than 2 rounds in a leg, so no claim is made
+  - keep: capability +0, speed x0.89, success -1; revert: capability +0, speed x1.12, success +1
+
+## Docked models
+
+| Model | Rounds | Success | Echo | Tool OK | Median ms |
+|---|---:|---:|---:|---:|---:|
+| strict-need-fixture | 2 | 50% | 0% | 100% | 101 |
+| llama-adopt-r144 | 4 | 0% | 0% | 0% | 1444 |
 
 ## Harness evolution
 
-Functions ever requested (1): add
+Functions ever requested (2): add, only-three
 
-Shared across models: 
+Shared across models: add
 
 ## AI review of blind responses
 
@@ -211,6 +222,7 @@ Shared across models:
 | 1 | revise | capability exists but response is unstructured | 73816 | 53277 | 1028238 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 74515 | 54310 | 1042463 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 75130 | 54399 | 1043119 | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | 75640 | 54489 | 1044292 | 3 | formatter |
 
 ## Generated test verification
 
@@ -253,12 +265,14 @@ Shared across models:
 
 ## Wave trend
 
-74 waves: score 0 -> 0 (stable), tokens 830 -> 75130, capabilities added: 69
+75 waves: score 6 (only one scored wave), tokens 830 -> 75640 (growing (+74810)), 70 declarations, 1 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
 - round 2 (llama-adopt-r144 / uppercase): 1 malformed NEED line(s): NEED|fn(a: i64, b: i64) -> i64|a + b|add two integers
 - round 4 (llama-adopt-r144 / uppercase): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 6 (strict-need-fixture / strict-need-fixture): 2 malformed NEED line(s): NEED|add|||the model copied the placeholder but left every field empty | NEED|only-three|fn()
 - slowest round: 4 at 5033ms (llama-adopt-r144 / uppercase)
+- autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
