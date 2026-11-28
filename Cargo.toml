@@ -3,6 +3,7 @@ name = "harness-lab"
 version = "0.1.0"
 edition = "2021"
 description = "Evolving harness test bed: probe a local model's needs, grow the harness, log before/after evidence."
+default-run = "harness-lab"
 
 [dependencies]
 

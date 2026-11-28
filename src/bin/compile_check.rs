@@ -1,0 +1,211 @@
+//! Compile-check the harness inventory recovered from the audit log.
+//!
+//! The harness renders generated functions into a Rust module; this tool
+//! writes that module to a temporary file and asks `rustc` for metadata. It is
+//! an on-demand capability check, not a claim about model quality.
+
+use std::fs;
+use std::io::{self, Read};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::thread;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use harness_lab::events::EventLog;
+use harness_lab::harness::{conformance_errors, render_module, FunctionRegistry, FunctionSpec};
+use harness_lab::needs::parse_needs;
+
+/// Pure: the exact rustc invocation. Tests pin these flags so a future edit
+/// cannot silently stop checking compilation.
+fn build_command(source: &Path, out_dir: &Path) -> Vec<String> {
+    vec![
+        "rustc".to_string(),
+        "--edition".to_string(),
+        "2021".to_string(),
+        "--crate-type".to_string(),
+        "lib".to_string(),
+        "--emit".to_string(),
+        "metadata".to_string(),
+        "--out-dir".to_string(),
+        out_dir.to_string_lossy().to_string(),
+        source.to_string_lossy().to_string(),
+    ]
+}
+
+/// Pure: recover unique, conforming function specs from the log. A need that
+/// parsed but whose generated body is a stub is withheld here too.
+fn collect_specs(lines: &[String]) -> Vec<FunctionSpec> {
+    let mut specs: Vec<FunctionSpec> = Vec::new();
+    for line in lines {
+        if !line.contains("\"kind\":\"needs_declared\"") {
+            continue;
+        }
+        let Some(raw) = extract_raw_probe(line) else {
+            continue;
+        };
+        for need in parse_needs(&raw) {
+            if specs.iter().any(|spec| spec.name == need.name) {
+                continue;
+            }
+            let spec = FunctionRegistry::from_need(&need, "log");
+            if conformance_errors(&spec).is_empty() {
+                specs.push(spec);
+            }
+        }
+    }
+    specs.sort_by(|a, b| a.name.cmp(&b.name));
+    specs
+}
+
+fn extract_raw_probe(line: &str) -> Option<String> {
+    // Delegate to the public parser for escaping; the field is a JSON string.
+    harness_lab::events::extract_str(line, "raw_probe")
+}
+
+/// Run a subprocess with a bounded wait so a stuck compiler cannot hang the
+/// capability check.
+fn run_bounded(args: &[String], seconds: u64) -> io::Result<(bool, String)> {
+    let mut child = Command::new(&args[0])
+        .args(&args[1..])
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    let deadline = Instant::now() + Duration::from_secs(seconds);
+    loop {
+        match child.try_wait()? {
+            Some(status) => {
+                let mut errors = String::new();
+                if let Some(mut stderr) = child.stderr.take() {
+                    let _ = stderr.read_to_string(&mut errors);
+                }
+                return Ok((status.success(), errors));
+            }
+            None if Instant::now() >= deadline => {
+                let _ = child.kill();
+                return Err(io::Error::new(io::ErrorKind::TimedOut, "rustc timed out"));
+            }
+            None => thread::sleep(Duration::from_millis(10)),
+        }
+    }
+}
+
+fn temp_dir() -> PathBuf {
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_nanos())
+        .unwrap_or(0);
+    std::env::temp_dir().join(format!("harness-compile-{}-{}", std::process::id(), stamp))
+}
+
+fn main() {
+    let mut args = std::env::args().skip(1);
+    let mut dir: Option<String> = None;
+    let mut write: Option<String> = None;
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--dir" => dir = args.next(),
+            "--write" => write = args.next(),
+            other => {
+                eprintln!("unknown argument: {}", other);
+                std::process::exit(2);
+            }
+        }
+    }
+    let Some(dir) = dir else {
+        eprintln!("usage: compile-check --dir <lab> [--write <file>]");
+        eprintln!("Why: a lab directory is needed to recover the function inventory.");
+        std::process::exit(2);
+    };
+    let path = Path::new(&dir).join("events.jsonl");
+    let lines = match EventLog::read_lines(&path) {
+        Ok(lines) => lines,
+        Err(error) => {
+            eprintln!("cannot read {}: {}", path.display(), error);
+            std::process::exit(2);
+        }
+    };
+    let specs = collect_specs(&lines);
+    if specs.is_empty() {
+        println!("compile-check: no conforming functions recorded in {}", path.display());
+        return;
+    }
+    let source = render_module(&specs);
+    if let Some(file) = write {
+        if let Err(error) = fs::write(&file, &source) {
+            eprintln!("cannot write {}: {}", file, error);
+            std::process::exit(2);
+        }
+        println!("compile-check: wrote generated source to {}", file);
+    }
+
+    let workspace = temp_dir();
+    let out = workspace.join("out");
+    if let Err(error) = fs::create_dir_all(&out) {
+        eprintln!("cannot create {}: {}", out.display(), error);
+        std::process::exit(2);
+    }
+    let source_file = workspace.join("harness_functions.rs");
+    if let Err(error) = fs::write(&source_file, &source) {
+        eprintln!("cannot write {}: {}", source_file.display(), error);
+        std::process::exit(2);
+    }
+    let command = build_command(&source_file, &out);
+    match run_bounded(&command, 30) {
+        Ok((true, _)) => println!(
+            "compile-check: {} function(s) compiled from {}",
+            specs.len(),
+            path.display()
+        ),
+        Ok((false, errors)) => {
+            eprintln!("compile-check: generated module did not compile:\n{}", errors.trim());
+            let _ = fs::remove_dir_all(&workspace);
+            std::process::exit(1);
+        }
+        Err(error) => {
+            eprintln!("compile-check failed: {}", error);
+            let _ = fs::remove_dir_all(&workspace);
+            std::process::exit(1);
+        }
+    }
+    let _ = fs::remove_dir_all(&workspace);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use harness_lab::events::{Event, Value};
+
+    #[test]
+    fn build_command_asks_for_metadata_only() {
+        let args = build_command(Path::new("src.rs"), Path::new("out"));
+        assert_eq!(args[0], "rustc");
+        assert!(args.windows(2).any(|pair| pair == ["--crate-type", "lib"]));
+        assert!(args.windows(2).any(|pair| pair == ["--emit", "metadata"]));
+        assert_eq!(args.last().unwrap(), "src.rs");
+    }
+
+    #[test]
+    fn collect_specs_deduplicates_and_withholds_stubs() {
+        let lines = vec![Event {
+            seq: 1,
+            ts_ms: 1,
+            round: 1,
+            kind: "needs_declared".into(),
+            model: "alpha".into(),
+            payload: vec![(
+                "raw_probe".into(),
+                Value::Str(
+                    "NEED|add|fn(a: i64, b: i64) -> i64|a + b|sum\n\
+                     NEED|add|fn()|9|duplicate\n\
+                     NEED|stub|fn()|\u{20}|placeholder\n\
+                     NEED|bad|fn(<args>) -> <ret>|1|copied"
+                        .into(),
+                ),
+            )],
+        }
+        .to_json()];
+        let specs = collect_specs(&lines);
+        assert_eq!(specs.iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), vec!["add"]);
+        assert_eq!(specs[0].body, "a + b");
+    }
+}

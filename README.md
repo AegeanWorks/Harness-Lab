@@ -151,7 +151,15 @@ distinct capabilities and only scores actually emitted by a judge.
 `lab/waves.md` is the append-only journal of these improvements, with the
 before/after evidence for each wave.
 
+## Compile check
+
+`cargo run --bin compile_check -- --dir lab [--write lab/generated_functions.rs]`
+recovers the declared functions from `lab/events.jsonl`, withholds stubs and
+placeholders, renders the inventory as Rust module source and compiles it with
+`rustc --emit metadata` under a bounded wait. The main harness applies the
+same conformance gate before a function enters the inventory and logs
+`function_rejected` when it does not.
+
 ## Remaining work
 
-1. Compile and conformance-test generated functions before handing them on.
-2. Point `sweep`/`blind` at the real local model URLs when they are running.
+1. Point `sweep`/`blind` at the real local model URLs when they are running.
