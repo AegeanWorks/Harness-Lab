@@ -1,1 +1,1 @@
-{"cycle":1,"verdict":"revise","keep_last":3,"max_steps":6,"score":6,"prompt_tokens":22863,"completion_tokens":19241,"call_ms":328912,"added":["formatter"]}
+{"cycle":1,"verdict":"revise","keep_last":3,"max_steps":6,"score":6,"score_delta":0,"prompt_tokens":24267,"completion_tokens":19736,"call_ms":332539,"added":["formatter"]}
