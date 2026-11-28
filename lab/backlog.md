@@ -1,14 +1,14 @@
 # Autopilot backlog -- cycle 1 (revise)
 
-Judge reason: answer lacks a labelled result; harness needs a result helper
+Judge reason: the installed label_result body has a format arity bug
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
-## Add capability
+## Remove
 
-- label_result -- label a numeric result
+- label_result -- format!("{}", label, value) does not compile
 
 ## Evidence
 
-- task_step.raw
+- compile_check
 

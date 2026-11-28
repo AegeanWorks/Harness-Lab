@@ -193,6 +193,9 @@ Shared across models: add
 - conversation conv-3460-1795903907066-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
   - ADD label_result -- label a numeric result
   - EVIDENCE task_step.raw
+- conversation conv-26436-1795904083161-judge | subject alpha | judge bridge | verdict Some("revise") | score Some(7) | confidence Some(90)
+  - REMOVE label_result -- format!("{}", label, value) does not compile
+  - EVIDENCE compile_check
 
 
 ## Autonomous sessions
@@ -297,6 +300,7 @@ Shared across models: add
 | 1 | revise | answer is brief but correct | 0 | 0 | 2 | 3 | sum_three |
 | 1 | revise |  | 0 | 0 | 1 | 3 | triple_value |
 | 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 2 | 3 | sum_pair |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 17096 | 3 | label_result |
 
 ## Generated test verification
 
@@ -363,10 +367,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_97_bench.rs | true | 2694 |
 | 1 | tests/autopilot_cycle_98_bench.rs | true | 6333 |
 | 1 | tests/autopilot_cycle_99_bench.rs | true | 9403 |
+| 1 | tests/autopilot_cycle_100_bench.rs | true | 6915 |
 
 ## Wave trend
 
-98 waves: score 6 -> 5 (degrading), tokens 830 -> 0 (shrinking (-830)), 85 declarations, 4 distinct capabilities
+99 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 86 declarations, 5 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -412,7 +417,7 @@ Shared across models: add
 - round 432 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 443 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
-- judge repeated the same verdict/capability pair 22 times -- reviews are template-driven, not independent evidence
-- long-task turns 481: completed 41, placeholder DONE 163 (34%), answer repair 177 (37%) -- tighten the DONE prompt or repair rule
+- judge repeated the same verdict/capability pair 23 times -- reviews are template-driven, not independent evidence
+- long-task turns 482: completed 42, placeholder DONE 163 (34%), answer repair 177 (37%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
