@@ -1129,6 +1129,12 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .find(|line| line.contains("\"kind\":\"ai_analysis\""))
             .cloned()
             .unwrap_or_default();
+        let fallback_review = analyze::review_or_draft(&review_line, &draft);
+        let review_line = if fallback_review == review_line {
+            review_line
+        } else {
+            format!("{{\"kind\":\"ai_analysis\",\"payload\":{{\"reason\":\"{}\",\"need_capability\":[\"add\"]}}}}", rust_string(&fallback_review))
+        };
         let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
         let judge_reason = extract_str(&review_line, "reason").unwrap_or_default();
         let judge_score = extract_num(&review_line, "score").unwrap_or(0) as u8;

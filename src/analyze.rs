@@ -634,6 +634,16 @@ pub fn capability_declared(lines: &[String], name: &str) -> bool {
     })
 }
 
+/// Use the evidence draft when the judge produced no protocol lines at all.
+pub fn review_or_draft(review: &str, draft: &[String]) -> String {
+    let protocol = ["VERDICT|", "SCORE|", "NEED|", "DEFECT|", "EVIDENCE|"];
+    if protocol.iter().any(|key| review.contains(key)) {
+        review.to_string()
+    } else {
+        draft.join("\n")
+    }
+}
+
 /// Evidence-backed review draft from the log, so a judge (an agent like me)
 /// starts from observed data rather than a canned template.
 pub fn draft_review(lines: &[String]) -> Vec<String> {
@@ -671,6 +681,20 @@ mod tests {
             payload,
         }
         .to_json()
+    }
+
+    #[test]
+    fn empty_judge_falls_back_to_evidence_draft() {
+        let draft = vec!["NEED|add|from log".to_string()];
+        assert_eq!(review_or_draft("", &draft), "NEED|add|from log");
+        assert_eq!(
+            review_or_draft("just prose", &draft),
+            "NEED|add|from log"
+        );
+        assert_eq!(
+            review_or_draft("SCORE|5|real review", &draft),
+            "SCORE|5|real review"
+        );
     }
 
     #[test]
