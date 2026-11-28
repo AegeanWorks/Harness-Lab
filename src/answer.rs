@@ -56,6 +56,20 @@ pub fn extract_result(raw: &str) -> Option<String> {
                 return Some(line.to_string());
             }
         }
+        // A single bare token is a real textual answer (uppercase, a filter
+        // name). Requiring a number here is what burns repair turns on tasks
+        // whose answer is a word rather than a digit.
+        if line.chars().count() <= 40
+            && !line.contains(|ch: char| ch.is_whitespace())
+            && line.chars().any(|ch| ch.is_ascii_alphabetic())
+            && line
+                .chars()
+                .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-')
+            && !["done", "need_none", "task", "answer", "summary"]
+                .contains(&line.to_ascii_lowercase().as_str())
+        {
+            return Some(line.to_string());
+        }
         let words: Vec<&str> = line.split_whitespace().collect();
         if let Some(position) = words.iter().position(|word| *word == "is" || *word == "=") {
             if let Some(value) = words.get(position + 1) {
@@ -115,8 +129,16 @@ pub fn recover_summary(raw: &str) -> Option<String> {
             || lower.contains("continue the task")
             || lower.contains("continue the work")
             || lower.contains("when it is completely finished")
+            || lower.contains("repeated the task")
+            || lower.starts_with("the answer is")
+            || lower.starts_with("answer is")
             || lower.contains("summary");
-        if echoed || !candidate.chars().any(|ch| ch.is_ascii_digit()) {
+        // The recovered answer may be a word (uppercase) or a sentence; only
+        // prompt echoes and open questions are rejected here.
+        let substantive = candidate.chars().count() <= 120
+            && candidate.chars().any(|ch| ch.is_ascii_alphanumeric())
+            && !candidate.contains('?');
+        if echoed || !substantive {
             continue;
         }
         return Some(candidate.to_string());
@@ -190,6 +212,23 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn a_bare_textual_answer_does_not_need_a_repair_turn() {
+        // The uppercase task legitimately answers with a word, not a number.
+        // Spending a repair turn on it is the 37% repair waste in the log.
+        assert!(!needs_repair("HARNESS"));
+        assert!(!needs_repair("EVEN"));
+        assert!(needs_repair("Your answer only repeated the task."));
+    }
+
+    #[test]
+    fn recovers_a_textual_result_written_around_a_placeholder_done() {
+        assert_eq!(
+            recover_summary("The uppercased word is HARNESS.\nDONE|<summary>"),
+            Some("The uppercased word is HARNESS.".to_string())
+        );
+    }
+
     fn ignores_echoed_tasks_and_empty_answers() {
         assert_eq!(extract_result("Task: add two integers and report the sum"), None);
         assert_eq!(extract_result(""), None);
