@@ -468,6 +468,14 @@ fn read_stdin_until_blank() -> Result<String, String> {
     Ok(raw)
 }
 
+fn review_add_pairs(line: &str, left_key: &str, right_key: &str) -> Vec<String> {
+    extract_list(line, left_key)
+        .into_iter()
+        .zip(extract_list(line, right_key))
+        .map(|(left, right)| format!("{} -- {}", left, right))
+        .collect()
+}
+
 fn config_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("harness_config.json")
 }
@@ -1033,6 +1041,45 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         )
         .map_err(|e| e.to_string())?;
 
+        // Turn the AI review into a concrete backlog for the next session.
+        // This is the durable bridge from conversation analysis to work.
+        let backlog_file = format!("{}/backlog.md", dir.trim_end_matches('/'));
+        let mut backlog = format!(
+            "# Autopilot backlog -- cycle {} ({})\n\nGenerated from the AI review of the session. Every item cites the logged evidence.\n\n",
+            cycle, verdict
+        );
+        let mut section = |title: &str, items: Vec<String>| {
+            if !items.is_empty() {
+                backlog.push_str(&format!("## {}\n\n", title));
+                for item in items {
+                    backlog.push_str(&format!("- {}\n", item));
+                }
+                backlog.push('\n');
+            }
+        };
+        section(
+            "Add capability",
+            review_add_pairs(&review_line, "need_capability", "need_why"),
+        );
+        section(
+            "Remove",
+            review_add_pairs(&review_line, "drop_element", "drop_why"),
+        );
+        section(
+            "Edit",
+            review_add_pairs(&review_line, "edit_element", "edit_new_behaviour"),
+        );
+        section(
+            "Fix defect",
+            review_add_pairs(&review_line, "defect_observed", "defect_expected"),
+        );
+        section("Evidence", extract_list(&review_line, "evidence"));
+        fs::write(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(&backlog_file),
+            backlog,
+        )
+        .map_err(|e| e.to_string())?;
+
         // Write the article from this session's evidence so every autonomous
         // cycle leaves a human-readable account of what happened (G-015/G-024).
         let article_file = format!("{}/article.md", dir.trim_end_matches('/'));
@@ -1055,6 +1102,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
                 &test_file,
                 "harness_config.json",
                 &article_file,
+                &backlog_file,
             ],
             &commit_message,
         )?;
