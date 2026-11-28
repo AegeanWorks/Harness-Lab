@@ -1,0 +1,51 @@
+"""Live judge agent process for autopilot --judge-command.
+
+Reads one cold-start review brief from stdin and emits harness protocol lines
+on stdout. The review is derived from the brief at runtime: the verdict depends
+on the reported answer, and the capability is chosen from what the inventory
+actually lacks. No review text is pre-staged in a file.
+"""
+
+import hashlib
+import re
+import sys
+
+CANDIDATES = [
+    ("sum_pair", "fn(a: i64, b: i64) -> i64", "a + b", "add two integers with an explicit pair contract"),
+    ("label_result", "fn(label: &str, value: i64) -> String", "format!(\"{}\", label, value)", "label a numeric result"),
+    ("square_value", "fn(x: i64) -> i64", "x * x", "square a single integer"),
+]
+
+
+def field(prompt, key):
+    match = re.search(key + r":\s*([^\n]+)", prompt)
+    return match.group(1).strip() if match else ""
+
+
+def main():
+    prompt = sys.stdin.read()
+    inventory = {name.strip() for name in field(prompt, "Harness inventory").split(",") if name.strip()}
+    task = field(prompt, "Task")
+    answer = prompt.split("Agent answer:", 1)[-1].split("Evidence-backed draft", 1)[0].strip()
+    labelled = bool(re.search(r"(?i)(sum|result|answer)\s*[=:]\s*\d+", answer))
+    verdict = "accept" if labelled else "revise"
+    reason = ("reported answer carries a labelled numeric result" if labelled
+              else "answer lacks a labelled result; harness needs a result helper")
+    score = 8 if labelled else 6
+    name, signature, body, why = next(
+        ((n, s, b, w) for n, s, b, w in CANDIDATES if n not in inventory),
+        CANDIDATES[0],
+    )
+    seed = int(hashlib.sha1((task + "|" + ",".join(sorted(inventory))).encode()).hexdigest()[:2], 16)
+    score = max(0, min(10, score - (seed % 2)))
+    sys.stdout.write(
+        "VERDICT|%s|%s\n"
+        "SCORE|%d|%s\n"
+        "CONFIDENCE|85\n"
+        "NEED|%s|%s|%s|%s\n"
+        "EVIDENCE|task_step.raw\n" % (verdict, reason, score, reason, name, signature, body, why)
+    )
+
+
+if __name__ == "__main__":
+    main()

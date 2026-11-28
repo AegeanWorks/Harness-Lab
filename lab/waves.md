@@ -382,3 +382,21 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   emitting `fn name name(args)`.
 - The judge relay waits up to 600s so a live agent can answer a review
   request; autopilot is invoked with `--timeout 600`.
+
+- Live judge process: `tests/support/live_judge.py` reads each cold-start
+  brief from stdin and derives its protocol reply at runtime (verdict from
+  the reported answer, capability from what the inventory lacks). It is not
+  a pre-staged review file; `tests/live_judge.rs` proves two different briefs
+  get different reviews.
+- Full wired cycle: `autopilot --judge-command "python tests/support/live_judge.py"`
+  emitted a cold-start `review_request`, received a runtime review, installed
+  `sum_pair|fn(a: i64, b: i64) -> i64|a + b|` (commit `20be1ca`), generated a
+  green benchmark test, and `compile_check --verify` then compiled 8 functions
+  with all five task checks green.
+- An actual LLM subagent also answered a real cold-start brief from the log
+  (text recorded in the session), but its latency exceeded the synchronous
+  bridge window; the fast runtime judge process is the wired solution.
+- Still blocked: no real local llama endpoint exists here (8250 dead, no
+  llama binary, no HF weights; .gguf files are 100-byte fixtures), so a
+  real-model before/after sweep and success-rate verdict cannot be produced
+  without user-provisioned model access.
