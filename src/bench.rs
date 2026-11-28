@@ -41,6 +41,9 @@ pub struct Arm {
     pub avg_probe_ms: u128,
     pub avg_evolve_ms: u128,
     pub avg_answer_ms: u128,
+    pub prompt_tokens: u128,
+    pub completion_tokens: u128,
+    pub avg_call_ms: u128,
 }
 
 impl Arm {
@@ -69,13 +72,16 @@ impl Arm {
             avg_probe_ms: sum(|r| r.probe_ms),
             avg_evolve_ms: sum(|r| r.evolve_ms),
             avg_answer_ms: sum(|r| r.answer_ms),
+            prompt_tokens: rounds.iter().map(|r| r.prompt_tokens).sum(),
+            completion_tokens: rounds.iter().map(|r| r.completion_tokens).sum(),
+            avg_call_ms: sum(|r| r.model_call_ms),
         }
     }
 
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{}}}",
             escape(&self.model),
             escape(&self.tag),
             escape(&self.rev),
@@ -89,7 +95,10 @@ impl Arm {
             self.max_ms,
             self.avg_probe_ms,
             self.avg_evolve_ms,
-            self.avg_answer_ms
+            self.avg_answer_ms,
+            self.prompt_tokens,
+            self.completion_tokens,
+            self.avg_call_ms
         )
     }
 }
@@ -246,11 +255,11 @@ impl BenchmarkReport {
 
     pub fn render_table(&self) -> String {
         let mut out = String::from(
-            "BENCHMARK\n=========\nmodel            tag      rounds  added  mean    median  min     max     probe/evolve/answer (avg)\n",
+            "BENCHMARK\n=========\nmodel            tag      rounds  added  mean    median  min     max     probe/evolve/answer (avg)  prompt_tok  completion_tok  call_ms\n",
         );
         for arm in &self.arms {
             out.push_str(&format!(
-                "{:<16} {:<8} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms\n",
+                "{:<16} {:<8} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {}\n",
                 arm.model,
                 arm.tag,
                 arm.rounds,
@@ -261,7 +270,10 @@ impl BenchmarkReport {
                 arm.max_ms,
                 arm.avg_probe_ms,
                 arm.avg_evolve_ms,
-                arm.avg_answer_ms
+                arm.avg_answer_ms,
+                arm.prompt_tokens,
+                arm.completion_tokens,
+                arm.avg_call_ms
             ));
         }
         let pairs = self.before_after();
@@ -311,8 +323,8 @@ impl BenchmarkReport {
         out.push_str("|---|---:|---:|---:|---:|---:|---:|\n");
         for arm in &self.arms {
             out.push_str(&format!(
-                "| {} | {} | {} | {} | {} | {} | {} |\n",
-                arm.model, arm.rounds, arm.functions_added, arm.mean_ms, arm.median_ms, arm.min_ms, arm.max_ms
+                "| {} ({}) | {} | {} | {} | {} | {} | {} |\n",
+                arm.model, arm.tag, arm.rounds, arm.functions_added, arm.mean_ms, arm.median_ms, arm.min_ms, arm.max_ms
             ));
         }
         out.push('\n');
@@ -443,6 +455,9 @@ mod tests {
             avg_probe_ms: 0,
             avg_evolve_ms: 0,
             avg_answer_ms: 0,
+            prompt_tokens: 0,
+            completion_tokens: 0,
+            avg_call_ms: 0,
         }
     }
 

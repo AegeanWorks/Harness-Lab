@@ -91,6 +91,18 @@ pub fn string_field(text: &str, key: &str) -> Option<String> {
     Some(unescape(&body[..end?]))
 }
 
+/// Read an integer field from a JSON object (llama.cpp `usage` numbers).
+pub fn number_field(text: &str, key: &str) -> Option<u64> {
+    let pos = key_end(text, key)?;
+    let rest = &text[pos..];
+    let colon = rest.find(':')?;
+    let value = rest[colon + 1..].trim_start();
+    let end = value
+        .find(|ch: char| !ch.is_ascii_digit())
+        .unwrap_or(value.len());
+    value[..end].parse().ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -107,6 +119,15 @@ mod tests {
     fn reads_openai_message_content() {
         let body = r#"{"choices":[{"message":{"role":"assistant","content":"answer: 5"}}]}"#;
         assert_eq!(string_field(body, "content").unwrap(), "answer: 5");
+    }
+
+    #[test]
+    fn reads_usage_numbers() {
+        let body = r#"{"usage":{"prompt_tokens":1525,"completion_tokens":7,"total_tokens":1532}}"#;
+        assert_eq!(number_field(body, "prompt_tokens"), Some(1525));
+        assert_eq!(number_field(body, "completion_tokens"), Some(7));
+        assert_eq!(number_field(body, "total_tokens"), Some(1532));
+        assert_eq!(number_field(body, "missing"), None);
     }
 
     #[test]

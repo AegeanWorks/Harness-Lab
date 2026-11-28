@@ -105,6 +105,10 @@ pub struct ProbeInput {
     pub steps_total: usize,
     pub before_names: Vec<String>,
     pub probe_raw: String,
+    pub prompt_tokens: Option<u64>,
+    pub completion_tokens: Option<u64>,
+    pub context_size: u64,
+    pub probe_call_ms: u128,
     pub probe_ms: u128,
     pub evolve_ms: u128,
 }
@@ -162,6 +166,17 @@ pub fn probe_round(
             ("malformed_count".into(), Value::Num(check.malformed.len() as u128)),
             ("malformed".into(), Value::List(check.malformed)),
             ("raw_probe".into(), Value::Str(input.probe_raw.clone())),
+            ("prompt_tokens".into(), Value::Num(input.prompt_tokens.unwrap_or(0) as u128)),
+            ("completion_tokens".into(), Value::Num(input.completion_tokens.unwrap_or(0) as u128)),
+            ("context_size".into(), Value::Num(input.context_size as u128)),
+            (
+                "context_pct".into(),
+                Value::Num(
+                    (input.prompt_tokens.unwrap_or(0).saturating_mul(100) / input.context_size.max(1))
+                        as u128,
+                ),
+            ),
+            ("model_call_ms".into(), Value::Num(input.probe_call_ms)),
             ("probe_ms".into(), Value::Num(input.probe_ms)),
         ],
     });
@@ -207,6 +222,11 @@ pub fn probe_round(
 #[derive(Clone, Debug)]
 pub struct FinishInput {
     pub answer_raw: String,
+    pub probe_prompt_tokens: Option<u64>,
+    pub probe_completion_tokens: Option<u64>,
+    pub answer_prompt_tokens: Option<u64>,
+    pub answer_completion_tokens: Option<u64>,
+    pub answer_call_ms: u128,
     pub probe_ms: u128,
     pub evolve_ms: u128,
     pub answer_ms: u128,
@@ -232,6 +252,9 @@ pub fn finish_round(mut plan: ProbePlan, input: &FinishInput) -> Result<RoundPla
                 Value::List(plan.after_names.clone()),
             ),
             ("raw".into(), Value::Str(input.answer_raw.clone())),
+            ("prompt_tokens".into(), Value::Num(input.answer_prompt_tokens.unwrap_or(0) as u128)),
+            ("completion_tokens".into(), Value::Num(input.answer_completion_tokens.unwrap_or(0) as u128)),
+            ("model_call_ms".into(), Value::Num(input.answer_call_ms)),
             ("answer_ms".into(), Value::Num(input.answer_ms)),
         ],
     });
@@ -246,6 +269,20 @@ pub fn finish_round(mut plan: ProbePlan, input: &FinishInput) -> Result<RoundPla
             ("evolve_ms".into(), Value::Num(input.evolve_ms)),
             ("answer_ms".into(), Value::Num(input.answer_ms)),
             ("total_ms".into(), Value::Num(input.total_ms)),
+            (
+                "prompt_tokens_total".into(),
+                Value::Num(
+                    (input.probe_prompt_tokens.unwrap_or(0) + input.answer_prompt_tokens.unwrap_or(0))
+                        as u128
+                ),
+            ),
+            (
+                "completion_tokens_total".into(),
+                Value::Num(
+                    (input.probe_completion_tokens.unwrap_or(0)
+                        + input.answer_completion_tokens.unwrap_or(0)) as u128
+                ),
+            ),
         ],
     });
 
@@ -274,6 +311,10 @@ mod tests {
             steps_total: 2,
             before_names: vec![],
             probe_raw: raw.into(),
+            prompt_tokens: Some(100),
+            completion_tokens: Some(5),
+            context_size: 1024,
+            probe_call_ms: 1,
             probe_ms: 1,
             evolve_ms: 2,
         }
@@ -313,6 +354,11 @@ mod tests {
             plan,
             &FinishInput {
                 answer_raw: "ok".into(),
+                probe_prompt_tokens: Some(100),
+                probe_completion_tokens: Some(5),
+                answer_prompt_tokens: Some(120),
+                answer_completion_tokens: Some(8),
+                answer_call_ms: 1,
                 probe_ms: 1,
                 evolve_ms: 2,
                 answer_ms: 3,
@@ -361,6 +407,11 @@ mod tests {
             plan,
             &FinishInput {
                 answer_raw: String::new(),
+                probe_prompt_tokens: None,
+                probe_completion_tokens: None,
+                answer_prompt_tokens: None,
+                answer_completion_tokens: None,
+                answer_call_ms: 0,
                 probe_ms: 0,
                 evolve_ms: 0,
                 answer_ms: 0,

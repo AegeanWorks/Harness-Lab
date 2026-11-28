@@ -69,6 +69,19 @@ fn fingerprint() -> String {
     format!("{:016x}", hash)
 }
 
+/// Commit explicit paths with a conventional message. Used by autopilot so
+/// every revision it measures exists in git history (G-021).
+pub fn commit(paths: &[&str], message: &str) -> Result<String, String> {
+    let mut args: Vec<&str> = vec!["add", "--"];
+    args.extend_from_slice(paths);
+    git(&args).ok_or_else(|| "git add failed".to_string())?;
+    let add = git(&["diff", "--cached", "--quiet"]);
+    if add.is_some() {
+        return Ok("nothing to commit".to_string());
+    }
+    git(&["commit", "-m", message]).ok_or_else(|| "git commit failed".to_string())
+}
+
 /// Format: `<source fingerprint>:<git HEAD>:<clean|dirty>`.
 pub fn current() -> String {
     let head = git(&["rev-parse", "HEAD"]).unwrap_or_else(|| "nogit".to_string());

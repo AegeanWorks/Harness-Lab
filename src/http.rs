@@ -6,9 +6,9 @@
 use std::io::{self, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::str::FromStr;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use crate::json::{escape, string_field};
+use crate::json::{escape, number_field, string_field};
 use crate::model::{ModelAdapter, ModelResponse, TaskBrief};
 use crate::prompt::build_prompt;
 
@@ -161,9 +161,12 @@ impl ModelAdapter for HttpAdapter {
         // A local server may drop a just-accepted connection. Retry a reset
         // once before failing; generation is idempotent for our purposes.
         let mut raw = String::new();
+        let mut call_ms = 0u128;
         for attempt in 0..2 {
+            let started = Instant::now();
             match self.send_once(&body) {
                 Ok(response) => {
+                    call_ms = started.elapsed().as_millis();
                     raw = response;
                     break;
                 }
@@ -202,6 +205,10 @@ impl ModelAdapter for HttpAdapter {
         };
         Ok(ModelResponse {
             raw: self.extract(&payload)?,
+            prompt_tokens: number_field(&payload, "prompt_tokens"),
+            completion_tokens: number_field(&payload, "completion_tokens"),
+            total_tokens: number_field(&payload, "total_tokens"),
+            call_ms,
         })
     }
 }

@@ -30,6 +30,9 @@ pub struct RoundAnalysis {
     pub evolve_ms: u128,
     pub answer_ms: u128,
     pub total_ms: u128,
+    pub prompt_tokens: u128,
+    pub completion_tokens: u128,
+    pub model_call_ms: u128,
     pub raw_probe: String,
     pub final_response: String,
 }
@@ -177,6 +180,13 @@ pub fn analyze(lines: &[String]) -> Analysis {
             }
             "round_end" => {
                 entry.total_ms = extract_num(line, "total_ms").unwrap_or(0);
+                entry.prompt_tokens = extract_num(line, "prompt_tokens_total")
+                    .or_else(|| extract_num(line, "prompt_tokens"))
+                    .unwrap_or(0);
+                entry.completion_tokens = extract_num(line, "completion_tokens_total")
+                    .or_else(|| extract_num(line, "completion_tokens"))
+                    .unwrap_or(0);
+                entry.model_call_ms = extract_num(line, "model_call_ms").unwrap_or(0);
                 entry.before_count = extract_num(line, "functions_before").unwrap_or(0);
                 entry.after_count = extract_num(line, "functions_after").unwrap_or(0);
             }

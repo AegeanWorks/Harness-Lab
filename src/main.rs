@@ -24,6 +24,9 @@
 //!                                              scaffold an auto multi-step fixture
 //!   test-multi --dir <lab> --name <case> [--tag before|after]
 //!                                              replay a multi-step fixture automatically
+//!   autopilot --dir <lab> --endpoint <url> --task <id> --models a
+//!            [--cycles n] [--analyzer-model self|name] [--answer-model name]
+//!                                              AI-driven closed loop with commits
 //!   help                                       agent-facing operating guide
 //!   benchmark --dir <lab> [--json] [--write]   per-model timings, median, verdicts
 //!   article --dir <lab> --out <file>           Markdown write-up from the log
@@ -46,6 +49,7 @@ use harness_lab::model::{ModelAdapter, ScriptedAdapter, TaskBrief};
 use harness_lab::needs::{ask_question, is_finished, parse_needs};
 use harness_lab::ports::DefaultSynthesizer;
 use harness_lab::prompt::{build_analysis_prompt, build_answer_prompt, build_continue_prompt, build_prompt};
+use harness_lab::revision;
 use harness_lab::state::{blind_transition, BlindPhase, BlindSignal};
 use harness_lab::round::{run_round, RoundOutcome};
 use harness_lab::tasks::{builtin_tasks, parse_tasks, Task};
@@ -418,6 +422,43 @@ fn read_stdin_until_blank() -> Result<String, String> {
     Ok(raw)
 }
 
+fn config_path() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("harness_config.json")
+}
+
+fn config_keep_last() -> usize {
+    fs::read_to_string(config_path())
+        .ok()
+        .and_then(|text| {
+            let needle = "\"keep_last\":";
+            let start = text.find(needle)? + needle.len();
+            text[start..]
+                .trim_start()
+                .chars()
+                .take_while(|ch| ch.is_ascii_digit())
+                .collect::<String>()
+                .parse::<usize>()
+                .ok()
+        })
+        .unwrap_or(3)
+}
+
+fn write_config(keep_last: usize) -> Result<(), String> {
+    fs::write(
+        config_path(),
+        format!("{{\"keep_last\":{}}}\n", keep_last.clamp(1, 8)),
+    )
+    .map_err(|e| e.to_string())
+}
+
+fn rust_string(value: &str) -> String {
+    value
+        .replace('\\', "\\\\")
+        .replace('"', "\\\"")
+        .replace('\n', "\\n")
+        .replace('\r', "\\r")
+}
+
 /// Long-task driving: one task prompt, one conversation, one response per
 /// turn. The agent keeps working until it says it is finished; only then do we
 /// synthesize the harness changes and run the AI review. Every turn is logged.
@@ -499,7 +540,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             round += 1;
             // Keep the transcript bounded: the docked llama has a 1024-token
             // context and an unbounded replay overflowed it at turn 4.
-            let prompt_text = build_continue_prompt(&task_prompt, &transcript, 3);
+            let prompt_text = build_continue_prompt(&task_prompt, &transcript, config_keep_last());
             let brief = TaskBrief {
                 task_id: task_id.clone(),
                 prompt: prompt_text.clone(),
@@ -526,6 +567,10 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                     ("step".into(), Value::Num(step as u128)),
                     ("prompt_text".into(), Value::Str(prompt_text)),
                     ("raw".into(), Value::Str(response.raw.clone())),
+                    ("prompt_tokens".into(), Value::Num(response.prompt_tokens.unwrap_or(0) as u128)),
+                    ("completion_tokens".into(), Value::Num(response.completion_tokens.unwrap_or(0) as u128)),
+                    ("total_tokens".into(), Value::Num(response.total_tokens.unwrap_or(0) as u128)),
+                    ("model_call_ms".into(), Value::Num(response.call_ms)),
                     ("step_ms".into(), Value::Num(step_ms)),
                     ("tag".into(), Value::Str(tag.clone())),
                     ("conversation".into(), Value::Str(conversation.clone())),
@@ -684,14 +729,21 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             step: 0,
             steps_total: 0,
         };
+        let mut judge_usage = (0u128, 0u128, 0u128, 0u128);
         let review_raw = if analyzer_model == "self" {
             println!("=== AI JUDGE (self) ===\n{}", review_brief.prompt);
             read_stdin_until_blank()?
         } else {
-            judge
+            let judged = judge
                 .respond(&review_brief)
-                .map_err(|e| format!("review failed: {}", e))?
-                .raw
+                .map_err(|e| format!("review failed: {}", e))?;
+            judge_usage = (
+                judged.prompt_tokens.unwrap_or(0) as u128,
+                judged.completion_tokens.unwrap_or(0) as u128,
+                judged.total_tokens.unwrap_or(0) as u128,
+                judged.call_ms,
+            );
+            judged.raw
         };
         let review = parse_ai_analysis(&review_raw);
         log.append(
@@ -710,6 +762,10 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 ("defect_expected".into(), Value::List(review.defects.iter().map(|d| d.1.clone()).collect())),
                 ("defect_severity".into(), Value::List(review.defects.iter().map(|d| d.2.clone()).collect())),
                 ("evidence".into(), Value::List(review.evidence.clone())),
+                ("prompt_tokens".into(), Value::Num(judge_usage.0)),
+                ("completion_tokens".into(), Value::Num(judge_usage.1)),
+                ("total_tokens".into(), Value::Num(judge_usage.2)),
+                ("model_call_ms".into(), Value::Num(judge_usage.3)),
                 ("conversation".into(), Value::Str(format!("{}-judge", conversation))),
             ],
         )
@@ -724,6 +780,205 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         );
     }
     println!("multi done: harness has {} functions", registry.len());
+    Ok(())
+}
+
+/// Fully autonomous loop (G-024): run a long task with AI answering and AI
+/// judging, apply the review's bounded changes, tune context usage, generate a
+/// benchmark test from the captured transcript, commit and repeat.
+fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
+    let dir = required(map, "dir")?.to_string();
+    let path = event_path(map)?;
+    if !path.exists() {
+        return Err(format!("lab not initialized; run `init --dir {}`", dir));
+    }
+    let endpoint = required(map, "endpoint")?.to_string();
+    let api_name = map.get("api").cloned().unwrap_or_else(|| "openai".to_string());
+    let models = required(map, "models")?.to_string();
+    let task = required(map, "task")?.to_string();
+    let cycles = match map.get("cycles") {
+        Some(value) => value.parse::<usize>().map_err(|_| "bad --cycles".to_string())?,
+        None => 2,
+    };
+    if cycles == 0 {
+        return Err("--cycles must be positive".to_string());
+    }
+    let judge = map
+        .get("analyzer-model")
+        .cloned()
+        .unwrap_or_else(|| "self".to_string());
+    let answer = map.get("answer-model").cloned();
+    let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
+
+    for cycle in 1..=cycles {
+        let tag = format!("cycle{}", cycle);
+        let mut inner: HashMap<String, String> = HashMap::new();
+        inner.insert("dir".into(), dir.clone());
+        inner.insert("endpoint".into(), endpoint.clone());
+        inner.insert("api".into(), api_name.clone());
+        inner.insert("models".into(), models.clone());
+        inner.insert("task".into(), task.clone());
+        inner.insert("tag".into(), tag.clone());
+        inner.insert("max-steps".into(), "6".into());
+        if let Some(tasks) = map.get("tasks") {
+            inner.insert("tasks".into(), tasks.clone());
+        }
+        if let Some(answers) = map.get("answers") {
+            inner.insert("answers".into(), answers.clone());
+        }
+        if let Some(helper) = &answer {
+            inner.insert("answer-model".into(), helper.clone());
+        }
+        inner.insert("analyzer-model".into(), judge.clone());
+        if judge != "self" {
+            inner.insert("analyzer-endpoint".into(), endpoint.clone());
+        }
+        cmd_multi(&inner)?;
+
+        let lines = EventLog::read_lines(&path).map_err(|e| e.to_string())?;
+        let cycle_lines: Vec<&String> = lines
+            .iter()
+            .filter(|line| extract_str(line, "tag").as_deref() == Some(tag.as_str()))
+            .collect();
+        let review_line = cycle_lines
+            .iter()
+            .rev()
+            .find(|line| line.contains("\"kind\":\"ai_analysis\""))
+            .cloned()
+            .cloned()
+            .unwrap_or_default();
+        let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
+        let prompt_tokens: u128 = cycle_lines
+            .iter()
+            .filter_map(|line| extract_num(line, "prompt_tokens"))
+            .sum();
+        let completion_tokens: u128 = cycle_lines
+            .iter()
+            .filter_map(|line| extract_num(line, "completion_tokens"))
+            .sum();
+        let call_ms: u128 = cycle_lines
+            .iter()
+            .filter_map(|line| extract_num(line, "model_call_ms"))
+            .sum();
+        let high_context = cycle_lines
+            .iter()
+            .any(|line| extract_num(line, "context_pct").unwrap_or(0) > 70);
+
+        let before_keep = config_keep_last();
+        let after_keep = if high_context && before_keep > 1 {
+            before_keep - 1
+        } else {
+            before_keep
+        };
+        if after_keep != before_keep {
+            write_config(after_keep)?;
+            log.append(
+                cycle as u64,
+                "autopilot_tune",
+                "autopilot",
+                vec![
+                    ("reason".into(), Value::Str("context pressure".into())),
+                    ("keep_last_before".into(), Value::Num(before_keep as u128)),
+                    ("keep_last_after".into(), Value::Num(after_keep as u128)),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+
+        // Bounded capability change from the AI review, never arbitrary code.
+        let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
+        let mut added = Vec::new();
+        for capability in extract_list(&review_line, "need_capability") {
+            let need = harness_lab::needs::DeclaredNeed {
+                name: capability,
+                signature: String::new(),
+                body: String::new(),
+                why: "autopilot AI review".into(),
+            };
+            if registry.insert(FunctionRegistry::from_need(&need, &judge)) {
+                added.push(need.name.clone());
+            }
+        }
+
+        // Generate a benchmark test from the captured transcript.
+        let responses: Vec<String> = cycle_lines
+            .iter()
+            .filter(|line| line.contains("\"kind\":\"task_step\""))
+            .filter_map(|line| extract_str(line, "raw"))
+            .collect();
+        let literals: Vec<String> = responses.iter().map(|r| format!("\"{}\"", rust_string(r))).collect();
+        let test_name = format!("autopilot_cycle_{}_bench", cycle);
+        let test_source = format!(
+            "use std::time::Instant;\n\
+             use harness_lab::needs::check_protocol;\n\n\
+             #[test]\n\
+             fn {}() {{\n\
+                 let responses: Vec<&str> = vec![{}];\n\
+                 let started = Instant::now();\n\
+                 for raw in &responses {{\n\
+                     let _ = check_protocol(raw);\n\
+                 }}\n\
+                 let ms = started.elapsed().as_millis();\n\
+                 assert!(ms < 1000, \"protocol benchmark too slow: {{}}ms\", ms);\n\
+             }}\n",
+            test_name,
+            literals.join(", ")
+        );
+        let test_file = format!("tests/{}.rs", test_name);
+        fs::write(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(&test_file), test_source)
+            .map_err(|e| e.to_string())?;
+
+        let state_file = "autopilot_state.json";
+        fs::write(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(state_file),
+            format!(
+                "{{\"cycle\":{},\"verdict\":\"{}\",\"keep_last\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"call_ms\":{},\"added\":[{}]}}\n",
+                cycle,
+                rust_string(&verdict),
+                after_keep,
+                prompt_tokens,
+                completion_tokens,
+                call_ms,
+                added.iter().map(|a| format!("\"{}\"", rust_string(a))).collect::<Vec<_>>().join(",")
+            ),
+        )
+        .map_err(|e| e.to_string())?;
+
+        let commit_message = format!("autopilot(cycle {}): {} -- keep_last={}", cycle, verdict, after_keep);
+        let committed = revision::commit(
+            &[state_file, &test_file, "harness_config.json"],
+            &commit_message,
+        )?;
+        log.append(
+            cycle as u64,
+            "autopilot_cycle",
+            "autopilot",
+            vec![
+                ("verdict".into(), Value::Str(verdict.clone())),
+                ("prompt_tokens".into(), Value::Num(prompt_tokens)),
+                ("completion_tokens".into(), Value::Num(completion_tokens)),
+                ("call_ms".into(), Value::Num(call_ms)),
+                ("keep_last".into(), Value::Num(after_keep as u128)),
+                ("added".into(), Value::List(added.clone())),
+                ("test_file".into(), Value::Str(test_file.clone())),
+                ("commit".into(), Value::Str(committed.clone())),
+                ("revision".into(), Value::Str(revision::current())),
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        println!(
+            "autopilot cycle {} | verdict={} | tokens {}+{} | calls {}ms | keep_last={} | added=[{}] | test={} | commit={}",
+            cycle,
+            verdict,
+            prompt_tokens,
+            completion_tokens,
+            call_ms,
+            after_keep,
+            added.join(","),
+            test_file,
+            committed
+        );
+    }
     Ok(())
 }
 
@@ -1290,6 +1545,7 @@ fn main() -> ExitCode {
             "test-list" => cmd_test_list(&map),
             "test-run" => cmd_test_run(&map),
             "test-multi" => cmd_test_multi(&map),
+            "autopilot" => cmd_autopilot(&map),
             other => Err(format!(
                 "unknown command '{}'; run `help` for the agent guide",
                 other

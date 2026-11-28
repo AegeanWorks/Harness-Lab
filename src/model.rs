@@ -45,6 +45,24 @@ impl TaskBrief {
 #[derive(Clone, Debug)]
 pub struct ModelResponse {
     pub raw: String,
+    /// Reported by the model server when available; `None` for scripted runs.
+    pub prompt_tokens: Option<u64>,
+    pub completion_tokens: Option<u64>,
+    pub total_tokens: Option<u64>,
+    /// Wall time of the HTTP call itself, measured at the adapter edge.
+    pub call_ms: u128,
+}
+
+impl ModelResponse {
+    pub fn scripted(raw: String) -> Self {
+        Self {
+            raw,
+            prompt_tokens: None,
+            completion_tokens: None,
+            total_tokens: None,
+            call_ms: 0,
+        }
+    }
 }
 
 /// The seam every local model adapter implements.
@@ -84,7 +102,7 @@ impl ModelAdapter for ScriptedAdapter {
             .borrow_mut()
             .pop_front()
             .ok_or_else(|| format!("model '{}' has no scripted response left", self.name))?;
-        Ok(ModelResponse { raw: next })
+        Ok(ModelResponse::scripted(next))
     }
 }
 

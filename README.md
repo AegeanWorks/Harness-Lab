@@ -12,7 +12,7 @@ An evolving harness test bed. Two experimental conditions:
 
 Rust, standard library only, GNU toolchain (`rust-toolchain.toml`). No
 dependency on `anvil`. Rules for agents live in `.aikit/guidelines.md`
-(G-001..G-020). Start every agent session with `cargo run -- help`.
+(G-001..G-024). Start every agent session with `cargo run -- help`.
 
 ## The non-negotiable measurement loop (G-013, G-014)
 
@@ -70,6 +70,9 @@ cargo run -- multi  --dir lab --endpoint http://127.0.0.1:11434 \
                     [--analyzer-model judge | --analyzer-model self]
 cargo run -- test-new --dir lab --name long-case --steps 3
 cargo run -- test-multi --dir lab --name long-case --tag before
+cargo run -- autopilot --dir lab --endpoint http://127.0.0.1:8250/v1/chat/completions \
+                       --api openai --models llama --task my-long-task \
+                       --cycles 2 --analyzer-model self --answer-model self
 cargo run -- report --dir lab [--json]
 cargo run -- analyze --dir lab
 cargo run -- benchmark --dir lab [--json] [--write]   # lab/benchmark.json
