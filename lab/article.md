@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- revise
+# Autopilot cycle 1 -- 
 
 ## Method
 
@@ -180,6 +180,7 @@ Shared across models: add
   - STRENGTH bounded context (evidence: no overflow observed)
   - RISK n_ctx 1024 context pressure -- mitigation: shorten the replayed transcript
   - EVIDENCE task_step.raw
+- conversation conv-22420-1795892837601-judge | subject llama | judge bridge | verdict None | score None | confidence Some(0)
 
 
 ## Autonomous sessions
@@ -277,6 +278,7 @@ Shared across models: add
 | 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 |  |
 | 1 | revise | protocol followed in 4 of 5 rounds but the final answers are unreliable | 91 | 110 | 2290 | 3 |  |
 | 2 | revise | one labelled answer appeared but arithmetic is still unstable | 197 | 71 | 890 | 3 |  |
+| 1 | revise | one labelled answer appeared but arithmetic is still unstable | 408 | 63 | 506 | 3 |  |
 
 ## Generated test verification
 
@@ -335,10 +337,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_90_bench.rs | true | 5881 |
 | 2 | tests/autopilot_cycle_91_bench.rs | true | 2281 |
 | 1 | tests/autopilot_cycle_92_bench.rs | true | 2347 |
+| 1 | tests/autopilot_cycle_93_bench.rs | true | 1592 |
 
 ## Wave trend
 
-91 waves: score 6 -> 4 (degrading), tokens 830 -> 197 (shrinking (-633)), 82 declarations, 1 distinct capabilities
+92 waves: score 6 -> 4 (degrading), tokens 830 -> 408 (shrinking (-422)), 82 declarations, 1 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -385,6 +388,6 @@ Shared across models: add
 - round 443 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - judge repeated the same verdict/capability pair 22 times -- reviews are template-driven, not independent evidence
-- long-task turns 460: completed 29, placeholder DONE 162 (35%), answer repair 168 (37%) -- tighten the DONE prompt or repair rule
+- long-task turns 462: completed 30, placeholder DONE 162 (35%), answer repair 169 (37%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
