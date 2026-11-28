@@ -528,6 +528,10 @@ fn config_score_drop_limit() -> u8 {
     config_number("score_drop_limit", 2) as u8
 }
 
+fn config_min_confidence() -> u8 {
+    config_number("min_confidence", 50) as u8
+}
+
 fn write_config(
     keep_last: usize,
     pct_limit: u64,
@@ -1036,6 +1040,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .unwrap_or_default();
         let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
         let judge_score = extract_num(&review_line, "score").unwrap_or(0) as u8;
+        let judge_confidence = extract_num(&review_line, "confidence").unwrap_or(0) as u8;
         let score_delta = lines
             .iter()
             .rev()
@@ -1108,7 +1113,20 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         // A `reject` verdict blocks changes: the judge owns that decision.
         let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
         let mut added = Vec::new();
-        let rejected = verdict.eq_ignore_ascii_case("reject");
+        let low_confidence = judge_confidence < config_min_confidence();
+        if low_confidence {
+            log.append(
+                cycle as u64,
+                "autopilot_low_confidence",
+                "autopilot",
+                vec![
+                    ("confidence".into(), Value::Num(judge_confidence as u128)),
+                    ("minimum".into(), Value::Num(config_min_confidence() as u128)),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        let rejected = verdict.eq_ignore_ascii_case("reject") || low_confidence;
         if rejected {
             log.append(
                 cycle as u64,
@@ -1169,13 +1187,14 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         fs::write(
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(state_file),
             format!(
-                "{{\"cycle\":{},\"verdict\":\"{}\",\"keep_last\":{},\"max_steps\":{},\"score\":{},\"score_delta\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"call_ms\":{},\"added\":[{}]}}\n",
+                "{{\"cycle\":{},\"verdict\":\"{}\",\"keep_last\":{},\"max_steps\":{},\"score\":{},\"score_delta\":{},\"confidence\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"call_ms\":{},\"added\":[{}]}}\n",
                 cycle,
                 rust_string(&verdict),
                 after_keep,
                 config_max_steps(),
                 judge_score,
                 score_delta,
+                judge_confidence,
                 prompt_tokens,
                 completion_tokens,
                 call_ms,
