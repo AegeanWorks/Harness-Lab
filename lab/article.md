@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- revise
+# Autopilot cycle 1 -- accept
 
 ## Method
 
@@ -39,6 +39,8 @@ Shared across models:
 - conversation conv-17140-1795843718226-judge | subject llama-adopt-r144 | judge self | verdict Some("revise") | score Some(5) | confidence Some(75)
   - ADD add -- the task requires summing two integers
   - EVIDENCE task_step.raw
+- conversation conv-12564-1795843955668-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(8) | confidence Some(0)
+  - ADD formatter -- report should be formatted
 
 ## Findings
 
