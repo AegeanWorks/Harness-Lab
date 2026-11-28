@@ -1,10 +1,10 @@
-# Autopilot cycle 1 -- revise
+# Autonomous harness report
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: sum-pair, uppercase, long-report
+Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 ## Results
 
@@ -84,6 +84,51 @@ Shared across models:
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 
+
+## Autonomous sessions
+
+| Cycle | Verdict | Reason | Prompt tok | Completion tok | Call ms | Keep last | Added |
+|---:|---|---|---:|---:|---:|---:|---|
+| 1 |  |  | 830 | 113 | 17837 | 3 |  |
+| 2 |  |  | 100 | 35 | 997 | 3 |  |
+| 1 |  |  | 2581 | 1871 | 129531 | 3 |  |
+| 1 | revise |  | 2681 | 1909 | 149037 | 3 |  |
+| 1 | revise |  | 3236 | 3546 | 160570 | 3 |  |
+| 1 | accept |  | 4015 | 4438 | 166644 | 3 | formatter |
+| 1 | accept |  | 4115 | 4472 | 166859 | 3 | formatter |
+| 1 | accept |  | 5706 | 6172 | 181962 | 3 | formatter |
+| 1 | revise |  | 6702 | 6290 | 183073 | 3 | formatter |
+| 1 | revise |  | 7946 | 6775 | 187159 | 3 | formatter |
+| 1 | revise |  | 8046 | 6811 | 187388 | 3 | formatter |
+| 1 | revise |  | 9330 | 7175 | 190124 | 3 | formatter |
+| 1 | revise |  | 9597 | 7306 | 191048 | 3 | formatter |
+| 1 | revise |  | 9697 | 7335 | 191251 | 3 | formatter |
+| 1 | revise |  | 11085 | 7733 | 194243 | 3 | formatter |
+| 1 | revise |  | 12880 | 10229 | 225556 | 3 | formatter |
+| 1 | revise |  | 13409 | 11134 | 231640 | 3 | formatter |
+| 1 | revise |  | 13509 | 11183 | 231882 | 3 | formatter |
+| 1 | revise |  | 13609 | 12107 | 240260 | 3 | formatter |
+| 1 | revise |  | 14091 | 12191 | 241296 | 3 | formatter |
+| 1 | revise |  | 15847 | 14906 | 293446 | 3 | formatter |
+| 1 | revise |  | 16142 | 15015 | 296229 | 3 | formatter |
+| 1 | revise |  | 17243 | 15235 | 298900 | 3 | formatter |
+| 1 | revise |  | 18606 | 16159 | 307527 | 3 | formatter |
+| 1 | revise |  | 19890 | 16422 | 309750 | 3 | formatter |
+| 1 | revise |  | 21356 | 18054 | 321055 | 3 | formatter |
+| 1 | revise |  | 22863 | 19241 | 328912 | 3 | formatter |
+| 1 | revise |  | 24267 | 19736 | 332539 | 3 | formatter |
+| 1 | revise |  | 25160 | 19927 | 334023 | 3 | formatter |
+| 1 | revise |  | 26238 | 20111 | 335513 | 3 | formatter |
+| 1 | revise |  | 27793 | 20684 | 339563 | 3 | formatter |
+| 1 | revise |  | 29301 | 21933 | 378779 | 3 | formatter |
+| 1 | revise |  | 30590 | 22842 | 407276 | 3 | formatter |
+| 1 | revise |  | 32257 | 24422 | 551979 | 3 | formatter |
+| 1 | revise |  | 33586 | 25568 | 613760 | 3 | formatter |
+| 1 | revise |  | 34932 | 27794 | 730039 | 3 | formatter |
+| 1 | revise |  | 36139 | 28702 | 788474 | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | 38744 | 30463 | 854641 | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | 39883 | 31391 | 864239 | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | 41134 | 32305 | 870814 | 3 | formatter |
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
