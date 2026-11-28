@@ -471,6 +471,25 @@ pub fn analyze(lines: &[String]) -> Analysis {
     }
 }
 
+/// True when a wave repeats the previous review *and* declares the same
+/// capabilities. Such a wave cannot make progress; the shell can stop instead
+/// of paying for another model call with an unchanged verdict and reason.
+pub fn repeated_wave(
+    previous_verdict: &str,
+    previous_reason: &str,
+    previous_added: &[String],
+    verdict: &str,
+    reason: &str,
+    added: &[String],
+) -> bool {
+    if previous_verdict != verdict || previous_reason != reason {
+        return false;
+    }
+    let before: BTreeSet<&str> = previous_added.iter().map(String::as_str).collect();
+    let after: BTreeSet<&str> = added.iter().map(String::as_str).collect();
+    before == after
+}
+
 /// Structured review produced by an AI judge.
 ///
 /// Categories are deliberately non-overlapping and every actionable line
@@ -797,6 +816,43 @@ mod tests {
         assert!(review.defects.is_empty());
         assert!(review.score.is_none());
         assert!(review.needs.is_empty());
+    }
+
+    #[test]
+    fn repeated_wave_detects_identical_review_and_capability() {
+        let previous_added = vec!["formatter".to_string()];
+        assert!(repeated_wave(
+            "revise",
+            "same reason",
+            &previous_added,
+            "revise",
+            "same reason",
+            &previous_added
+        ));
+        assert!(!repeated_wave(
+            "revise",
+            "same reason",
+            &previous_added,
+            "accept",
+            "same reason",
+            &previous_added
+        ));
+        assert!(!repeated_wave(
+            "revise",
+            "same reason",
+            &previous_added,
+            "revise",
+            "new reason",
+            &previous_added
+        ));
+        assert!(!repeated_wave(
+            "revise",
+            "same reason",
+            &previous_added,
+            "revise",
+            "same reason",
+            &vec!["comparison".to_string()]
+        ));
     }
 
     #[test]

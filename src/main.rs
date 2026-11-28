@@ -1053,6 +1053,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
     };
     let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
     let mut consecutive_rejects = 0usize;
+    let mut consecutive_repeated = 0usize;
     if !config_path().exists() {
         write_config(
             config_keep_last(),
@@ -1556,6 +1557,46 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             test_file,
             committed
         );
+        // An unchanged review that re-declares the same capability is a
+        // stalled loop: stop before another wave burns tokens (G-023).
+        if let Some(previous_cycle) = lines
+            .iter()
+            .rev()
+            .find(|line| line.contains("\"kind\":\"autopilot_cycle\""))
+        {
+            let repeated = harness_lab::analyze::repeated_wave(
+                &extract_str(previous_cycle, "verdict").unwrap_or_default(),
+                &extract_str(previous_cycle, "reason").unwrap_or_default(),
+                &extract_list(previous_cycle, "added"),
+                &verdict,
+                &judge_reason,
+                &added,
+            );
+            consecutive_repeated = if repeated {
+                consecutive_repeated + 1
+            } else {
+                0
+            };
+            if consecutive_repeated >= 2 {
+                log.append(
+                    cycle as u64,
+                    "autopilot_stagnant",
+                    "autopilot",
+                    vec![
+                        ("reason".into(), Value::Str("repeated review with no new capability".into())),
+                        ("repeats".into(), Value::Num(consecutive_repeated as u128)),
+                        ("verdict".into(), Value::Str(verdict.clone())),
+                        ("added".into(), Value::List(added.clone())),
+                    ],
+                )
+                .map_err(|e| e.to_string())?;
+                eprintln!(
+                    "autopilot stopped: {} repeated reviews with no new capability",
+                    consecutive_repeated
+                );
+                break;
+            }
+        }
         if score_delta <= -(config_score_drop_limit() as i64) {
             log.append(
                 cycle as u64,
