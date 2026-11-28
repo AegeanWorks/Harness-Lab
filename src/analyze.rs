@@ -366,6 +366,19 @@ pub fn analyze(lines: &[String]) -> Analysis {
             ));
         }
     }
+    if autopilot_cycles.len() >= 3 {
+        let tail = &autopilot_cycles[autopilot_cycles.len() - 3..];
+        let same_verdict = tail.iter().all(|cycle| cycle.verdict == tail[0].verdict);
+        let same_reason = tail.iter().all(|cycle| cycle.reason == tail[0].reason);
+        let no_gain = tail.iter().all(|cycle| cycle.added.is_empty());
+        if same_verdict && same_reason && no_gain {
+            findings.push(format!(
+                "autopilot stagnant: last {} cycles all '{}' with no new capability -- change strategy or stop",
+                tail.len(),
+                tail[0].verdict
+            ));
+        }
+    }
     if shared.is_empty() && model_map.len() > 1 {
         findings.push("no function was requested by more than one model".to_string());
     }
