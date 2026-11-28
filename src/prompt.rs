@@ -92,12 +92,14 @@ pub fn build_continue_prompt(
     if !visible.is_empty() {
         out.push_str("\nConversation so far (most recent turns):\n");
         for (turn, (user, reply)) in visible.iter().enumerate() {
+            let short_reply: String = reply.chars().take(300).collect();
             out.push_str(&format!(
-                "Turn {} User: {}\nTurn {} Agent: {}\n",
+                "Turn {} User: {}\nTurn {} Agent: {}{}\n",
                 skip + turn + 1,
-                user,
+                user.chars().take(200).collect::<String>(),
                 skip + turn + 1,
-                reply
+                short_reply,
+                if reply.chars().count() > 300 { " ...[trimmed]" } else { "" }
             ));
         }
     }

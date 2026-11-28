@@ -533,6 +533,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         let conversation = conversation_for(map)?;
         let mut transcript: Vec<(String, String)> = Vec::new();
         let mut summary = String::new();
+        let mut keep = config_keep_last();
         let mut all_needs: Vec<harness_lab::needs::DeclaredNeed> = Vec::new();
         let mut finished = false;
 
@@ -540,7 +541,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             round += 1;
             // Keep the transcript bounded: the docked llama has a 1024-token
             // context and an unbounded replay overflowed it at turn 4.
-            let prompt_text = build_continue_prompt(&task_prompt, &transcript, config_keep_last());
+            let prompt_text = build_continue_prompt(&task_prompt, &transcript, keep);
             let brief = TaskBrief {
                 task_id: task_id.clone(),
                 prompt: prompt_text.clone(),
@@ -556,7 +557,23 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 .respond(&brief)
                 .map_err(|e| format!("{} turn {} failed: {}", model, step, e))?;
             let step_ms = started.elapsed().as_millis();
-            transcript.push((prompt_text.clone(), response.raw.clone()));
+            transcript.push(("Continue the task".into(), response.raw.clone()));
+            // Context budget is a diagnostic, not a gate: trim the replay and
+            // keep working. A 1024-token local context needs a short tail.
+            if response.prompt_tokens.unwrap_or(0) > 700 && keep > 1 {
+                keep -= 1;
+                log.append(
+                    round,
+                    "context_pressure",
+                    &model,
+                    vec![
+                        ("prompt_tokens".into(), Value::Num(response.prompt_tokens.unwrap_or(0) as u128)),
+                        ("keep_last".into(), Value::Num(keep as u128)),
+                        ("conversation".into(), Value::Str(conversation.clone())),
+                    ],
+                )
+                .map_err(|e| e.to_string())?;
+            }
 
             log.append(
                 round,
