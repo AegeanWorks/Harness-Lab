@@ -1,4 +1,4 @@
-# Autopilot cycle 2 -- revise
+# Autopilot cycle 3 -- revise
 
 ## Method
 
@@ -249,6 +249,7 @@ Shared across models: add
 | 1 | revise | capability exists but response is unstructured | 510 | 54 | 567 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 646 | 194 | 5890 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
+| 2 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 |  |
 
 ## Generated test verification
 
@@ -303,10 +304,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_86_bench.rs | true | 187137 |
 | 1 | tests/autopilot_cycle_87_bench.rs | true | 2373 |
 | 2 | tests/autopilot_cycle_88_bench.rs | true | 1904 |
+| 3 | tests/autopilot_cycle_89_bench.rs | true | 1865 |
 
 ## Wave trend
 
-87 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 82 declarations, 1 distinct capabilities
+88 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 82 declarations, 1 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -326,7 +328,6 @@ Shared across models: add
 - round 432 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 443 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 4 at 5033ms (llama-adopt-r144 / uppercase)
-- autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- long-task turns 447: completed 26, placeholder DONE 162 (36%), answer repair 158 (35%) -- tighten the DONE prompt or repair rule
+- long-task turns 449: completed 26, placeholder DONE 162 (36%), answer repair 161 (36%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
