@@ -123,6 +123,14 @@ Shared across models:
   - STRENGTH bounded context (evidence: no overflow observed)
   - RISK token growth -- mitigation: lower context pressure threshold
   - EVIDENCE task_step.raw
+- conversation conv-8052-1795870552064-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - ADD formatter -- label the final result
+  - REMOVE none -- nothing redundant
+  - EDIT probe prompt -> keep concrete NEED example -- small model copies placeholders
+  - DEFECT [major] echoed task -> expected give final answer
+  - STRENGTH bounded context (evidence: no overflow observed)
+  - RISK token growth -- mitigation: lower context pressure threshold
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -189,6 +197,7 @@ Shared across models:
 | 1 | revise | capability exists but response is unstructured | 62801 | 45974 | 979653 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 63311 | 46074 | 980152 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 64160 | 46492 | 982649 | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | 64957 | 47533 | 988659 | 3 | formatter |
 
 ## Generated test verification
 
@@ -214,6 +223,7 @@ Shared across models:
 | 1 | tests/autopilot_cycle_59_bench.rs | true | 1595 |
 | 1 | tests/autopilot_cycle_60_bench.rs | true | 1694 |
 | 1 | tests/autopilot_cycle_61_bench.rs | true | 1539 |
+| 1 | tests/autopilot_cycle_62_bench.rs | true | 1646 |
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
