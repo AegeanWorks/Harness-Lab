@@ -82,9 +82,28 @@ pub fn removal_candidates(inventory: &[String], used: &[String]) -> Vec<String> 
         .collect()
 }
 
+/// True when a judge's evidence citation names a field actually present in
+/// the audit log. Stops unverifiable claims from being published as evidence.
+pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
+    let field = citation.trim();
+    if field.is_empty() {
+        return false;
+    }
+    lines.iter().any(|line| line.contains(&format!("\"{}\"", field)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn evidence_must_name_a_logged_field() {
+        let lines = vec!["{\"kind\":\"task_step\",\"payload\":{\"raw\":\"answer\"}}".to_string()];
+        assert!(evidence_supported(&lines, "raw"));
+        assert!(evidence_supported(&lines, "task_step"));
+        assert!(!evidence_supported(&lines, "nonexistent_field"));
+        assert!(!evidence_supported(&lines, ""));
+    }
 
     #[test]
     fn finds_unused_capabilities_for_removal() {

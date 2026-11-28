@@ -391,6 +391,16 @@ pub fn analyze(lines: &[String]) -> Analysis {
             incomplete_tasks
         ));
     }
+    for entry in &ai_entries {
+        for citation in &entry.review.evidence {
+            if !crate::harness::evidence_supported(&lines, citation) {
+                findings.push(format!(
+                    "AI review cites unverifiable evidence '{}' -- not present in the log",
+                    citation
+                ));
+            }
+        }
+    }
     if autopilot_cycles.len() >= 3 {
         let tail = &autopilot_cycles[autopilot_cycles.len() - 3..];
         let same_verdict = tail.iter().all(|cycle| cycle.verdict == tail[0].verdict);
