@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- accept
+# Autopilot cycle 1 -- revise
 
 ## Method
 
@@ -43,6 +43,10 @@ Shared across models:
   - ADD formatter -- report should be formatted
 - conversation conv-18324-1795844050346-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(8) | confidence Some(0)
   - ADD formatter -- report should be formatted
+- conversation conv-12616-1795845767635-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - ADD formatter -- label the final result
+  - DEFECT [major] echoed task -> expected give final answer
+  - EVIDENCE task_step.raw
 
 ## Findings
 
