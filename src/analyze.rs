@@ -77,6 +77,15 @@ pub struct AutopilotCycle {
     pub test_file: String,
 }
 
+/// Verification of a generated benchmark test.
+#[derive(Clone, Debug, Default)]
+pub struct SelfTest {
+    pub round: u64,
+    pub test_file: String,
+    pub passed: bool,
+    pub test_ms: u128,
+}
+
 /// Whole-lab analysis.
 #[derive(Debug, Default)]
 pub struct Analysis {
@@ -93,6 +102,8 @@ pub struct Analysis {
     pub ai: Vec<AiEntry>,
     /// Autonomous sessions, in log order.
     pub autopilot_cycles: Vec<AutopilotCycle>,
+    /// Generated-test verification results.
+    pub self_tests: Vec<SelfTest>,
 }
 
 fn zip_pairs(left: Vec<String>, right: Vec<String>) -> Vec<(String, String)> {
@@ -117,6 +128,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut by_round: BTreeMap<u64, RoundAnalysis> = BTreeMap::new();
     let mut ai_entries: Vec<AiEntry> = Vec::new();
     let mut autopilot_cycles: Vec<AutopilotCycle> = Vec::new();
+    let mut self_tests: Vec<SelfTest> = Vec::new();
 
     for line in lines {
         let Some(round) = extract_num(line, "round") else {
@@ -141,7 +153,6 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "autopilot_satisfied"
                 | "autopilot_score_regression"
                 | "autopilot_low_confidence"
-                | "autopilot_test"
         ) {
             continue;
         }
@@ -174,6 +185,15 @@ pub fn analyze(lines: &[String]) -> Analysis {
                     risks: zip_pairs(extract_list(line, "risk"), extract_list(line, "risk_mitigation")),
                     evidence: extract_list(line, "evidence"),
                 },
+            });
+            continue;
+        }
+        if kind == "autopilot_test" {
+            self_tests.push(SelfTest {
+                round: round as u64,
+                test_file: extract_str(line, "test_file").unwrap_or_default(),
+                passed: extract_str(line, "passed").as_deref() == Some("true"),
+                test_ms: extract_num(line, "test_ms").unwrap_or(0),
             });
             continue;
         }
@@ -359,6 +379,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         findings,
         ai: ai_entries,
         autopilot_cycles,
+        self_tests,
     }
 }
 

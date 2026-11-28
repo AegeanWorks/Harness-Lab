@@ -553,6 +553,17 @@ impl BenchmarkReport {
             }
         }
 
+        if !self.analysis.self_tests.is_empty() {
+            out.push_str("\n## Generated test verification\n\n");
+            out.push_str("| Cycle | Test | Passed | Duration ms |\n|---:|---|---|---:|\n");
+            for test in &self.analysis.self_tests {
+                out.push_str(&format!(
+                    "| {} | {} | {} | {} |\n",
+                    test.round, test.test_file, test.passed, test.test_ms
+                ));
+            }
+        }
+
         out.push_str("## Findings\n\n");
         for finding in &self.analysis.findings {
             out.push_str(&format!("- {}\n", finding));
