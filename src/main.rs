@@ -1135,6 +1135,23 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         } else {
             format!("{{\"kind\":\"ai_analysis\",\"payload\":{{\"reason\":\"{}\",\"need_capability\":[\"add\"]}}}}", rust_string(&fallback_review))
         };
+        // Act on judge-reported defects: strengthen the task prompt for the
+        // next wave instead of leaving the defect as prose in a backlog.
+        let defect_items = extract_list(&review_line, "defect_observed");
+        let (effective_task_prompt, prompt_changed) =
+            harness_lab::prompt::apply_defect_fixes(&task, &defect_items);
+        if prompt_changed {
+            log.append(
+                cycle as u64,
+                "defect_fix_applied",
+                "autopilot",
+                vec![
+                    ("defects".into(), Value::List(defect_items.clone())),
+                    ("prompt".into(), Value::Str(effective_task_prompt.clone())),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        }
         let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
         let judge_reason = extract_str(&review_line, "reason").unwrap_or_default();
         let judge_score = extract_num(&review_line, "score").unwrap_or(0) as u8;

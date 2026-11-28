@@ -196,6 +196,23 @@ pub fn adapt_budget(
     )
 }
 
+/// Add an anti-echo instruction when the judge reported that defect.
+pub fn apply_defect_fixes(task_prompt: &str, defects: &[String]) -> (String, bool) {
+    let echo_defect = defects
+        .iter()
+        .any(|item| item.to_ascii_lowercase().contains("echo"));
+    if !echo_defect {
+        return (task_prompt.to_string(), false);
+    }
+    (
+        format!(
+            "{}\nDo not restate the task. Reply with only the final result, one line.",
+            task_prompt
+        ),
+        true,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -211,6 +228,17 @@ mod tests {
             step: 0,
             steps_total: 0,
         }
+    }
+
+    #[test]
+    fn defect_fixes_strengthen_only_for_reported_defects() {
+        let defects = vec!["echoed task|give a labelled result|major".to_string()];
+        let (prompt, changed) = apply_defect_fixes("add two integers", &defects);
+        assert!(changed);
+        assert!(prompt.contains("Do not restate the task"));
+        let (prompt, changed) = apply_defect_fixes("add two integers", &[]);
+        assert!(!changed);
+        assert_eq!(prompt, "add two integers");
     }
 
     #[test]
