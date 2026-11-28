@@ -230,3 +230,20 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `check-tests` exit 0.
 - Commits: `b19a0c5` (adopted compile_check/lib changes) and
   `675fb05 feat(verify): execute generated functions against task sample answers`.
+
+## Wave 14 -- declarations become inventory (2026-11-28)
+
+- Goal: answer "declarations are not capability". Autopilot inserted judge
+  capabilities but logged no `functions_added` event, so `load_registry` never
+  saw them and re-added `formatter` in dozens of waves.
+- Harness: pure `harness::new_capabilities` splits requested capabilities into
+  fresh and already-present; autopilot logs `capability_already_present` for
+  repeats and a `functions_added` event with `available_after` for new ones.
+- Failing-first test: `new_capabilities_excludes_what_the_inventory_already_has`.
+- Measurement: three-cycle autopilot run with identical judge reviews:
+  cycle 1 `added=[formatter]`, cycles 2 and 3 `added=[]`; events show
+  `functions_added` with `available_after:[add, formatter, only-three]` and two
+  `capability_already_present` events naming `formatter`. No speed claim.
+- Verification: `cargo test` exit 0 (113 lib tests + full suite), `check-tests`
+  exit 0.
+- Commit: `bc2a1a7 fix(autopilot): persist new capabilities and skip re-declarations`.
