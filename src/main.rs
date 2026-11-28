@@ -1036,9 +1036,27 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         }
 
         // Bounded capability change from the AI review, never arbitrary code.
+        // A `reject` verdict blocks changes: the judge owns that decision.
         let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
         let mut added = Vec::new();
-        for capability in extract_list(&review_line, "need_capability") {
+        let rejected = review.verdict.as_deref() == Some("reject");
+        if rejected {
+            log.append(
+                cycle as u64,
+                "autopilot_rejected",
+                "autopilot",
+                vec![
+                    ("verdict".into(), Value::Str(verdict.clone())),
+                    ("conversation".into(), Value::Str(conversation_for(map)?)),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        for capability in if rejected {
+            Vec::new()
+        } else {
+            extract_list(&review_line, "need_capability")
+        } {
             let need = harness_lab::needs::DeclaredNeed {
                 name: capability,
                 signature: String::new(),

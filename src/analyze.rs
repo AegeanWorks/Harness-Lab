@@ -116,6 +116,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "task_incomplete"
                 | "task_completed"
                 | "placeholder_completion"
+                | "autopilot_rejected"
+                | "autopilot_cycle"
+                | "autopilot_tune"
         ) {
             continue;
         }
