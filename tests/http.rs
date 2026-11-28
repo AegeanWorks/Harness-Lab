@@ -101,6 +101,8 @@ fn start_mock() -> Mock {
                          STRENGTH|correct sum|answer says 5\n\
                          RISK|no compile check|add a build gate\n\
                          EVIDENCE|blind_response.raw"
+                    } else if request.contains("Your previous reply did not declare") {
+                        "NEED|add|fn() -> i64|5|sum"
                     } else if request.contains("You are working on this task") {
                         let count = {
                             let mut map = turns_for_thread.lock().unwrap();
@@ -116,7 +118,9 @@ fn start_mock() -> Mock {
                             "NEED|add|fn() -> i64|5|sum\nDONE|all parts finished"
                         }
                     } else if request.contains("Phase: probe") {
-                        if model == "alpha" {
+                        if request.contains("retry-me") {
+                            "I think about the task without declaring anything"
+                        } else if model == "alpha" {
                             if request.contains("add two integers") {
                                 "NEED|add|fn(a: i64, b: i64) -> i64|a + b|sum"
                             } else {
@@ -315,6 +319,44 @@ fn multi_task_keeps_one_conversation_until_the_agent_reports_done() {
         .find(|line| line.contains("\"kind\":\"ai_analysis\""))
         .unwrap();
     assert_ne!(field(judge_line, "conversation"), field(steps[0], "conversation"));
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn missing_protocol_triggers_one_retry_and_is_logged() {
+    let dir = std::env::temp_dir().join(format!("harness-retry-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    let tasks = dir.join("tasks.txt");
+    fs::write(&tasks, "retry-case\tretry-me task\tNEED|add|||\tanswer\n").unwrap();
+
+    run(bin, &["init", "--dir", &d]);
+    let tasks_arg = tasks.to_string_lossy().to_string();
+    let out = run(
+        bin,
+        &[
+            "run",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--task",
+            "retry-case",
+            "--tasks",
+            &tasks_arg,
+        ],
+    );
+    assert!(out.contains("add"), "{}", out);
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    assert!(raw.contains("\"kind\":\"protocol_retry\""), "{}", raw);
     fs::remove_dir_all(&dir).unwrap();
 }
 
