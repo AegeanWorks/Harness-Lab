@@ -991,7 +991,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .sum();
         let high_context = cycle_lines
             .iter()
-            .any(|line| extract_num(line, "context_pct").unwrap_or(0) > config_pct_limit());
+            .any(|line| extract_num(line, "context_pct").unwrap_or(0) > config_pct_limit() as u128);
 
         let before_keep = config_keep_last();
         let after_keep = if high_context && before_keep > 1 {
