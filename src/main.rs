@@ -516,14 +516,24 @@ fn config_reply_chars() -> usize {
     config_number("reply_chars", 300) as usize
 }
 
-fn write_config(keep_last: usize, pct_limit: u64, reply_chars: usize) -> Result<(), String> {
+fn config_max_steps() -> usize {
+    config_number("max_steps", 6) as usize
+}
+
+fn write_config(
+    keep_last: usize,
+    pct_limit: u64,
+    reply_chars: usize,
+    max_steps: usize,
+) -> Result<(), String> {
     fs::write(
         config_path(),
         format!(
-            "{{\"keep_last\":{},\"context_pct_limit\":{},\"reply_chars\":{}}}\n",
+            "{{\"keep_last\":{},\"context_pct_limit\":{},\"reply_chars\":{},\"max_steps\":{}}}\n",
             keep_last.clamp(1, 8),
             pct_limit.clamp(10, 100),
-            reply_chars.clamp(40, 600)
+            reply_chars.clamp(40, 600),
+            max_steps.clamp(1, 30)
         ),
     )
     .map_err(|e| e.to_string())
@@ -950,7 +960,12 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
     let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
     let mut consecutive_rejects = 0usize;
     if !config_path().exists() {
-        write_config(config_keep_last(), config_pct_limit(), config_reply_chars())?;
+        write_config(
+            config_keep_last(),
+            config_pct_limit(),
+            config_reply_chars(),
+            config_max_steps(),
+        )?;
     }
 
     for cycle in 1..=cycles {
@@ -962,7 +977,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         inner.insert("models".into(), models.clone());
         inner.insert("task".into(), task.clone());
         inner.insert("tag".into(), tag.clone());
-        inner.insert("max-steps".into(), "6".into());
+        inner.insert("max-steps".into(), config_max_steps().to_string());
         if let Some(tasks) = map.get("tasks") {
             inner.insert("tasks".into(), tasks.clone());
         }
@@ -1045,7 +1060,12 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             before_keep
         };
         if after_keep != before_keep {
-            write_config(after_keep, config_pct_limit(), config_reply_chars())?;
+            write_config(
+                after_keep,
+                config_pct_limit(),
+                config_reply_chars(),
+                config_max_steps(),
+            )?;
             log.append(
                 cycle as u64,
                 "autopilot_tune",
@@ -1124,10 +1144,11 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         fs::write(
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(state_file),
             format!(
-                "{{\"cycle\":{},\"verdict\":\"{}\",\"keep_last\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"call_ms\":{},\"added\":[{}]}}\n",
+                "{{\"cycle\":{},\"verdict\":\"{}\",\"keep_last\":{},\"max_steps\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"call_ms\":{},\"added\":[{}]}}\n",
                 cycle,
                 rust_string(&verdict),
                 after_keep,
+                config_max_steps(),
                 prompt_tokens,
                 completion_tokens,
                 call_ms,
