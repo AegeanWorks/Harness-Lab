@@ -22,3 +22,4 @@ pub mod revision;
 pub mod round;
 pub mod state;
 pub mod tasks;
+pub mod verify;
