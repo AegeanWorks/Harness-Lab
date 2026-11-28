@@ -14,7 +14,7 @@ Tasks used: sum-pair, uppercase, long-report
 | llama-adopt-r144 (before) | 2 | 0 | 1444 | 1444 | 1287 | 1602 |
 
 - llama-adopt-r144 before -> after on [sum-pair, uppercase]: capability +1, speed 1444ms -> 3780ms (x0.38), **Adopt**
-  - keep: capability +1, speed x0.38; revert: capability -1, speed x2.62
+  - keep: capability +1, speed x0.38, success +0; revert: capability -1, speed x2.62, success -0
 
 ## Harness evolution
 
@@ -52,6 +52,10 @@ Shared across models:
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 - conversation conv-13216-1795847282601-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - ADD formatter -- label the final result
+  - DEFECT [major] echoed task -> expected give final answer
+  - EVIDENCE task_step.raw
+- conversation conv-3424-1795847508769-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
