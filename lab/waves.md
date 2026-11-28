@@ -264,3 +264,25 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Verification: `cargo test` exit 0 (114 lib tests + full suite), `check-tests`
   exit 0.
 - Commit: `3494a93 fix(prompt): replace placeholder DONE example and accept DONE: marker`.
+
+## Wave 16 -- real bracket and honest judge reporting (2026-11-28)
+
+- Goal: answer the two remaining critiques from the autonomy review:
+  scripted before/after evidence and template-driven judging.
+- Measurement loop: a genuine HTTP sweep bracket with identical model (`alpha`)
+  and task set (5 tasks), separate phase conversations and committed revisions:
+  baseline config (300 chars, commit `c30d98c`) `--tag before`, then config 120
+  chars (commit `99fc525`) `--tag after`. Benchmark verdict:
+  `alpha before -> after [filter-evens,format-report,max-of-two,sum-pair,uppercase]: functions +0, speed 73ms -> 73ms (x1.00), verdict Tradeoff`.
+  This is a real socket measurement but the model is still the local mock, not
+  an external model; that limitation remains.
+- Harness: pure `analyze::repeated_review_count` counts judge reviews reusing
+  a verdict/capability pair; the article now reports
+  `judge repeated the same verdict/capability pair 20 times -- reviews are template-driven, not independent evidence`.
+- Failing-first test: `repeated_review_count_tracks_template_judging`.
+- Verification: `cargo test` exit 0 (115 lib tests + bin/integration/http),
+  `check-tests` exit 0.
+- Commit: `68a2c7f feat(analyze): report repeated template-driven judge reviews`.
+- Blocker stated honestly: an *independent* AI judge requires an external AI
+  service/endpoint or credentials; without it the harness can only flag template
+  repetition, not replace the judge.
