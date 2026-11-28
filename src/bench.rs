@@ -132,6 +132,8 @@ pub enum Verdict {
     Uncommitted,
     /// Too few rounds in one leg to distinguish signal from variance.
     InsufficientData,
+    /// A leg's timing spread is too large to compare reliably.
+    Unstable,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -180,6 +182,10 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         Verdict::Incomparable
     } else if before.rounds < 2 || after.rounds < 2 {
         Verdict::InsufficientData
+    } else if before.max_ms > before.min_ms.saturating_mul(3)
+        || after.max_ms > after.min_ms.saturating_mul(3)
+    {
+        Verdict::Unstable
     } else if !revision_committed {
         Verdict::Uncommitted
     } else if same_rev {
@@ -327,6 +333,8 @@ impl BenchmarkReport {
                 " (revision not a clean git commit -- no verdict)".to_string()
             } else if comparison.verdict == Verdict::InsufficientData {
                 " (fewer than 2 rounds in a leg -- more samples needed)".to_string()
+            } else if comparison.verdict == Verdict::Unstable {
+                " (timing spread above 3x -- rerun for a stable comparison)".to_string()
             } else if comparison.same_rev {
                 " (same harness revision -- timing difference is caching/warmup)".to_string()
             } else {
@@ -386,6 +394,8 @@ impl BenchmarkReport {
                 )
             } else if comparison.verdict == Verdict::InsufficientData {
                 " -- fewer than 2 rounds in a leg, so no claim is made".to_string()
+            } else if comparison.verdict == Verdict::Unstable {
+                " -- timing spread above 3x, so no claim is made".to_string()
             } else if !comparison.revision_committed {
                 " -- revision is not a clean git commit, so no claim is made".to_string()
             } else if comparison.same_rev {
@@ -544,6 +554,15 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert_eq!(comparison.success_delta, -0.5);
         assert_eq!(comparison.verdict, Verdict::Reject);
+    }
+
+    #[test]
+    fn unstable_timing_cannot_produce_a_verdict() {
+        let mut before = arm("before", 1, 100);
+        before.min_ms = 10;
+        before.max_ms = 500;
+        let after = arm("after", 2, 90);
+        assert_eq!(compare_arms(&before, &after).verdict, Verdict::Unstable);
     }
 
     #[test]
