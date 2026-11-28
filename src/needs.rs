@@ -84,7 +84,12 @@ pub fn parse_needs(raw: &str) -> Vec<DeclaredNeed> {
 pub fn is_finished(raw: &str) -> Option<String> {
     for line in raw.lines() {
         let line = line.trim();
-        if let Some(summary) = line.strip_prefix("DONE|") {
+        // `DONE|...` is canonical; `DONE: ...` is accepted because small
+        // models often substitute a colon for the pipe.
+        if let Some(summary) = line
+            .strip_prefix("DONE|")
+            .or_else(|| line.strip_prefix("DONE:"))
+        {
             let summary = summary.trim();
             // `DONE|<summary>` is a prompt placeholder, not a real finish.
             // The local model repeatedly copied it verbatim.
@@ -387,6 +392,13 @@ mod tests {
     fn detects_questions_asked_during_a_task() {
         assert_eq!(ask_question("working\nASK|what is the expected sum?\n"), Some("what is the expected sum?".into()));
         assert_eq!(ask_question("no question here"), None);
+    }
+
+    #[test]
+    fn accepts_a_plain_colon_finish_marker() {
+        assert_eq!(is_finished("work done\nDONE: report written"), Some("report written".into()));
+        assert_eq!(is_finished("DONE: <summary>"), None);
+        assert_eq!(is_finished("DONE: short summary"), None);
     }
 
     #[test]
