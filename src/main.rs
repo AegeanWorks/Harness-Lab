@@ -1014,6 +1014,40 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
 /// judging, apply the review's bounded changes, tune context usage, generate a
 /// benchmark test from the captured transcript, commit and repeat.
 fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
+    // Serialize waves: a concurrent automation previously locked the binary
+    // and interleaved commits. A stale PID is taken over safely.
+    let lock_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".autopilot.lock");
+    let lock_pid = fs::read_to_string(&lock_path)
+        .ok()
+        .and_then(|text| text.trim().parse::<u32>().ok());
+    let my_pid = std::process::id();
+    let live = match lock_pid {
+        Some(pid) if pid != my_pid => {
+            #[cfg(windows)]
+            {
+                let out = ProcessCommand::new("tasklist")
+                    .args(["/FI", &format!("PID eq {}", pid), "/NH"])
+                    .output();
+                out.map(|output| String::from_utf8_lossy(&output.stdout).contains(&pid.to_string()))
+                    .unwrap_or(false)
+            }
+            #[cfg(not(windows))]
+            {
+                Path::new(&format!("/proc/{}", pid)).exists()
+            }
+        }
+        _ => false,
+    };
+    if !harness_lab::quality::lock_available(lock_pid, &if live { vec![lock_pid.unwrap_or(0)] } else { vec![] }) {
+        return Err(format!("autopilot already running (pid {:?})", lock_pid));
+    }
+    fs::write(&lock_path, my_pid.to_string()).map_err(|e| e.to_string())?;
+    let result = cmd_autopilot_inner(map);
+    let _ = fs::remove_file(&lock_path);
+    result
+}
+
+fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
     let dir = required(map, "dir")?.to_string();
     let path = event_path(map)?;
     if !path.exists() {
@@ -1052,14 +1086,16 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         None => Vec::new(),
     };
     let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
-    // Cycle tags are reused by every session; remember where this one began
-    // so its metrics and previous-wave comparisons cannot read older waves.
-    let start_seq = EventLog::read_lines(&path)
-        .map_err(|e| e.to_string())?
-        .iter()
-        .filter_map(|line| extract_num(line, "seq"))
-        .max()
-        .unwrap_or(0);
+    // Cycle tags get a session suffix so events from concurrent or older
+    // autopilot runs cannot leak into this session's token and speed metrics.
+    let session_id = format!(
+        "{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|elapsed| elapsed.as_millis())
+            .unwrap_or(0)
+    );
     let mut consecutive_rejects = 0usize;
     let mut consecutive_repeated = 0usize;
     if !config_path().exists() {
@@ -1072,7 +1108,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
     }
 
     for cycle in 1..=cycles {
-        let tag = format!("cycle{}", cycle);
+        let tag = format!("cycle{}-{}", cycle, session_id);
         let mut inner: HashMap<String, String> = HashMap::new();
         inner.insert("dir".into(), dir.clone());
         inner.insert("endpoint".into(), endpoint.clone());
@@ -1110,7 +1146,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         let lines = EventLog::read_lines(&path).map_err(|e| e.to_string())?;
         let cycle_lines: Vec<&String> = lines
             .iter()
-            .filter(|line| harness_lab::analyze::fresh_cycle_line(line, &tag, start_seq))
+            .filter(|line| harness_lab::analyze::fresh_cycle_line(line, &tag))
             .collect();
         // A task that never reported DONE gets one more turn next cycle.
         // Budget is a diagnostic, not a gate: we tune and keep working.
@@ -1189,7 +1225,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .rev()
             .find(|line| {
                 line.contains("\"kind\":\"autopilot_cycle\"")
-                    && extract_num(line, "seq").is_some_and(|seq| seq > start_seq)
+                    && harness_lab::analyze::cycle_in_session(line, &session_id)
             })
             .and_then(|line| extract_num(line, "score"))
             .map(|previous| judge_score as i64 - previous as i64)
@@ -1575,7 +1611,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .rev()
             .find(|line| {
                 line.contains("\"kind\":\"autopilot_cycle\"")
-                    && extract_num(line, "seq").is_some_and(|seq| seq > start_seq)
+                    && harness_lab::analyze::cycle_in_session(line, &session_id)
             })
         {
             let repeated = harness_lab::analyze::repeated_wave(

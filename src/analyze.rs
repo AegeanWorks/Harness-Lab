@@ -471,12 +471,16 @@ pub fn analyze(lines: &[String]) -> Analysis {
     }
 }
 
-/// A cycle tag (`cycle1`) is reused by every autopilot session, so selecting
-/// events by tag alone mixes old sessions into the current wave's token and
-/// speed metrics. Only lines written after the session started count.
-pub fn fresh_cycle_line(line: &str, tag: &str, after_seq: u128) -> bool {
+/// Select log lines belonging to one wave. Tags carry a session suffix, so a
+/// `cycle1` from an older session can never enter this session's metrics.
+/// Seq numbers are not unique when several sessions append to one log.
+pub fn fresh_cycle_line(line: &str, tag: &str) -> bool {
     extract_str(line, "tag").as_deref() == Some(tag)
-        && extract_num(line, "seq").is_some_and(|seq| seq > after_seq)
+}
+
+/// True when a line came from the same autopilot session (the tag suffix).
+pub fn cycle_in_session(line: &str, session_id: &str) -> bool {
+    extract_str(line, "tag").is_some_and(|tag| tag.ends_with(session_id))
 }
 
 /// True when a wave repeats the previous review *and* declares the same
@@ -829,13 +833,14 @@ mod tests {
     #[test]
     fn fresh_cycle_line_ignores_stale_sessions() {
         let stale = "{\"seq\":10,\"kind\":\"model_call\",\"payload\":{\"tag\":\"cycle1\",\"prompt_tokens\":75000}}".to_string();
-        let fresh = "{\"seq\":20,\"kind\":\"model_call\",\"payload\":{\"tag\":\"cycle1\",\"prompt_tokens\":100}}".to_string();
-        let other = "{\"seq\":30,\"kind\":\"model_call\",\"payload\":{\"tag\":\"cycle2\",\"prompt_tokens\":50}}".to_string();
-        let selected: Vec<&String> = [&stale, &fresh, &other]
-            .into_iter()
-            .filter(|line| fresh_cycle_line(line, "cycle1", 15))
-            .collect();
-        assert_eq!(selected, vec![&fresh]);
+        let fresh = "{\"seq\":20,\"kind\":\"model_call\",\"payload\":{\"tag\":\"cycle1-s42\",\"prompt_tokens\":100}}".to_string();
+        let other = "{\"seq\":30,\"kind\":\"model_call\",\"payload\":{\"tag\":\"cycle2-s42\",\"prompt_tokens\":50}}".to_string();
+        assert!(!fresh_cycle_line(&stale, "cycle1-s42"));
+        assert!(fresh_cycle_line(&fresh, "cycle1-s42"));
+        assert!(!fresh_cycle_line(&other, "cycle1-s42"));
+        assert!(cycle_in_session(&fresh, "s42"));
+        assert!(cycle_in_session(&other, "s42"));
+        assert!(!cycle_in_session(&stale, "s42"));
     }
 
     #[test]
