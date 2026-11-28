@@ -1095,6 +1095,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .cloned()
             .unwrap_or_default();
         let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
+        let judge_reason = extract_str(&review_line, "reason").unwrap_or_default();
         let judge_score = extract_num(&review_line, "score").unwrap_or(0) as u8;
         let judge_confidence = extract_num(&review_line, "confidence").unwrap_or(0) as u8;
         let score_delta = lines
@@ -1246,9 +1247,10 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         fs::write(
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(state_file),
             format!(
-                "{{\"cycle\":{},\"verdict\":\"{}\",\"keep_last\":{},\"max_steps\":{},\"score\":{},\"score_delta\":{},\"confidence\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"call_ms\":{},\"added\":[{}]}}\n",
+                "{{\"cycle\":{},\"verdict\":\"{}\",\"review_reason\":\"{}\",\"keep_last\":{},\"max_steps\":{},\"score\":{},\"score_delta\":{},\"confidence\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"call_ms\":{},\"added\":[{}]}}\n",
                 cycle,
                 rust_string(&verdict),
+                rust_string(&judge_reason),
                 after_keep,
                 config_max_steps(),
                 judge_score,
@@ -1266,8 +1268,8 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         // This is the durable bridge from conversation analysis to work.
         let backlog_file = format!("{}/backlog.md", dir.trim_end_matches('/'));
         let mut backlog = format!(
-            "# Autopilot backlog -- cycle {} ({})\n\nGenerated from the AI review of the session. Every item cites the logged evidence.\n\n",
-            cycle, verdict
+            "# Autopilot backlog -- cycle {} ({})\n\nJudge reason: {}\n\nGenerated from the AI review of the session. Every item cites the logged evidence.\n\n",
+            cycle, verdict, judge_reason
         );
         let mut section = |title: &str, items: Vec<String>| {
             if !items.is_empty() {
@@ -1361,6 +1363,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             "autopilot",
             vec![
                 ("verdict".into(), Value::Str(verdict.clone())),
+                ("reason".into(), Value::Str(judge_reason.clone())),
                 ("prompt_tokens".into(), Value::Num(prompt_tokens)),
                 ("completion_tokens".into(), Value::Num(completion_tokens)),
                 ("call_ms".into(), Value::Num(call_ms)),
