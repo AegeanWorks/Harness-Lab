@@ -41,7 +41,7 @@ use std::str::FromStr;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use harness_lab::analyze::{analyze, parse_ai_analysis, render};
+use harness_lab::analyze::{self, analyze, parse_ai_analysis, render};
 use harness_lab::bench::summarize;
 use harness_lab::events::{extract_list, extract_num, extract_str, EventLog, Value};
 use harness_lab::harness::{FunctionRegistry, FunctionSpec};
@@ -1110,6 +1110,17 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             )
             .map_err(|e| e.to_string())?;
         }
+        // Give the judge an evidence-backed draft so its review starts from
+        // the actual session instead of a fixed template.
+        let draft = analyze::draft_review(&lines);
+        log.append(
+            cycle as u64,
+            "review_draft",
+            "harness",
+            vec![("items".into(), Value::List(draft.clone()))],
+        )
+        .map_err(|e| e.to_string())?;
+
         // `ai_analysis` events carry the judge's own conversation id, not the
         // task tag, so take the most recent review logged by this session.
         let review_line = lines

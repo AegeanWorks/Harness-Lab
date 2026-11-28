@@ -154,6 +154,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "false_completion"
                 | "capability_removed"
                 | "remasure_scheduled"
+                | "review_draft"
                 | "autopilot_rejected"
                 | "autopilot_tune"
                 | "autopilot_stopped"
@@ -633,6 +634,28 @@ pub fn capability_declared(lines: &[String], name: &str) -> bool {
     })
 }
 
+/// Evidence-backed review draft from the log, so a judge (an agent like me)
+/// starts from observed data rather than a canned template.
+pub fn draft_review(lines: &[String]) -> Vec<String> {
+    let analysis = analyze(lines);
+    let mut items = Vec::new();
+    for name in analysis.all_functions {
+        items.push(format!("NEED|{}|requested by the docked model", name));
+    }
+    if analysis
+        .rounds
+        .iter()
+        .any(|r| r.echo_detected || (!r.had_need_lines && !r.declared_none))
+    {
+        items.push("DEFECT|answer echoed or ignored protocol|give a labelled result|major".to_string());
+    }
+    if analysis.rounds.iter().any(|r| r.total_ms > 5000) {
+        items.push("RISK|slow turns|reduce transcript depth|mitigation".to_string());
+    }
+    items.push("EVIDENCE|task_step.raw".to_string());
+    items
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -648,6 +671,17 @@ mod tests {
             payload,
         }
         .to_json()
+    }
+
+    #[test]
+    fn review_draft_comes_from_log_evidence() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"needs_declared\",\"payload\":{\"names\":[\"add\"],\"had_need_lines\":\"true\"}}".to_string(),
+            "{\"round\":1,\"kind\":\"round_end\",\"payload\":{\"total_ms\":20}}".to_string(),
+        ];
+        let draft = draft_review(&lines);
+        assert!(draft.iter().any(|item| item.starts_with("NEED|add|")));
+        assert!(draft.iter().any(|item| item.starts_with("EVIDENCE|")));
     }
 
     #[test]
