@@ -28,7 +28,9 @@ pub fn build_prompt(brief: &TaskBrief) -> String {
          write NEED_NONE and say so plainly.\n"
     } else {
         "Phase: answer\n\
-         The harness now provides the functions listed above. Give your final answer.\n"
+         The harness now provides the functions listed above. Give your final answer.\n\
+         Do not repeat or restate the task. Reply with only the result,\n\
+         labelled when a name is available (for example 'sum=5').\n"
     };
     format!(
         "You are an agent using an evolving harness.\n\
@@ -164,6 +166,7 @@ mod tests {
         let text = build_prompt(&brief("answer", vec!["add".into(), "format_result".into()]));
         assert!(text.contains("add, format_result"));
         assert!(text.contains("Phase: answer"));
+        assert!(text.contains("Do not repeat or restate the task"));
         assert!(!text.contains("NEED|name|"));
     }
 
