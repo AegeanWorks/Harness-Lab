@@ -72,7 +72,9 @@ cargo run -- test-new --dir lab --name long-case --steps 3
 cargo run -- test-multi --dir lab --name long-case --tag before
 cargo run -- autopilot --dir lab --endpoint http://127.0.0.1:8250/v1/chat/completions \
                        --api openai --models llama --task my-long-task \
-                       --cycles 2 --analyzer-model self --answer-model self
+                       --cycles 2 --analyzer-model self --answer-model self \
+                       --judge-file reviews.txt   # or --judge-command "python judge.py"
+# Each cycle commits lab/article.md, lab/backlog.md, a benchmark test and state.
 cargo run -- report --dir lab [--json]
 cargo run -- analyze --dir lab
 cargo run -- benchmark --dir lab [--json] [--write]   # lab/benchmark.json
