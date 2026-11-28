@@ -230,6 +230,37 @@ mod progress_tests {
     }
 }
 
+/// Balance the threshold against observed pressure: lower only when the log
+/// actually shows high context use, otherwise restore toward the default.
+/// Prevents repeated identical reviews from collapsing the budget to 10%.
+pub fn balance_budget(risks: &[String], current: u8, observed_pct: u128) -> u8 {
+    let has_token_risk = risks
+        .iter()
+        .any(|item| item.to_ascii_lowercase().contains("token"));
+    if has_token_risk && observed_pct > 70 {
+        return current.saturating_sub(5).max(10);
+    }
+    if current < 50 {
+        current.saturating_add(5).min(50)
+    } else {
+        current
+    }
+}
+
+#[cfg(test)]
+mod balance_tests {
+    use super::*;
+
+    #[test]
+    fn budget_only_falls_on_real_pressure_and_recovers() {
+        let risks = vec!["token growth|lower context pressure threshold".into()];
+        assert_eq!(balance_budget(&risks, 50, 90), 45);
+        assert_eq!(balance_budget(&risks, 10, 20), 15);
+        assert_eq!(balance_budget(&[], 25, 20), 30);
+        assert_eq!(balance_budget(&[], 50, 20), 50);
+    }
+}
+
 /// Lower the context-pressure threshold when the judge reported token growth.
 pub fn mitigate_token_risk(risks: &[String], current: u8) -> u8 {
     let has_token_risk = risks

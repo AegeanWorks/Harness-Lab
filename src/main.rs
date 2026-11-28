@@ -1294,8 +1294,14 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         // Act on judge-reported token-growth risk by tightening the budget.
         let risk_items = extract_list(&review_line, "risk");
         let pct_before = config_pct_limit();
+        let observed_pct = lines
+            .iter()
+            .filter_map(|line| extract_num(line, "context_pct"))
+            .max()
+            .unwrap_or(0);
         let pct_after =
-            harness_lab::needs::mitigate_token_risk(&risk_items, pct_before as u8) as u64;
+            harness_lab::needs::balance_budget(&risk_items, pct_before as u8, observed_pct)
+                as u64;
         if pct_after != pct_before {
             write_config(
                 config_keep_last(),
