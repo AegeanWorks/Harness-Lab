@@ -168,6 +168,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.malformed = extract_list(line, "malformed");
                 entry.raw_probe = extract_str(line, "raw_probe").unwrap_or_default();
                 entry.probe_ms = extract_num(line, "probe_ms").unwrap_or(0);
+                entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
             }
             "functions_added" => {
                 entry.added = extract_list(line, "added");
@@ -177,6 +178,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
             "agent_response" => {
                 entry.final_response = extract_str(line, "raw").unwrap_or_default();
                 entry.answer_ms = extract_num(line, "answer_ms").unwrap_or(0);
+                entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
             }
             "round_end" => {
                 entry.total_ms = extract_num(line, "total_ms").unwrap_or(0);

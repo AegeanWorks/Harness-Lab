@@ -809,6 +809,9 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         .unwrap_or_else(|| "self".to_string());
     let answer = map.get("answer-model").cloned();
     let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
+    if !config_path().exists() {
+        write_config(config_keep_last())?;
+    }
 
     for cycle in 1..=cycles {
         let tag = format!("cycle{}", cycle);
