@@ -1,4 +1,4 @@
-# Autopilot wave report
+# Autopilot cycle 1 -- revise
 
 ## Method
 
@@ -267,6 +267,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_76_bench.rs | true | 1938 |
 | 2 | tests/autopilot_cycle_77_bench.rs | true | 1898 |
 | 1 | tests/autopilot_cycle_78_bench.rs | false | 3320 |
+| 1 | tests/autopilot_cycle_78_bench.rs | true | 2168 |
 
 ## Wave trend
 
