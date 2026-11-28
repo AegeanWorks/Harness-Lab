@@ -572,6 +572,16 @@ pub fn render(analysis: &Analysis) -> String {
     out
 }
 
+/// True when a capability name was declared and added in the audit log.
+/// Used by generated benchmark tests to prove autopilot capabilities exist.
+pub fn capability_declared(lines: &[String], name: &str) -> bool {
+    lines.iter().any(|line| {
+        ["added", "names"]
+            .iter()
+            .any(|key| extract_list(line, key).iter().any(|item| item == name))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -587,6 +597,17 @@ mod tests {
             payload,
         }
         .to_json()
+    }
+
+    #[test]
+    fn detects_declared_capabilities_in_log() {
+        let lines = vec![
+            "{\"kind\":\"needs_declared\",\"payload\":{\"names\":[\"add\",\"formatter\"]}}".to_string(),
+            "{\"kind\":\"functions_added\",\"payload\":{\"added\":[\"add\"]}}".to_string(),
+        ];
+        assert!(capability_declared(&lines, "formatter"));
+        assert!(capability_declared(&lines, "add"));
+        assert!(!capability_declared(&lines, "reverse"));
     }
 
     #[test]

@@ -1235,6 +1235,16 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         // run never overwrites a benchmark test from an earlier session.
         let test_sequence = count_kind(&path, "autopilot_cycle").map_err(|e| e.to_string())? + 1;
         let test_name = format!("autopilot_cycle_{}_bench", test_sequence);
+        let capability_assertions: String = added
+            .iter()
+            .map(|name| {
+                format!(
+                    "assert!(harness_lab::analyze::capability_declared(&lines, \"{}\"), \"capability not logged\");",
+                    rust_string(name)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
         let test_source = format!(
             "use std::time::Instant;\n\
              use harness_lab::needs::check_protocol;\n\n\
@@ -1247,9 +1257,14 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
                  }}\n\
                  let ms = started.elapsed().as_millis();\n\
                  assert!(ms < 1000, \"protocol benchmark too slow: {{}}ms\", ms);\n\
+                  let lines = harness_lab::events::EventLog::read_lines(\n\
+                      std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\")).join(\"lab/events.jsonl\")\n\
+                  ).unwrap_or_default();\n\
+                  {}\n\
              }}\n",
             test_name,
-            literals.join(", ")
+            literals.join(", "),
+            capability_assertions
         );
         let test_file = format!("tests/{}.rs", test_name);
         fs::write(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(&test_file), test_source)
