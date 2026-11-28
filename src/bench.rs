@@ -130,6 +130,8 @@ pub enum Verdict {
     NoChange,
     /// Revision is not a clean commit, so it cannot back a claim.
     Uncommitted,
+    /// Too few rounds in one leg to distinguish signal from variance.
+    InsufficientData,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -176,6 +178,8 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         // A capability delta measured on different tasks says nothing about
         // the models; an honest article must not present it as a verdict.
         Verdict::Incomparable
+    } else if before.rounds < 2 || after.rounds < 2 {
+        Verdict::InsufficientData
     } else if !revision_committed {
         Verdict::Uncommitted
     } else if same_rev {
@@ -321,6 +325,8 @@ impl BenchmarkReport {
                 " (different task sets -- not comparable)".to_string()
             } else if !comparison.revision_committed {
                 " (revision not a clean git commit -- no verdict)".to_string()
+            } else if comparison.verdict == Verdict::InsufficientData {
+                " (fewer than 2 rounds in a leg -- more samples needed)".to_string()
             } else if comparison.same_rev {
                 " (same harness revision -- timing difference is caching/warmup)".to_string()
             } else {
@@ -378,6 +384,8 @@ impl BenchmarkReport {
                     before.tasks.join(", "),
                     after.tasks.join(", ")
                 )
+            } else if comparison.verdict == Verdict::InsufficientData {
+                " -- fewer than 2 rounds in a leg, so no claim is made".to_string()
             } else if !comparison.revision_committed {
                 " -- revision is not a clean git commit, so no claim is made".to_string()
             } else if comparison.same_rev {
@@ -536,6 +544,14 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert_eq!(comparison.success_delta, -0.5);
         assert_eq!(comparison.verdict, Verdict::Reject);
+    }
+
+    #[test]
+    fn one_round_legs_cannot_produce_a_verdict() {
+        let mut before = arm("before", 1, 100);
+        before.rounds = 1;
+        let after = arm("after", 2, 10);
+        assert_eq!(compare_arms(&before, &after).verdict, Verdict::InsufficientData);
     }
 
     #[test]
