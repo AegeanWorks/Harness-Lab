@@ -13,7 +13,17 @@
 /// The docked llama emitted `NEED|name|...` verbatim, which would otherwise
 /// synthesize a bogus function called `name`.
 fn valid_name(name: &str) -> bool {
-    if name.is_empty() || name.len() > 64 || name.contains('<') || name.contains('>') {
+    if name.is_empty() || name.len() > 64 {
+        return false;
+    }
+    // A local model emitted `NEED|fn(|...`, which would synthesize a bogus
+    // function called "fn(". Only identifier-like names are real capabilities.
+    let mut chars = name.chars();
+    let first = chars.next().unwrap_or(' ');
+    if !(first.is_ascii_alphabetic() || first == '_') {
+        return false;
+    }
+    if !chars.all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-') {
         return false;
     }
     !["name", "signature", "body", "why", "function"].contains(&name.to_ascii_lowercase().as_str())
@@ -168,6 +178,18 @@ mod tests {
         assert_eq!(needs[0].body, "a + b");
         assert_eq!(needs[0].why, "sum two ints");
         assert_eq!(needs[1].name, "shout");
+    }
+
+    #[test]
+    fn rejects_non_identifier_function_names() {
+        for raw in [
+            "NEED|fn(|fn()|1|bogus",
+            "NEED|add(x)|fn()|1|bogus",
+            "NEED|9lives|fn()|1|bogus",
+        ] {
+            assert!(parse_needs(raw).is_empty(), "{}", raw);
+        }
+        assert_eq!(parse_needs("NEED|add_two|fn()|1|ok").len(), 1);
     }
 
     #[test]
