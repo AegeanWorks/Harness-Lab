@@ -136,7 +136,7 @@ pub enum Verdict {
     Unstable,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Comparison {
     pub function_delta: i64,
     /// Median milliseconds of the baseline arm.
@@ -154,6 +154,7 @@ pub struct Comparison {
     pub echo_delta: f64,
     pub tool_call_delta: f64,
     pub verdict: Verdict,
+    pub reason: String,
 }
 
 /// Capability first: more functions gained wins even if slower. A slower arm
@@ -211,6 +212,34 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     } else {
         after.median_ms as f64 / before.median_ms as f64
     };
+    let reason = match verdict {
+        Verdict::Incomparable => "different task sets".to_string(),
+        Verdict::InsufficientData => "fewer than two rounds in a leg".to_string(),
+        Verdict::Unstable => "timing spread above 3x".to_string(),
+        Verdict::Uncommitted => "revision is not a clean git commit".to_string(),
+        Verdict::NoChange => "same harness revision; speed difference is caching".to_string(),
+        Verdict::Reject => {
+            if success_delta < -0.01 {
+                "success rate dropped".to_string()
+            } else if echo_delta > 0.01 {
+                "echo rate rose".to_string()
+            } else if tool_call_delta < -0.01 {
+                "tool calls regressed".to_string()
+            } else {
+                "capability lost".to_string()
+            }
+        }
+        Verdict::Adopt => {
+            if function_delta > 0 {
+                "capability gained".to_string()
+            } else if success_delta > 0.01 {
+                "success improved".to_string()
+            } else {
+                "committed internal speed gain".to_string()
+            }
+        }
+        Verdict::Tradeoff => "equal capability and quality, slower leg".to_string(),
+    };
     Comparison {
         function_delta,
         before_ms: before.median_ms,
@@ -225,6 +254,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         echo_delta,
         tool_call_delta,
         verdict,
+        reason,
     }
 }
 
@@ -275,7 +305,7 @@ impl BenchmarkReport {
             .iter()
             .map(|(before, _after, comparison)| {
                 format!(
-                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"verdict\":\"{:?}\",\"same_tasks\":{}}}",
+                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
                     escape(&before.model),
                     comparison.before_ms,
                     comparison.after_ms,
@@ -285,6 +315,7 @@ impl BenchmarkReport {
                     comparison.echo_delta,
                     comparison.tool_call_delta,
                     comparison.verdict,
+                    crate::events::escape(&comparison.reason),
                     comparison.same_tasks
                 )
             })
@@ -341,9 +372,9 @@ impl BenchmarkReport {
                 String::new()
             };
             out.push_str(&format!(
-                "  {} before -> after [{}]: functions {:+}, speed {}ms -> {}ms (x{:.2}), verdict {:?}{}\n",
+                "  {} before -> after [{}]: functions {:+}, speed {}ms -> {}ms (x{:.2}), verdict {:?} ({}){}\n",
                 before.model, before.tasks.join(","), comparison.function_delta,
-                comparison.before_ms, comparison.after_ms, comparison.speed_ratio, comparison.verdict, note
+                comparison.before_ms, comparison.after_ms, comparison.speed_ratio, comparison.verdict, comparison.reason, note
             ));
             out.push_str(&format!(
                 "    keep: functions {:+}, speed x{:.2}, success {:+} | revert: functions {:+}, speed x{:.2}, success {:+}\n",
@@ -404,9 +435,9 @@ impl BenchmarkReport {
                 String::new()
             };
             out.push_str(&format!(
-                "- {} before -> after on [{}]: capability {:+}, speed {}ms -> {}ms (x{:.2}), **{:?}**{}\n",
+                "- {} before -> after on [{}]: capability {:+}, speed {}ms -> {}ms (x{:.2}), **{:?}** -- {}{}\n",
                 before.model, before.tasks.join(", "), comparison.function_delta,
-                comparison.before_ms, comparison.after_ms, comparison.speed_ratio, comparison.verdict, note
+                comparison.before_ms, comparison.after_ms, comparison.speed_ratio, comparison.verdict, comparison.reason, note
             ));
             out.push_str(&format!(
                 "  - keep: capability {:+}, speed x{:.2}, success {:+}; revert: capability {:+}, speed x{:.2}, success {:+}\n",
@@ -604,6 +635,7 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert_eq!(comparison.function_delta, 0);
         assert_eq!(comparison.verdict, Verdict::Adopt);
+        assert_eq!(comparison.reason, "success improved");
         assert!(comparison.revert_speed_ratio < 1.0);
     }
 
