@@ -1,1 +1,1 @@
-{"cycle":1,"verdict":"revise","keep_last":3,"max_steps":6,"score":6,"score_delta":0,"confidence":75,"prompt_tokens":36139,"completion_tokens":28702,"call_ms":788474,"added":["formatter"]}
+{"cycle":1,"verdict":"revise","review_reason":"capability exists but response is unstructured","keep_last":3,"max_steps":6,"score":6,"score_delta":0,"confidence":75,"prompt_tokens":38744,"completion_tokens":30463,"call_ms":854641,"added":["formatter"]}
