@@ -9,6 +9,7 @@ pub mod bench;
 pub mod core;
 pub mod events;
 pub mod harness;
+pub mod goals;
 pub mod http;
 pub mod judge;
 pub mod json;
