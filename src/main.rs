@@ -1236,6 +1236,27 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             }
         }
 
+        // Apply judge-requested removals as logged tombstones.
+        let inventory = registry.names();
+        let requested_drops = extract_list(&review_line, "drop_element");
+        let removed = if rejected {
+            Vec::new()
+        } else {
+            harness_lab::harness::apply_removals(&inventory, &requested_drops)
+        };
+        for name in &removed {
+            log.append(
+                cycle as u64,
+                "capability_removed",
+                "autopilot",
+                vec![
+                    ("name".into(), Value::Str(name.clone())),
+                    ("conversation".into(), Value::Str(conversation_for(map)?)),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+
         // Generate a benchmark test from the captured transcript.
         let responses: Vec<String> = cycle_lines
             .iter()

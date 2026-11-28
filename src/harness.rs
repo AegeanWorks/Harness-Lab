@@ -82,6 +82,15 @@ pub fn removal_candidates(inventory: &[String], used: &[String]) -> Vec<String> 
         .collect()
 }
 
+/// Capabilities the judge asked to drop that are actually in the inventory.
+pub fn apply_removals(inventory: &[String], drops: &[String]) -> Vec<String> {
+    inventory
+        .iter()
+        .filter(|name| drops.contains(name))
+        .cloned()
+        .collect()
+}
+
 /// True when a judge's evidence citation names a field actually present in
 /// the audit log. Stops unverifiable claims from being published as evidence.
 pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
@@ -95,6 +104,13 @@ pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn applies_only_requested_removals_present_in_inventory() {
+        let inventory = vec!["add".into(), "formatter".into()];
+        let drops = vec!["formatter".into(), "reverse".into()];
+        assert_eq!(apply_removals(&inventory, &drops), vec!["formatter"]);
+    }
 
     #[test]
     fn evidence_must_name_a_logged_field() {
