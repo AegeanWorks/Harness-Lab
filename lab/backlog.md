@@ -1,14 +1,10 @@
 # Autopilot backlog -- cycle 1 (revise)
 
-Judge reason: answer is brief but correct
+Judge reason: 
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
 ## Add capability
 
-- sum_three -- sum three integers
-
-## Evidence
-
-- task_step.raw
+- triple_value -- triple a number
 
