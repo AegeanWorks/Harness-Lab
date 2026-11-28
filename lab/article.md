@@ -187,6 +187,9 @@ Shared across models: add
   - EVIDENCE task_step.raw
 - conversation conv-24844-1795900240634-judge | subject alpha | judge bridge | verdict Some("revise") | score None | confidence Some(90)
   - ADD triple_value -- triple a number
+- conversation conv-23564-1795901985780-judge | subject alpha | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(85)
+  - ADD sum_pair -- add two integers with an explicit pair contract
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -289,6 +292,7 @@ Shared across models: add
 | 1 | revise | prompt carried all context | 380 | 920 | 5320 | 3 |  |
 | 1 | revise | prompt carried all context | 0 | 0 | 0 | 3 |  |
 | 1 | revise | answer is brief but correct | 0 | 0 | 2 | 3 | sum_three |
+| 1 | revise |  | 0 | 0 | 1 | 3 | triple_value |
 
 ## Generated test verification
 
@@ -353,10 +357,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_95_bench.rs | true | 4197 |
 | 1 | tests/autopilot_cycle_96_bench.rs | true | 3697 |
 | 1 | tests/autopilot_cycle_97_bench.rs | true | 2694 |
+| 1 | tests/autopilot_cycle_98_bench.rs | true | 6333 |
 
 ## Wave trend
 
-96 waves: score 6 -> 7 (improving), tokens 830 -> 0 (shrinking (-830)), 83 declarations, 2 distinct capabilities
+97 waves: score 6 -> 7 (improving), tokens 830 -> 0 (shrinking (-830)), 84 declarations, 3 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -403,6 +408,6 @@ Shared across models: add
 - round 443 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - judge repeated the same verdict/capability pair 22 times -- reviews are template-driven, not independent evidence
-- long-task turns 472: completed 34, placeholder DONE 163 (35%), answer repair 176 (37%) -- tighten the DONE prompt or repair rule
+- long-task turns 478: completed 40, placeholder DONE 163 (34%), answer repair 176 (37%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
