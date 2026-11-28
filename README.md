@@ -163,6 +163,17 @@ result (`compile-check: ok: add(2, 3) = 5`). The main harness applies the same
 conformance gate before a function enters the inventory and logs
 `function_rejected` when it does not.
 
-## Remaining work
+## Local defaults
 
-1. Point `sweep`/`blind` at the real local model URLs when they are running.
+`autopilot`, `sweep`, `multi` and `blind` default to the running local model
+at `http://127.0.0.1:8250/v1/chat/completions` (`--api openai`, `--models llama`,
+`--task sum-pair`). `autopilot` defaults to the conversation bridge judge, i.e.
+the external agent (you) reviews each wave; pass `--judge-file`,
+`--judge-command` or `--analyzer-model` to override. So a full autonomous wave
+is simply:
+
+```bash
+cargo run -- autopilot --dir lab --cycles 2
+```
+
+Every flag still overrides its default.

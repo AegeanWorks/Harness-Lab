@@ -8,6 +8,7 @@ pub mod analyze;
 pub mod answer;
 pub mod bench;
 pub mod core;
+pub mod defaults;
 pub mod events;
 pub mod harness;
 pub mod http;

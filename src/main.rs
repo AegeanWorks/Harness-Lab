@@ -41,6 +41,7 @@ use std::str::FromStr;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use harness_lab::analyze::{self, analyze, parse_ai_analysis, render};
+use harness_lab::defaults;
 use harness_lab::answer::recover_summary;
 use harness_lab::bench::summarize;
 use harness_lab::events::{extract_list, extract_num, extract_str, EventLog, Value};
@@ -348,10 +349,10 @@ fn cmd_sweep(map: &HashMap<String, String>) -> Result<(), String> {
     if !path.exists() {
         return Err(format!("lab not initialized; run `init --dir {}`", path.parent().unwrap().display()));
     }
-    let endpoint = required(map, "endpoint")?.to_string();
+    let endpoint = defaults::endpoint(map);
     let api = api_from(map)?;
     let timeout = timeout_from(map)?;
-    let models: Vec<String> = required(map, "models")?
+    let models: Vec<String> = defaults::models(map)
         .split(',')
         .map(str::trim)
         .filter(|name| !name.is_empty())
@@ -527,7 +528,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
     if !path.exists() {
         return Err(format!("lab not initialized; run `init --dir {}`", path.parent().unwrap().display()));
     }
-    let endpoint = required(map, "endpoint")?.to_string();
+    let endpoint = defaults::endpoint(map);
     let api = api_from(map)?;
     let timeout = timeout_from(map)?;
     let tag = tag_for(map);
@@ -538,7 +539,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
     if max_steps == 0 {
         return Err("--max-steps must be positive".to_string());
     }
-    let models: Vec<String> = required(map, "models")?
+    let models: Vec<String> = defaults::models(map)
         .split(',')
         .map(str::trim)
         .filter(|name| !name.is_empty())
@@ -547,7 +548,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
     if models.is_empty() {
         return Err("--models needs at least one model name".to_string());
     }
-    let task_id = required(map, "task")?.to_string();
+    let task_id = defaults::task(map);
     let task_prompt = load_tasks(map)?
         .into_iter()
         .find(|task| task.id == task_id)
@@ -1026,10 +1027,10 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
     if !path.exists() {
         return Err(format!("lab not initialized; run `init --dir {}`", dir));
     }
-    let endpoint = required(map, "endpoint")?.to_string();
+    let endpoint = defaults::endpoint(map);
     let api_name = map.get("api").cloned().unwrap_or_else(|| "openai".to_string());
-    let models = required(map, "models")?.to_string();
-    let task = required(map, "task")?.to_string();
+    let models = defaults::models(map);
+    let task = defaults::task(map);
     let cycles = match map.get("cycles") {
         Some(value) => value.parse::<usize>().map_err(|_| "bad --cycles".to_string())?,
         None => 2,
@@ -1773,6 +1774,11 @@ fn cmd_help(_map: &HashMap<String, String>) -> Result<(), String> {
            article --dir lab --out lab/article.md\n\
            report --dir lab --json\n\
            check-tests                           # every function has a test\n\
+         LOCAL DEFAULTS\n\
+           autopilot --dir lab             # local llama model, bridge judge (you)\n\
+           sweep/multi/blind --dir lab     # same endpoint; override with flags\n\
+           endpoint http://127.0.0.1:8250/v1/chat/completions, model llama,\n\
+           task sum-pair, api openai. Every default is overridable.\n\n\
          AUTONOMOUS WAVES (G-024)\n\
            `autopilot` gives each session a unique tag suffix; `cycle1` from an\n\
            older session cannot pollute this session's metrics. Two waves with\n\
@@ -2086,7 +2092,7 @@ fn cmd_blind(map: &HashMap<String, String>) -> Result<(), String> {
                 .ok_or_else(|| format!("unknown task '{}'", id))?
         }
     };
-    let endpoint = required(map, "endpoint")?.to_string();
+    let endpoint = defaults::endpoint(map);
     let analyzer_endpoint = map
         .get("analyzer-endpoint")
         .map(String::as_str)
@@ -2098,7 +2104,7 @@ fn cmd_blind(map: &HashMap<String, String>) -> Result<(), String> {
     let api = api_from(map)?;
     let timeout = timeout_from(map)?;
     let tag = tag_for(map);
-    let models: Vec<String> = required(map, "models")?
+    let models: Vec<String> = defaults::models(map)
         .split(',')
         .map(str::trim)
         .filter(|name| !name.is_empty())
