@@ -174,6 +174,28 @@ pub fn cap_prompt(prompt: &str, max_chars: usize) -> (String, bool) {
     (format!("{}...[trimmed]...{}", head, tail), true)
 }
 
+/// Adapt the turn budget and prompt cap when a model reports context pressure.
+/// Pure so it can be tested without a model or filesystem.
+pub fn adapt_budget(
+    prompt_tokens: u64,
+    context_size: u64,
+    keep_last: usize,
+    prompt_chars: usize,
+) -> (usize, usize) {
+    let used_pct = if context_size == 0 {
+        100
+    } else {
+        prompt_tokens.saturating_mul(100) / context_size
+    };
+    if used_pct <= 70 {
+        return (keep_last, prompt_chars);
+    }
+    (
+        keep_last.saturating_sub(1).max(1),
+        (prompt_chars * 3 / 4).max(2000),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -189,6 +211,16 @@ mod tests {
             step: 0,
             steps_total: 0,
         }
+    }
+
+    #[test]
+    fn adapt_budget_shrinks_only_under_pressure() {
+        assert_eq!(adapt_budget(100, 1024, 3, 12000), (3, 12000));
+        let (turns, chars) = adapt_budget(900, 1024, 3, 12000);
+        assert_eq!(turns, 2);
+        assert_eq!(chars, 9000);
+        let (turns, chars) = adapt_budget(5000, 1024, 1, 2000);
+        assert_eq!((turns, chars), (1, 2000));
     }
 
     #[test]

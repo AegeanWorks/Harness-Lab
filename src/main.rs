@@ -50,7 +50,7 @@ use harness_lab::http::{Api, HttpAdapter};
 use harness_lab::judge::{
     CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentAnswerer, StdioAgentJudge,
 };
-use harness_lab::prompt::{build_short_answer_prompt, cap_prompt};
+use harness_lab::prompt::{adapt_budget, build_short_answer_prompt, cap_prompt};
 use harness_lab::model::{ModelAdapter, ScriptedAdapter, TaskBrief};
 use harness_lab::needs::{ask_question, is_finished, parse_needs};
 use harness_lab::ports::{Answerer, DefaultSynthesizer, Judge};
@@ -640,6 +640,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         let mut transcript: Vec<(String, String)> = Vec::new();
         let mut summary = String::new();
         let mut keep = config_keep_last();
+        let mut budget_chars = config_prompt_chars();
         let mut all_needs: Vec<harness_lab::needs::DeclaredNeed> = Vec::new();
         let mut finished = false;
 
@@ -648,7 +649,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             // Keep the transcript bounded: the docked llama has a 1024-token
             // context and an unbounded replay overflowed it at turn 4.
             let (prompt_text, prompt_truncated) =
-                cap_prompt(&build_continue_prompt(&task_prompt, &transcript, keep, config_reply_chars()), config_prompt_chars());
+                cap_prompt(&build_continue_prompt(&task_prompt, &transcript, keep, config_reply_chars()), budget_chars);
             let brief = TaskBrief {
                 task_id: task_id.clone(),
                 prompt: prompt_text.clone(),
@@ -695,13 +696,15 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             transcript.push(("Continue the task".into(), response.raw.clone()));
             // Context budget is a diagnostic, not a gate: trim the replay and
             // keep working. A 1024-token local context needs a short tail.
-            let used_pct = response
-                .prompt_tokens
-                .unwrap_or(0)
-                .saturating_mul(100)
-                .saturating_div(1024);
-            if used_pct > config_pct_limit() && keep > 1 {
-                keep -= 1;
+            let (new_keep, new_chars) = adapt_budget(
+                response.prompt_tokens.unwrap_or(0),
+                1024,
+                keep,
+                budget_chars,
+            );
+            if new_keep != keep || new_chars != budget_chars {
+                keep = new_keep;
+                budget_chars = new_chars;
                 log.append(
                     round,
                     "context_pressure",
@@ -709,6 +712,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                     vec![
                         ("prompt_tokens".into(), Value::Num(response.prompt_tokens.unwrap_or(0) as u128)),
                         ("keep_last".into(), Value::Num(keep as u128)),
+                        ("prompt_chars".into(), Value::Num(budget_chars as u128)),
                         ("conversation".into(), Value::Str(conversation.clone())),
                     ],
                 )
