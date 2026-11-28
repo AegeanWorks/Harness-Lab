@@ -1039,7 +1039,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         // A `reject` verdict blocks changes: the judge owns that decision.
         let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
         let mut added = Vec::new();
-        let rejected = review.verdict.as_deref() == Some("reject");
+        let rejected = verdict.eq_ignore_ascii_case("reject");
         if rejected {
             log.append(
                 cycle as u64,
