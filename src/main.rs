@@ -1060,6 +1060,32 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .iter()
             .filter(|line| extract_str(line, "tag").as_deref() == Some(tag.as_str()))
             .collect();
+        // A task that never reported DONE gets one more turn next cycle.
+        // Budget is a diagnostic, not a gate: we tune and keep working.
+        if cycle_lines
+            .iter()
+            .any(|line| line.contains("\"kind\":\"task_incomplete\""))
+            && config_max_steps() < 30
+        {
+            let before_steps = config_max_steps();
+            write_config(
+                config_keep_last(),
+                config_pct_limit(),
+                config_reply_chars(),
+                before_steps + 1,
+            )?;
+            log.append(
+                cycle as u64,
+                "autopilot_tune",
+                "autopilot",
+                vec![
+                    ("reason".into(), Value::Str("task incomplete".into())),
+                    ("max_steps_before".into(), Value::Num(before_steps as u128)),
+                    ("max_steps_after".into(), Value::Num((before_steps + 1) as u128)),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        }
         // `ai_analysis` events carry the judge's own conversation id, not the
         // task tag, so take the most recent review logged by this session.
         let review_line = lines
