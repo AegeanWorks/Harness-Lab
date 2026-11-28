@@ -284,11 +284,11 @@ impl BenchmarkReport {
 
     pub fn render_table(&self) -> String {
         let mut out = String::from(
-            "BENCHMARK\n=========\nmodel            tag      rounds  added  mean    median  min     max     probe/evolve/answer (avg)  prompt_tok  completion_tok  call_ms  success  tool_ok\n",
+            "BENCHMARK\n=========\nmodel            tag      rounds  added  mean    median  min     max     probe/evolve/answer (avg)  prompt_tok  completion_tok  call_ms  success  tool_ok  echo\n",
         );
         for arm in &self.arms {
             out.push_str(&format!(
-                "{:<16} {:<8} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {:<7} {:.0}%    {:.0}%\n",
+                "{:<16} {:<8} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {:<7} {:.0}%    {:.0}%      {:.0}%\n",
                 arm.model,
                 arm.tag,
                 arm.rounds,
@@ -304,7 +304,8 @@ impl BenchmarkReport {
                 arm.completion_tokens,
                 arm.avg_call_ms,
                 arm.success_rate * 100.0,
-                arm.tool_call_success_rate * 100.0
+                arm.tool_call_success_rate * 100.0,
+                arm.echo_rate * 100.0
             ));
         }
         let pairs = self.before_after();
