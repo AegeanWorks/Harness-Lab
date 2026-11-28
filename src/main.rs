@@ -42,7 +42,6 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use harness_lab::analyze::{analyze, parse_ai_analysis, render};
-use harness_lab::core::echoes_task;
 use harness_lab::bench::summarize;
 use harness_lab::events::{extract_list, extract_num, extract_str, EventLog, Value};
 use harness_lab::harness::{FunctionRegistry, FunctionSpec};
@@ -667,7 +666,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             let step_ms = started.elapsed().as_millis();
             // Same bounded repair as protocol rounds: echoed long-task turns
             // never become the agent's answer.
-            if echoes_task(&task_prompt, &response.raw) {
+            if harness_lab::answer::needs_repair(&response.raw) {
                 let repair_brief = TaskBrief {
                     task_id: task_id.clone(),
                     prompt: build_short_answer_prompt(&task_prompt),

@@ -37,6 +37,12 @@ pub fn has_result(raw: &str) -> bool {
     extract_result(raw).is_some()
 }
 
+/// A reply with no extractable result needs one bounded repair turn, even if
+/// it is not a literal task echo. Derived from the recurring review defect.
+pub fn needs_repair(raw: &str) -> bool {
+    !has_result(raw)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -51,6 +57,14 @@ mod tests {
     fn extracts_numeric_conclusions_from_prose() {
         assert_eq!(extract_result("The sum of 2 and 3 is 5"), Some("5".into()));
         assert_eq!(extract_result("= 42"), Some("42".into()));
+    }
+
+    #[test]
+    fn repair_trigger_covers_unstructured_answers() {
+        assert!(needs_repair("Your answer only repeated the task."));
+        assert!(needs_repair("I am ready when you are."));
+        assert!(!needs_repair("Sum = 5"));
+        assert!(!needs_repair("The result is 42"));
     }
 
     #[test]

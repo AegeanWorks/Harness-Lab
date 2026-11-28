@@ -223,7 +223,7 @@ pub fn run_round(
     let mut answer_ms = answer_start.elapsed().as_millis();
 
     // One bounded repair when the answer only restated the task.
-    if crate::core::echoes_task(&task.prompt, &final_response.raw) {
+    if crate::answer::needs_repair(&final_response.raw) {
         let repair_brief = TaskBrief {
             task_id: task.task_id.clone(),
             prompt: build_short_answer_prompt(&task.prompt),
