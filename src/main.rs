@@ -1229,17 +1229,37 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         );
         cmd_article(&article_map)?;
 
+        // A regression leaves an explicit rollback target for the next cycle.
+        let mut rollback_file = String::new();
+        if rejected || score_delta < 0 {
+            rollback_file = format!("{}/rollback.md", dir.trim_end_matches('/'));
+            let note = format!(
+                "# Rollback target -- cycle {} ({})\n\n\
+                 - verdict: {}\n\
+                 - score: {} (delta {:+})\n\
+                 - capabilities added this cycle: [{}]\n\
+                 - restore config from `git show HEAD~1:harness_config.json` if reverting\n\
+                 - evidence: lab/events.jsonl (autopilot_cycle, ai_analysis)\n",
+                cycle, verdict, verdict, judge_score, score_delta, added.join(", ")
+            );
+            fs::write(
+                PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(&rollback_file),
+                note,
+            )
+            .map_err(|e| e.to_string())?;
+        }
         let commit_message = format!("autopilot(cycle {}): {} -- keep_last={}", cycle, verdict, after_keep);
-        let committed = revision::commit(
-            &[
-                state_file,
-                &test_file,
-                "harness_config.json",
-                &article_file,
-                &backlog_file,
-            ],
-            &commit_message,
-        )?;
+        let mut paths: Vec<&str> = vec![
+            state_file,
+            &test_file,
+            "harness_config.json",
+            &article_file,
+            &backlog_file,
+        ];
+        if !rollback_file.is_empty() {
+            paths.push(&rollback_file);
+        }
+        let committed = revision::commit(&paths, &commit_message)?;
         log.append(
             cycle as u64,
             "autopilot_cycle",
