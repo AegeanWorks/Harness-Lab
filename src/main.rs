@@ -1227,7 +1227,9 @@ fn cmd_test_multi(map: &HashMap<String, String>) -> Result<(), String> {
             ],
         )
         .map_err(|e| e.to_string())?;
-        transcript.push((prompt_text, raw.clone()));
+        // Store only the short user turn and the reply. Storing the whole
+        // rendered prompt nests previous transcripts and overflows n_ctx.
+        transcript.push(("Continue the task".into(), raw.clone()));
 
         if let Some(question) = ask_question(&raw) {
             let answer = answers
