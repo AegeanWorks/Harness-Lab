@@ -1258,7 +1258,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
                  let ms = started.elapsed().as_millis();\n\
                  assert!(ms < 1000, \"protocol benchmark too slow: {{}}ms\", ms);\n\
                   let lines = harness_lab::events::EventLog::read_lines(\n\
-                      std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\")).join(\"lab/events.jsonl\")\n\
+                      &std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\")).join(\"lab/events.jsonl\")\n\
                   ).unwrap_or_default();\n\
                   {}\n\
              }}\n",
@@ -2073,3 +2073,4 @@ fn main() -> ExitCode {
         }
     }
 }
+
