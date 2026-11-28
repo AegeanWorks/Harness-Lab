@@ -194,6 +194,7 @@ pub fn false_completion(raw: &str) -> bool {
     (lower.contains("answer is") || lower.contains("the answer is")) && lower.contains("done")
         || lower.contains("<summary>done</summary>")
         || lower.contains("done</summary>")
+        || (lower.contains("final answer") && lower.contains("done"))
 }
 
 #[cfg(test)]
@@ -243,6 +244,7 @@ mod tests {
         assert!(false_completion("My answer is DONE."));
         assert!(false_completion("The answer is \"DONE\""));
         assert!(false_completion("<summary>DONE</summary>"));
+        assert!(false_completion("Here's my final answer:\n\nDONE"));
         assert!(!false_completion("DONE|all parts finished = 5"));
         assert!(!false_completion("Task complete: sum=5"));
     }
