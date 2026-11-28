@@ -173,6 +173,7 @@ Shared across models:
 | 1 | tests/autopilot_cycle_52_bench.rs | true | 1904 |
 | 1 | tests/autopilot_cycle_53_bench.rs | false | 3820 |
 | 1 | tests/autopilot_cycle_53_bench.rs | true | 3075 |
+| 1 | tests/autopilot_cycle_53_bench.rs | true | 4360 |
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
