@@ -42,6 +42,7 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use harness_lab::analyze::{analyze, parse_ai_analysis, render};
+use harness_lab::core::echoes_task;
 use harness_lab::bench::summarize;
 use harness_lab::events::{extract_list, extract_num, extract_str, EventLog, Value};
 use harness_lab::harness::{FunctionRegistry, FunctionSpec};
@@ -49,6 +50,7 @@ use harness_lab::http::{Api, HttpAdapter};
 use harness_lab::judge::{
     CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentAnswerer, StdioAgentJudge,
 };
+use harness_lab::prompt::build_short_answer_prompt;
 use harness_lab::model::{ModelAdapter, ScriptedAdapter, TaskBrief};
 use harness_lab::needs::{ask_question, is_finished, parse_needs};
 use harness_lab::ports::{Answerer, DefaultSynthesizer, Judge};
@@ -653,10 +655,38 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 steps_total: 0,
             };
             let started = Instant::now();
-            let response = adapter
+            let mut response = adapter
                 .respond(&brief)
                 .map_err(|e| format!("{} turn {} failed: {}", model, step, e))?;
             let step_ms = started.elapsed().as_millis();
+            // Same bounded repair as protocol rounds: echoed long-task turns
+            // never become the agent's answer.
+            if echoes_task(&task_prompt, &response.raw) {
+                let repair_brief = TaskBrief {
+                    task_id: task_id.clone(),
+                    prompt: build_short_answer_prompt(&task_prompt),
+                    available_functions: Vec::new(),
+                    phase: "repair".into(),
+                    tag: tag.clone(),
+                    conversation: conversation.clone(),
+                    step,
+                    steps_total: 0,
+                };
+                if let Ok(repaired) = adapter.respond(&repair_brief) {
+                    let _ = log.append(
+                        round,
+                        "task_answer_repair",
+                        &model,
+                        vec![
+                            ("step".into(), Value::Num(step as u128)),
+                            ("echoed_raw".into(), Value::Str(response.raw.clone())),
+                            ("repaired_raw".into(), Value::Str(repaired.raw.clone())),
+                            ("conversation".into(), Value::Str(conversation.clone())),
+                        ],
+                    );
+                    response = repaired;
+                }
+            }
             transcript.push(("Continue the task".into(), response.raw.clone()));
             // Context budget is a diagnostic, not a gate: trim the replay and
             // keep working. A 1024-token local context needs a short tail.

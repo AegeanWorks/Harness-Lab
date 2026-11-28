@@ -112,6 +112,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "blind_end"
                 | "task_step"
                 | "task_question"
+                | "task_answer_repair"
                 | "task_answer"
                 | "task_incomplete"
                 | "task_completed"
