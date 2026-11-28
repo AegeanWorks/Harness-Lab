@@ -589,6 +589,11 @@ impl BenchmarkReport {
             }
         }
 
+        out.push_str(&format!(
+            "\n## Wave trend\n\n{}\n",
+            trend_summary(&self.analysis.autopilot_cycles)
+        ));
+
         out.push_str("## Findings\n\n");
         for finding in &self.analysis.findings {
             out.push_str(&format!("- {}\n", finding));
@@ -608,6 +613,36 @@ pub fn needs_remasure(verdict: Verdict) -> bool {
             | Verdict::InsufficientData
             | Verdict::NoChange
             | Verdict::Uncommitted
+    )
+}
+
+/// Overall direction across autopilot waves: scores, token cost and added
+/// capabilities. Pure so the article can render it without another model call.
+pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
+    if cycles.is_empty() {
+        return "no autopilot cycles recorded".to_string();
+    }
+    let first = &cycles[0];
+    let last = &cycles[cycles.len() - 1];
+    let score_change = last.score as i64 - first.score as i64;
+    let token_change = last.prompt_tokens as i64 - first.prompt_tokens as i64;
+    let added: usize = cycles.iter().map(|cycle| cycle.added.len()).sum();
+    let direction = if score_change > 0 {
+        "improving"
+    } else if score_change < 0 {
+        "degrading"
+    } else {
+        "stable"
+    };
+    format!(
+        "{} waves: score {} -> {} ({}), tokens {} -> {}, capabilities added: {}",
+        cycles.len(),
+        first.score,
+        last.score,
+        direction,
+        first.prompt_tokens,
+        last.prompt_tokens,
+        added
     )
 }
 
@@ -662,6 +697,24 @@ mod tests {
             incomplete_rate: 0.0,
             cap_rate: 0.0,
         }
+    }
+
+    #[test]
+    fn trend_summary_reports_direction() {
+        use crate::analyze::AutopilotCycle;
+        let base = AutopilotCycle {
+            score: 5,
+            prompt_tokens: 100,
+            added: vec!["add".into()],
+            ..Default::default()
+        };
+        let mut better = base.clone();
+        better.score = 8;
+        better.prompt_tokens = 80;
+        let summary = trend_summary(&[base, better]);
+        assert!(summary.contains("2 waves"));
+        assert!(summary.contains("improving"));
+        assert!(summary.contains("capabilities added: 2"));
     }
 
     #[test]
