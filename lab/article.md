@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- revise
+# Autopilot cycle 2 -- revise
 
 ## Method
 
@@ -173,6 +173,13 @@ Shared across models: add
   - STRENGTH bounded rounds all finished (evidence: no context overflow was observed)
   - RISK n_ctx 1024 context pressure -- mitigation: shorten the replayed transcript
   - EVIDENCE task_step.raw
+- conversation conv-11764-1795885128325-judge | subject llama | judge self | verdict Some("revise") | score Some(4) | confidence Some(80)
+  - ADD formatter -- keep the labelled final line
+  - DEFECT [major] answer echoed the task -> expected reply with only the computed result
+  - DEFECT [major] max-of-two returned 8 instead of 7 -> expected compute the larger of the two inputs
+  - STRENGTH bounded context (evidence: no overflow observed)
+  - RISK n_ctx 1024 context pressure -- mitigation: shorten the replayed transcript
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -268,6 +275,7 @@ Shared across models: add
 | 1 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
 | 2 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 |  |
 | 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 |  |
+| 1 | revise | protocol followed in 4 of 5 rounds but the final answers are unreliable | 91 | 110 | 2290 | 3 |  |
 
 ## Generated test verification
 
@@ -324,10 +332,11 @@ Shared across models: add
 | 2 | tests/autopilot_cycle_88_bench.rs | true | 1904 |
 | 3 | tests/autopilot_cycle_89_bench.rs | true | 1865 |
 | 1 | tests/autopilot_cycle_90_bench.rs | true | 5881 |
+| 2 | tests/autopilot_cycle_91_bench.rs | true | 2281 |
 
 ## Wave trend
 
-89 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 82 declarations, 1 distinct capabilities
+90 waves: score 6 -> 3 (degrading), tokens 830 -> 91 (shrinking (-739)), 82 declarations, 1 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -373,7 +382,7 @@ Shared across models: add
 - round 432 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 443 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
-- judge repeated the same verdict/capability pair 21 times -- reviews are template-driven, not independent evidence
-- long-task turns 452: completed 28, placeholder DONE 162 (36%), answer repair 161 (36%) -- tighten the DONE prompt or repair rule
+- judge repeated the same verdict/capability pair 22 times -- reviews are template-driven, not independent evidence
+- long-task turns 454: completed 29, placeholder DONE 162 (36%), answer repair 162 (36%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

@@ -1,12 +1,12 @@
-# Autopilot backlog -- cycle 1 (revise)
+# Autopilot backlog -- cycle 2 (revise)
 
-Judge reason: protocol followed in 4 of 5 rounds but the final answers are unreliable
+Judge reason: one labelled answer appeared but arithmetic is still unstable
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
 ## Add capability
 
-- formatter -- the final result needs a short labelled line
+- formatter -- keep the labelled final line
 
 ## Fix defect
 
@@ -15,7 +15,7 @@ Generated from the AI review of the session. Every item cites the logged evidenc
 
 ## Strengths
 
-- bounded rounds all finished -- no context overflow was observed
+- bounded context -- no overflow observed
 
 ## Risks
 

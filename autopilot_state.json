@@ -1,1 +1,1 @@
-{"cycle":1,"verdict":"revise","review_reason":"protocol followed in 4 of 5 rounds but the final answers are unreliable","keep_last":3,"max_steps":6,"score":3,"score_delta":0,"confidence":85,"prompt_tokens":91,"completion_tokens":110,"call_ms":2290,"added":[]}
+{"cycle":2,"verdict":"revise","review_reason":"one labelled answer appeared but arithmetic is still unstable","keep_last":3,"max_steps":6,"score":4,"score_delta":1,"confidence":80,"prompt_tokens":197,"completion_tokens":71,"call_ms":890,"added":[]}
