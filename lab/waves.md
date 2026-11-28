@@ -136,3 +136,21 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `check-tests` exit 0. No speed claim: no live model endpoint was available
   for a before/after sweep, so this wave is validated by the gate's tests.
 - Commit: `5329222 feat(harness): gate generated functions on conformance and render module source`.
+- Capability smoke test (no claim): `sweep --tag capability-check` over the
+  real HTTP socket with the local mock endpoint completed 2 models x 5 tasks,
+  exit 0; valid declarations passed the new gate unchanged.
+
+## Wave 9 -- long-task recovery metrics (2026-11-28)
+
+- Goal: 160 `placeholder_completion` and 143 `task_answer_repair` events were
+  logged but never surfaced, hiding why long tasks rarely finished.
+- Harness: pure `analyze::completion_metrics` counts completed tasks,
+  placeholder DONE lines and answer repairs; `analyze()` adds an actionable
+  finding with rates per task turn.
+- Failing-first tests: `completion_metrics_count_recovery_events`,
+  `analysis_reports_long_task_recovery_rates` (both failed before the change).
+- Measurement: regenerated article now reports
+  `long-task turns 430: completed 24, placeholder DONE 160 (37%), answer repair 143 (33%) -- tighten the DONE prompt or repair rule`.
+- Verification: `cargo test` exit 0 (107 lib tests + full suite), `check-tests`
+  exit 0.
+- Commit: `93daa8f feat(analyze): report long-task placeholder and repair rates`.
