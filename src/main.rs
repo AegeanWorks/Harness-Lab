@@ -41,6 +41,7 @@ use std::str::FromStr;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use harness_lab::analyze::{self, analyze, parse_ai_analysis, render};
+use harness_lab::answer::recover_summary;
 use harness_lab::bench::summarize;
 use harness_lab::events::{extract_list, extract_num, extract_str, EventLog, Value};
 use harness_lab::harness::{FunctionRegistry, FunctionSpec};
@@ -810,6 +811,23 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                         ("conversation".into(), Value::Str(conversation.clone())),
                     ],
                 );
+                // The model often wrote the real result next to the copied
+                // placeholder. Recover it instead of spending another turn.
+                if let Some(recovered) = recover_summary(&response.raw) {
+                    let _ = log.append(
+                        round,
+                        "placeholder_recovered",
+                        &model,
+                        vec![
+                            ("step".into(), Value::Num(step as u128)),
+                            ("summary".into(), Value::Str(recovered.clone())),
+                            ("conversation".into(), Value::Str(conversation.clone())),
+                        ],
+                    );
+                    summary = recovered;
+                    finished = true;
+                    break;
+                }
             }
         }
 
@@ -1951,6 +1969,21 @@ fn cmd_test_multi(map: &HashMap<String, String>) -> Result<(), String> {
         all_needs.extend(parse_needs(&raw));
         if let Some(reported) = is_finished(&raw) {
             summary = reported;
+            finished = true;
+            break;
+        }
+        if let Some(recovered) = recover_summary(&raw) {
+            let _ = log.append(
+                round,
+                "placeholder_recovered",
+                name,
+                vec![
+                    ("step".into(), Value::Num(index as u128)),
+                    ("summary".into(), Value::Str(recovered.clone())),
+                    ("conversation".into(), Value::Str(conversation.clone())),
+                ],
+            );
+            summary = recovered;
             finished = true;
             break;
         }

@@ -43,6 +43,51 @@ pub fn needs_repair(raw: &str) -> bool {
     !has_result(raw)
 }
 
+/// A small local model often writes the answer *and* a copied
+/// `DONE|<summary>` placeholder in the same turn. The harness used to discard
+/// both, logging `placeholder_completion` and burning another turn. Recover
+/// the real result when it is present; never invent one from prompt echoes.
+pub fn recover_summary(raw: &str) -> Option<String> {
+    let has_placeholder = raw.contains("DONE|<summary>")
+        || raw.contains("DONE|<short summary>")
+        || raw.lines().any(|line| line.trim() == "DONE|");
+    if !has_placeholder {
+        return None;
+    }
+    for line in raw.lines() {
+        let mut candidate = line.trim().to_string();
+        for tag in [
+            "<summary>",
+            "</summary>",
+            "<short summary>",
+            "</short summary>",
+            "<highlight>",
+            "</highlight>",
+            "DONE|<summary>",
+            "DONE|<short summary>",
+            "DONE|",
+        ] {
+            candidate = candidate.replace(tag, " ");
+        }
+        let candidate = candidate.trim();
+        let lower = candidate.to_ascii_lowercase();
+        let echoed = lower.contains("task:")
+            || lower.contains("turn 1")
+            || lower.contains("turn 2")
+            || lower.contains("conversation so far")
+            || lower.contains("complete the task")
+            || lower.contains("continue the task")
+            || lower.contains("continue the work")
+            || lower.contains("when it is completely finished")
+            || lower.contains("summary");
+        if echoed || !candidate.chars().any(|ch| ch.is_ascii_digit()) {
+            continue;
+        }
+        return Some(candidate.to_string());
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -65,6 +110,33 @@ mod tests {
         assert!(needs_repair("I am ready when you are."));
         assert!(!needs_repair("Sum = 5"));
         assert!(!needs_repair("The result is 42"));
+    }
+
+    #[test]
+    fn recovers_a_result_written_around_a_placeholder_done() {
+        assert_eq!(
+            recover_summary("The 2 + 3 sum equals 5.\n\nDONE|<summary>"),
+            Some("The 2 + 3 sum equals 5.".to_string())
+        );
+        assert_eq!(
+            recover_summary("DONE|<short summary>\n\nThe result is 12."),
+            Some("The result is 12.".to_string())
+        );
+        assert_eq!(
+            recover_summary("DONE|<summary> The output is: 3"),
+            Some("The output is: 3".to_string())
+        );
+    }
+
+    #[test]
+    fn does_not_recover_prompt_echoes_or_plain_answers() {
+        assert_eq!(recover_summary("Complete the task with DONE|<summary>"), None);
+        assert_eq!(
+            recover_summary("<summary>Your answer only repeated the task. DONE|<summary>.</summary>"),
+            None
+        );
+        assert_eq!(recover_summary("The answer is DONE|<summary>."), None);
+        assert_eq!(recover_summary("The result is 5"), None);
     }
 
     #[test]
