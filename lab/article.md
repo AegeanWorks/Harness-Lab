@@ -67,6 +67,10 @@ Shared across models:
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
+- conversation conv-16876-1795848813353-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - ADD formatter -- label the final result
+  - DEFECT [major] echoed task -> expected give final answer
+  - EVIDENCE task_step.raw
 
 ## Findings
 
