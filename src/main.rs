@@ -982,9 +982,29 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         )
         .map_err(|e| e.to_string())?;
 
+        // Write the article from this session's evidence so every autonomous
+        // cycle leaves a human-readable account of what happened (G-015/G-024).
+        let article_file = format!("{}/article.md", dir.trim_end_matches('/'));
+        let mut article_map: HashMap<String, String> = HashMap::new();
+        article_map.insert("dir".into(), dir.clone());
+        article_map.insert("out".into(), article_file.clone());
+        if let Some(tasks) = map.get("tasks") {
+            article_map.insert("tasks".into(), tasks.clone());
+        }
+        article_map.insert(
+            "title".into(),
+            format!("Autopilot cycle {} -- {}", cycle, verdict),
+        );
+        cmd_article(&article_map)?;
+
         let commit_message = format!("autopilot(cycle {}): {} -- keep_last={}", cycle, verdict, after_keep);
         let committed = revision::commit(
-            &[state_file, &test_file, "harness_config.json"],
+            &[
+                state_file,
+                &test_file,
+                "harness_config.json",
+                &article_file,
+            ],
             &commit_message,
         )?;
         log.append(

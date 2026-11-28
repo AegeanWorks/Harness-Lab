@@ -72,7 +72,9 @@ fn fingerprint() -> String {
 /// Commit explicit paths with a conventional message. Used by autopilot so
 /// every revision it measures exists in git history (G-021).
 pub fn commit(paths: &[&str], message: &str) -> Result<String, String> {
-    let mut args: Vec<&str> = vec!["add", "--"];
+    // Evidence may live under an ignored `lab/` directory; explicit paths
+    // are still committed so every revision is reproducible.
+    let mut args: Vec<&str> = vec!["add", "-f", "--"];
     args.extend_from_slice(paths);
     git(&args).ok_or_else(|| "git add failed".to_string())?;
     let add = git(&["diff", "--cached", "--quiet"]);
