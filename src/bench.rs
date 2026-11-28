@@ -3,7 +3,7 @@
 //! Mirrors the `anvil` project's approach: a robust median, explicit arms,
 //! and a verdict that compares capability gained first and speed second.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::analyze::{analyze, Analysis, RoundAnalysis};
 use crate::core::revision_is_committed;
@@ -624,25 +624,59 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
     }
     let first = &cycles[0];
     let last = &cycles[cycles.len() - 1];
-    let score_change = last.score as i64 - first.score as i64;
+    // Early cycles predate the judge score and record 0. Comparing those
+    // placeholders with real scores made the trend read "0 -> 6"; only real
+    // scores describe direction.
+    let scored: Vec<&crate::analyze::AutopilotCycle> =
+        cycles.iter().filter(|cycle| cycle.score > 0).collect();
+    let score_trend = if scored.len() >= 2 {
+        let score_change = scored[scored.len() - 1].score as i64 - scored[0].score as i64;
+        let direction = if score_change > 0 {
+            "improving"
+        } else if score_change < 0 {
+            "degrading"
+        } else {
+            "stable"
+        };
+        format!(
+            "score {} -> {} ({})",
+            scored[0].score,
+            scored[scored.len() - 1].score,
+            direction
+        )
+    } else {
+        "score not yet scored by a judge".to_string()
+    };
     let token_change = last.prompt_tokens as i64 - first.prompt_tokens as i64;
-    let added: usize = cycles.iter().map(|cycle| cycle.added.len()).sum();
-    let direction = if score_change > 0 {
-        "improving"
-    } else if score_change < 0 {
-        "degrading"
+    let token_direction = if token_change > 0 {
+        "growing"
+    } else if token_change < 0 {
+        "shrinking"
     } else {
         "stable"
     };
+    let token_delta = if token_change >= 0 {
+        format!("+{}", token_change)
+    } else {
+        token_change.to_string()
+    };
+    // A wave that re-declares an existing capability is not progress; count
+    // both the raw declarations and the distinct capabilities they produced.
+    let declarations: usize = cycles.iter().map(|cycle| cycle.added.len()).sum();
+    let distinct: BTreeSet<&str> = cycles
+        .iter()
+        .flat_map(|cycle| cycle.added.iter().map(String::as_str))
+        .collect();
     format!(
-        "{} waves: score {} -> {} ({}), tokens {} -> {}, capabilities added: {}",
+        "{} waves: {}, tokens {} -> {} ({} ({})), {} declarations, {} distinct capabilities",
         cycles.len(),
-        first.score,
-        last.score,
-        direction,
+        score_trend,
         first.prompt_tokens,
         last.prompt_tokens,
-        added
+        token_direction,
+        token_delta,
+        declarations,
+        distinct.len()
     )
 }
 
@@ -714,7 +748,54 @@ mod tests {
         let summary = trend_summary(&[base, better]);
         assert!(summary.contains("2 waves"));
         assert!(summary.contains("improving"));
-        assert!(summary.contains("capabilities added: 2"));
+        assert!(summary.contains("2 declarations, 1 distinct"));
+    }
+
+    #[test]
+    fn trend_summary_counts_distinct_capabilities() {
+        use crate::analyze::AutopilotCycle;
+        let cycles: Vec<_> = ["formatter", "formatter", "formatter", "add"]
+            .iter()
+            .map(|name| AutopilotCycle {
+                added: vec![name.to_string()],
+                ..Default::default()
+            })
+            .collect();
+        let summary = trend_summary(&cycles);
+        assert!(summary.contains("4 declarations, 2 distinct"), "{}", summary);
+        assert!(!summary.contains("capabilities added: 4"));
+    }
+
+    #[test]
+    fn trend_summary_ignores_unscored_waves() {
+        use crate::analyze::AutopilotCycle;
+        let cycles: Vec<_> = [0, 0, 5, 8]
+            .iter()
+            .map(|score| AutopilotCycle {
+                score: *score,
+                ..Default::default()
+            })
+            .collect();
+        let summary = trend_summary(&cycles);
+        assert!(summary.contains("score 5 -> 8 (improving)"), "{}", summary);
+        assert!(!summary.contains("score 0 -> 8"), "{}", summary);
+    }
+
+    #[test]
+    fn trend_summary_reports_token_direction() {
+        use crate::analyze::AutopilotCycle;
+        let cycles = vec![
+            AutopilotCycle {
+                prompt_tokens: 100,
+                ..Default::default()
+            },
+            AutopilotCycle {
+                prompt_tokens: 250,
+                ..Default::default()
+            },
+        ];
+        let summary = trend_summary(&cycles);
+        assert!(summary.contains("growing (+150)"), "{}", summary);
     }
 
     #[test]
