@@ -438,6 +438,13 @@ pub fn analyze(lines: &[String]) -> Analysis {
             ));
         }
     }
+    let review_repeats = repeated_review_count(&lines);
+    if review_repeats >= 3 {
+        findings.push(format!(
+            "judge repeated the same verdict/capability pair {} times -- reviews are template-driven, not independent evidence",
+            review_repeats
+        ));
+    }
     if shared.is_empty() && model_map.len() > 1 {
         findings.push("no function was requested by more than one model".to_string());
     }
@@ -485,6 +492,30 @@ pub fn analyze(lines: &[String]) -> Analysis {
         incomplete_tasks,
         cap_rate,
     }
+}
+
+/// How many judge reviews repeat a verdict/capability pair already seen.
+/// A high count means the loop is re-reading a template, not independent
+/// evidence, and must be reported rather than silently trusted.
+pub fn repeated_review_count(lines: &[String]) -> usize {
+    let mut seen: BTreeSet<(String, String)> = BTreeSet::new();
+    let mut repeats = 0;
+    for line in lines {
+        if !line.contains("\"kind\":\"ai_analysis\"") {
+            continue;
+        }
+        let key = (
+            extract_str(line, "verdict").unwrap_or_default(),
+            extract_list(line, "need_capability")
+                .first()
+                .cloned()
+                .unwrap_or_default(),
+        );
+        if !seen.insert(key) {
+            repeats += 1;
+        }
+    }
+    repeats
 }
 
 /// Long-task outcomes that are written to the log but not carried by
@@ -885,6 +916,24 @@ mod tests {
             "findings: {:?}",
             findings
         );
+    }
+
+    #[test]
+    fn repeated_review_count_tracks_template_judging() {
+        let review = |verdict: &str, capability: &str| {
+            format!(
+                "{{\"kind\":\"ai_analysis\",\"payload\":{{\"verdict\":\"{}\",\"need_capability\":[\"{}\"]}}}}",
+                verdict, capability
+            )
+        };
+        let lines = vec![
+            review("revise", "formatter"),
+            review("revise", "formatter"),
+            review("accept", "comparison"),
+            review("revise", "formatter"),
+        ];
+        assert_eq!(repeated_review_count(&lines), 2);
+        assert_eq!(repeated_review_count(&[]), 0);
     }
 
     #[test]

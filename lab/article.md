@@ -11,13 +11,20 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | Model | Rounds | Functions added | Mean ms | Median ms | Min ms | Max ms |
 |---|---:|---:|---:|---:|---:|---:|
 |  () | 2 | 0 | 0 | 0 | 0 | 0 |
+| alpha (after) | 5 | 0 | 76 | 73 | 72 | 91 |
 | llama-adopt-r144 (after) | 2 | 1 | 3780 | 3780 | 2527 | 5033 |
 | strict-need-fixture (after) | 1 | 0 | 113 | 113 | 113 | 113 |
+| alpha (before) | 5 | 0 | 76 | 73 | 73 | 83 |
 | llama-adopt-r144 (before) | 2 | 1 | 1444 | 1444 | 1287 | 1602 |
 | strict-need-fixture (before) | 1 | 1 | 101 | 101 | 101 | 101 |
+| alpha (bracket-after) | 5 | 0 | 74 | 73 | 72 | 78 |
+| alpha (bracket-before) | 5 | 0 | 142 | 150 | 87 | 198 |
 | alpha (capability-check) | 5 | 0 | 96 | 99 | 75 | 115 |
 | beta (capability-check) | 5 | 0 | 73 | 73 | 73 | 76 |
+| prompt-check (run) | 5 | 4 | 72 | 70 | 69 | 79 |
 
+- alpha before -> after on [filter-evens, format-report, max-of-two, sum-pair, uppercase]: capability +0, speed 73ms -> 73ms (x1.00), **Tradeoff** -- equal capability and quality, slower leg
+  - keep: capability +0, speed x1.00, success +0; revert: capability +0, speed x1.00, success -0
 - llama-adopt-r144 before -> after on [sum-pair, uppercase]: capability +1, speed 1444ms -> 3780ms (x0.38), **Adopt** -- capability gained
   - keep: capability +1, speed x0.38, success +0; revert: capability -1, speed x2.62, success -0
 - strict-need-fixture before -> after on [strict-need-fixture]: capability +0, speed 101ms -> 113ms (x0.89), **InsufficientData** -- fewer than two rounds in a leg -- fewer than 2 rounds in a leg, so no claim is made
@@ -27,15 +34,16 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 | Model | Rounds | Success | Echo | Tool OK | Median ms |
 |---|---:|---:|---:|---:|---:|
+| prompt-check | 5 | 100% | 0% | 100% | 70 |
+| alpha | 25 | 100% | 0% | 100% | 73 |
 | beta | 5 | 100% | 0% | 100% | 73 |
-| alpha | 5 | 100% | 0% | 100% | 99 |
 | strict-need-fixture | 2 | 50% | 0% | 100% | 101 |
 |  | 2 | 0% | 0% | 0% | 0 |
 | llama-adopt-r144 | 4 | 0% | 0% | 0% | 1444 |
 
 ## Harness evolution
 
-Functions ever requested (2): add, only-three
+Functions ever requested (6): add, filter_evens, format_result, max_of_two, only-three, uppercase
 
 Shared across models: add
 
@@ -326,9 +334,31 @@ Shared across models: add
 - round 14 (beta / filter-evens): 1 requested but 0 added (already present or duplicate)
 - round 15 (beta / uppercase): 1 requested but 0 added (already present or duplicate)
 - round 16 (beta / max-of-two): 1 requested but 0 added (already present or duplicate)
+- round 17 (prompt-check / sum-pair): 1 requested but 0 added (already present or duplicate)
+- round 22 (alpha / sum-pair): 1 requested but 0 added (already present or duplicate)
+- round 23 (alpha / format-report): 1 requested but 0 added (already present or duplicate)
+- round 24 (alpha / filter-evens): 1 requested but 0 added (already present or duplicate)
+- round 25 (alpha / uppercase): 1 requested but 0 added (already present or duplicate)
+- round 26 (alpha / max-of-two): 1 requested but 0 added (already present or duplicate)
+- round 27 (alpha / sum-pair): 1 requested but 0 added (already present or duplicate)
+- round 28 (alpha / format-report): 1 requested but 0 added (already present or duplicate)
+- round 29 (alpha / filter-evens): 1 requested but 0 added (already present or duplicate)
+- round 30 (alpha / uppercase): 1 requested but 0 added (already present or duplicate)
+- round 31 (alpha / max-of-two): 1 requested but 0 added (already present or duplicate)
+- round 32 (alpha / sum-pair): 1 requested but 0 added (already present or duplicate)
+- round 33 (alpha / format-report): 1 requested but 0 added (already present or duplicate)
+- round 34 (alpha / filter-evens): 1 requested but 0 added (already present or duplicate)
+- round 35 (alpha / uppercase): 1 requested but 0 added (already present or duplicate)
+- round 36 (alpha / max-of-two): 1 requested but 0 added (already present or duplicate)
+- round 37 (alpha / sum-pair): 1 requested but 0 added (already present or duplicate)
+- round 38 (alpha / format-report): 1 requested but 0 added (already present or duplicate)
+- round 39 (alpha / filter-evens): 1 requested but 0 added (already present or duplicate)
+- round 40 (alpha / uppercase): 1 requested but 0 added (already present or duplicate)
+- round 41 (alpha / max-of-two): 1 requested but 0 added (already present or duplicate)
 - round 432 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 443 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 4 at 5033ms (llama-adopt-r144 / uppercase)
-- long-task turns 449: completed 26, placeholder DONE 162 (36%), answer repair 161 (36%) -- tighten the DONE prompt or repair rule
+- judge repeated the same verdict/capability pair 20 times -- reviews are template-driven, not independent evidence
+- long-task turns 451: completed 27, placeholder DONE 162 (36%), answer repair 161 (36%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
