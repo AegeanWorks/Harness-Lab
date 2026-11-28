@@ -12,7 +12,7 @@ import sys
 
 CANDIDATES = [
     ("sum_pair", "fn(a: i64, b: i64) -> i64", "a + b", "add two integers with an explicit pair contract"),
-    ("label_result", "fn(label: &str, value: i64) -> String", "format!(\"{}\", label, value)", "label a numeric result"),
+    ("label_result", "fn(label: &str, value: i64) -> String", "format!(\"{}: {}\", label, value)", "label a numeric result"),
     ("square_value", "fn(x: i64) -> i64", "x * x", "square a single integer"),
 ]
 

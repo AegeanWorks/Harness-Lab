@@ -419,3 +419,17 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   the speed gain on five rounds with a 135M model is weak evidence and may
   be generation variance. The tiny model still answers 11 for max-of-two,
   matching the reported behaviour of the original small llama.
+
+## Wave 22 -- real-model autopilot exposed a compile bug (2026-11-29)
+
+- A real-model autopilot cycle (SmolLM2 via 8250, live judge process) added
+  label_result with body format!\"{\", label, value; the generated
+  module did not compile (argument never used). Commit 1662f02.
+- Failing-first test conformance_rejects_format_with_more_arguments_than_placeholders
+  was red; a pure format_arity_errors check now rejects that body at the
+  gate, so the inventory compiles again (8 functions, 5/5 checks green).
+- capability_removed events are now tombstones in load_registry and
+  compile_check; collect_specs_honors_removal_tombstones was red before.
+- The live judge template now uses two placeholders for two arguments.
+- Honest note: the real-model cycle produced a capability but it was not
+  executable until this gate fix; no real-model success-rate gain is claimed.

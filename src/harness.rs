@@ -131,6 +131,104 @@ pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
 /// result means the spec is ready to hand on; otherwise each string is a
 /// concrete reason it was withheld. Pure so the gate is testable without a
 /// compiler, filesystem or model call.
+/// Detect format! calls that pass more arguments than plain {}
+/// placeholders. Named placeholders are skipped rather than guessed. Pure:
+/// this runs at the conformance gate, before any compiler or filesystem call.
+fn format_arity_errors(body: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    let mut rest = body;
+    while let Some(index) = rest.find("format!(") {
+        let after = &rest[index + "format!(".len()..];
+        let mut depth = 1i32;
+        let mut in_string = false;
+        let mut escaped = false;
+        let mut end = None;
+        for (offset, ch) in after.char_indices() {
+            if in_string {
+                if escaped {
+                    escaped = false;
+                } else if ch == '\\' {
+                    escaped = true;
+                } else if ch == '"' {
+                    in_string = false;
+                }
+                continue;
+            }
+            match ch {
+                '"' => in_string = true,
+                '(' => depth += 1,
+                ')' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        end = Some(offset);
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        let Some(end) = end else { break; };
+        let inner = &after[..end];
+        rest = &after[end + 1..];
+        let Some(open) = inner.find('"') else { continue; };
+        let tail = &inner[open + 1..];
+        let mut escaped = false;
+        let mut close = None;
+        for (offset, ch) in tail.char_indices() {
+            if escaped {
+                escaped = false;
+            } else if ch == '\\' {
+                escaped = true;
+            } else if ch == '"' {
+                close = Some(offset);
+                break;
+            }
+        }
+        let Some(close) = close else { continue; };
+        let fmt = &tail[..close];
+        if fmt.contains('{') && !fmt.contains("{}") {
+            continue; // named placeholders: not a safe count
+        }
+        let plain = fmt.replace("{{", "").replace("}}", "");
+        let placeholders = plain.matches("{}").count();
+        let args_text = tail[close + 1..].trim().strip_prefix(',').unwrap_or("").trim();
+        let mut args = 0usize;
+        if !args_text.is_empty() {
+            args = 1;
+            let mut depth = 0i32;
+            let mut in_string = false;
+            let mut escaped = false;
+            for ch in args_text.chars() {
+                if in_string {
+                    if escaped {
+                        escaped = false;
+                    } else if ch == '\\' {
+                        escaped = true;
+                    } else if ch == '"' {
+                        in_string = false;
+                    }
+                    continue;
+                }
+                match ch {
+                    '"' => in_string = true,
+                    '(' | '[' | '{' => depth += 1,
+                    ')' | ']' | '}' => depth -= 1,
+                    ',' if depth == 0 => args += 1,
+                    _ => {}
+                }
+            }
+        }
+        if args > placeholders {
+            errors.push(format!(
+                "format! has {} argument(s) but {} plain placeholder(s)",
+                args, placeholders
+            ));
+        }
+    }
+    errors
+}
+
+
 pub fn conformance_errors(spec: &FunctionSpec) -> Vec<String> {
     let mut errors = Vec::new();
     let name = spec.name.trim();
@@ -165,6 +263,7 @@ pub fn conformance_errors(spec: &FunctionSpec) -> Vec<String> {
             errors.push(format!("body still contains '{}'", placeholder));
         }
     }
+    errors.extend(format_arity_errors(body));
     errors
 }
 
@@ -299,6 +398,17 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn conformance_rejects_format_with_more_arguments_than_placeholders() {
+        let spec = FunctionSpec {
+            name: "label_result".into(),
+            signature: "fn(label: &str, value: i64) -> String".into(),
+            body: "format!(\"{}\", label, value)".into(),
+            origin: "judge".into(),
+        };
+        assert!(!conformance_errors(&spec).is_empty(), "a non-compiling body must be withheld");
+    }
+
     fn conformance_rejects_stubs_and_placeholders() {
         let valid = FunctionSpec {
             name: "add".into(),

@@ -49,6 +49,13 @@ fn build_runner_command(source: &Path, binary: &Path) -> Vec<String> {
 /// Pure: recover unique, conforming function specs from the log. A need that
 /// parsed but whose generated body is a stub is withheld here too.
 fn collect_specs(lines: &[String]) -> Vec<FunctionSpec> {
+    // Removal events are tombstones: a withdrawn capability is not compiled
+    // even if its older functions_added line is still in the append-only log.
+    let removed: Vec<String> = lines
+        .iter()
+        .filter(|line| line.contains("\"kind\":\"capability_removed\""))
+        .filter_map(|line| harness_lab::events::extract_str(line, "name"))
+        .collect();
     let mut specs: Vec<FunctionSpec> = Vec::new();
     for line in lines {
         if !line.contains("\"kind\":\"needs_declared\"") {
@@ -97,6 +104,7 @@ fn collect_specs(lines: &[String]) -> Vec<FunctionSpec> {
             }
         }
     }
+    specs.retain(|spec| !removed.contains(&spec.name));
     specs.sort_by(|a, b| a.name.cmp(&b.name));
     specs
 }
@@ -311,6 +319,21 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn collect_specs_honors_removal_tombstones() {
+        let added = Event {
+            seq: 1, ts_ms: 1, round: 1, kind: "functions_added".into(),
+            model: "judge".into(),
+            payload: vec![("added".into(), Value::List(vec!["filter_evens".into()]))],
+        }.to_json();
+        let removed = Event {
+            seq: 2, ts_ms: 2, round: 2, kind: "capability_removed".into(),
+            model: "judge".into(),
+            payload: vec![("name".into(), Value::Str("filter_evens".into()))],
+        }.to_json();
+        assert!(collect_specs(&[added, removed]).is_empty());
+    }
+
     fn build_command_asks_for_metadata_only() {
         let args = build_command(Path::new("src.rs"), Path::new("out"));
         assert_eq!(args[0], "rustc");

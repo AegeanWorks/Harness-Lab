@@ -148,7 +148,15 @@ fn count_rounds(path: &PathBuf) -> io::Result<u64> {
 /// the autopilot logs the reason when it declines a judge request.
 fn load_registry(path: &PathBuf) -> io::Result<FunctionRegistry> {
     let mut registry = FunctionRegistry::new();
-    for line in EventLog::read_lines(path)? {
+    let lines = EventLog::read_lines(path)?;
+    // Removals are tombstones in the append-only log: they win over older
+    // functions_added entries (compile_check applies the same rule).
+    let removed: Vec<String> = lines
+        .iter()
+        .filter(|line| line.contains("\"kind\":\"capability_removed\""))
+        .filter_map(|line| extract_str(line, "name"))
+        .collect();
+    for line in &lines {
         if !line.contains("\"kind\":\"functions_added\"") {
             continue;
         }
@@ -158,6 +166,9 @@ fn load_registry(path: &PathBuf) -> io::Result<FunctionRegistry> {
         let signatures = extract_list(&line, "signature");
         let bodies = extract_list(&line, "body");
         for (index, name) in added.iter().enumerate() {
+            if removed.contains(name) {
+                continue;
+            }
             if let (Some(signature), Some(body)) = (signatures.get(index), bodies.get(index)) {
                 let spec = FunctionSpec {
                     name: name.clone(),
@@ -172,6 +183,9 @@ fn load_registry(path: &PathBuf) -> io::Result<FunctionRegistry> {
         }
         // Older events only carry names; recover their built-in contract.
         for name in extract_list(&line, "available_after") {
+            if removed.contains(&name) {
+                continue;
+            }
             if registry.get(&name).is_none() {
                 if let Some(spec) = contract_for(&name, "prior-round") {
                     registry.insert(spec);
