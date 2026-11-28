@@ -160,6 +160,20 @@ pub fn build_answer_prompt(task: &str, transcript: &[(String, String)], question
     out
 }
 
+/// Bound a rendered prompt to a character budget. Keeps the task/instruction
+/// head and the most recent transcript tail, marking the dropped middle.
+pub fn cap_prompt(prompt: &str, max_chars: usize) -> (String, bool) {
+    let count = prompt.chars().count();
+    if max_chars == 0 || count <= max_chars {
+        return (prompt.to_string(), false);
+    }
+    let head_chars = max_chars / 3;
+    let tail_chars = max_chars - head_chars;
+    let head: String = prompt.chars().take(head_chars).collect();
+    let tail: String = prompt.chars().skip(count - tail_chars).collect();
+    (format!("{}...[trimmed]...{}", head, tail), true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -175,6 +189,17 @@ mod tests {
             step: 0,
             steps_total: 0,
         }
+    }
+
+    #[test]
+    fn cap_prompt_trims_only_when_over_budget() {
+        let short = cap_prompt("hello", 100);
+        assert_eq!(short, ("hello".to_string(), false));
+        let long = "a".repeat(500);
+        let (capped, trimmed) = cap_prompt(&long, 100);
+        assert!(trimmed);
+        assert!(capped.chars().count() <= 100 + "...[trimmed]...".len());
+        assert!(capped.contains("...[trimmed]..."));
     }
 
     #[test]

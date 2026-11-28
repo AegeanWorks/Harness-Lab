@@ -50,7 +50,7 @@ use harness_lab::http::{Api, HttpAdapter};
 use harness_lab::judge::{
     CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentAnswerer, StdioAgentJudge,
 };
-use harness_lab::prompt::build_short_answer_prompt;
+use harness_lab::prompt::{build_short_answer_prompt, cap_prompt};
 use harness_lab::model::{ModelAdapter, ScriptedAdapter, TaskBrief};
 use harness_lab::needs::{ask_question, is_finished, parse_needs};
 use harness_lab::ports::{Answerer, DefaultSynthesizer, Judge};
@@ -522,6 +522,10 @@ fn config_max_steps() -> usize {
     config_number("max_steps", 6) as usize
 }
 
+fn config_prompt_chars() -> usize {
+    config_number("prompt_chars", 12000) as usize
+}
+
 fn config_satisfied_score() -> u8 {
     config_number("satisfied_score", 8) as u8
 }
@@ -643,7 +647,8 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             round += 1;
             // Keep the transcript bounded: the docked llama has a 1024-token
             // context and an unbounded replay overflowed it at turn 4.
-            let prompt_text = build_continue_prompt(&task_prompt, &transcript, keep, config_reply_chars());
+            let (prompt_text, prompt_truncated) =
+                cap_prompt(&build_continue_prompt(&task_prompt, &transcript, keep, config_reply_chars()), config_prompt_chars());
             let brief = TaskBrief {
                 task_id: task_id.clone(),
                 prompt: prompt_text.clone(),
@@ -717,7 +722,9 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 vec![
                     ("task_id".into(), Value::Str(task_id.clone())),
                     ("step".into(), Value::Num(step as u128)),
-                    ("prompt_text".into(), Value::Str(prompt_text)),
+                    ("prompt_text".into(), Value::Str(prompt_text.clone())),
+                    ("prompt_chars".into(), Value::Num(prompt_text.chars().count() as u128)),
+                    ("prompt_truncated".into(), Value::Str(prompt_truncated.to_string())),
                     ("raw".into(), Value::Str(response.raw.clone())),
                     ("prompt_tokens".into(), Value::Num(response.prompt_tokens.unwrap_or(0) as u128)),
                     ("completion_tokens".into(), Value::Num(response.completion_tokens.unwrap_or(0) as u128)),
