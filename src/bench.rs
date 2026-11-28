@@ -53,6 +53,7 @@ pub struct Arm {
     pub answer_rate: f64,
     pub context_pct: u128,
     pub adherence_rate: f64,
+    pub incomplete_rate: f64,
 }
 
 impl Arm {
@@ -102,13 +103,14 @@ impl Arm {
             adherence_rate: crate::needs::adherence(
                 &rounds.iter().map(|r| r.raw_probe.clone()).collect::<Vec<_>>(),
             ),
+            incomplete_rate: 0.0,
         }
     }
 
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"adherence_rate\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"adherence_rate\":{},\"incomplete_rate\":{}}}",
             escape(&self.model),
             escape(&self.tag),
             escape(&self.conversation),
@@ -133,7 +135,8 @@ impl Arm {
             self.echo_rate,
             self.answer_rate,
             self.context_pct,
-            self.adherence_rate
+            self.adherence_rate,
+            self.incomplete_rate
         )
     }
 }
@@ -347,11 +350,11 @@ impl BenchmarkReport {
 
     pub fn render_table(&self) -> String {
         let mut out = String::from(
-            "BENCHMARK\n=========\nmodel            tag      conversation                     rounds  added  mean    median  min     max     probe/evolve/answer (avg)  prompt_tok  completion_tok  call_ms  success  tool_ok  echo  answer  ctx%  adhere\n",
+            "BENCHMARK\n=========\nmodel            tag      conversation                     rounds  added  mean    median  min     max     probe/evolve/answer (avg)  prompt_tok  completion_tok  call_ms  success  tool_ok  echo  answer  ctx%  adhere  incomplete\n",
         );
         for arm in &self.arms {
             out.push_str(&format!(
-                "{:<16} {:<8} {:<31} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {:<7} {:.0}%    {:.0}%      {:.0}%      {:.0}%      {}      {:.0}%\n",
+                "{:<16} {:<8} {:<31} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {:<7} {:.0}%    {:.0}%      {:.0}%      {:.0}%      {}      {:.0}%      {:.0}%\n",
                 arm.model,
                 arm.tag,
                 arm.conversation,
@@ -372,7 +375,8 @@ impl BenchmarkReport {
                 arm.echo_rate * 100.0,
                 arm.answer_rate * 100.0,
                 arm.context_pct,
-                arm.adherence_rate * 100.0
+                arm.adherence_rate * 100.0,
+                arm.incomplete_rate * 100.0
             ));
         }
         let pairs = self.before_after();
@@ -640,6 +644,7 @@ mod tests {
             answer_rate: 0.0,
             context_pct: 0,
             adherence_rate: 1.0,
+            incomplete_rate: 0.0,
         }
     }
 

@@ -106,6 +106,7 @@ pub struct Analysis {
     pub autopilot_cycles: Vec<AutopilotCycle>,
     /// Generated-test verification results.
     pub self_tests: Vec<SelfTest>,
+    pub incomplete_tasks: usize,
 }
 
 fn zip_pairs(left: Vec<String>, right: Vec<String>) -> Vec<(String, String)> {
@@ -131,6 +132,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut ai_entries: Vec<AiEntry> = Vec::new();
     let mut autopilot_cycles: Vec<AutopilotCycle> = Vec::new();
     let mut self_tests: Vec<SelfTest> = Vec::new();
+    let mut incomplete_tasks = 0usize;
 
     for line in lines {
         let Some(round) = extract_num(line, "round") else {
@@ -189,6 +191,10 @@ pub fn analyze(lines: &[String]) -> Analysis {
                     evidence: extract_list(line, "evidence"),
                 },
             });
+            continue;
+        }
+        if kind == "task_incomplete" {
+            incomplete_tasks += 1;
             continue;
         }
         if kind == "autopilot_test" {
@@ -379,6 +385,12 @@ pub fn analyze(lines: &[String]) -> Analysis {
             ));
         }
     }
+    if incomplete_tasks > 0 {
+        findings.push(format!(
+            "{} long task(s) ended without DONE -- check the turn budget or the task prompt",
+            incomplete_tasks
+        ));
+    }
     if autopilot_cycles.len() >= 3 {
         let tail = &autopilot_cycles[autopilot_cycles.len() - 3..];
         let same_verdict = tail.iter().all(|cycle| cycle.verdict == tail[0].verdict);
@@ -406,6 +418,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         ai: ai_entries,
         autopilot_cycles,
         self_tests,
+        incomplete_tasks,
     }
 }
 
