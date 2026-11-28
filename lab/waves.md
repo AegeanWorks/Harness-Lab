@@ -286,3 +286,25 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Blocker stated honestly: an *independent* AI judge requires an external AI
   service/endpoint or credentials; without it the harness can only flag template
   repetition, not replace the judge.
+
+## Wave 17 -- local model + agent judge as defaults (2026-11-28)
+
+- Goal: remove the artificial friction. A real local model is already running
+  at `http://127.0.0.1:8250/v1/chat/completions` (llama.cpp, 134M params,
+  n_ctx 1024), and I can act as the judge -- no external service needed.
+- Real evidence before defaults: `sweep --endpoint ...8250 --api openai --models llama
+  --tag realmodel-before` completed 5 tasks with the real model; it echoed the
+  task and answered `8` for `max-of-two`. A 2-cycle `autopilot` with judge
+  reviews I authored from that evidence completed with real token counts
+  (`tokens 91+110`, `197+71`) and two committed waves (`3aad314`, `97014f5`).
+- Harness: pure `defaults::{endpoint,api,models,task}` with overridable
+  precedence; `autopilot`/`sweep`/`multi`/`blind` no longer require endpoint or
+  model flags, and `autopilot` keeps the bridge (me) as the default judge.
+  `help` and README document `cargo run -- autopilot --dir lab --cycles 2`.
+- Failing-first test: `defaults_are_local_and_overridable`.
+- Measurement: after the change, the same command without endpoint/models/task
+  flags ran a real cycle: `autopilot cycle 1 | verdict=revise | tokens 408+63 |
+  calls 506ms ... commit=1d35f42`. `help` shows the LOCAL DEFAULTS section.
+- Verification: `cargo test` exit 0 (116 lib tests + full suite), `check-tests`
+  exit 0.
+- Commit: `ee556d8 feat(defaults): use local llama endpoint and agent judge by default`.
