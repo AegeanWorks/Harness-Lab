@@ -119,3 +119,20 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `cargo build` is warning-free; `cargo test` exit 0 (100 lib tests),
   `check-tests` exit 0.
 - Commit: `86afba2 fix(autopilot): validate judge blocks and drop dead judge runner`.
+
+## Wave 8 -- generated-function conformance gate (2026-11-28)
+
+- Goal: README remaining work item 1, capability side -- never hand a generated
+  function to the agent if it is a comment-only stub or contains placeholders.
+- Harness: pure `harness::conformance_errors` checks the name, signature and
+  body; `core::probe_round` withholds nonconforming specs and emits a new
+  `function_rejected` event with names and reasons (additive event kind).
+  `render_signature` / `render_module` render the inventory as compilable Rust
+  module source, the building block for a future compile step.
+- Failing-first tests: `conformance_rejects_stubs_and_placeholders`,
+  `render_signature_inserts_the_declared_name`, `rendered_module_names_each_function`,
+  `nonconforming_generated_functions_are_withheld` (all failed before the fix).
+- Measurement: `cargo test` exit 0, 105 lib tests + full integration/http suite;
+  `check-tests` exit 0. No speed claim: no live model endpoint was available
+  for a before/after sweep, so this wave is validated by the gate's tests.
+- Commit: `5329222 feat(harness): gate generated functions on conformance and render module source`.
