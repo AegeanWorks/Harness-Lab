@@ -1,0 +1,290 @@
+//! IMPERATIVE SHELL for one round.
+//!
+//! Every effect lives here: calling the model, reading the clock, mutating the
+//! registry and writing evidence. All decisions come from `core.rs`.
+
+use std::io;
+use std::time::Instant;
+
+use crate::core::{finish_round, probe_round, Failure, FinishInput, ProbeInput};
+use crate::harness::FunctionRegistry;
+use crate::model::{ModelAdapter, TaskBrief};
+use crate::needs::DeclaredNeed;
+use crate::ports::{EvidenceSink, FunctionSynthesizer};
+use crate::prompt::build_prompt;
+use crate::revision;
+
+/// Full before/after evidence for a single model round.
+#[derive(Clone, Debug)]
+pub struct RoundOutcome {
+    pub round: u64,
+    pub model: String,
+    pub task_id: String,
+    pub before_names: Vec<String>,
+    pub after_names: Vec<String>,
+    pub added_names: Vec<String>,
+    pub declared_needs: Vec<DeclaredNeed>,
+    pub probe_raw: String,
+    pub final_raw: String,
+    pub probe_ms: u128,
+    pub evolve_ms: u128,
+    pub answer_ms: u128,
+    pub total_ms: u128,
+    pub final_phase: String,
+}
+
+impl RoundOutcome {
+    pub fn summary(&self) -> String {
+        format!(
+            "round {r} | model={m} | task={t} | functions {b} -> {a} (+{d}) | probe {pm}ms, evolve {em}ms, answer {am}ms, total {tm}ms | phase={p}",
+            r = self.round,
+            m = self.model,
+            t = self.task_id,
+            b = self.before_names.len(),
+            a = self.after_names.len(),
+            d = self.added_names.len(),
+            pm = self.probe_ms,
+            em = self.evolve_ms,
+            am = self.answer_ms,
+            tm = self.total_ms,
+            p = self.final_phase,
+        )
+    }
+}
+
+fn fail(
+    sink: &mut dyn EvidenceSink,
+    round: u64,
+    model: &str,
+    failure: Failure,
+) -> io::Error {
+    let _ = sink.record(round, "round_failed", model, failure.payload());
+    io::Error::new(io::ErrorKind::Other, failure.message())
+}
+
+/// Run a round: model calls and clock reads happen here, decisions in core.
+pub fn run_round(
+    round: u64,
+    task: &TaskBrief,
+    adapter: &dyn ModelAdapter,
+    registry: &mut FunctionRegistry,
+    sink: &mut dyn EvidenceSink,
+    synth: &dyn FunctionSynthesizer,
+) -> io::Result<RoundOutcome> {
+    let model = adapter.name().to_string();
+    let total_start = Instant::now();
+    let before_names = registry.names();
+
+    // Edge effect 1: ask the model what it needs.
+    let probe_brief = TaskBrief {
+        task_id: task.task_id.clone(),
+        prompt: task.prompt.clone(),
+        available_functions: before_names.clone(),
+        phase: "probe".into(),
+        tag: task.tag.clone(),
+        conversation: task.conversation.clone(),
+        step: task.step,
+        steps_total: task.steps_total,
+    };
+    let probe_start = Instant::now();
+    let probe = adapter
+        .respond(&probe_brief)
+        .map_err(|e| {
+            fail(
+                sink,
+                round,
+                &model,
+                Failure::Adapter {
+                    phase: "probe",
+                    reason: e,
+                },
+            )
+        })?;
+    let probe_ms = probe_start.elapsed().as_millis();
+
+    // Pure decision: interpret the probe and design the delta.
+    let core_start = Instant::now();
+    let plan = probe_round(
+        &ProbeInput {
+            task_id: task.task_id.clone(),
+            prompt: task.prompt.clone(),
+            prompt_text: build_prompt(&probe_brief),
+            model: model.clone(),
+            tag: task.tag.clone(),
+            conversation: task.conversation.clone(),
+        harness_rev: revision::current(),
+        step: task.step,
+        steps_total: task.steps_total,
+            before_names: before_names.clone(),
+            probe_raw: probe.raw.clone(),
+            probe_ms,
+            evolve_ms: 0,
+        },
+        synth,
+        registry,
+    )
+    .map_err(|e| fail(sink, round, &model, Failure::from(e)))?;
+    let evolve_ms = core_start.elapsed().as_millis();
+
+    let needs = plan.needs.clone();
+    let added_names: Vec<String> = plan.additions.iter().map(|a| a.name.clone()).collect();
+    let after_names = plan.after_names.clone();
+
+    // Edge effect 2 (state mutation): install the decided functions.
+    for addition in &plan.additions {
+        registry.insert(addition.clone());
+    }
+
+    // Edge effect 3: ask the model again with the evolved inventory.
+    let answer_brief = TaskBrief {
+        task_id: task.task_id.clone(),
+        prompt: task.prompt.clone(),
+        available_functions: after_names.clone(),
+        phase: "answer".into(),
+        tag: task.tag.clone(),
+        conversation: task.conversation.clone(),
+        step: task.step,
+        steps_total: task.steps_total,
+    };
+    let answer_start = Instant::now();
+    let final_response = adapter
+        .respond(&answer_brief)
+        .map_err(|e| {
+            fail(
+                sink,
+                round,
+                &model,
+                Failure::Adapter {
+                    phase: "answer",
+                    reason: e,
+                },
+            )
+        })?;
+    let answer_ms = answer_start.elapsed().as_millis();
+
+    let total_ms = total_start.elapsed().as_millis();
+    let round_plan = finish_round(
+        plan,
+        &FinishInput {
+            answer_raw: final_response.raw.clone(),
+            probe_ms,
+            evolve_ms,
+            answer_ms,
+            total_ms,
+            functions_before: before_names.len(),
+        },
+    )
+    .map_err(|e| fail(sink, round, &model, Failure::from(e)))?;
+
+    // Edge effect 4: write every drafted event, in order.
+    for draft in &round_plan.drafts {
+        sink.record(round, draft.kind, &model, draft.payload.clone())?;
+    }
+
+    Ok(RoundOutcome {
+        round,
+        model,
+        task_id: task.task_id.clone(),
+        before_names,
+        after_names,
+        added_names,
+        declared_needs: needs,
+        probe_raw: probe.raw,
+        final_raw: final_response.raw,
+        probe_ms,
+        evolve_ms,
+        answer_ms,
+        total_ms,
+        final_phase: format!("{:?}", round_plan.final_phase),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::events::EventLog;
+    use crate::model::ScriptedAdapter;
+    use crate::ports::DefaultSynthesizer;
+
+    #[test]
+    fn round_grows_registry_and_logs_all_phases() {
+        let dir = std::env::temp_dir().join(format!("harness-round-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let log_path = dir.join("events.jsonl");
+        let _ = std::fs::remove_file(&log_path);
+
+        let mut log = EventLog::open(&log_path).unwrap();
+        let mut registry = FunctionRegistry::new();
+        let adapter = ScriptedAdapter::new(
+            "local-test",
+            vec![
+                "NEED|add|fn(a: i64, b: i64) -> i64|a + b|sum".into(),
+                "answer: add(2,3) = 5".into(),
+            ],
+        );
+        let brief = TaskBrief {
+            task_id: "t1".into(),
+            prompt: "sum two numbers".into(),
+            available_functions: vec![],
+            phase: "probe".into(),
+            tag: String::new(),
+            conversation: String::new(),
+            step: 0,
+            steps_total: 0,
+        };
+        let outcome = run_round(1, &brief, &adapter, &mut registry, &mut log, &DefaultSynthesizer).unwrap();
+
+        assert_eq!(outcome.before_names.len(), 0);
+        assert_eq!(outcome.after_names, vec!["add"]);
+        assert_eq!(outcome.added_names, vec!["add"]);
+        assert_eq!(outcome.final_raw, "answer: add(2,3) = 5");
+        assert_eq!(outcome.final_phase, "Logged");
+        assert!(registry.get("add").is_some());
+
+        let lines = EventLog::read_lines(&log_path).unwrap();
+        for kind in ["round_start", "needs_declared", "functions_added", "agent_response", "round_end"] {
+            assert!(
+                lines.iter().any(|l| l.contains(&format!("\"kind\":\"{}\"", kind))),
+                "missing event kind {}",
+                kind
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn adapter_failure_logs_round_failed() {
+        let dir = std::env::temp_dir().join(format!("harness-fail-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let log_path = dir.join("events.jsonl");
+        let _ = std::fs::remove_file(&log_path);
+        let mut log = EventLog::open(&log_path).unwrap();
+        let adapter = ScriptedAdapter::new("local-fail", vec![]);
+        let brief = TaskBrief {
+            task_id: "t".into(),
+            prompt: "p".into(),
+            available_functions: vec![],
+            phase: "probe".into(),
+            tag: String::new(),
+            conversation: String::new(),
+            step: 0,
+            steps_total: 0,
+        };
+        let result = run_round(
+            1,
+            &brief,
+            &adapter,
+            &mut FunctionRegistry::new(),
+            &mut log,
+            &DefaultSynthesizer,
+        );
+        assert!(result.is_err());
+        let lines = EventLog::read_lines(&log_path).unwrap();
+        assert!(lines.iter().any(|l| {
+            l.contains("\"kind\":\"round_failed\"")
+                && l.contains("\"failure_kind\":\"adapter\"")
+                && l.contains("\"phase\":\"probe\"")
+        }));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

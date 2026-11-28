@@ -1,0 +1,4 @@
+[toolchain]
+# link.exe (MSVC) is unavailable here; the installed GNU toolchain uses the
+# mingw-w64 gcc that is already on PATH. Mirrors projects/keystone.
+channel = "stable-x86_64-pc-windows-gnu"

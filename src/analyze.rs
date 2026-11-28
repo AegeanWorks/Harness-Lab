@@ -1,0 +1,533 @@
+//! Turn the raw audit log into before/after evidence and cross-model findings.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::events::{extract_list, extract_num, extract_str};
+
+/// Interpreted evidence for one round.
+#[derive(Clone, Debug, Default)]
+pub struct RoundAnalysis {
+    pub round: u64,
+    pub model: String,
+    pub task_id: String,
+    pub prompt: String,
+    pub prompt_text: String,
+    pub tag: String,
+    pub conversation: String,
+    pub harness_rev: String,
+    pub step: usize,
+    pub steps_total: usize,
+    pub before: Vec<String>,
+    pub after: Vec<String>,
+    pub before_count: u128,
+    pub after_count: u128,
+    pub needs: Vec<String>,
+    pub had_need_lines: bool,
+    pub declared_none: bool,
+    pub malformed: Vec<String>,
+    pub added: Vec<String>,
+    pub probe_ms: u128,
+    pub evolve_ms: u128,
+    pub answer_ms: u128,
+    pub total_ms: u128,
+    pub raw_probe: String,
+    pub final_response: String,
+}
+
+/// Aggregated view of one model across all its rounds.
+#[derive(Clone, Debug, Default)]
+pub struct ModelAnalysis {
+    pub model: String,
+    pub rounds: usize,
+    pub tasks: Vec<String>,
+    pub requested: BTreeSet<String>,
+    pub added: BTreeSet<String>,
+    pub total_ms: u128,
+}
+
+/// One AI review of a blind agent's response.
+#[derive(Clone, Debug)]
+pub struct AiEntry {
+    pub round: u64,
+    pub subject: String,
+    pub judge: String,
+    pub conversation: String,
+    pub review: AiAnalysis,
+}
+
+/// Whole-lab analysis.
+#[derive(Debug, Default)]
+pub struct Analysis {
+    pub rounds: Vec<RoundAnalysis>,
+    pub models: Vec<ModelAnalysis>,
+    pub all_functions: BTreeSet<String>,
+    /// Functions requested by more than one distinct model.
+    pub shared: BTreeSet<String>,
+    /// Model name -> functions only that model requested.
+    pub unique: BTreeMap<String, BTreeSet<String>>,
+    /// Human-readable findings produced from the evidence.
+    pub findings: Vec<String>,
+    /// AI reviews of blind responses, in log order.
+    pub ai: Vec<AiEntry>,
+}
+
+fn zip_pairs(left: Vec<String>, right: Vec<String>) -> Vec<(String, String)> {
+    left.into_iter().zip(right).collect()
+}
+
+fn zip_triples(
+    first: Vec<String>,
+    second: Vec<String>,
+    third: Vec<String>,
+) -> Vec<(String, String, String)> {
+    first
+        .into_iter()
+        .zip(second)
+        .zip(third)
+        .map(|((a, b), c)| (a, b, c))
+        .collect()
+}
+
+/// Build an [`Analysis`] from raw JSONL lines of the event log.
+pub fn analyze(lines: &[String]) -> Analysis {
+    let mut by_round: BTreeMap<u64, RoundAnalysis> = BTreeMap::new();
+    let mut ai_entries: Vec<AiEntry> = Vec::new();
+
+    for line in lines {
+        let Some(round) = extract_num(line, "round") else {
+            continue;
+        };
+        let kind = extract_str(line, "kind").unwrap_or_default();
+        if matches!(
+            kind.as_str(),
+            "blind_start"
+                | "blind_response"
+                | "blind_end"
+                | "task_step"
+                | "task_question"
+                | "task_answer"
+                | "task_incomplete"
+                | "task_completed"
+        ) {
+            continue;
+        }
+        if kind == "ai_analysis" {
+            let reason = extract_str(line, "reason").unwrap_or_default();
+            ai_entries.push(AiEntry {
+                round: round as u64,
+                subject: extract_str(line, "subject").unwrap_or_default(),
+                judge: extract_str(line, "model").unwrap_or_default(),
+                conversation: extract_str(line, "conversation").unwrap_or_default(),
+                review: AiAnalysis {
+                    verdict: extract_str(line, "verdict").filter(|value| !value.is_empty()),
+                    verdict_reason: extract_str(line, "verdict_reason").unwrap_or_default(),
+                    score: extract_num(line, "score").and_then(|n| u8::try_from(n).ok()).filter(|_| !reason.is_empty()),
+                    score_reason: reason,
+                    confidence: extract_num(line, "confidence").and_then(|n| u8::try_from(n).ok()),
+                    needs: zip_pairs(extract_list(line, "need_capability"), extract_list(line, "need_why")),
+                    drops: zip_pairs(extract_list(line, "drop_element"), extract_list(line, "drop_why")),
+                    edits: zip_triples(
+                        extract_list(line, "edit_element"),
+                        extract_list(line, "edit_new_behaviour"),
+                        extract_list(line, "edit_why"),
+                    ),
+                    defects: zip_triples(
+                        extract_list(line, "defect_observed"),
+                        extract_list(line, "defect_expected"),
+                        extract_list(line, "defect_severity"),
+                    ),
+                    strengths: zip_pairs(extract_list(line, "strength"), extract_list(line, "strength_evidence")),
+                    risks: zip_pairs(extract_list(line, "risk"), extract_list(line, "risk_mitigation")),
+                    evidence: extract_list(line, "evidence"),
+                },
+            });
+            continue;
+        }
+        let entry = by_round.entry(round as u64).or_default();
+        entry.round = round as u64;
+        match kind.as_str() {
+            "round_start" => {
+                entry.model = extract_str(line, "model").unwrap_or_default();
+                entry.task_id = extract_str(line, "task_id").unwrap_or_default();
+                entry.prompt = extract_str(line, "prompt").unwrap_or_default();
+                entry.prompt_text = extract_str(line, "prompt_text").unwrap_or_default();
+                entry.tag = extract_str(line, "tag").unwrap_or_default();
+                entry.conversation = extract_str(line, "conversation").unwrap_or_default();
+                entry.harness_rev = extract_str(line, "harness_rev").unwrap_or_default();
+                entry.step = extract_num(line, "step").unwrap_or(0) as usize;
+                entry.steps_total = extract_num(line, "steps_total").unwrap_or(0) as usize;
+                entry.before = extract_list(line, "available_before");
+            }
+            "needs_declared" => {
+                entry.needs = extract_list(line, "names");
+                entry.had_need_lines = extract_str(line, "had_need_lines").as_deref() == Some("true");
+                entry.declared_none = extract_str(line, "declared_none").as_deref() == Some("true");
+                entry.malformed = extract_list(line, "malformed");
+                entry.raw_probe = extract_str(line, "raw_probe").unwrap_or_default();
+                entry.probe_ms = extract_num(line, "probe_ms").unwrap_or(0);
+            }
+            "functions_added" => {
+                entry.added = extract_list(line, "added");
+                entry.after = extract_list(line, "available_after");
+                entry.evolve_ms = extract_num(line, "evolve_ms").unwrap_or(0);
+            }
+            "agent_response" => {
+                entry.final_response = extract_str(line, "raw").unwrap_or_default();
+                entry.answer_ms = extract_num(line, "answer_ms").unwrap_or(0);
+            }
+            "round_end" => {
+                entry.total_ms = extract_num(line, "total_ms").unwrap_or(0);
+                entry.before_count = extract_num(line, "functions_before").unwrap_or(0);
+                entry.after_count = extract_num(line, "functions_after").unwrap_or(0);
+            }
+            _ => {}
+        }
+    }
+
+    let rounds: Vec<RoundAnalysis> = by_round.into_values().collect();
+    let mut model_map: BTreeMap<String, ModelAnalysis> = BTreeMap::new();
+    for r in &rounds {
+        let m = model_map.entry(r.model.clone()).or_default();
+        m.model = r.model.clone();
+        m.rounds += 1;
+        m.tasks.push(r.task_id.clone());
+        m.requested.extend(r.needs.iter().cloned());
+        m.added.extend(r.added.iter().cloned());
+        m.total_ms += r.total_ms;
+    }
+
+    let mut request_count: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for m in model_map.values() {
+        for name in &m.requested {
+            request_count.entry(name.clone()).or_default().insert(m.model.clone());
+        }
+    }
+    let shared: BTreeSet<String> = request_count
+        .iter()
+        .filter(|(_, models)| models.len() > 1)
+        .map(|(name, _)| name.clone())
+        .collect();
+    let all_functions: BTreeSet<String> = request_count.keys().cloned().collect();
+    let unique: BTreeMap<String, BTreeSet<String>> = model_map
+        .values()
+        .map(|m| {
+            let only: BTreeSet<String> = m
+                .requested
+                .iter()
+                .filter(|name| !shared.contains(*name))
+                .cloned()
+                .collect();
+            (m.model.clone(), only)
+        })
+        .collect();
+
+    // Findings are derived, never stored in the log.
+    let mut findings = Vec::new();
+    for r in &rounds {
+        if r.needs.is_empty() {
+            if r.declared_none {
+                findings.push(format!(
+                    "round {} ({} / {}): agent explicitly declared no functions needed",
+                    r.round, r.model, r.task_id
+                ));
+            } else if !r.had_need_lines {
+                findings.push(format!(
+                    "round {} ({} / {}): agent ignored the NEED protocol -- no declaration lines in its raw response",
+                    r.round, r.model, r.task_id
+                ));
+            } else {
+                findings.push(format!(
+                    "round {} ({} / {}): {} malformed NEED line(s): {}",
+                    r.round,
+                    r.model,
+                    r.task_id,
+                    r.malformed.len(),
+                    r.malformed.join(" | ")
+                ));
+            }
+        } else if r.added.is_empty() {
+            findings.push(format!(
+                "round {} ({} / {}): {} requested but 0 added (already present or duplicate)",
+                r.round,
+                r.model,
+                r.task_id,
+                r.needs.len()
+            ));
+        }
+    }
+    if let Some(slowest) = rounds.iter().max_by_key(|r| r.total_ms) {
+        findings.push(format!(
+            "slowest round: {} at {}ms ({} / {})",
+            slowest.round, slowest.total_ms, slowest.model, slowest.task_id
+        ));
+    }
+    if shared.is_empty() && model_map.len() > 1 {
+        findings.push("no function was requested by more than one model".to_string());
+    }
+
+    Analysis {
+        rounds,
+        models: model_map.into_values().collect(),
+        all_functions,
+        shared,
+        unique,
+        findings,
+        ai: ai_entries,
+    }
+}
+
+/// Structured review produced by an AI judge.
+///
+/// Categories are deliberately non-overlapping and every actionable line
+/// carries a reason, evidence or expected behaviour. Malformed lines are
+/// ignored here but preserved verbatim in the `ai_analysis` log event.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AiAnalysis {
+    pub verdict: Option<String>,
+    pub verdict_reason: String,
+    pub score: Option<u8>,
+    pub score_reason: String,
+    pub confidence: Option<u8>,
+    /// capability the harness must gain, why
+    pub needs: Vec<(String, String)>,
+    /// element to remove, why
+    pub drops: Vec<(String, String)>,
+    /// element, new behaviour, why
+    pub edits: Vec<(String, String, String)>,
+    /// observed, expected, severity
+    pub defects: Vec<(String, String, String)>,
+    /// what works, evidence
+    pub strengths: Vec<(String, String)>,
+    /// what may fail, mitigation
+    pub risks: Vec<(String, String)>,
+    pub evidence: Vec<String>,
+}
+
+/// Split a protocol line into trimmed fields, rejecting wrong arity.
+fn fields(line: &str, key: &str, count: usize) -> Option<Vec<String>> {
+    let rest = line.strip_prefix(key)?;
+    let parts: Vec<String> = rest.split('|').map(str::trim).map(String::from).collect();
+    if parts.len() != count || parts.iter().any(String::is_empty) {
+        return None;
+    }
+    Some(parts)
+}
+
+/// Parse the AI review protocol from raw text.
+pub fn parse_ai_analysis(raw: &str) -> AiAnalysis {
+    let mut result = AiAnalysis::default();
+    for line in raw.lines() {
+        let line = line.trim();
+        if let Some(parts) = fields(line, "VERDICT|", 2) {
+            if ["accept", "reject", "revise"].contains(&parts[0].as_str()) {
+                result.verdict = Some(parts[0].clone());
+                result.verdict_reason = parts[1].clone();
+            }
+        } else if let Some(parts) = fields(line, "SCORE|", 2) {
+            if let Ok(score) = parts[0].parse::<u8>() {
+                if score <= 10 {
+                    result.score = Some(score);
+                    result.score_reason = parts[1].clone();
+                }
+            }
+        } else if let Some(parts) = fields(line, "CONFIDENCE|", 1) {
+            result.confidence = parts[0].parse::<u8>().ok().filter(|value| *value <= 100);
+        } else if let Some(parts) = fields(line, "NEED|", 2) {
+            result.needs.push((parts[0].clone(), parts[1].clone()));
+        } else if let Some(parts) = fields(line, "DROP|", 2) {
+            result.drops.push((parts[0].clone(), parts[1].clone()));
+        } else if let Some(parts) = fields(line, "EDIT|", 3) {
+            result.edits.push((parts[0].clone(), parts[1].clone(), parts[2].clone()));
+        } else if let Some(parts) = fields(line, "DEFECT|", 3) {
+            if ["blocker", "major", "minor"].contains(&parts[2].as_str()) {
+                result.defects.push((parts[0].clone(), parts[1].clone(), parts[2].clone()));
+            }
+        } else if let Some(parts) = fields(line, "STRENGTH|", 2) {
+            result.strengths.push((parts[0].clone(), parts[1].clone()));
+        } else if let Some(parts) = fields(line, "RISK|", 2) {
+            result.risks.push((parts[0].clone(), parts[1].clone()));
+        } else if let Some(parts) = fields(line, "EVIDENCE|", 1) {
+            result.evidence.push(parts[0].clone());
+        }
+    }
+    result
+}
+
+/// Backwards-compatible score-only view.
+pub fn parse_score(raw: &str) -> Option<(u8, String)> {
+    let parsed = parse_ai_analysis(raw);
+    parsed.score.map(|score| (score, parsed.score_reason))
+}
+
+/// Human-readable rendering of an analysis.
+pub fn render(analysis: &Analysis) -> String {
+    let mut out = String::new();
+    out.push_str("ANALYSIS\n========\n\nRounds (before -> after):\n");
+    for r in &analysis.rounds {
+        out.push_str(&format!(
+            "  #{:<3} {:<14} {:<16} step {}/{} needs=[{}] +[{}] {} -> {} ({}ms)\n",
+            r.round,
+            r.model,
+            r.task_id,
+            r.step,
+            r.steps_total,
+            r.needs.join(","),
+            r.added.join(","),
+            r.before_count,
+            r.after_count,
+            r.total_ms
+        ));
+    }
+
+    out.push_str("\nPer model:\n");
+    for m in &analysis.models {
+        let avg = if m.rounds == 0 {
+            0
+        } else {
+            m.total_ms / m.rounds as u128
+        };
+        out.push_str(&format!(
+            "  {:<14} rounds={:<2} avg={}ms requested=[{}] added=[{}]\n",
+            m.model,
+            m.rounds,
+            avg,
+            m.requested.iter().cloned().collect::<Vec<_>>().join(","),
+            m.added.iter().cloned().collect::<Vec<_>>().join(",")
+        ));
+    }
+
+    out.push_str(&format!(
+        "\nFunctions ever requested ({}): {}\n",
+        analysis.all_functions.len(),
+        analysis.all_functions.iter().cloned().collect::<Vec<_>>().join(", ")
+    ));
+    out.push_str(&format!(
+        "Shared across models ({}): {}\n",
+        analysis.shared.len(),
+        analysis.shared.iter().cloned().collect::<Vec<_>>().join(", ")
+    ));
+    for (model, only) in &analysis.unique {
+        out.push_str(&format!(
+            "  unique to {}: {}\n",
+            model,
+            only.iter().cloned().collect::<Vec<_>>().join(", ")
+        ));
+    }
+
+    if !analysis.ai.is_empty() {
+        out.push_str("\nAI review of blind responses:\n");
+        for entry in &analysis.ai {
+            let review = &entry.review;
+            out.push_str(&format!(
+                "  round {} conversation={} subject={} judge={} verdict={:?} score={:?} confidence={:?}\n",
+                entry.round, entry.conversation, entry.subject, entry.judge, review.verdict, review.score, review.confidence
+            ));
+            for (capability, why) in &review.needs {
+                out.push_str(&format!("    ADD {} -- {}\n", capability, why));
+            }
+            for (element, why) in &review.drops {
+                out.push_str(&format!("    REMOVE {} -- {}\n", element, why));
+            }
+            for (element, behaviour, why) in &review.edits {
+                out.push_str(&format!("    EDIT {} -> {} -- {}\n", element, behaviour, why));
+            }
+            for (observed, expected, severity) in &review.defects {
+                out.push_str(&format!("    DEFECT [{}] {} -> expected {}\n", severity, observed, expected));
+            }
+            for (what, evidence) in &review.strengths {
+                out.push_str(&format!("    STRENGTH {} (evidence: {})\n", what, evidence));
+            }
+            for (risk, mitigation) in &review.risks {
+                out.push_str(&format!("    RISK {} -- mitigation: {}\n", risk, mitigation));
+            }
+        }
+    }
+
+    out.push_str("\nFindings:\n");
+    for finding in &analysis.findings {
+        out.push_str(&format!("  - {}\n", finding));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::events::{Event, Value};
+
+    fn line(round: u64, kind: &str, model: &str, payload: Vec<(String, Value)>) -> String {
+        Event {
+            seq: round,
+            ts_ms: 1,
+            round,
+            kind: kind.into(),
+            model: model.into(),
+            payload,
+        }
+        .to_json()
+    }
+
+    #[test]
+    fn parses_ai_score_from_prose() {
+        let raw = "Here is my judgement.\nSCORE|7|correct result but no explanation\nExtra notes.";
+        assert_eq!(
+            parse_score(raw),
+            Some((7, "correct result but no explanation".into()))
+        );
+        assert_eq!(parse_score("no score here"), None);
+        assert_eq!(parse_score("SCORE|99|bad"), None);
+    }
+
+    #[test]
+    fn parses_full_harness_review_with_distinct_actions() {
+        let raw = "VERDICT|revise|answer is right but harness lacks comparison\n\
+                   SCORE|6|correct but thin\n\
+                   CONFIDENCE|80\n\
+                   NEED|comparison function|agent asked for it implicitly\n\
+                   DROP|unused helper|never referenced by any response\n\
+                   EDIT|NEED parser|accept empty body|reduces malformed declarations\n\
+                   DEFECT|duplicate name accepted twice|reject duplicates|major\n\
+                   STRENGTH|before-after log|round_end has all deltas\n\
+                   RISK|generated stubs cannot compile|add conformance build\n\
+                   EVIDENCE|round_end.functions_added\n";
+        let review = parse_ai_analysis(raw);
+        assert_eq!(review.verdict.as_deref(), Some("revise"));
+        assert_eq!(review.score, Some(6));
+        assert_eq!(review.confidence, Some(80));
+        assert_eq!(review.needs, vec![("comparison function".into(), "agent asked for it implicitly".into())]);
+        assert_eq!(review.drops.len(), 1);
+        assert_eq!(review.edits.len(), 1);
+        assert_eq!(review.defects, vec![("duplicate name accepted twice".into(), "reject duplicates".into(), "major".into())]);
+        assert_eq!(review.strengths.len(), 1);
+        assert_eq!(review.risks.len(), 1);
+        assert_eq!(review.evidence, vec!["round_end.functions_added"]);
+    }
+
+    #[test]
+    fn malformed_protocol_lines_are_ignored() {
+        let review = parse_ai_analysis("DEFECT|observed|expected|catastrophic\nSCORE|not-a-number|x\nNEED|only-one-field");
+        assert!(review.defects.is_empty());
+        assert!(review.score.is_none());
+        assert!(review.needs.is_empty());
+    }
+
+    #[test]
+    fn analyzes_two_models_and_detects_shared_functions() {
+        let lines = vec![
+            line(1, "round_start", "a", vec![("available_before".into(), Value::List(vec![]))]),
+            line(1, "needs_declared", "a", vec![("names".into(), Value::List(vec!["add".into()]))]),
+            line(1, "functions_added", "a", vec![("added".into(), Value::List(vec!["add".into()]))]),
+            line(1, "round_end", "a", vec![("total_ms".into(), Value::Num(12))]),
+            line(2, "round_start", "b", vec![("available_before".into(), Value::List(vec![]))]),
+            line(2, "needs_declared", "b", vec![("names".into(), Value::List(vec!["add".into(), "shout".into()]))]),
+            line(2, "functions_added", "b", vec![("added".into(), Value::List(vec!["shout".into()]))]),
+            line(2, "round_end", "b", vec![("total_ms".into(), Value::Num(9))]),
+        ];
+        let a = analyze(&lines);
+        assert_eq!(a.rounds.len(), 2);
+        assert_eq!(a.models.len(), 2);
+        assert!(a.shared.contains("add"));
+        assert!(a.unique["b"].contains("shout"));
+        assert!(render(&a).contains("Shared across models (1): add"));
+    }
+}

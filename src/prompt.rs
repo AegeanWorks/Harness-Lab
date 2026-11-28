@@ -1,0 +1,227 @@
+//! PURE prompt construction. An agent must see the task and the current
+//! harness inventory before it decides what it needs.
+
+use crate::model::TaskBrief;
+
+/// The brief shown to the model. The probe phase teaches the protocol; the
+/// answer phase asks only for the final response.
+pub fn build_prompt(brief: &TaskBrief) -> String {
+    if brief.phase == "blind" {
+        return build_blind_prompt(brief);
+    }
+    if brief.phase == "analyze" || brief.phase == "continue" {
+        // These briefs are already complete prompts.
+        return brief.prompt.clone();
+    }
+    let inventory = if brief.available_functions.is_empty() {
+        "(none yet)".to_string()
+    } else {
+        brief.available_functions.join(", ")
+    };
+    let instruction = if brief.phase == "probe" {
+        "Phase: probe\n\
+         Say which functions you need. One line per function, using the same\n\
+         four fields as this example (function, signature, body, reason):\n\
+         NEED|add|fn(a: i64, b: i64) -> i64|a + b|add two integers\n\
+         Replace every field with real values; never copy the word 'name'.\n\
+         Start your reply with the NEED lines, then explain. If you need nothing,\n\
+         write NEED_NONE and say so plainly.\n"
+    } else {
+        "Phase: answer\n\
+         The harness now provides the functions listed above. Give your final answer.\n"
+    };
+    format!(
+        "You are an agent using an evolving harness.\n\
+         Task id: {}\n\
+         Task: {}\n\
+         Available harness functions: {}\n\
+         {}\n\
+         Reply with plain text only.",
+        brief.task_id, brief.prompt, inventory, instruction
+    )
+}
+
+/// Blind condition: the agent is told nothing about the harness, the protocol
+/// or the available functions. It only sees the work.
+pub fn build_blind_prompt(brief: &TaskBrief) -> String {
+    format!(
+        "Solve the following task and reply with plain text.\n\
+         Task id: {}\n\
+         Task: {}\n",
+        brief.task_id, brief.prompt
+    )
+}
+
+/// Prompt for the AI that judges a blind agent's answer.
+pub fn build_analysis_prompt(brief: &TaskBrief, answer: &str) -> String {
+    format!(
+        "You are reviewing an agent's answer and the harness it used. Be concrete and evidence-backed.\n\
+         Task: {}\n\
+         Agent answer:\n{}\n\
+         Reply with these protocol lines; omit a line only when you have nothing to say.\n\
+         VERDICT|<accept|reject|revise>|<one sentence reason>\n\
+         SCORE|<0-10>|<reason>\n\
+         CONFIDENCE|<0-100>\n\
+         NEED|<capability the harness must gain>|<why>\n\
+         DROP|<element that should be removed>|<why>\n\
+         EDIT|<element>|<new behaviour>|<why>\n\
+         DEFECT|<observed behaviour>|<expected behaviour>|<blocker|major|minor>\n\
+         STRENGTH|<what works>|<evidence from the answer or log>\n\
+         RISK|<what may fail next>|<mitigation>\n\
+         EVIDENCE|<log field or observation that supports your review>\n\
+         You may add prose after those lines.",
+        brief.prompt, answer
+    )
+}
+
+/// One long task, continued in the same conversation. The transcript is fed
+/// back so the agent can keep working until it reports completion.
+pub fn build_continue_prompt(
+    task: &str,
+    transcript: &[(String, String)],
+    keep_last: usize,
+) -> String {
+    let mut out = format!(
+        "You are working on this task until it is completely finished.\nTask: {}\n",
+        task
+    );
+    // Local models have small contexts (the docked llama has n_ctx=1024).
+    // Resending an unbounded transcript overflows it, so keep only the tail.
+    let skip = transcript.len().saturating_sub(keep_last.max(1));
+    let visible = &transcript[skip..];
+    if !visible.is_empty() {
+        out.push_str("\nConversation so far (most recent turns):\n");
+        for (turn, (user, reply)) in visible.iter().enumerate() {
+            out.push_str(&format!(
+                "Turn {} User: {}\nTurn {} Agent: {}\n",
+                skip + turn + 1,
+                user,
+                skip + turn + 1,
+                reply
+            ));
+        }
+    }
+    out.push_str(
+        "\nContinue the work. When it is completely finished, end with a line: DONE|<short summary>\n",
+    );
+    out
+}
+
+/// Prompt for the helper agent that answers a question raised mid-task.
+pub fn build_answer_prompt(task: &str, transcript: &[(String, String)], question: &str) -> String {
+    let mut out = format!(
+        "You are helping an agent finish a task.\nTask: {}\nQuestion from the working agent: {}\n",
+        task, question
+    );
+    if !transcript.is_empty() {
+        out.push_str("\nConversation so far:\n");
+        for (turn, (user, reply)) in transcript.iter().enumerate() {
+            out.push_str(&format!(
+                "Turn {} User: {}\nTurn {} Agent: {}\n",
+                turn + 1,
+                user,
+                turn + 1,
+                reply
+            ));
+        }
+    }
+    out.push_str("\nAnswer the question directly and briefly, then stop.\n");
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn brief(phase: &str, functions: Vec<String>) -> TaskBrief {
+        TaskBrief {
+            task_id: "sum-pair".into(),
+            prompt: "add two integers".into(),
+            available_functions: functions,
+            phase: phase.into(),
+            tag: String::new(),
+            conversation: String::new(),
+            step: 0,
+            steps_total: 0,
+        }
+    }
+
+    #[test]
+    fn probe_brief_shows_task_inventory_and_protocol() {
+        let text = build_prompt(&brief("probe", vec!["add".into()]));
+        assert!(text.contains("Task: add two integers"));
+        assert!(text.contains("Available harness functions: add"));
+        assert!(text.contains("never copy the word 'name'"));
+        assert!(text.contains("NEED|add|fn(a: i64, b: i64) -> i64|a + b|add two integers"));
+        assert!(text.contains("NEED_NONE"));
+        assert!(text.contains("Phase: probe"));
+    }
+
+    #[test]
+    fn answer_brief_shows_evolved_inventory() {
+        let text = build_prompt(&brief("answer", vec!["add".into(), "format_result".into()]));
+        assert!(text.contains("add, format_result"));
+        assert!(text.contains("Phase: answer"));
+        assert!(!text.contains("NEED|name|"));
+    }
+
+    #[test]
+    fn empty_inventory_is_explicit() {
+        assert!(build_prompt(&brief("probe", vec![])).contains("(none yet)"));
+    }
+
+    #[test]
+    fn blind_brief_hides_the_harness_and_protocol() {
+        let text = build_prompt(&brief("blind", vec!["add".into()]));
+        assert!(text.contains("Task: add two integers"));
+        assert!(!text.contains("harness"));
+        assert!(!text.contains("NEED|"));
+        assert!(!text.contains("add,"));
+    }
+
+    #[test]
+    fn continue_prompt_bounds_the_transcript_for_small_contexts() {
+        let transcript = vec![
+            ("old".into(), "old reply".into()),
+            ("new".into(), "new reply".into()),
+        ];
+        let text = build_continue_prompt("task", &transcript, 1);
+        assert!(!text.contains("old reply"));
+        assert!(text.contains("new reply"));
+        assert!(text.contains("Turn 2"));
+    }
+
+    #[test]
+    fn answer_prompt_includes_question_and_context() {
+        let text = build_answer_prompt(
+            "write a report",
+            &[("start".into(), "need a value".into())],
+            "what value?",
+        );
+        assert!(text.contains("Question from the working agent: what value?"));
+        assert!(text.contains("Turn 1 Agent: need a value"));
+        assert!(text.contains("Answer the question directly"));
+    }
+
+    #[test]
+    fn continue_prompt_keeps_one_task_and_the_transcript() {
+        let transcript = vec![("start".into(), "still working".into())];
+        let text = build_continue_prompt("write a report", &transcript, 2);
+        assert!(text.contains("Task: write a report"));
+        assert!(text.contains("Turn 1 Agent: still working"));
+        assert!(text.contains("DONE|<short summary>"));
+        let mut b = brief("continue", vec![]);
+        b.prompt = text.clone();
+        assert_eq!(build_prompt(&b), text);
+    }
+
+    #[test]
+    fn analysis_prompt_is_passed_through_verbatim() {
+        let mut b = brief("analyze", vec![]);
+        b.prompt = "judge this answer".into();
+        assert_eq!(build_prompt(&b), "judge this answer");
+        let analysis = build_analysis_prompt(&b, "the answer is 5");
+        assert!(analysis.contains("the answer is 5"));
+        assert!(analysis.contains("SCORE|<0-10>"));
+    }
+}

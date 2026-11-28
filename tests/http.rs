@@ -1,0 +1,354 @@
+//! Real HTTP transport: a local stand-in serves Ollama-shaped JSON so the
+//! adapter, sweep and blind review are exercised over actual sockets.
+
+use std::fs;
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::Duration;
+
+use harness_lab::http::{Api, HttpAdapter};
+use harness_lab::model::{ModelAdapter, TaskBrief};
+
+fn run(bin: &str, args: &[&str]) -> String {
+    let output = Command::new(bin)
+        .args(args)
+        .output()
+        .expect("failed to run harness-lab");
+    assert!(
+        output.status.success(),
+        "command failed: {:?}\nstderr: {}",
+        args,
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8_lossy(&output.stdout).into_owned()
+}
+
+fn json_escape(text: &str) -> String {
+    text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n")
+}
+
+struct Mock {
+    port: u16,
+    stop: Arc<AtomicBool>,
+    handle: Option<thread::JoinHandle<()>>,
+}
+
+impl Drop for Mock {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        let _ = TcpStream::connect(("127.0.0.1", self.port));
+        if let Some(handle) = self.handle.take() {
+            let _ = handle.join();
+        }
+    }
+}
+
+fn start_mock() -> Mock {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind mock");
+    let port = listener.local_addr().unwrap().port();
+    listener.set_nonblocking(true).unwrap();
+    let stop = Arc::new(AtomicBool::new(false));
+    let flag = stop.clone();
+    let turns: Arc<Mutex<std::collections::HashMap<String, usize>>> = Arc::new(Mutex::new(std::collections::HashMap::new()));
+    let turns_for_thread = turns.clone();
+    let handle = thread::spawn(move || {
+        while !flag.load(Ordering::Relaxed) {
+            match listener.accept() {
+                Ok((mut stream, _)) => {
+                    let mut buffer = vec![0u8; 16384];
+                    let count = stream.read(&mut buffer).unwrap_or(0);
+                    let request = String::from_utf8_lossy(&buffer[..count]).to_string();
+                    let model = if request.contains("\"model\":\"alpha\"") {
+                        "alpha"
+                    } else if request.contains("\"model\":\"beta\"") {
+                        "beta"
+                    } else {
+                        "judge"
+                    };
+                    let content = if request.contains("You are reviewing") {
+                        "VERDICT|revise|answer is thin\n\
+                         SCORE|6|correct but no explanation\n\
+                         CONFIDENCE|80\n\
+                         NEED|comparison helper|the task needs a comparison\n\
+                         DEFECT|no explanation|show steps|minor\n\
+                         STRENGTH|correct sum|answer says 5\n\
+                         RISK|no compile check|add a build gate\n\
+                         EVIDENCE|blind_response.raw"
+                    } else if request.contains("You are working on this task") {
+                        let count = {
+                            let mut map = turns_for_thread.lock().unwrap();
+                            let entry = map.entry(model.to_string()).or_insert(0);
+                            *entry += 1;
+                            *entry
+                        };
+                        if count == 1 {
+                            "ASK|what value should I use?"
+                        } else if count < 3 {
+                            "still working on the long task"
+                        } else {
+                            "NEED|add|fn() -> i64|5|sum\nDONE|all parts finished"
+                        }
+                    } else if request.contains("Phase: probe") {
+                        if model == "alpha" {
+                            if request.contains("add two integers") {
+                                "NEED|add|fn(a: i64, b: i64) -> i64|a + b|sum"
+                            } else {
+                                "NEED|format_result|fn() -> String|String::new()|format"
+                            }
+                        } else if request.contains("add two integers") {
+                            "NEED|add|fn() -> i64|5|sum"
+                        } else {
+                            "NEED|reverse|fn() -> String|String::new()|reverse"
+                        }
+                    } else {
+                        "answer: done"
+                    };
+                    let body = format!(
+                        "{{\"model\":\"{}\",\"response\":\"{}\",\"done\":true}}",
+                        model,
+                        json_escape(content)
+                    );
+                    let reply = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                        body.len(),
+                        body
+                    );
+                    let _ = stream.write_all(reply.as_bytes());
+                }
+                Err(ref error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                    thread::sleep(Duration::from_millis(2));
+                }
+                Err(_) => break,
+            }
+        }
+    });
+    Mock {
+        port,
+        stop,
+        handle: Some(handle),
+    }
+}
+
+#[test]
+fn http_adapter_calls_a_real_socket_in_both_phases() {
+    let mock = start_mock();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    let adapter = HttpAdapter::new("alpha", &endpoint, Api::Ollama, 5).unwrap();
+    let mut brief = TaskBrief {
+        task_id: "sum-pair".into(),
+        prompt: "add two integers and report the sum".into(),
+        available_functions: Vec::new(),
+        phase: "probe".into(),
+        tag: "before".into(),
+        conversation: "c1".into(),
+        step: 0,
+        steps_total: 0,
+    };
+    let probe = adapter.respond(&brief).unwrap();
+    assert!(probe.raw.starts_with("NEED|add|"), "got: {}", probe.raw);
+
+    brief.phase = "answer".into();
+    brief.available_functions = vec!["add".into()];
+    assert_eq!(adapter.respond(&brief).unwrap().raw, "answer: done");
+}
+
+#[test]
+fn sweep_docks_two_models_and_benchmark_compares_before_after() {
+    let dir = std::env::temp_dir().join(format!("harness-http-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    let tasks = dir.join("tasks.txt");
+    fs::write(
+        &tasks,
+        "sum-pair\tadd two integers and report the sum\tNEED|add|||\tanswer\n\
+         format-report\tproduce a labelled report\tNEED|format_result|||\tanswer\n",
+    )
+    .unwrap();
+
+    run(bin, &["init", "--dir", &d]);
+    for tag in ["before", "after"] {
+        let output = run(
+            bin,
+            &[
+                "sweep",
+                "--dir",
+                &d,
+                "--endpoint",
+                &endpoint,
+                "--api",
+                "ollama",
+                "--models",
+                "alpha,beta",
+                "--tasks",
+                tasks.to_str().unwrap(),
+                "--tag",
+                tag,
+            ],
+        );
+        assert!(output.contains("sweep done: 2 model(s) x 2 task(s)"));
+    }
+
+    let analysis = run(bin, &["analyze", "--dir", &d]);
+    assert!(analysis.contains("alpha"));
+    assert!(analysis.contains("beta"));
+    assert!(analysis.contains("Shared across models (1): add"));
+
+    let benchmark = run(bin, &["benchmark", "--dir", &d]);
+    assert!(benchmark.contains("alpha before -> after"));
+    assert!(benchmark.contains("beta before -> after"));
+    assert!(!benchmark.contains("not comparable"), "same task sets must be comparable");
+
+    run(bin, &["benchmark", "--dir", &d, "--json", "--write"]);
+    let speed_json = fs::read_to_string(dir.join("benchmark.json")).unwrap();
+    assert!(speed_json.contains("\"before_ms\""), "baseline speed must be logged");
+    assert!(speed_json.contains("\"after_ms\""), "post-change speed must be logged");
+
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    assert_eq!(raw.lines().count(), 40, "2 models x 2 tasks x 2 tags x 5 events");
+    for tag in ["before", "after"] {
+        assert!(raw.contains(&format!("\"tag\":\"{}\"", tag)));
+    }
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+fn field(line: &str, key: &str) -> String {
+    let needle = format!("\"{}\":\"", key);
+    if let Some(index) = line.find(&needle) {
+        let rest = &line[index + needle.len()..];
+        if let Some(end) = rest.find('"') {
+            return rest[..end].to_string();
+        }
+    }
+    String::new()
+}
+
+#[test]
+fn multi_task_keeps_one_conversation_until_the_agent_reports_done() {
+    let dir = std::env::temp_dir().join(format!("harness-multi-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+
+    let answers = dir.join("answers.txt");
+    fs::write(&answers, "use the value 5\n").unwrap();
+    run(bin, &["init", "--dir", &d]);
+    let answers_arg = answers.to_string_lossy().to_string();
+    let out = run(
+        bin,
+        &[
+            "multi",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--task",
+            "sum-pair",
+            "--analyzer-model",
+            "judge",
+            "--answers",
+            &answers_arg,
+            "--max-steps",
+            "6",
+        ],
+    );
+    assert!(out.contains("task done"), "agent never reported DONE: {}", out);
+
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    let steps: Vec<&str> = raw.lines().filter(|line| line.contains("\"kind\":\"task_step\"")).collect();
+    assert_eq!(steps.len(), 3, "two working turns plus the DONE turn");
+    let conversations: std::collections::BTreeSet<String> =
+        steps.iter().map(|line| field(line, "conversation")).collect();
+    assert_eq!(conversations.len(), 1, "all turns must share one conversation");
+    assert!(steps[0].contains("\"step\":1"));
+    assert!(steps[2].contains("\"step\":3"));
+    assert!(steps[0].contains("You are working on this task"));
+
+    assert!(raw.contains("\"kind\":\"task_question\""));
+    assert!(raw.contains("\"kind\":\"task_answer\""));
+    assert!(raw.contains("\"answer\":\"use the value 5\""));
+    assert!(raw.contains("\"kind\":\"task_completed\""));
+    assert!(raw.contains("\"summary\":\"all parts finished\""));
+    assert!(raw.contains("\"added\":[\"add\"]"));
+    assert!(raw.contains("\"kind\":\"ai_analysis\""));
+    let judge_line = raw
+        .lines()
+        .find(|line| line.contains("\"kind\":\"ai_analysis\""))
+        .unwrap();
+    assert_ne!(field(judge_line, "conversation"), field(steps[0], "conversation"));
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn blind_mode_reviews_the_answer_with_ai_and_the_article_reports_it() {
+    let dir = std::env::temp_dir().join(format!("harness-blind-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+
+    run(bin, &["init", "--dir", &d]);
+    let output = run(
+        bin,
+        &[
+            "blind",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--analyzer-model",
+            "judge",
+            "--prompt",
+            "add two integers and report the sum",
+        ],
+    );
+    assert!(output.contains("verdict Some(\"revise\")"));
+
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    assert!(raw.contains("\"kind\":\"blind_start\""));
+    assert!(raw.contains("\"kind\":\"blind_response\""));
+    assert!(raw.contains("\"kind\":\"ai_analysis\""));
+    assert!(raw.contains("\"verdict\":\"revise\""));
+    assert!(raw.contains("\"need_capability\":[\"comparison helper\"]"));
+
+    let analysis = run(bin, &["analyze", "--dir", &d]);
+    assert!(analysis.contains("AI review of blind responses"));
+    assert!(analysis.contains("ADD comparison helper"));
+    assert!(analysis.contains("DEFECT [minor]"));
+
+    let article_path = dir.join("article.md");
+    run(
+        bin,
+        &[
+            "article",
+            "--dir",
+            &d,
+            "--out",
+            article_path.to_str().unwrap(),
+        ],
+    );
+    let article = fs::read_to_string(&article_path).unwrap();
+    assert!(article.contains("AI review of blind responses"));
+    assert!(article.contains("RISK no compile check"));
+    fs::remove_dir_all(&dir).unwrap();
+}

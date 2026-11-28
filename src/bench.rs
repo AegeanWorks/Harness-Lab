@@ -1,0 +1,526 @@
+//! PURE benchmark analysis. All inputs are log lines; no I/O, no clock.
+//!
+//! Mirrors the `anvil` project's approach: a robust median, explicit arms,
+//! and a verdict that compares capability gained first and speed second.
+
+use std::collections::BTreeMap;
+
+use crate::analyze::{analyze, Analysis, RoundAnalysis};
+use crate::core::revision_is_committed;
+use crate::events::escape;
+
+/// Robust central value — a single slow run must not dominate.
+pub fn median(values: &[u128]) -> u128 {
+    if values.is_empty() {
+        return 0;
+    }
+    let mut sorted = values.to_vec();
+    sorted.sort_unstable();
+    let middle = sorted.len() / 2;
+    if sorted.len() % 2 == 1 {
+        sorted[middle]
+    } else {
+        (sorted[middle - 1] + sorted[middle]) / 2
+    }
+}
+
+/// One docked model's measured performance.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Arm {
+    pub model: String,
+    pub tag: String,
+    pub rev: String,
+    pub tasks: Vec<String>,
+    pub rounds: usize,
+    pub functions_added: usize,
+    pub total_ms: u128,
+    pub mean_ms: u128,
+    pub median_ms: u128,
+    pub min_ms: u128,
+    pub max_ms: u128,
+    pub avg_probe_ms: u128,
+    pub avg_evolve_ms: u128,
+    pub avg_answer_ms: u128,
+}
+
+impl Arm {
+    pub fn from_rounds(model: &str, rounds: &[RoundAnalysis]) -> Self {
+        let count = rounds.len();
+        let times: Vec<u128> = rounds.iter().map(|r| r.total_ms).collect();
+        let total_ms: u128 = times.iter().sum();
+        let sum = |pick: fn(&RoundAnalysis) -> u128| -> u128 {
+            rounds.iter().map(pick).sum::<u128>() / count.max(1) as u128
+        };
+        let mut tasks: Vec<String> = rounds.iter().map(|r| r.task_id.clone()).collect();
+        tasks.sort();
+        tasks.dedup();
+        Self {
+            model: model.to_string(),
+            tag: rounds.first().map(|r| r.tag.clone()).unwrap_or_default(),
+            rev: rounds.first().map(|r| r.harness_rev.clone()).unwrap_or_default(),
+            tasks,
+            rounds: count,
+            functions_added: rounds.iter().map(|r| r.added.len()).sum(),
+            total_ms,
+            mean_ms: total_ms / count.max(1) as u128,
+            median_ms: median(&times),
+            min_ms: times.iter().copied().min().unwrap_or(0),
+            max_ms: times.iter().copied().max().unwrap_or(0),
+            avg_probe_ms: sum(|r| r.probe_ms),
+            avg_evolve_ms: sum(|r| r.evolve_ms),
+            avg_answer_ms: sum(|r| r.answer_ms),
+        }
+    }
+
+    /// Stable machine-readable form for `benchmark.json`.
+    pub fn to_json(&self) -> String {
+        format!(
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{}}}",
+            escape(&self.model),
+            escape(&self.tag),
+            escape(&self.rev),
+            self.tasks.iter().map(|t| format!("\"{}\"", escape(t))).collect::<Vec<_>>().join(","),
+            self.rounds,
+            self.functions_added,
+            self.total_ms,
+            self.mean_ms,
+            self.median_ms,
+            self.min_ms,
+            self.max_ms,
+            self.avg_probe_ms,
+            self.avg_evolve_ms,
+            self.avg_answer_ms
+        )
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    Adopt,
+    Reject,
+    Tradeoff,
+    Incomparable,
+    /// Same harness revision: the timer difference is caching/warmup.
+    NoChange,
+    /// Revision is not a clean commit, so it cannot back a claim.
+    Uncommitted,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Comparison {
+    pub function_delta: i64,
+    /// Median milliseconds of the baseline arm.
+    pub before_ms: u128,
+    /// Median milliseconds of the post-change arm.
+    pub after_ms: u128,
+    pub speed_ratio: f64,
+    pub same_tasks: bool,
+    pub same_rev: bool,
+    pub revision_committed: bool,
+    /// What reverting to `before` would do to capability and speed.
+    pub revert_function_delta: i64,
+    pub revert_speed_ratio: f64,
+    pub verdict: Verdict,
+}
+
+/// Capability first: more functions gained wins even if slower. A slower arm
+/// with the same capability is a tradeoff that must be reported, not hidden.
+pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
+    let function_delta = after.functions_added as i64 - before.functions_added as i64;
+    let speed_ratio = if after.median_ms == 0 {
+        if before.median_ms == 0 {
+            1.0
+        } else {
+            f64::INFINITY
+        }
+    } else {
+        before.median_ms as f64 / after.median_ms as f64
+    };
+    let same_tasks = before.tasks == after.tasks;
+    let same_rev = before.rev == after.rev;
+    let revision_committed =
+        revision_is_committed(&before.rev) && revision_is_committed(&after.rev);
+    let verdict = if !same_tasks {
+        // A capability delta measured on different tasks says nothing about
+        // the models; an honest article must not present it as a verdict.
+        Verdict::Incomparable
+    } else if !revision_committed {
+        Verdict::Uncommitted
+    } else if same_rev {
+        // Same source and same commit: the speed difference is caching, not a
+        // harness improvement (G-021).
+        Verdict::NoChange
+    } else if function_delta > 0 {
+        Verdict::Adopt
+    } else if function_delta < 0 {
+        Verdict::Reject
+    } else if speed_ratio > 1.0 {
+        // A committed internal speed change with no capability delta is real.
+        Verdict::Adopt
+    } else {
+        Verdict::Tradeoff
+    };
+    let revert_speed_ratio = if before.median_ms == 0 {
+        1.0
+    } else {
+        after.median_ms as f64 / before.median_ms as f64
+    };
+    Comparison {
+        function_delta,
+        before_ms: before.median_ms,
+        after_ms: after.median_ms,
+        speed_ratio,
+        same_tasks,
+        same_rev,
+        revision_committed,
+        revert_function_delta: -function_delta,
+        revert_speed_ratio,
+        verdict,
+    }
+}
+
+/// All measured arms plus the adjacent-round comparison, derived from the log.
+#[derive(Debug)]
+pub struct BenchmarkReport {
+    pub arms: Vec<Arm>,
+    pub analysis: Analysis,
+}
+
+pub fn summarize(lines: &[String]) -> BenchmarkReport {
+    let analysis = analyze(lines);
+    let mut grouped: BTreeMap<(String, String), Vec<RoundAnalysis>> = BTreeMap::new();
+    for round in &analysis.rounds {
+        grouped
+            .entry((round.tag.clone(), round.model.clone()))
+            .or_default()
+            .push(round.clone());
+    }
+    let arms = grouped
+        .iter()
+        .map(|((_, model), rounds)| Arm::from_rounds(model, rounds))
+        .collect();
+    BenchmarkReport { arms, analysis }
+}
+
+impl BenchmarkReport {
+    /// Only a `before` arm and an `after` arm for the SAME model and the SAME
+    /// task set can justify a change claim (project guideline G-013).
+    pub fn before_after(&self) -> Vec<(&Arm, &Arm, Comparison)> {
+        let mut pairs = Vec::new();
+        for before in self.arms.iter().filter(|arm| arm.tag == "before") {
+            if let Some(after) = self
+                .arms
+                .iter()
+                .find(|arm| arm.tag == "after" && arm.model == before.model)
+            {
+                pairs.push((before, after, compare_arms(before, after)));
+            }
+        }
+        pairs
+    }
+
+    pub fn to_json(&self) -> String {
+        let arms: Vec<String> = self.arms.iter().map(Arm::to_json).collect();
+        let comparisons: Vec<String> = self
+            .before_after()
+            .iter()
+            .map(|(before, _after, comparison)| {
+                format!(
+                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"verdict\":\"{:?}\",\"same_tasks\":{}}}",
+                    escape(&before.model),
+                    comparison.before_ms,
+                    comparison.after_ms,
+                    comparison.speed_ratio,
+                    comparison.function_delta,
+                    comparison.verdict,
+                    comparison.same_tasks
+                )
+            })
+            .collect();
+        format!(
+            "{{\"arms\":[{}],\"before_after\":[{}]}}",
+            arms.join(","),
+            comparisons.join(",")
+        )
+    }
+
+    pub fn render_table(&self) -> String {
+        let mut out = String::from(
+            "BENCHMARK\n=========\nmodel            tag      rounds  added  mean    median  min     max     probe/evolve/answer (avg)\n",
+        );
+        for arm in &self.arms {
+            out.push_str(&format!(
+                "{:<16} {:<8} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms\n",
+                arm.model,
+                arm.tag,
+                arm.rounds,
+                arm.functions_added,
+                arm.mean_ms,
+                arm.median_ms,
+                arm.min_ms,
+                arm.max_ms,
+                arm.avg_probe_ms,
+                arm.avg_evolve_ms,
+                arm.avg_answer_ms
+            ));
+        }
+        let pairs = self.before_after();
+        if pairs.is_empty() {
+            out.push_str("  no before/after pair yet -- run the same tasks with --tag before, edit, then --tag after\n");
+        }
+        for (before, _after, comparison) in pairs {
+            let note = if !comparison.same_tasks {
+                " (different task sets -- not comparable)".to_string()
+            } else if !comparison.revision_committed {
+                " (revision not a clean git commit -- no verdict)".to_string()
+            } else if comparison.same_rev {
+                " (same harness revision -- timing difference is caching/warmup)".to_string()
+            } else {
+                String::new()
+            };
+            out.push_str(&format!(
+                "  {} before -> after [{}]: functions {:+}, speed {}ms -> {}ms (x{:.2}), verdict {:?}{}\n",
+                before.model, before.tasks.join(","), comparison.function_delta,
+                comparison.before_ms, comparison.after_ms, comparison.speed_ratio, comparison.verdict, note
+            ));
+            out.push_str(&format!(
+                "    keep: functions {:+}, speed x{:.2} | revert: functions {:+}, speed x{:.2}\n",
+                comparison.function_delta, comparison.speed_ratio,
+                comparison.revert_function_delta, comparison.revert_speed_ratio
+            ));
+        }
+        out
+    }
+
+    /// Data-driven Markdown for an article. Every number comes from the log.
+    pub fn render_article(&self, title: &str, tasks: &[String]) -> String {
+        let mut out = String::new();
+        out.push_str(&format!("# {}\n\n", title));
+        out.push_str("## Method\n\n");
+        out.push_str(
+            "Each round shows a task brief and the current harness inventory to a model, \
+             records the functions it declares, synthesizes those functions, then asks for \
+             its answer. Probe, evolve, answer and total milliseconds are measured by the \
+             shell and appended to an audit log. Benchmarks below are derived from that log, \
+             not from a second run.\n\n",
+        );
+        out.push_str("Tasks used: ");
+        out.push_str(&tasks.join(", "));
+        out.push_str("\n\n## Results\n\n");
+        out.push_str("| Model | Rounds | Functions added | Mean ms | Median ms | Min ms | Max ms |\n");
+        out.push_str("|---|---:|---:|---:|---:|---:|---:|\n");
+        for arm in &self.arms {
+            out.push_str(&format!(
+                "| {} | {} | {} | {} | {} | {} | {} |\n",
+                arm.model, arm.rounds, arm.functions_added, arm.mean_ms, arm.median_ms, arm.min_ms, arm.max_ms
+            ));
+        }
+        out.push('\n');
+        let pairs = self.before_after();
+        if pairs.is_empty() {
+            out.push_str(
+                "No before/after pair was recorded for the same model and task set, so no change claim is made.\n",
+            );
+        }
+        for (before, after, comparison) in pairs {
+            let note = if !comparison.same_tasks {
+                format!(
+                    " ({} ran [{}], after ran [{}]) -- not comparable",
+                    before.model,
+                    before.tasks.join(", "),
+                    after.tasks.join(", ")
+                )
+            } else if !comparison.revision_committed {
+                " -- revision is not a clean git commit, so no claim is made".to_string()
+            } else if comparison.same_rev {
+                " -- same harness revision, so the timing difference is caching/warmup".to_string()
+            } else {
+                String::new()
+            };
+            out.push_str(&format!(
+                "- {} before -> after on [{}]: capability {:+}, speed {}ms -> {}ms (x{:.2}), **{:?}**{}\n",
+                before.model, before.tasks.join(", "), comparison.function_delta,
+                comparison.before_ms, comparison.after_ms, comparison.speed_ratio, comparison.verdict, note
+            ));
+            out.push_str(&format!(
+                "  - keep: capability {:+}, speed x{:.2}; revert: capability {:+}, speed x{:.2}\n",
+                comparison.function_delta, comparison.speed_ratio,
+                comparison.revert_function_delta, comparison.revert_speed_ratio
+            ));
+        }
+        out.push_str("\n## Harness evolution\n\n");
+        out.push_str(&format!(
+            "Functions ever requested ({}): {}\n\n",
+            self.analysis.all_functions.len(),
+            self.analysis.all_functions.iter().cloned().collect::<Vec<_>>().join(", ")
+        ));
+        out.push_str(&format!(
+            "Shared across models: {}\n\n",
+            self.analysis.shared.iter().cloned().collect::<Vec<_>>().join(", ")
+        ));
+        if !self.analysis.ai.is_empty() {
+            out.push_str("## AI review of blind responses\n\n");
+            for entry in &self.analysis.ai {
+                let review = &entry.review;
+                out.push_str(&format!(
+                    "- conversation {} | subject {} | judge {} | verdict {:?} | score {:?} | confidence {:?}\n",
+                    entry.conversation,
+                    entry.subject,
+                    entry.judge,
+                    review.verdict,
+                    review.score,
+                    review.confidence
+                ));
+                for (capability, why) in &review.needs {
+                    out.push_str(&format!("  - ADD {} -- {}\n", capability, why));
+                }
+                for (element, why) in &review.drops {
+                    out.push_str(&format!("  - REMOVE {} -- {}\n", element, why));
+                }
+                for (element, behaviour, why) in &review.edits {
+                    out.push_str(&format!("  - EDIT {} -> {} -- {}\n", element, behaviour, why));
+                }
+                for (observed, expected, severity) in &review.defects {
+                    out.push_str(&format!("  - DEFECT [{}] {} -> expected {}\n", severity, observed, expected));
+                }
+                for (what, evidence) in &review.strengths {
+                    out.push_str(&format!("  - STRENGTH {} (evidence: {})\n", what, evidence));
+                }
+                for (risk, mitigation) in &review.risks {
+                    out.push_str(&format!("  - RISK {} -- mitigation: {}\n", risk, mitigation));
+                }
+                for evidence in &review.evidence {
+                    out.push_str(&format!("  - EVIDENCE {}\n", evidence));
+                }
+            }
+            out.push('\n');
+        }
+
+        out.push_str("## Findings\n\n");
+        for finding in &self.analysis.findings {
+            out.push_str(&format!("- {}\n", finding));
+        }
+        out.push_str("\nReproduce with `harness-lab demo --dir <lab> --model <name>`, \
+                     then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.\n");
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::events::{Event, Value};
+
+    fn line(round: u64, kind: &str, model: &str, payload: Vec<(String, Value)>) -> String {
+        Event {
+            seq: round,
+            ts_ms: 1,
+            round,
+            kind: kind.into(),
+            model: model.into(),
+            payload,
+        }
+        .to_json()
+    }
+
+    fn arm(name: &str, added: usize, median_ms: u128) -> Arm {
+        Arm {
+            model: name.into(),
+            tag: String::new(),
+            rev: if name == "before" {
+                "0123456789abcdef:aaaaaaa:clean".into()
+            } else {
+                "0123456789abcdef:bbbbbbb:clean".into()
+            },
+            tasks: vec!["t".into()],
+            rounds: 3,
+            functions_added: added,
+            total_ms: median_ms * 3,
+            mean_ms: median_ms,
+            median_ms,
+            min_ms: median_ms,
+            max_ms: median_ms,
+            avg_probe_ms: 0,
+            avg_evolve_ms: 0,
+            avg_answer_ms: 0,
+        }
+    }
+
+    #[test]
+    fn median_ignores_outliers() {
+        assert_eq!(median(&[100, 90, 5000]), 100);
+        assert_eq!(median(&[10, 20]), 15);
+        assert_eq!(median(&[]), 0);
+    }
+
+    #[test]
+    fn capability_wins_but_speed_loss_is_measured() {
+        let before = arm("before", 2, 100);
+        let better = arm("after", 4, 200);
+        let comparison = compare_arms(&before, &better);
+        assert_eq!(comparison.verdict, Verdict::Adopt);
+        assert!(comparison.speed_ratio < 1.0, "slowdown must be reported");
+        assert_eq!(comparison.before_ms, 100);
+        assert_eq!(comparison.after_ms, 200);
+
+        let weaker = arm("after", 1, 50);
+        assert_eq!(compare_arms(&before, &weaker).verdict, Verdict::Reject);
+
+        let equal = arm("after", 2, 200);
+        let tied = compare_arms(&before, &equal);
+        assert_eq!(tied.verdict, Verdict::Tradeoff);
+        assert!(tied.speed_ratio < 1.0);
+    }
+
+    #[test]
+    fn same_revision_and_uncommitted_runs_refuse_a_verdict() {
+        let before = arm("before", 1, 100);
+        let mut same_rev = arm("after", 1, 20);
+        same_rev.rev = before.rev.clone();
+        let comparison = compare_arms(&before, &same_rev);
+        assert_eq!(comparison.verdict, Verdict::NoChange, "same revision is caching");
+
+        let mut uncommitted = arm("after", 2, 20);
+        uncommitted.rev = "0123456789abcdef:nogit:clean".into();
+        assert_eq!(compare_arms(&before, &uncommitted).verdict, Verdict::Uncommitted);
+    }
+
+    #[test]
+    fn internal_speed_gain_with_committed_change_is_adopt() {
+        let before = arm("before", 1, 100);
+        let after = arm("after", 1, 20);
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.function_delta, 0);
+        assert_eq!(comparison.verdict, Verdict::Adopt);
+        assert!(comparison.revert_speed_ratio < 1.0);
+    }
+
+    #[test]
+    fn different_task_sets_are_not_presented_as_a_verdict() {
+        let mut other_tasks = arm("other", 9, 10);
+        other_tasks.tasks = vec!["different-task".into()];
+        let comparison = compare_arms(&arm("base", 2, 100), &other_tasks);
+        assert_eq!(comparison.verdict, Verdict::Incomparable);
+        assert!(!comparison.same_tasks);
+    }
+
+    #[test]
+    fn summarize_and_article_are_derived_from_lines() {
+        let lines = vec![
+            line(1, "round_start", "a", vec![("available_before".into(), Value::List(vec![]))]),
+            line(1, "needs_declared", "a", vec![("names".into(), Value::List(vec!["add".into()]))]),
+            line(1, "functions_added", "a", vec![("added".into(), Value::List(vec!["add".into()]))]),
+            line(1, "round_end", "a", vec![("total_ms".into(), Value::Num(10))]),
+        ];
+        let report = summarize(&lines);
+        assert_eq!(report.arms.len(), 1);
+        assert_eq!(report.arms[0].functions_added, 1);
+        assert_eq!(report.arms[0].median_ms, 10);
+        assert!(report.to_json().contains("\"model\":\"a\""));
+        assert!(report.to_json().contains("\"before_after\":[]"));
+        let article = report.render_article("Test article", &["sum-pair".into()]);
+        assert!(article.contains("# Test article"));
+        assert!(article.contains("| 10 |"));
+        assert!(article.contains("sum-pair"));
+    }
+}

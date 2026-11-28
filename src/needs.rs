@@ -1,0 +1,186 @@
+//! The tiny wire protocol a probed model uses to declare a needed function.
+//!
+//! A declaration is one line:
+//!
+//! ```text
+//! NEED|<name>|<signature>|<body>|<why>
+//! ```
+//!
+//! Keeping the protocol line-based (instead of JSON) means a local model only
+//! has to emit one predictable line per function, and parsing needs no deps.
+
+/// Reject placeholders a small model copies from the protocol example.
+/// The docked llama emitted `NEED|name|...` verbatim, which would otherwise
+/// synthesize a bogus function called `name`.
+fn valid_name(name: &str) -> bool {
+    if name.is_empty() || name.len() > 64 || name.contains('<') || name.contains('>') {
+        return false;
+    }
+    !["name", "signature", "body", "why", "function"].contains(&name.to_ascii_lowercase().as_str())
+}
+
+/// A function an agent asked the harness to provide.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DeclaredNeed {
+    pub name: String,
+    pub signature: String,
+    pub body: String,
+    pub why: String,
+}
+
+/// Extract every well-formed `NEED|...` line from a model response.
+///
+/// Lines that are not declarations are ignored so models can explain
+/// themselves in prose before or after the protocol lines.
+pub fn parse_needs(raw: &str) -> Vec<DeclaredNeed> {
+    raw.lines()
+        .filter_map(|line| {
+            let rest = line.trim().strip_prefix("NEED|")?;
+            let mut parts = rest.splitn(4, '|');
+            let name = parts.next()?.trim();
+            let signature = parts.next()?.trim();
+            let body = parts.next()?.trim();
+            let why = parts.next()?.trim();
+            if !valid_name(name) {
+                return None;
+            }
+            Some(DeclaredNeed {
+                name: name.to_string(),
+                signature: signature.to_string(),
+                body: body.to_string(),
+                why: why.to_string(),
+            })
+        })
+        .collect()
+}
+
+/// Detect the agent's completion signal in a long-task response.
+/// `DONE|<summary>` is canonical; a bare `DONE`, `task complete` or `finished`
+/// line is accepted so a local model does not have to be coached twice.
+pub fn is_finished(raw: &str) -> Option<String> {
+    for line in raw.lines() {
+        let line = line.trim();
+        if let Some(summary) = line.strip_prefix("DONE|") {
+            let summary = summary.trim();
+            if !summary.is_empty() {
+                return Some(summary.to_string());
+            }
+            return Some(String::new());
+        }
+        let lower = line.to_ascii_lowercase();
+        if lower == "done" || lower.starts_with("task complete") || lower.starts_with("finished") {
+            return Some(line.to_string());
+        }
+    }
+    None
+}
+
+/// Detect a question the agent asks while working on a long task.
+pub fn ask_question(raw: &str) -> Option<String> {
+    for line in raw.lines() {
+        if let Some(question) = line.trim().strip_prefix("ASK|") {
+            let question = question.trim();
+            if !question.is_empty() {
+                return Some(question.to_string());
+            }
+        }
+    }
+    None
+}
+
+/// Diagnosis of a model response against the declaration protocol.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProtocolCheck {
+    pub needs: Vec<DeclaredNeed>,
+    pub had_need_lines: bool,
+    pub declared_none: bool,
+    pub malformed: Vec<String>,
+}
+
+/// Parse needs *and* report protocol problems, so a model that ignores or
+/// misuses `NEED|...` is visible in the log instead of looking like a round
+/// that legitimately needed nothing.
+pub fn check_protocol(raw: &str) -> ProtocolCheck {
+    let needs = parse_needs(raw);
+    let mut had_need_lines = false;
+    let mut malformed = Vec::new();
+    for line in raw.lines() {
+        let line = line.trim();
+        if !line.starts_with("NEED") {
+            continue;
+        }
+        had_need_lines = true;
+        let parts: Vec<&str> = line.strip_prefix("NEED|").unwrap_or("").split('|').collect();
+        if parts.len() < 4 || !valid_name(parts[0].trim()) {
+            malformed.push(line.to_string());
+        }
+    }
+    ProtocolCheck {
+        needs,
+        had_need_lines,
+        declared_none: raw.contains("NEED_NONE"),
+        malformed,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_two_declarations_and_ignores_prose() {
+        let raw = "I need two helpers.\n\
+                   NEED|add|fn(a: i64, b: i64) -> i64|a + b|sum two ints\n\
+                   prose here\n\
+                   NEED|shout|fn(s: &str) -> String|s.to_uppercase()|uppercase text\n";
+        let needs = parse_needs(raw);
+        assert_eq!(needs.len(), 2);
+        assert_eq!(needs[0].name, "add");
+        assert_eq!(needs[0].signature, "fn(a: i64, b: i64) -> i64");
+        assert_eq!(needs[0].body, "a + b");
+        assert_eq!(needs[0].why, "sum two ints");
+        assert_eq!(needs[1].name, "shout");
+    }
+
+    #[test]
+    fn diagnoses_missing_and_malformed_protocol_lines() {
+        let clean = check_protocol("NEED|add|fn()|1|sum");
+        assert!(clean.had_need_lines);
+        assert!(clean.malformed.is_empty());
+        assert_eq!(clean.needs.len(), 1);
+
+        let silent = check_protocol("I think the answer is 5.");
+        assert!(!silent.had_need_lines);
+        assert!(silent.needs.is_empty());
+
+        let broken = check_protocol("NEED||fn()||\nNEED|only|two");
+        assert!(broken.had_need_lines);
+        assert_eq!(broken.malformed.len(), 2);
+
+        let placeholders = check_protocol("NEED|name|fn()|1|copied placeholder");
+        assert!(placeholders.needs.is_empty());
+        assert_eq!(placeholders.malformed.len(), 1);
+    }
+
+    #[test]
+    fn detects_questions_asked_during_a_task() {
+        assert_eq!(ask_question("working\nASK|what is the expected sum?\n"), Some("what is the expected sum?".into()));
+        assert_eq!(ask_question("no question here"), None);
+    }
+
+    #[test]
+    fn detects_completion_only_when_declared() {
+        assert_eq!(is_finished("working on step 2"), None);
+        assert_eq!(is_finished("DONE|report written"), Some("report written".into()));
+        assert_eq!(is_finished("DONE"), Some("DONE".into()));
+        assert!(is_finished("Task complete: all parts done").is_some());
+        assert!(is_finished("not finished yet").is_none());
+    }
+
+    #[test]
+    fn ignores_empty_names() {
+        let needs = parse_needs("NEED||fn()||nothing\nNEED|ok|fn() -> i64|1|fine");
+        assert_eq!(needs.len(), 1);
+        assert_eq!(needs[0].name, "ok");
+    }
+}

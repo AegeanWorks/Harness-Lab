@@ -1,0 +1,1307 @@
+//! CLI for the evolving harness test bed.
+//!
+//! Commands:
+//!   init   --dir <lab>                         prepare a lab directory
+//!   tasks  [--tasks <file>]                    list available task briefs
+//!   run    --dir <lab> --task <id>|--prompt <text> --model <name>
+//!          --probe <file> --answer <file> [--tasks <file>]
+//!                                              dock one model for one round
+//!   demo   --dir <lab> [--model <name>] [--tasks <file>]
+//!                                              run all tasks with a scripted model
+//!   report --dir <lab> [--json]                show the audit log
+//!   analyze --dir <lab>                        before/after + cross-model analysis
+//!   sweep --dir <lab> --endpoint <url> --models a,b [--api ollama|openai]
+//!                                              dock each model over the same tasks
+//!   blind --dir <lab> --endpoint <url> --models a,b [--analyzer-model m]
+//!                                              plain task, no harness; AI reviews answers
+//!   multi --dir <lab> --endpoint <url> --task <id> --models a,b [--max-steps n]
+//!                                              long task in one conversation until DONE
+//!   test-new --dir <lab> --name <case>         scaffold a manual test fixture
+//!   test-list --dir <lab>                      list manual fixtures
+//!   test-run --dir <lab> --name <case> [--tag before|after]
+//!                                              run a fixture through the harness
+//!   test-new --dir <lab> --name <case> --steps <n> [--answers file]
+//!                                              scaffold an auto multi-step fixture
+//!   test-multi --dir <lab> --name <case> [--tag before|after]
+//!                                              replay a multi-step fixture automatically
+//!   help                                       agent-facing operating guide
+//!   benchmark --dir <lab> [--json] [--write]   per-model timings, median, verdicts
+//!   article --dir <lab> --out <file>           Markdown write-up from the log
+
+use std::collections::{HashMap, VecDeque};
+use std::fs;
+use std::io::{BufRead, Write};
+use std::io;
+use std::path::PathBuf;
+use std::process::ExitCode;
+use std::str::FromStr;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
+
+use harness_lab::analyze::{analyze, parse_ai_analysis, render};
+use harness_lab::bench::summarize;
+use harness_lab::events::{extract_list, extract_num, extract_str, EventLog, Value};
+use harness_lab::harness::{FunctionRegistry, FunctionSpec};
+use harness_lab::http::{Api, HttpAdapter};
+use harness_lab::model::{ModelAdapter, ScriptedAdapter, TaskBrief};
+use harness_lab::needs::{ask_question, is_finished, parse_needs};
+use harness_lab::ports::DefaultSynthesizer;
+use harness_lab::prompt::{build_analysis_prompt, build_answer_prompt, build_continue_prompt, build_prompt};
+use harness_lab::state::{blind_transition, BlindPhase, BlindSignal};
+use harness_lab::round::{run_round, RoundOutcome};
+use harness_lab::tasks::{builtin_tasks, parse_tasks, Task};
+
+fn flags(args: &[String]) -> Result<HashMap<String, String>, String> {
+    let mut map = HashMap::new();
+    let mut i = 0;
+    while i < args.len() {
+        let token = &args[i];
+        let Some(key) = token.strip_prefix("--") else {
+            return Err(format!("expected --flag, got '{}'", token));
+        };
+        if i + 1 < args.len() && !args[i + 1].starts_with("--") {
+            map.insert(key.to_string(), args[i + 1].clone());
+            i += 2;
+        } else {
+            map.insert(key.to_string(), "1".to_string());
+            i += 1;
+        }
+    }
+    Ok(map)
+}
+
+fn required<'a>(map: &'a HashMap<String, String>, key: &str) -> Result<&'a str, String> {
+    map.get(key)
+        .map(String::as_str)
+        .ok_or_else(|| format!("missing --{}", key))
+}
+
+fn api_from(map: &HashMap<String, String>) -> Result<Api, String> {
+    match map.get("api") {
+        Some(value) => Api::from_str(value),
+        None => Ok(Api::Ollama),
+    }
+}
+
+fn timeout_from(map: &HashMap<String, String>) -> Result<u64, String> {
+    match map.get("timeout") {
+        Some(value) => value
+            .parse::<u64>()
+            .map_err(|_| format!("bad --timeout '{}'", value)),
+        None => Ok(120),
+    }
+}
+
+fn tag_for(map: &HashMap<String, String>) -> String {
+    map.get("tag").cloned().unwrap_or_else(|| "run".to_string())
+}
+
+fn conversation_for(map: &HashMap<String, String>) -> Result<String, String> {
+    if let Some(value) = map.get("conversation") {
+        return Ok(value.clone());
+    }
+    let millis = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis();
+    Ok(format!("conv-{}-{}", std::process::id(), millis))
+}
+
+fn load_tasks(map: &HashMap<String, String>) -> Result<Vec<Task>, String> {
+    match map.get("tasks") {
+        Some(path) => {
+            let text = fs::read_to_string(path).map_err(|e| format!("read {}: {}", path, e))?;
+            Ok(parse_tasks(&text))
+        }
+        None => Ok(builtin_tasks()),
+    }
+}
+
+fn event_path(map: &HashMap<String, String>) -> Result<PathBuf, String> {
+    let dir = required(map, "dir")?;
+    Ok(PathBuf::from(dir).join("events.jsonl"))
+}
+
+fn count_rounds(path: &PathBuf) -> io::Result<u64> {
+    let mut count = 0u64;
+    for line in EventLog::read_lines(path)? {
+        if line.contains("\"kind\":\"round_start\"") {
+            count += 1;
+        }
+    }
+    Ok(count)
+}
+
+/// Recover the harness inventory from the last logged round, so docking the
+/// next model starts from the state the previous model left behind.
+fn load_registry(path: &PathBuf) -> io::Result<FunctionRegistry> {
+    let mut registry = FunctionRegistry::new();
+    for line in EventLog::read_lines(path)? {
+        if line.contains("\"kind\":\"functions_added\"") {
+            for name in extract_list(&line, "available_after") {
+                registry.insert(FunctionSpec {
+                    name: name.clone(),
+                    signature: String::new(),
+                    body: String::new(),
+                    origin: "prior-round".into(),
+                });
+            }
+        }
+    }
+    Ok(registry)
+}
+
+fn print_outcome(outcome: &RoundOutcome) {
+    println!("{}", outcome.summary());
+    println!("  needs    : {}", outcome.declared_needs.iter().map(|n| n.name.as_str()).collect::<Vec<_>>().join(", "));
+    println!("  added    : {}", outcome.added_names.join(", "));
+    println!("  final    : {}", outcome.final_raw.replace('\n', " "));
+}
+
+fn cmd_init(map: &HashMap<String, String>) -> Result<(), String> {
+    let dir = required(map, "dir")?;
+    fs::create_dir_all(dir).map_err(|e| format!("create {}: {}", dir, e))?;
+    let path = PathBuf::from(dir).join("events.jsonl");
+    if !path.exists() {
+        fs::write(&path, "").map_err(|e| format!("create {}: {}", path.display(), e))?;
+    }
+    println!("lab ready: {}", path.display());
+    Ok(())
+}
+
+fn cmd_tasks(map: &HashMap<String, String>) -> Result<(), String> {
+    for task in load_tasks(map)? {
+        println!("{}\t{}", task.id, task.prompt);
+    }
+    Ok(())
+}
+
+fn cmd_run(map: &HashMap<String, String>) -> Result<(), String> {
+    let path = event_path(map)?;
+    if !path.exists() {
+        return Err(format!("lab not initialized; run `init --dir {}`", path.parent().unwrap().display()));
+    }
+    let task_id = map.get("task").map(String::as_str);
+    let prompt = match map.get("prompt") {
+        Some(p) => p.clone(),
+        None => {
+            let id = task_id.ok_or_else(|| "need --task <id> or --prompt <text>".to_string())?;
+            load_tasks(map)?
+                .into_iter()
+                .find(|t| t.id == id)
+                .map(|t| t.prompt)
+                .ok_or_else(|| format!("unknown task '{}'", id))?
+        }
+    };
+    let model = required(map, "model")?.to_string();
+    let adapter: Box<dyn ModelAdapter> = match map.get("endpoint") {
+        Some(endpoint) => Box::new(HttpAdapter::new(
+            &model,
+            endpoint,
+            api_from(map)?,
+            timeout_from(map)?,
+        )?),
+        None => {
+            let probe = fs::read_to_string(required(map, "probe")?).map_err(|e| e.to_string())?;
+            let answer = fs::read_to_string(required(map, "answer")?).map_err(|e| e.to_string())?;
+            Box::new(ScriptedAdapter::new(model.clone(), vec![probe, answer]))
+        }
+    };
+
+    let round = count_rounds(&path).map_err(|e| e.to_string())? + 1;
+    let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
+    let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
+    let brief = TaskBrief {
+        task_id: task_id.unwrap_or("ad-hoc").to_string(),
+        prompt,
+        available_functions: Vec::new(),
+        phase: "probe".into(),
+        tag: tag_for(map),
+        conversation: conversation_for(map)?,
+        step: 0,
+        steps_total: 0,
+    };
+    let outcome = run_round(
+        round,
+        &brief,
+        adapter.as_ref(),
+        &mut registry,
+        &mut log,
+        &DefaultSynthesizer,
+    )
+    .map_err(|e| e.to_string())?;
+    print_outcome(&outcome);
+    Ok(())
+}
+
+fn cmd_demo(map: &HashMap<String, String>) -> Result<(), String> {
+    let path = event_path(map)?;
+    if !path.exists() {
+        return Err(format!("lab not initialized; run `init --dir {}`", path.parent().unwrap().display()));
+    }
+    let model = map.get("model").map(String::as_str).unwrap_or("demo-local");
+    let tasks = load_tasks(map)?;
+    let mut base_round = count_rounds(&path).map_err(|e| e.to_string())?;
+    let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
+    // One persistent registry across tasks and across earlier docked models:
+    // the harness evolves round by round.
+    let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
+
+    let tag = tag_for(map);
+    let conversation = conversation_for(map)?;
+    for task in tasks {
+        for (index, step_prompt) in task.steps.iter().enumerate() {
+            base_round += 1;
+            let need = task
+                .sample_needs
+                .get(index)
+                .cloned()
+                .unwrap_or_else(|| task.sample_needs.first().cloned().unwrap_or_default());
+            let answer = task
+                .sample_answers
+                .get(index)
+                .cloned()
+                .unwrap_or_else(|| task.sample_answers.first().cloned().unwrap_or_default());
+            let adapter = ScriptedAdapter::new(model, vec![need, answer]);
+            let brief = TaskBrief {
+                task_id: task.id.clone(),
+                prompt: step_prompt.clone(),
+                available_functions: Vec::new(),
+                phase: "probe".into(),
+                tag: tag.clone(),
+                conversation: conversation.clone(),
+                step: index + 1,
+                steps_total: task.steps.len(),
+            };
+            let outcome = run_round(
+                base_round,
+                &brief,
+                &adapter,
+                &mut registry,
+                &mut log,
+                &DefaultSynthesizer,
+            )
+            .map_err(|e| e.to_string())?;
+            print_outcome(&outcome);
+        }
+    }
+    println!("harness now has {} functions: {}", registry.len(), registry.names().join(", "));
+    Ok(())
+}
+
+fn cmd_report(map: &HashMap<String, String>) -> Result<(), String> {
+    let path = event_path(map)?;
+    let lines = EventLog::read_lines(&path).map_err(|e| e.to_string())?;
+    if map.contains_key("json") {
+        for line in lines {
+            println!("{}", line);
+        }
+        return Ok(());
+    }
+    let mut rounds = 0u64;
+    let mut events = 0usize;
+    for line in &lines {
+        events += 1;
+        if line.contains("\"kind\":\"round_start\"") {
+            rounds += 1;
+        }
+        if line.contains("\"kind\":\"round_end\"") {
+            let model = extract_str(line, "model").unwrap_or_default();
+            let before = extract_num(line, "functions_before").unwrap_or(0);
+            let after = extract_num(line, "functions_after").unwrap_or(0);
+            let added = extract_num(line, "functions_added").unwrap_or(0);
+            let total = extract_num(line, "total_ms").unwrap_or(0);
+            println!(
+                "round {:<3} model={:<14} functions {} -> {} (+{}) in {}ms",
+                extract_num(line, "round").unwrap_or(0),
+                model,
+                before,
+                after,
+                added,
+                total
+            );
+        }
+    }
+    println!("{} round(s), {} event(s) logged", rounds, events);
+    Ok(())
+}
+
+fn cmd_analyze(map: &HashMap<String, String>) -> Result<(), String> {
+    let path = event_path(map)?;
+    let lines = EventLog::read_lines(&path).map_err(|e| e.to_string())?;
+    print!("{}", render(&analyze(&lines)));
+    Ok(())
+}
+
+fn cmd_sweep(map: &HashMap<String, String>) -> Result<(), String> {
+    let path = event_path(map)?;
+    if !path.exists() {
+        return Err(format!("lab not initialized; run `init --dir {}`", path.parent().unwrap().display()));
+    }
+    let endpoint = required(map, "endpoint")?.to_string();
+    let api = api_from(map)?;
+    let timeout = timeout_from(map)?;
+    let models: Vec<String> = required(map, "models")?
+        .split(',')
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .map(String::from)
+        .collect();
+    if models.is_empty() {
+        return Err("--models needs at least one model name".to_string());
+    }
+    let tasks = load_tasks(map)?;
+    if tasks.is_empty() {
+        return Err("no tasks to run".to_string());
+    }
+    let model_count = models.len();
+    let task_count = tasks.len();
+    let mut base_round = count_rounds(&path).map_err(|e| e.to_string())?;
+    let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
+    let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
+
+    let tag = tag_for(map);
+    for model in models {
+        let adapter = HttpAdapter::new(&model, &endpoint, api, timeout)?;
+        // Each model gets its own conversation; never mix them (G-014).
+        let conversation = format!("{}-{}", conversation_for(map)?, model);
+        for task in &tasks {
+            base_round += 1;
+            let brief = TaskBrief {
+                task_id: task.id.clone(),
+                prompt: task.prompt.clone(),
+                available_functions: Vec::new(),
+                phase: "probe".into(),
+                tag: tag.clone(),
+                conversation: conversation.clone(),
+            step: 0,
+            steps_total: 0,
+            };
+            match run_round(
+                base_round,
+                &brief,
+                &adapter,
+                &mut registry,
+                &mut log,
+                &DefaultSynthesizer,
+            ) {
+                Ok(outcome) => print_outcome(&outcome),
+                Err(error) => eprintln!("warning: {} / {} failed: {}", model, task.id, error),
+            }
+        }
+    }
+    println!(
+        "sweep done: {} model(s) x {} task(s), harness has {} functions",
+        model_count,
+        task_count,
+        registry.len()
+    );
+    Ok(())
+}
+
+/// Agent-facing operating guide. An agent should be able to start from this
+/// alone, without reading the source or the chat history.
+/// Read a multi-line answer from the operator agent (e.g. me) until a blank
+/// line. Used when the judge or helper is `self` instead of a remote model.
+fn read_stdin_until_blank() -> Result<String, String> {
+    let stdin = std::io::stdin();
+    let mut lock = stdin.lock();
+    let mut raw = String::new();
+    loop {
+        let mut line = String::new();
+        let count = lock.read_line(&mut line).map_err(|e| e.to_string())?;
+        if count == 0 || line.trim().is_empty() {
+            break;
+        }
+        raw.push_str(&line);
+        raw.push('\n');
+    }
+    Ok(raw)
+}
+
+/// Long-task driving: one task prompt, one conversation, one response per
+/// turn. The agent keeps working until it says it is finished; only then do we
+/// synthesize the harness changes and run the AI review. Every turn is logged.
+fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
+    let path = event_path(map)?;
+    if !path.exists() {
+        return Err(format!("lab not initialized; run `init --dir {}`", path.parent().unwrap().display()));
+    }
+    let endpoint = required(map, "endpoint")?.to_string();
+    let api = api_from(map)?;
+    let timeout = timeout_from(map)?;
+    let tag = tag_for(map);
+    let max_steps = match map.get("max-steps") {
+        Some(value) => value.parse::<usize>().map_err(|_| "bad --max-steps".to_string())?,
+        None => 12,
+    };
+    if max_steps == 0 {
+        return Err("--max-steps must be positive".to_string());
+    }
+    let models: Vec<String> = required(map, "models")?
+        .split(',')
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .map(String::from)
+        .collect();
+    if models.is_empty() {
+        return Err("--models needs at least one model name".to_string());
+    }
+    let task_id = required(map, "task")?.to_string();
+    let task_prompt = load_tasks(map)?
+        .into_iter()
+        .find(|task| task.id == task_id)
+        .map(|task| task.prompt)
+        .ok_or_else(|| format!("unknown task '{}'", task_id))?;
+    let analyzer_model = map
+        .get("analyzer-model")
+        .cloned()
+        .unwrap_or_else(|| "analyzer".to_string());
+    let analyzer_endpoint = map
+        .get("analyzer-endpoint")
+        .map(String::as_str)
+        .unwrap_or(endpoint.as_str());
+    let judge = HttpAdapter::new(&analyzer_model, analyzer_endpoint, api, timeout)?;
+
+    // How a question from the working agent gets answered. `--answers` is a
+    // scripted queue for automatic tests; `--answer-model` delegates to a
+    // helper agent; otherwise the operator (an agent like me) answers on stdin.
+    let answers_path = map.get("answers").cloned();
+    let mut answers: VecDeque<String> = match &answers_path {
+        Some(path) => fs::read_to_string(path)
+            .map_err(|e| format!("read {}: {}", path, e))?
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .map(String::from)
+            .collect(),
+        None => VecDeque::new(),
+    };
+    let helper_model = map.get("answer-model").cloned();
+    let helper_endpoint = map
+        .get("answer-endpoint")
+        .map(String::as_str)
+        .unwrap_or(endpoint.as_str());
+
+    let mut round = count_kind(&path, "task_step").map_err(|e| e.to_string())?;
+    let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
+    let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
+
+    for model in models {
+        let adapter = HttpAdapter::new(&model, &endpoint, api, timeout)?;
+        // One conversation for this model, kept for every turn of the task.
+        let conversation = conversation_for(map)?;
+        let mut transcript: Vec<(String, String)> = Vec::new();
+        let mut summary = String::new();
+        let mut all_needs: Vec<harness_lab::needs::DeclaredNeed> = Vec::new();
+        let mut finished = false;
+
+        for step in 1..=max_steps {
+            round += 1;
+            // Keep the transcript bounded: the docked llama has a 1024-token
+            // context and an unbounded replay overflowed it at turn 4.
+            let prompt_text = build_continue_prompt(&task_prompt, &transcript, 3);
+            let brief = TaskBrief {
+                task_id: task_id.clone(),
+                prompt: prompt_text.clone(),
+                available_functions: registry.names(),
+                phase: "continue".into(),
+                tag: tag.clone(),
+                conversation: conversation.clone(),
+                step,
+                steps_total: 0,
+            };
+            let started = Instant::now();
+            let response = adapter
+                .respond(&brief)
+                .map_err(|e| format!("{} turn {} failed: {}", model, step, e))?;
+            let step_ms = started.elapsed().as_millis();
+            transcript.push((prompt_text.clone(), response.raw.clone()));
+
+            log.append(
+                round,
+                "task_step",
+                &model,
+                vec![
+                    ("task_id".into(), Value::Str(task_id.clone())),
+                    ("step".into(), Value::Num(step as u128)),
+                    ("prompt_text".into(), Value::Str(prompt_text)),
+                    ("raw".into(), Value::Str(response.raw.clone())),
+                    ("step_ms".into(), Value::Num(step_ms)),
+                    ("tag".into(), Value::Str(tag.clone())),
+                    ("conversation".into(), Value::Str(conversation.clone())),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+            println!("task step {} | {} | {}ms", step, model, step_ms);
+
+            // The model may ask us something while it is working. Answer it in
+            // the same conversation so it can continue; this is also the seam
+            // for manual interactive testing.
+            if let Some(question) = ask_question(&response.raw) {
+                log.append(
+                    round,
+                    "task_question",
+                    &model,
+                    vec![
+                        ("step".into(), Value::Num(step as u128)),
+                        ("question".into(), Value::Str(question.clone())),
+                        ("conversation".into(), Value::Str(conversation.clone())),
+                    ],
+                )
+                .map_err(|e| e.to_string())?;
+
+                let answer = if let Some(_path) = &answers_path {
+                    answers.pop_front().ok_or_else(|| {
+                        format!("no scripted answer left for question: {}", question)
+                    })?
+                } else if let Some(helper) = &helper_model {
+                    if helper == "self" {
+                        print!("agent asks: {}\nyour answer: ", question);
+                        std::io::stdout().flush().map_err(|e| e.to_string())?;
+                        let mut line = String::new();
+                        std::io::stdin().lock().read_line(&mut line).map_err(|e| e.to_string())?;
+                        line.trim().to_string()
+                    } else {
+                    let helper_adapter = HttpAdapter::new(helper, helper_endpoint, api, timeout)?;
+                    let helper_brief = TaskBrief {
+                        task_id: task_id.clone(),
+                        prompt: build_answer_prompt(&task_prompt, &transcript, &question),
+                        available_functions: Vec::new(),
+                        phase: "analyze".into(),
+                        tag: tag.clone(),
+                        conversation: format!("{}-helper", conversation),
+                        step: 0,
+                        steps_total: 0,
+                    };
+                    helper_adapter
+                        .respond(&helper_brief)
+                        .map_err(|e| format!("helper '{}' failed: {}", helper, e))?
+                        .raw
+                    }
+                } else {
+                    print!("agent asks: {}\nyour answer: ", question);
+                    std::io::stdout().flush().map_err(|e| e.to_string())?;
+                    let mut line = String::new();
+                    std::io::stdin()
+                        .lock()
+                        .read_line(&mut line)
+                        .map_err(|e| e.to_string())?;
+                    line.trim().to_string()
+                };
+
+                transcript.push((format!("Question: {}", question), answer.clone()));
+                log.append(
+                    round,
+                    "task_answer",
+                    &model,
+                    vec![
+                        ("step".into(), Value::Num(step as u128)),
+                        ("question".into(), Value::Str(question.clone())),
+                        ("answer".into(), Value::Str(answer.clone())),
+                        ("conversation".into(), Value::Str(conversation.clone())),
+                    ],
+                )
+                .map_err(|e| e.to_string())?;
+                println!("task question | {} | {} -> {}", step, question, answer);
+                continue;
+            }
+
+            all_needs.extend(parse_needs(&response.raw));
+            if let Some(reported) = is_finished(&response.raw) {
+                summary = reported;
+                finished = true;
+                break;
+            }
+        }
+
+        if !finished {
+            log.append(
+                round,
+                "task_incomplete",
+                &model,
+                vec![
+                    ("step".into(), Value::Num(max_steps as u128)),
+                    ("conversation".into(), Value::Str(conversation.clone())),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+            eprintln!("warning: {} did not report DONE within {} turns", model, max_steps);
+            continue;
+        }
+
+        // Only after completion do we change the harness.
+        let before_names = registry.names();
+        let mut added = Vec::new();
+        for need in &all_needs {
+            if registry.insert(FunctionRegistry::from_need(need, &model)) {
+                added.push(need.name.clone());
+            }
+        }
+        let after_names = registry.names();
+        log.append(
+            round,
+            "task_completed",
+            &model,
+            vec![
+                ("task_id".into(), Value::Str(task_id.clone())),
+                ("summary".into(), Value::Str(summary.clone())),
+                ("steps".into(), Value::Num(transcript.len() as u128)),
+                ("needs".into(), Value::List(all_needs.iter().map(|n| n.name.clone()).collect())),
+                ("added".into(), Value::List(added.clone())),
+                ("available_before".into(), Value::List(before_names)),
+                ("available_after".into(), Value::List(after_names)),
+                ("tag".into(), Value::Str(tag.clone())),
+                ("conversation".into(), Value::Str(conversation.clone())),
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+
+        // AI review of the completed work, in its own judge conversation.
+        let transcript_text = transcript
+            .iter()
+            .map(|(user, reply)| format!("User: {}\nAgent: {}", user, reply))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let review_brief = TaskBrief {
+            task_id: task_id.clone(),
+            prompt: build_analysis_prompt(
+                &TaskBrief {
+                    task_id: task_id.clone(),
+                    prompt: task_prompt.clone(),
+                    available_functions: Vec::new(),
+                    phase: "probe".into(),
+                    tag: tag.clone(),
+                    conversation: conversation.clone(),
+                    step: 0,
+                    steps_total: 0,
+                },
+                &transcript_text,
+            ),
+            available_functions: Vec::new(),
+            phase: "analyze".into(),
+            tag: tag.clone(),
+            conversation: format!("{}-judge", conversation),
+            step: 0,
+            steps_total: 0,
+        };
+        let review_raw = if analyzer_model == "self" {
+            println!("=== AI JUDGE (self) ===\n{}", review_brief.prompt);
+            read_stdin_until_blank()?
+        } else {
+            judge
+                .respond(&review_brief)
+                .map_err(|e| format!("review failed: {}", e))?
+                .raw
+        };
+        let review = parse_ai_analysis(&review_raw);
+        log.append(
+            round,
+            "ai_analysis",
+            &analyzer_model,
+            vec![
+                ("subject".into(), Value::Str(model.clone())),
+                ("verdict".into(), Value::Str(review.verdict.clone().unwrap_or_default())),
+                ("reason".into(), Value::Str(review.score_reason.clone())),
+                ("score".into(), Value::Num(review.score.unwrap_or(0) as u128)),
+                ("confidence".into(), Value::Num(review.confidence.unwrap_or(0) as u128)),
+                ("need_capability".into(), Value::List(review.needs.iter().map(|n| n.0.clone()).collect())),
+                ("need_why".into(), Value::List(review.needs.iter().map(|n| n.1.clone()).collect())),
+                ("defect_observed".into(), Value::List(review.defects.iter().map(|d| d.0.clone()).collect())),
+                ("defect_expected".into(), Value::List(review.defects.iter().map(|d| d.1.clone()).collect())),
+                ("defect_severity".into(), Value::List(review.defects.iter().map(|d| d.2.clone()).collect())),
+                ("evidence".into(), Value::List(review.evidence.clone())),
+                ("conversation".into(), Value::Str(format!("{}-judge", conversation))),
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        println!(
+            "task done | {} | {} turns | needs=[{}] +[{}] | summary={}",
+            model,
+            transcript.len(),
+            all_needs.iter().map(|n| n.name.as_str()).collect::<Vec<_>>().join(","),
+            added.join(","),
+            summary
+        );
+    }
+    println!("multi done: harness has {} functions", registry.len());
+    Ok(())
+}
+
+fn cmd_help(_map: &HashMap<String, String>) -> Result<(), String> {
+    print!(
+        "harness-lab -- agent operating guide\n\
+         ====================================\n\n\
+         WHAT THIS IS\n\
+           A test bed for an evolving harness. A local model is shown a task and\n\
+           the current function inventory. It declares needed functions, the\n\
+           harness synthesizes them, then the model answers again. Every phase\n\
+           is logged with before/after numbers in <lab>/events.jsonl.\n\n\
+         TWO CONDITIONS\n\
+           1. protocol-aware (sweep/run/demo): the agent is told about the\n\
+              harness and uses NEED|name|signature|body|why lines.\n\
+           2. blind (blind): the agent sees only the task; a second AI call\n\
+              reviews its answer and reports harness work to add/remove/edit/\n\
+              fix plus strengths, gaps, bugs and evidence.\n\n\
+         LONG TASKS (G-018)\n\
+           `multi` gives the agent ONE task prompt in ONE conversation and lets\n\
+           it continue turn by turn until it says DONE|<summary>. Every turn is\n\
+           logged as task_step; harness changes and the AI review happen only\n\
+           after completion (task_completed, ai_analysis). If it writes ASK|<question>, the harness answers from --answers, --answer-model or interactively (--answer-model self) in the same conversation. --analyzer-model self lets YOU be the AI judge after it finishes; test-new --steps N + test-multi replay such a task automatically.\n\n\
+         MANDATORY MEASUREMENT LOOP (G-013, G-016)\n\
+           Run the SAME tasks with --tag before, make the change, run the SAME\n\
+           tasks again with --tag after, then `benchmark`. Speed is logged as\n\
+           probe/evolve/answer/total_ms per round and before_ms/after_ms in\n\
+           benchmark.json. A verdict needs a before/after pair on the same\n\
+           model and task set; otherwise it is Incomparable.\n\n\
+         SEPARATE CONVERSATIONS (G-014)\n\
+           Each model and each before/after phase gets its own `conversation`\n\
+           id. `sweep` does this per model automatically; do not reuse one.\n\n\
+         FIRST COMMANDS\n\
+           init --dir lab\n\
+           tasks\n\
+           test-new --dir lab --name my-case     # manual fixture\n\
+           test-run --dir lab --name my-case --tag before\n\
+           sweep --dir lab --endpoint http://127.0.0.1:11434 \\\n\
+                 --api ollama --models local-a,local-b --tag before\n\
+           blind --dir lab --endpoint http://127.0.0.1:11434 \\\n\
+                 --models local-a --analyzer-model judge\n\
+           multi --dir lab --endpoint http://127.0.0.1:11434 \\\n\
+                 --models local-a --task my-long-task --max-steps 12\n\
+           analyze --dir lab\n\
+           benchmark --dir lab --write\n\
+           article --dir lab --out lab/article.md\n\
+           report --dir lab --json\n\n\
+         AI REVIEW PROTOCOL\n\
+           VERDICT|accept|reject|revise|<reason> / SCORE|0-10|<reason> /\n\
+           CONFIDENCE|0-100 / NEED|capability|why / DROP|element|why /\n\
+           EDIT|element|new behaviour|why /\n\
+           DEFECT|observed|expected|blocker|major|minor /\n\
+           STRENGTH|what works|evidence / RISK|risk|mitigation /\n\
+           EVIDENCE|log field or observation\n\n\
+         RULES\n\
+           Core modules are pure; I/O lives in the shell. Round and blind\n\
+           workflows are explicit state machines. Failures are typed.\n\
+           Full binding rules: .aikit/guidelines.md (G-001..G-016).\n\
+           Behaviour change => add a test first, then `cargo test` green.\n"
+    );
+    Ok(())
+}
+
+fn cmd_test_new(map: &HashMap<String, String>) -> Result<(), String> {
+    let lab = required(map, "dir")?;
+    let name = required(map, "name")?;
+    let case_dir = PathBuf::from(lab).join("tests").join(name);
+    fs::create_dir_all(&case_dir).map_err(|e| format!("create {}: {}", case_dir.display(), e))?;
+    let probe = case_dir.join("probe.txt");
+    let answer = case_dir.join("answer.txt");
+    let task = case_dir.join("task.txt");
+    if !probe.exists() {
+        fs::write(
+            &probe,
+            "# Replace the placeholder below with the model's probe response.\n\
+             # One NEED line per required function; prose around it is allowed.\n\
+             NEED|<function-name>|fn(<args>) -> <ret>|<body>|<why>\n",
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    if !answer.exists() {
+        fs::write(&answer, "answer: <response after the function exists>\n").map_err(|e| e.to_string())?;
+    }
+    if !task.exists() {
+        fs::write(&task, "<the task brief shown to the agent>\n").map_err(|e| e.to_string())?;
+    }
+    let steps = match map.get("steps") {
+        Some(value) => value.parse::<usize>().map_err(|_| "bad --steps".to_string())?,
+        None => 1,
+    };
+    if steps > 1 {
+        for index in 1..=steps {
+            let step_file = case_dir.join(format!("step-{}.txt", index));
+            if !step_file.exists() {
+                let body = if index == steps {
+                    format!("NEED|example-|fn()|1|example\nDONE|step {} finished\n", index)
+                } else {
+                    format!("working on step {}\n", index)
+                };
+                fs::write(&step_file, body).map_err(|e| e.to_string())?;
+            }
+        }
+        let answers = case_dir.join("answers.txt");
+        if !answers.exists() {
+            fs::write(&answers, "# one answer per ASK| question\n").map_err(|e| e.to_string())?;
+        }
+        println!("multi-step fixture ready: {}", case_dir.display());
+        println!("edit task.txt, step-1.txt..step-{}.txt, answers.txt, then:", steps);
+        println!(
+            "  harness-lab test-multi --dir {} --name {} --tag before",
+            lab, name
+        );
+    } else {
+        println!("fixture ready: {}", case_dir.display());
+        println!("edit probe.txt, answer.txt, task.txt, then:");
+        println!(
+            "  harness-lab test-run --dir {} --name {} --tag before",
+            lab, name
+        );
+    }
+    Ok(())
+}
+
+fn cmd_test_list(map: &HashMap<String, String>) -> Result<(), String> {
+    let root = PathBuf::from(required(map, "dir")?).join("tests");
+    if !root.exists() {
+        return Ok(());
+    }
+    for entry in fs::read_dir(&root).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if entry.path().is_dir() {
+            println!("{}", entry.file_name().to_string_lossy());
+        }
+    }
+    Ok(())
+}
+
+fn cmd_test_run(map: &HashMap<String, String>) -> Result<(), String> {
+    let path = event_path(map)?;
+    if !path.exists() {
+        return Err(format!("lab not initialized; run `init --dir {}`", path.parent().unwrap().display()));
+    }
+    let name = required(map, "name")?;
+    let case_dir = path.parent().unwrap().join("tests").join(name);
+    let probe = fs::read_to_string(case_dir.join("probe.txt")).map_err(|e| e.to_string())?;
+    let answer = fs::read_to_string(case_dir.join("answer.txt")).map_err(|e| e.to_string())?;
+    let prompt = fs::read_to_string(case_dir.join("task.txt")).map_err(|e| e.to_string())?;
+    let adapter = ScriptedAdapter::new(name, vec![probe, answer]);
+    let round = count_rounds(&path).map_err(|e| e.to_string())? + 1;
+    let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
+    let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
+    let brief = TaskBrief {
+        task_id: name.to_string(),
+        prompt,
+        available_functions: Vec::new(),
+        phase: "probe".into(),
+        tag: tag_for(map),
+        conversation: conversation_for(map)?,
+        step: 0,
+        steps_total: 0,
+    };
+    let outcome = run_round(round, &brief, &adapter, &mut registry, &mut log, &DefaultSynthesizer)
+        .map_err(|e| e.to_string())?;
+    print_outcome(&outcome);
+    Ok(())
+}
+
+/// Replay a multi-step fixture automatically: each `step-N.txt` is one
+/// response, `ASK|` lines are answered from `answers.txt`, and the run stops
+/// at `DONE|...`. No live model or network is needed.
+fn cmd_test_multi(map: &HashMap<String, String>) -> Result<(), String> {
+    let path = event_path(map)?;
+    if !path.exists() {
+        return Err(format!("lab not initialized; run `init --dir {}`", path.parent().unwrap().display()));
+    }
+    let name = required(map, "name")?;
+    let case_dir = path.parent().unwrap().join("tests").join(name);
+    let task = fs::read_to_string(case_dir.join("task.txt")).map_err(|e| e.to_string())?;
+    let mut steps: Vec<(usize, PathBuf)> = Vec::new();
+    for entry in fs::read_dir(&case_dir).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let filename = entry.file_name().to_string_lossy().to_string();
+        if filename.starts_with("step-") && filename.ends_with(".txt") {
+            if let Ok(index) = filename[5..filename.len() - 4].parse::<usize>() {
+                steps.push((index, entry.path()));
+            }
+        }
+    }
+    steps.sort_by_key(|(index, _)| *index);
+    if steps.is_empty() {
+        return Err(format!("no step-N.txt files in {}", case_dir.display()));
+    }
+    let mut answers: VecDeque<String> = fs::read_to_string(case_dir.join("answers.txt"))
+        .unwrap_or_default()
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .map(String::from)
+        .collect();
+
+    let tag = tag_for(map);
+    let conversation = conversation_for(map)?;
+    let mut round = count_kind(&path, "task_step").map_err(|e| e.to_string())?;
+    let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
+    let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
+    let mut transcript: Vec<(String, String)> = Vec::new();
+    let mut all_needs: Vec<harness_lab::needs::DeclaredNeed> = Vec::new();
+    let mut summary = String::new();
+    let mut finished = false;
+
+    for (index, file) in steps {
+        round += 1;
+        let raw = fs::read_to_string(&file).map_err(|e| e.to_string())?;
+        let prompt_text = build_continue_prompt(task.trim(), &transcript, 3);
+        log.append(
+            round,
+            "task_step",
+            name,
+            vec![
+                ("step".into(), Value::Num(index as u128)),
+                ("prompt_text".into(), Value::Str(prompt_text.clone())),
+                ("raw".into(), Value::Str(raw.clone())),
+                ("step_ms".into(), Value::Num(0)),
+                ("tag".into(), Value::Str(tag.clone())),
+                ("conversation".into(), Value::Str(conversation.clone())),
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        transcript.push((prompt_text, raw.clone()));
+
+        if let Some(question) = ask_question(&raw) {
+            let answer = answers
+                .pop_front()
+                .ok_or_else(|| format!("no scripted answer for: {}", question))?;
+            log.append(
+                round,
+                "task_question",
+                name,
+                vec![
+                    ("step".into(), Value::Num(index as u128)),
+                    ("question".into(), Value::Str(question.clone())),
+                    ("conversation".into(), Value::Str(conversation.clone())),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+            log.append(
+                round,
+                "task_answer",
+                name,
+                vec![
+                    ("step".into(), Value::Num(index as u128)),
+                    ("answer".into(), Value::Str(answer.clone())),
+                    ("conversation".into(), Value::Str(conversation.clone())),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+            transcript.push((format!("Question: {}", question), answer));
+            continue;
+        }
+
+        all_needs.extend(parse_needs(&raw));
+        if let Some(reported) = is_finished(&raw) {
+            summary = reported;
+            finished = true;
+            break;
+        }
+    }
+
+    if !finished {
+        log.append(
+            round,
+            "task_incomplete",
+            name,
+            vec![("conversation".into(), Value::Str(conversation.clone()))],
+        )
+        .map_err(|e| e.to_string())?;
+        return Err(format!("fixture '{}' never reported DONE", name));
+    }
+    let before_names = registry.names();
+    let mut added = Vec::new();
+    for need in &all_needs {
+        if registry.insert(FunctionRegistry::from_need(need, name)) {
+            added.push(need.name.clone());
+        }
+    }
+    log.append(
+        round,
+        "task_completed",
+        name,
+        vec![
+            ("summary".into(), Value::Str(summary.clone())),
+            ("steps".into(), Value::Num(transcript.len() as u128)),
+            ("needs".into(), Value::List(all_needs.iter().map(|n| n.name.clone()).collect())),
+            ("added".into(), Value::List(added)),
+            ("available_before".into(), Value::List(before_names)),
+            ("available_after".into(), Value::List(registry.names())),
+            ("tag".into(), Value::Str(tag)),
+            ("conversation".into(), Value::Str(conversation)),
+        ],
+    )
+    .map_err(|e| e.to_string())?;
+    println!("test-multi done: {} turns, summary={}", transcript.len(), summary);
+    Ok(())
+}
+
+fn count_kind(path: &PathBuf, kind: &str) -> io::Result<u64> {
+    let needle = format!("\"kind\":\"{}\"", kind);
+    Ok(EventLog::read_lines(path)?
+        .into_iter()
+        .filter(|line| line.contains(&needle))
+        .count() as u64)
+}
+
+/// Blind condition: the agent receives only the work, never the harness or
+/// the NEED protocol. A second model then reviews its response and reports
+/// what the harness should add/remove/edit/fix, plus strengths, gaps and bugs.
+fn cmd_blind(map: &HashMap<String, String>) -> Result<(), String> {
+    let path = event_path(map)?;
+    if !path.exists() {
+        return Err(format!("lab not initialized; run `init --dir {}`", path.parent().unwrap().display()));
+    }
+    let task_id = map.get("task").cloned().unwrap_or_else(|| "ad-hoc".to_string());
+    let prompt = match map.get("prompt") {
+        Some(value) => value.clone(),
+        None => {
+            let id = map
+                .get("task")
+                .ok_or_else(|| "need --task <id> or --prompt <text>".to_string())?;
+            load_tasks(map)?
+                .into_iter()
+                .find(|task| &task.id == id)
+                .map(|task| task.prompt)
+                .ok_or_else(|| format!("unknown task '{}'", id))?
+        }
+    };
+    let endpoint = required(map, "endpoint")?.to_string();
+    let analyzer_endpoint = map
+        .get("analyzer-endpoint")
+        .map(String::as_str)
+        .unwrap_or(endpoint.as_str());
+    let analyzer_model = map
+        .get("analyzer-model")
+        .cloned()
+        .unwrap_or_else(|| "analyzer".to_string());
+    let api = api_from(map)?;
+    let timeout = timeout_from(map)?;
+    let tag = tag_for(map);
+    let models: Vec<String> = required(map, "models")?
+        .split(',')
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .map(String::from)
+        .collect();
+    if models.is_empty() {
+        return Err("--models needs at least one model name".to_string());
+    }
+
+    let mut round = count_kind(&path, "blind_start").map_err(|e| e.to_string())?;
+    let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
+    let judge = HttpAdapter::new(&analyzer_model, analyzer_endpoint, api, timeout)?;
+
+    for model in models {
+        round += 1;
+        let conversation = format!("{}-{}", conversation_for(map)?, model);
+        let mut phase = BlindPhase::Idle;
+        blind_transition(&phase, &BlindSignal::Solved)
+            .map_err(|e| format!("bad blind state: {:?}", e))?;
+        phase = BlindPhase::Solved;
+
+        let subject = HttpAdapter::new(&model, &endpoint, api, timeout)?;
+        let brief = TaskBrief {
+            task_id: task_id.clone(),
+            prompt: prompt.clone(),
+            available_functions: Vec::new(),
+            phase: "blind".into(),
+            tag: tag.clone(),
+            conversation: conversation.clone(),
+            step: 0,
+            steps_total: 0,
+        };
+        let started = Instant::now();
+        let answer = subject
+            .respond(&brief)
+            .map_err(|e| format!("{} failed to solve: {}", model, e))?;
+        let answer_ms = started.elapsed().as_millis();
+
+        log.append(
+            round,
+            "blind_start",
+            &model,
+            vec![
+                ("task_id".into(), Value::Str(task_id.clone())),
+                ("prompt".into(), Value::Str(prompt.clone())),
+                ("prompt_text".into(), Value::Str(build_prompt(&brief))),
+                ("tag".into(), Value::Str(tag.clone())),
+                ("conversation".into(), Value::Str(conversation.clone())),
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        log.append(
+            round,
+            "blind_response",
+            &model,
+            vec![
+                ("raw".into(), Value::Str(answer.raw.clone())),
+                ("answer_ms".into(), Value::Num(answer_ms)),
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+
+        // The reviewer is a separate call with a complete prompt of its own.
+        let review_brief = TaskBrief {
+            task_id: task_id.clone(),
+            prompt: build_analysis_prompt(&brief, &answer.raw),
+            available_functions: Vec::new(),
+            phase: "analyze".into(),
+            tag: tag.clone(),
+            conversation: format!("{}-judge", conversation),
+            step: 0,
+            steps_total: 0,
+        };
+        let judged = Instant::now();
+        let review_raw = if analyzer_model == "self" {
+            println!("=== AI JUDGE (self) ===\n{}", review_brief.prompt);
+            read_stdin_until_blank()?
+        } else {
+            judge
+                .respond(&review_brief)
+                .map_err(|e| format!("{} failed to review: {}", analyzer_model, e))?
+                .raw
+        };
+        let review_ms = judged.elapsed().as_millis();
+        let review = parse_ai_analysis(&review_raw);
+
+        blind_transition(&phase, &BlindSignal::Judged)
+            .map_err(|e| format!("bad blind state: {:?}", e))?;
+        phase = BlindPhase::Judged;
+
+        let split_pairs = |items: &[(String, String)]| -> (Vec<String>, Vec<String>) {
+            (
+                items.iter().map(|(a, _)| a.clone()).collect(),
+                items.iter().map(|(_, b)| b.clone()).collect(),
+            )
+        };
+        let split_triples = |items: &[(String, String, String)]| -> (Vec<String>, Vec<String>, Vec<String>) {
+            (
+                items.iter().map(|(a, _, _)| a.clone()).collect(),
+                items.iter().map(|(_, b, _)| b.clone()).collect(),
+                items.iter().map(|(_, _, c)| c.clone()).collect(),
+            )
+        };
+        let (need_capability, need_why) = split_pairs(&review.needs);
+        let (drop_element, drop_why) = split_pairs(&review.drops);
+        let (edit_element, edit_behaviour, edit_why) = split_triples(&review.edits);
+        let (defect_observed, defect_expected, defect_severity) = split_triples(&review.defects);
+        let (strength, strength_evidence) = split_pairs(&review.strengths);
+        let (risk, risk_mitigation) = split_pairs(&review.risks);
+
+        blind_transition(&phase, &BlindSignal::Logged)
+            .map_err(|e| format!("bad blind state: {:?}", e))?;
+        log.append(
+            round,
+            "ai_analysis",
+            &analyzer_model,
+            vec![
+                ("subject".into(), Value::Str(model.clone())),
+                ("verdict".into(), Value::Str(review.verdict.clone().unwrap_or_default())),
+                ("verdict_reason".into(), Value::Str(review.verdict_reason.clone())),
+                ("score".into(), Value::Num(review.score.unwrap_or(0) as u128)),
+                ("reason".into(), Value::Str(review.score_reason.clone())),
+                ("confidence".into(), Value::Num(review.confidence.unwrap_or(0) as u128)),
+                ("need_capability".into(), Value::List(need_capability)),
+                ("need_why".into(), Value::List(need_why)),
+                ("drop_element".into(), Value::List(drop_element)),
+                ("drop_why".into(), Value::List(drop_why)),
+                ("edit_element".into(), Value::List(edit_element)),
+                ("edit_new_behaviour".into(), Value::List(edit_behaviour)),
+                ("edit_why".into(), Value::List(edit_why)),
+                ("defect_observed".into(), Value::List(defect_observed)),
+                ("defect_expected".into(), Value::List(defect_expected)),
+                ("defect_severity".into(), Value::List(defect_severity)),
+                ("strength".into(), Value::List(strength)),
+                ("strength_evidence".into(), Value::List(strength_evidence)),
+                ("risk".into(), Value::List(risk)),
+                ("risk_mitigation".into(), Value::List(risk_mitigation)),
+                ("evidence".into(), Value::List(review.evidence.clone())),
+                ("answer_ms".into(), Value::Num(answer_ms)),
+                ("review_ms".into(), Value::Num(review_ms)),
+                (
+                    "conversation".into(),
+                    Value::Str(format!("{}-judge", conversation)),
+                ),
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        println!(
+            "blind {} | {} | verdict {:?} | score {:?} | needs {} | defects {}",
+            round,
+            model,
+            review.verdict,
+            review.score,
+            review.needs.len(),
+            review.defects.len()
+        );
+    }
+    Ok(())
+}
+
+fn cmd_benchmark(map: &HashMap<String, String>) -> Result<(), String> {
+    let path = event_path(map)?;
+    let lines = EventLog::read_lines(&path).map_err(|e| e.to_string())?;
+    let report = summarize(&lines);
+    if map.contains_key("json") {
+        println!("{}", report.to_json());
+    } else {
+        print!("{}", report.render_table());
+    }
+    if map.contains_key("write") {
+        let out = PathBuf::from(required(map, "dir")?).join("benchmark.json");
+        fs::write(&out, format!("{}\n", report.to_json()))
+            .map_err(|e| format!("write {}: {}", out.display(), e))?;
+        println!("wrote {}", out.display());
+    }
+    Ok(())
+}
+
+fn cmd_article(map: &HashMap<String, String>) -> Result<(), String> {
+    let path = event_path(map)?;
+    let lines = EventLog::read_lines(&path).map_err(|e| e.to_string())?;
+    let tasks: Vec<String> = load_tasks(map)?.into_iter().map(|task| task.id).collect();
+    let title = map
+        .get("title")
+        .map(String::as_str)
+        .unwrap_or("Evolving harness: model comparison");
+    let article = summarize(&lines).render_article(title, &tasks);
+    let out = required(map, "out")?;
+    fs::write(out, article).map_err(|e| format!("write {}: {}", out, e))?;
+    println!("wrote {}", out);
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let result = (|| -> Result<(), String> {
+        let Some((command, rest)) = args.split_first() else {
+            let empty = HashMap::new();
+            return cmd_help(&empty);
+        };
+        let map = flags(rest)?;
+        match command.as_str() {
+            "init" => cmd_init(&map),
+            "tasks" => cmd_tasks(&map),
+            "run" => cmd_run(&map),
+            "demo" => cmd_demo(&map),
+            "report" => cmd_report(&map),
+            "analyze" => cmd_analyze(&map),
+            "benchmark" => cmd_benchmark(&map),
+            "article" => cmd_article(&map),
+            "sweep" => cmd_sweep(&map),
+            "blind" => cmd_blind(&map),
+            "multi" => cmd_multi(&map),
+            "help" | "guide" => cmd_help(&map),
+            "test-new" => cmd_test_new(&map),
+            "test-list" => cmd_test_list(&map),
+            "test-run" => cmd_test_run(&map),
+            "test-multi" => cmd_test_multi(&map),
+            other => Err(format!(
+                "unknown command '{}'; run `help` for the agent guide",
+                other
+            )),
+        }
+    })();
+
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(message) => {
+            eprintln!("error: {}", message);
+            ExitCode::FAILURE
+        }
+    }
+}

@@ -1,0 +1,373 @@
+//! FUNCTIONAL CORE — pure decisions only.
+//!
+//! No filesystem, no clock, no randomness, no model calls. Inputs go in,
+//! data comes out. The imperative shell (`round.rs`, `main.rs`) performs every
+//! effect and writes the drafted events.
+
+use crate::events::Value;
+use crate::harness::{FunctionRegistry, FunctionSpec};
+use crate::needs::{check_protocol, DeclaredNeed};
+use crate::ports::FunctionSynthesizer;
+use crate::state::{Phase, RoundMachine, Signal};
+
+/// A log record as *data*. The shell adds sequence, timestamp and model when
+/// it writes it; core never touches an I/O handle.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EventDraft {
+    pub kind: &'static str,
+    pub payload: Vec<(String, Value)>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CoreError {
+    pub from: Phase,
+    pub signal: String,
+}
+
+/// Explicit, typed model of everything that can go wrong in a round.
+/// Both edge failures (the model) and core failures (state machine) become
+/// this one value, so the shell never has to invent an error shape.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Failure {
+    Adapter { phase: &'static str, reason: String },
+    Decision { from: Phase, signal: String },
+}
+
+impl Failure {
+    pub fn message(&self) -> String {
+        match self {
+            Failure::Adapter { phase, reason } => format!("{} failed: {}", phase, reason),
+            Failure::Decision { from, signal } => {
+                format!("invalid transition from {:?} on {}", from, signal)
+            }
+        }
+    }
+
+    pub fn payload(&self) -> Vec<(String, Value)> {
+        match self {
+            Failure::Adapter { phase, reason } => vec![
+                ("failure_kind".into(), Value::Str("adapter".into())),
+                ("phase".into(), Value::Str((*phase).into())),
+                ("reason".into(), Value::Str(reason.clone())),
+            ],
+            Failure::Decision { from, signal } => vec![
+                ("failure_kind".into(), Value::Str("decision".into())),
+                ("phase".into(), Value::Str(format!("{:?}", from))),
+                (
+                    "reason".into(),
+                    Value::Str(format!("invalid transition on {}", signal)),
+                ),
+            ],
+        }
+    }
+}
+
+impl From<CoreError> for Failure {
+    fn from(error: CoreError) -> Self {
+        Failure::Decision {
+            from: error.from,
+            signal: error.signal,
+        }
+    }
+}
+
+/// Pure check that a logged revision is a real, clean git commit (G-021).
+pub fn revision_is_committed(revision: &str) -> bool {
+    let parts: Vec<&str> = revision.split(':').collect();
+    parts.len() == 3
+        && parts[0].len() == 16
+        && parts[1].len() >= 7
+        && parts[1] != "nogit"
+        && parts[2] == "clean"
+}
+
+fn step(machine: &mut RoundMachine, signal: Signal) -> Result<(), CoreError> {
+    machine.advance(signal).map(|_| ()).map_err(|rejection| CoreError {
+        from: rejection.from,
+        signal: rejection.signal,
+    })
+}
+
+/// Everything needed to decide what a probe means. Timings are supplied by
+/// the shell — core never reads a clock.
+#[derive(Clone, Debug)]
+pub struct ProbeInput {
+    pub task_id: String,
+    pub prompt: String,
+    /// The exact rendered prompt shown to the agent, logged for reproduction.
+    pub prompt_text: String,
+    pub model: String,
+    pub tag: String,
+    pub conversation: String,
+    /// Fingerprint of the harness source that produced this round.
+    pub harness_rev: String,
+    pub step: usize,
+    pub steps_total: usize,
+    pub before_names: Vec<String>,
+    pub probe_raw: String,
+    pub probe_ms: u128,
+    pub evolve_ms: u128,
+}
+
+/// Pure result of interpreting a probe and designing the harness delta.
+#[derive(Debug)]
+pub struct ProbePlan {
+    pub needs: Vec<DeclaredNeed>,
+    pub additions: Vec<FunctionSpec>,
+    pub after_names: Vec<String>,
+    pub drafts: Vec<EventDraft>,
+    pub machine: RoundMachine,
+}
+
+/// Interpret `probe_raw`, decide which functions to add, and draft the first
+/// three events. Does not mutate the registry.
+pub fn probe_round(
+    input: &ProbeInput,
+    synth: &dyn FunctionSynthesizer,
+    registry: &FunctionRegistry,
+) -> Result<ProbePlan, CoreError> {
+    let mut machine = RoundMachine::new();
+    step(&mut machine, Signal::Start)?;
+
+    let mut drafts = Vec::with_capacity(5);
+    drafts.push(EventDraft {
+        kind: "round_start",
+        payload: vec![
+            ("task_id".into(), Value::Str(input.task_id.clone())),
+            ("prompt".into(), Value::Str(input.prompt.clone())),
+            ("prompt_text".into(), Value::Str(input.prompt_text.clone())),
+            ("tag".into(), Value::Str(input.tag.clone())),
+            ("conversation".into(), Value::Str(input.conversation.clone())),
+            ("harness_rev".into(), Value::Str(input.harness_rev.clone())),
+            ("step".into(), Value::Num(input.step as u128)),
+            ("steps_total".into(), Value::Num(input.steps_total as u128)),
+            (
+                "available_before".into(),
+                Value::List(input.before_names.clone()),
+            ),
+        ],
+    });
+
+    step(&mut machine, Signal::Probed)?;
+    let check = check_protocol(&input.probe_raw);
+    let needs = check.needs;
+    let need_names: Vec<String> = needs.iter().map(|n| n.name.clone()).collect();
+    drafts.push(EventDraft {
+        kind: "needs_declared",
+        payload: vec![
+            ("count".into(), Value::Num(needs.len() as u128)),
+            ("names".into(), Value::List(need_names)),
+            ("had_need_lines".into(), Value::Str(check.had_need_lines.to_string())),
+            ("declared_none".into(), Value::Str(check.declared_none.to_string())),
+            ("malformed_count".into(), Value::Num(check.malformed.len() as u128)),
+            ("malformed".into(), Value::List(check.malformed)),
+            ("raw_probe".into(), Value::Str(input.probe_raw.clone())),
+            ("probe_ms".into(), Value::Num(input.probe_ms)),
+        ],
+    });
+
+    step(&mut machine, Signal::Evolved)?;
+    let mut additions = Vec::with_capacity(needs.len());
+    for need in &needs {
+        let spec = synth.synthesize(need, &input.model);
+        let already = registry.get(&spec.name).is_some()
+            || additions.iter().any(|existing: &FunctionSpec| existing.name == spec.name);
+        if !already {
+            additions.push(spec);
+        }
+    }
+    let mut after_names = input.before_names.clone();
+    after_names.extend(additions.iter().map(|addition| addition.name.clone()));
+    after_names.sort();
+    after_names.dedup();
+
+    drafts.push(EventDraft {
+        kind: "functions_added",
+        payload: vec![
+            ("count".into(), Value::Num(additions.len() as u128)),
+            (
+                "added".into(),
+                Value::List(additions.iter().map(|a| a.name.clone()).collect()),
+            ),
+            ("available_after".into(), Value::List(after_names.clone())),
+            ("evolve_ms".into(), Value::Num(input.evolve_ms)),
+        ],
+    });
+
+    Ok(ProbePlan {
+        needs,
+        additions,
+        after_names,
+        drafts,
+        machine,
+    })
+}
+
+/// Effects the shell performed between probe and finish, expressed as data.
+#[derive(Clone, Debug)]
+pub struct FinishInput {
+    pub answer_raw: String,
+    pub probe_ms: u128,
+    pub evolve_ms: u128,
+    pub answer_ms: u128,
+    pub total_ms: u128,
+    pub functions_before: usize,
+}
+
+/// Pure result of closing a round.
+#[derive(Debug)]
+pub struct RoundPlan {
+    pub drafts: Vec<EventDraft>,
+    pub final_phase: Phase,
+}
+
+/// Close the state machine and draft the answer + round-end events.
+pub fn finish_round(mut plan: ProbePlan, input: &FinishInput) -> Result<RoundPlan, CoreError> {
+    step(&mut plan.machine, Signal::Answered)?;
+    plan.drafts.push(EventDraft {
+        kind: "agent_response",
+        payload: vec![
+            (
+                "available_functions".into(),
+                Value::List(plan.after_names.clone()),
+            ),
+            ("raw".into(), Value::Str(input.answer_raw.clone())),
+            ("answer_ms".into(), Value::Num(input.answer_ms)),
+        ],
+    });
+
+    plan.drafts.push(EventDraft {
+        kind: "round_end",
+        payload: vec![
+            ("functions_before".into(), Value::Num(input.functions_before as u128)),
+            ("functions_after".into(), Value::Num(plan.after_names.len() as u128)),
+            ("functions_added".into(), Value::Num(plan.additions.len() as u128)),
+            ("probe_ms".into(), Value::Num(input.probe_ms)),
+            ("evolve_ms".into(), Value::Num(input.evolve_ms)),
+            ("answer_ms".into(), Value::Num(input.answer_ms)),
+            ("total_ms".into(), Value::Num(input.total_ms)),
+        ],
+    });
+
+    step(&mut plan.machine, Signal::Logged)?;
+    Ok(RoundPlan {
+        drafts: plan.drafts,
+        final_phase: plan.machine.phase,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ports::DefaultSynthesizer;
+
+    fn probe(raw: &str) -> ProbeInput {
+        ProbeInput {
+            task_id: "t".into(),
+            prompt: "p".into(),
+            prompt_text: "rendered prompt".into(),
+            model: "m".into(),
+            tag: "before".into(),
+            conversation: "c1".into(),
+            harness_rev: "rev-before".into(),
+            step: 1,
+            steps_total: 2,
+            before_names: vec![],
+            probe_raw: raw.into(),
+            probe_ms: 1,
+            evolve_ms: 2,
+        }
+    }
+
+    #[test]
+    fn core_is_deterministic_and_pure() {
+        let registry = FunctionRegistry::new();
+        let a = probe_round(&probe("NEED|add|fn()|1|sum"), &DefaultSynthesizer, &registry).unwrap();
+        let b = probe_round(&probe("NEED|add|fn()|1|sum"), &DefaultSynthesizer, &registry).unwrap();
+        assert_eq!(a.needs, b.needs);
+        assert_eq!(a.additions, b.additions);
+        assert_eq!(a.after_names, b.after_names);
+        assert_eq!(a.drafts, b.drafts);
+        assert!(registry.is_empty(), "core must not mutate the registry");
+    }
+
+    #[test]
+    fn core_computes_before_after_delta() {
+        let mut registry = FunctionRegistry::new();
+        registry.insert(FunctionSpec {
+            name: "existing".into(),
+            signature: String::new(),
+            body: String::new(),
+            origin: "prior".into(),
+        });
+        let input = ProbeInput {
+            before_names: vec!["existing".into()],
+            ..probe("NEED|existing|fn()|1|dup\nNEED|new|fn()|2|fresh")
+        };
+        let plan = probe_round(&input, &DefaultSynthesizer, &registry).unwrap();
+        assert_eq!(plan.additions.len(), 1);
+        assert_eq!(plan.additions[0].name, "new");
+        assert_eq!(plan.after_names, vec!["existing", "new"]);
+
+        let finished = finish_round(
+            plan,
+            &FinishInput {
+                answer_raw: "ok".into(),
+                probe_ms: 1,
+                evolve_ms: 2,
+                answer_ms: 3,
+                total_ms: 6,
+                functions_before: 1,
+            },
+        )
+        .unwrap();
+        assert_eq!(finished.drafts.len(), 5);
+        assert_eq!(finished.final_phase, Phase::Logged);
+        let end = finished.drafts.last().unwrap();
+        assert!(end.payload.contains(&("functions_before".into(), Value::Num(1))));
+        assert!(end.payload.contains(&("functions_after".into(), Value::Num(2))));
+    }
+
+    #[test]
+    fn only_committed_clean_revisions_are_valid() {
+        assert!(revision_is_committed("0123456789abcdef:abc1234:clean"));
+        assert!(!revision_is_committed("0123456789abcdef:abc1234:dirty"));
+        assert!(!revision_is_committed("0123456789abcdef:nogit:clean"));
+        assert!(!revision_is_committed("bad:abc1234:clean"));
+    }
+
+    #[test]
+    fn failures_are_typed_and_loggable() {
+        let adapter = Failure::Adapter {
+            phase: "probe",
+            reason: "timeout".into(),
+        };
+        assert_eq!(adapter.message(), "probe failed: timeout");
+        assert!(adapter.payload().contains(&("failure_kind".into(), Value::Str("adapter".into()))));
+
+        let decision = Failure::from(CoreError {
+            from: Phase::Idle,
+            signal: "Answered".into(),
+        });
+        assert!(decision.message().contains("invalid transition"));
+        assert!(decision.payload().contains(&("failure_kind".into(), Value::Str("decision".into()))));
+    }
+
+    #[test]
+    fn core_refuses_to_finish_an_unprobed_round() {
+        let mut plan = probe_round(&probe(""), &DefaultSynthesizer, &FunctionRegistry::new()).unwrap();
+        plan.machine = RoundMachine::new();
+        let result = finish_round(
+            plan,
+            &FinishInput {
+                answer_raw: String::new(),
+                probe_ms: 0,
+                evolve_ms: 0,
+                answer_ms: 0,
+                total_ms: 0,
+                functions_before: 0,
+            },
+        );
+        assert!(result.is_err());
+    }
+}

@@ -1,0 +1,140 @@
+# harness-lab
+
+An evolving harness test bed. Two experimental conditions:
+
+1. **Protocol-aware** — the agent sees the task *and the current function
+   inventory*, declares needed functions as `NEED|...` lines, gets them
+   synthesized, then answers. Every phase is measured and logged.
+2. **Blind** — the agent is told **only the work**. No harness, no inventory,
+   no protocol. A separate AI call then reviews its answer and reports what
+   the harness should add, remove, edit, fix, plus strengths, gaps, bugs and
+   the evidence behind each claim.
+
+Rust, standard library only, GNU toolchain (`rust-toolchain.toml`). No
+dependency on `anvil`. Rules for agents live in `.aikit/guidelines.md`
+(G-001..G-020). Start every agent session with `cargo run -- help`.
+
+## The non-negotiable measurement loop (G-013, G-014)
+
+Every harness change is bracketed:
+
+```bash
+# 1. baseline, in its own conversation
+cargo run -- sweep --dir lab --endpoint http://127.0.0.1:11434 \
+  --api ollama --models model-a,model-b --tasks tasks.txt --tag before
+# 2. edit the harness
+# 3. identical tasks, new conversation
+cargo run -- sweep --dir lab --endpoint http://127.0.0.1:11434 \
+  --api ollama --models model-a,model-b --tasks tasks.txt --tag after
+cargo run -- benchmark --dir lab
+```
+
+A verdict is only reported for a `before`/`after` pair of the **same model and
+same task set**; anything else is `Incomparable` or "no pair yet". Each model
+gets its own `conversation` id, and before/after phases never share one.
+
+## Wire formats
+
+- Agent needs: `NEED|name|signature|body|why` (prose allowed around it).
+- AI review: `VERDICT|<accept|reject|revise>|<reason>`, `SCORE|<0-10>|<reason>`,
+  `CONFIDENCE|<0-100>`, `NEED|<capability>|<why>`, `DROP|<element>|<why>`,
+  `EDIT|<element>|<new behaviour>|<why>`,
+  `DEFECT|<observed>|<expected>|<blocker|major|minor>`,
+  `STRENGTH|<what works>|<evidence>`, `RISK|<risk>|<mitigation>`,
+  `EVIDENCE|<log field or observation>`.
+
+Protocols are parsed purely; raw responses are always logged verbatim.
+
+## Commands
+
+```bash
+cargo test
+cargo run -- help                         # agent operating guide
+cargo run -- init   --dir lab
+cargo run -- tasks
+cargo run -- run    --dir lab --task sum-pair --model local-x \
+                    --probe probe.txt --answer answer.txt   # scripted
+cargo run -- run    --dir lab --task sum-pair --model local-x \
+                    --endpoint http://127.0.0.1:11434 --api ollama
+cargo run -- demo   --dir lab --model local-alpha
+cargo run -- test-new --dir lab --name my-case     # manual fixture
+cargo run -- test-list --dir lab
+cargo run -- test-run --dir lab --name my-case --tag before
+cargo run -- sweep  --dir lab --endpoint http://127.0.0.1:11434 \
+                    --api ollama --models a,b --tag before|after
+cargo run -- blind  --dir lab --endpoint http://127.0.0.1:11434 \
+                    --models a,b --analyzer-model judge [--analyzer-endpoint url]
+cargo run -- multi  --dir lab --endpoint http://127.0.0.1:11434 \
+                    --models a --task my-long-task [--max-steps 12] \
+                    [--answers answers.txt | --answer-model helper | --answer-model self] \
+                    [--analyzer-model judge | --analyzer-model self]
+cargo run -- test-new --dir lab --name long-case --steps 3
+cargo run -- test-multi --dir lab --name long-case --tag before
+cargo run -- report --dir lab [--json]
+cargo run -- analyze --dir lab
+cargo run -- benchmark --dir lab [--json] [--write]   # lab/benchmark.json
+cargo run -- article --dir lab --out lab/article.md --title "Notes"
+```
+
+`--api` accepts `ollama` (`/api/generate`, `response` field) or `openai`
+(`/v1/chat/completions`, `choices[].message.content`). `--timeout` sets socket
+seconds. `--conversation` overrides the generated conversation id.
+
+## Architecture
+
+- **Functional core** (`core.rs`, `state.rs`, `needs.rs`, `json.rs`,
+  `prompt.rs`, `harness.rs`, `bench.rs`, `analyze.rs`): pure; no fs/env/
+  process/net/clock. `tests/architecture.rs` enforces it.
+- **Imperative shell** (`round.rs`, `http.rs`, `main.rs`): model calls, clock,
+  registry mutation, log writes, CLI.
+- **Explicit state machines**: round (`Idle -> Probing -> Evolving ->
+  Answering -> Logged`, `Failed`/`Reset`) and blind (`Idle -> Solved ->
+  Judged -> Logged`). Illegal transitions are rejected.
+- **Typed failures** `core::Failure::{Adapter, Decision}` produce
+  `round_failed` events.
+- **Extension points** `ModelAdapter`, `EvidenceSink`, `FunctionSynthesizer`.
+
+## Self-audit (recorded, not just claimed)
+
+| Question | Where it is satisfied |
+|---|---|
+| Can core business logic run without DB/network/filesystem/UI? | `src/core.rs`, `needs.rs`, `json.rs`, `prompt.rs`, `bench.rs`, `analyze.rs` are pure; `tests/architecture.rs` scans them for `std::fs/env/process/net/time`. |
+| Can important decisions be tested with ordinary input/output tests? | 41 unit tests on pure functions (protocol parsing, deltas, median, verdicts, AI review). |
+| Are side effects visible at architectural boundaries? | `src/round.rs` owns model calls, clock, registry mutation and evidence writes; `src/main.rs` owns files and CLI. |
+| Are dependencies explicit, not hidden? | `run_round` receives adapter, sink and synthesizer as parameters; no globals. |
+| Are workflows valid states with well-defined transitions? | `state.rs` defines round and blind machines; illegal transitions are rejected. |
+| Are invalid transitions rejected deliberately? | `transition`/`blind_transition` return typed errors; tested. |
+| Are failures modeled explicitly? | `core::Failure::{Adapter, Decision}` → `round_failed` event with kind/phase/reason. |
+| Can infrastructure be replaced without changing domain rules? | `ModelAdapter`, `EvidenceSink`, `FunctionSynthesizer` ports; scripted and HTTP adapters coexist. |
+| Is orchestration thin and predictable? | `round.rs` is a linear probe → decide → evolve → answer → log sequence. |
+| Is unnecessary abstraction avoided? | Three ports, two state machines, no dependencies beyond std. |
+
+## Layout
+
+```text
+.aikit/guidelines.md  binding project rules G-001..G-017
+tasks.txt             built-in task briefs
+src/core.rs           pure probe/finish decisions, Failure, EventDraft
+src/state.rs          round + blind state machines
+src/needs.rs          NEED protocol parser
+src/prompt.rs         protocol-aware / blind / AI-review prompts (pure)
+src/json.rs           pure JSON string helpers
+src/http.rs           real HTTP ModelAdapter (Ollama / OpenAI-compatible)
+src/model.rs          ModelAdapter seam + scripted adapter
+src/ports.rs          sink / synthesizer seams
+src/round.rs          imperative shell for protocol-aware rounds
+src/events.rs         append-only fsynced JSONL log
+src/analyze.rs        findings, AI-review parsing and rendering
+src/bench.rs          median, arms, before/after verdicts, article renderer
+src/main.rs           CLI edge
+tests/http.rs         real-socket sweep and blind tests
+tests/architecture.rs purity enforcement
+tests/bench.rs        benchmark artifacts
+tests/integration.rs  CLI round flows
+```
+
+## Remaining work
+
+1. Strict `NEED` schema validation with explicit findings for malformed output.
+2. Compile and conformance-test generated functions before handing them on.
+3. Point `sweep`/`blind` at the real local model URLs when they are running.
