@@ -29,6 +29,16 @@ fn valid_name(name: &str) -> bool {
     !["name", "signature", "body", "why", "function"].contains(&name.to_ascii_lowercase().as_str())
 }
 
+/// Strict schema for one declaration. A small model frequently copies the
+/// protocol example with empty fields or a prose "signature"; those lines must
+/// be reported as malformed instead of becoming unusable functions.
+pub fn well_formed_need(name: &str, signature: &str, body: &str, why: &str) -> bool {
+    if !valid_name(name) || signature.is_empty() || body.is_empty() || why.is_empty() {
+        return false;
+    }
+    signature.starts_with("fn") && signature.contains('(') && signature.contains(')')
+}
+
 /// A function an agent asked the harness to provide.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DeclaredNeed {
@@ -50,12 +60,14 @@ pub fn parse_needs(raw: &str) -> Vec<DeclaredNeed> {
         };
         let mut parts = rest.splitn(4, '|');
         let name = parts.next().unwrap_or("").trim();
-        if !valid_name(name) || needs.iter().any(|need| need.name == name) {
-            continue; // first declaration wins; duplicates are counted by check_protocol
-        }
         let signature = parts.next().unwrap_or("").trim();
         let body = parts.next().unwrap_or("").trim();
         let why = parts.next().unwrap_or("").trim();
+        if !well_formed_need(name, signature, body, why)
+            || needs.iter().any(|need| need.name == name)
+        {
+            continue; // first declaration wins; duplicates are counted by check_protocol
+        }
         needs.push(DeclaredNeed {
             name: name.to_string(),
             signature: signature.to_string(),
@@ -142,16 +154,24 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
     let mut seen: Vec<String> = Vec::new();
     for line in raw.lines() {
         let line = line.trim();
-        if !line.starts_with("NEED") {
+        if line != "NEED" && !line.starts_with("NEED|") {
             continue;
         }
         had_need_lines = true;
-        let parts: Vec<&str> = line.strip_prefix("NEED|").unwrap_or("").split('|').collect();
-        if parts.len() < 4 || !valid_name(parts[0].trim()) {
+        let Some(rest) = line.strip_prefix("NEED|") else {
+            malformed.push(line.to_string());
+            continue;
+        };
+        let mut parts = rest.splitn(4, '|');
+        let name = parts.next().unwrap_or("").trim();
+        let signature = parts.next().unwrap_or("").trim();
+        let body = parts.next().unwrap_or("").trim();
+        let why = parts.next().unwrap_or("").trim();
+        if !well_formed_need(name, signature, body, why) {
             malformed.push(line.to_string());
             continue;
         }
-        let name = parts[0].trim().to_string();
+        let name = name.to_string();
         if seen.contains(&name) {
             duplicates.push(name);
         } else {
@@ -167,8 +187,10 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
     }
 }
 
-/// Fraction of responses that contained a well-formed declaration or an
-/// explicit NEED_NONE. Kept pure so it can be tested and reused by bench.
+/// Fraction of responses that followed the protocol cleanly: at least one
+/// well-formed declaration or an explicit NEED_NONE, and no malformed lines.
+/// A response full of copied placeholders is a finding, not adherence.
+/// Kept pure so it can be tested and reused by bench.
 pub fn adherence(raw_responses: &[String]) -> f64 {
     if raw_responses.is_empty() {
         return 0.0;
@@ -177,7 +199,7 @@ pub fn adherence(raw_responses: &[String]) -> f64 {
         .iter()
         .filter(|raw| {
             let check = check_protocol(raw);
-            check.had_need_lines || check.declared_none
+            check.malformed.is_empty() && (!check.needs.is_empty() || check.declared_none)
         })
         .count();
     followed as f64 / raw_responses.len() as f64
@@ -353,5 +375,47 @@ mod tests {
         let needs = parse_needs("NEED||fn()||nothing\nNEED|ok|fn() -> i64|1|fine");
         assert_eq!(needs.len(), 1);
         assert_eq!(needs[0].name, "ok");
+    }
+
+    #[test]
+    fn rejects_declarations_with_incomplete_fields() {
+        let raw = "NEED|add|||empty fields\n\
+                   NEED|scale|fn()|x * 2|\n\
+                   NEED|only-three|fn()\n\
+                   NEED|plain|becomes-a-value|1|not a function signature";
+        assert!(
+            parse_needs(raw).is_empty(),
+            "incomplete declarations must never be synthesized"
+        );
+        let check = check_protocol(raw);
+        assert!(check.had_need_lines);
+        assert_eq!(check.malformed.len(), 4);
+        assert!(check.needs.is_empty());
+    }
+
+    #[test]
+    fn adherence_requires_a_clean_protocol() {
+        let malformed_only = vec![
+            "NEED|add|||copied placeholder".to_string(),
+            "NEED|only-three|fn()".to_string(),
+        ];
+        assert!(adherence(&malformed_only).abs() < 1e-9);
+
+        let mixed = vec!["NEED|add|fn()|1|sum\nNEED|bad|||oops".to_string()];
+        assert!(adherence(&mixed).abs() < 1e-9);
+
+        let clean = vec![
+            "NEED|add|fn()|1|sum".to_string(),
+            "NEED_NONE".to_string(),
+        ];
+        assert!((adherence(&clean) - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn well_formed_need_checks_every_field() {
+        assert!(well_formed_need("add", "fn() -> i64", "1", "sum"));
+        assert!(!well_formed_need("add", "fn() -> i64", "1", ""));
+        assert!(!well_formed_need("add", "a + b", "1", "sum"));
+        assert!(!well_formed_need("name", "fn()", "1", "placeholder"));
     }
 }
