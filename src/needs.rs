@@ -167,6 +167,22 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
     }
 }
 
+/// Fraction of responses that contained a well-formed declaration or an
+/// explicit NEED_NONE. Kept pure so it can be tested and reused by bench.
+pub fn adherence(raw_responses: &[String]) -> f64 {
+    if raw_responses.is_empty() {
+        return 0.0;
+    }
+    let followed = raw_responses
+        .iter()
+        .filter(|raw| {
+            let check = check_protocol(raw);
+            check.had_need_lines || check.declared_none
+        })
+        .count();
+    followed as f64 / raw_responses.len() as f64
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -206,6 +222,17 @@ mod tests {
         assert_eq!(needs[0].why, "first");
         let check = check_protocol(raw);
         assert_eq!(check.duplicates, vec!["add"]);
+    }
+
+    #[test]
+    fn adherence_counts_only_declaring_responses() {
+        let responses = vec![
+            "NEED|add|fn()|1|sum".to_string(),
+            "NEED_NONE".to_string(),
+            "just prose".to_string(),
+        ];
+        assert!((adherence(&responses) - 2.0 / 3.0).abs() < 1e-9);
+        assert_eq!(adherence(&[]), 0.0);
     }
 
     #[test]
