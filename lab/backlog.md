@@ -6,7 +6,7 @@ Generated from the AI review of the session. Every item cites the logged evidenc
 
 ## Add capability
 
-- sum_pair -- add two integers with an explicit pair contract
+- label_result -- label a numeric result
 
 ## Evidence
 

@@ -190,6 +190,9 @@ Shared across models: add
 - conversation conv-23564-1795901985780-judge | subject alpha | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(85)
   - ADD sum_pair -- add two integers with an explicit pair contract
   - EVIDENCE task_step.raw
+- conversation conv-3460-1795903907066-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - ADD label_result -- label a numeric result
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -293,6 +296,7 @@ Shared across models: add
 | 1 | revise | prompt carried all context | 0 | 0 | 0 | 3 |  |
 | 1 | revise | answer is brief but correct | 0 | 0 | 2 | 3 | sum_three |
 | 1 | revise |  | 0 | 0 | 1 | 3 | triple_value |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 2 | 3 | sum_pair |
 
 ## Generated test verification
 
@@ -358,10 +362,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_96_bench.rs | true | 3697 |
 | 1 | tests/autopilot_cycle_97_bench.rs | true | 2694 |
 | 1 | tests/autopilot_cycle_98_bench.rs | true | 6333 |
+| 1 | tests/autopilot_cycle_99_bench.rs | true | 9403 |
 
 ## Wave trend
 
-97 waves: score 6 -> 7 (improving), tokens 830 -> 0 (shrinking (-830)), 84 declarations, 3 distinct capabilities
+98 waves: score 6 -> 5 (degrading), tokens 830 -> 0 (shrinking (-830)), 85 declarations, 4 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -408,6 +413,6 @@ Shared across models: add
 - round 443 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - judge repeated the same verdict/capability pair 22 times -- reviews are template-driven, not independent evidence
-- long-task turns 478: completed 40, placeholder DONE 163 (34%), answer repair 176 (37%) -- tighten the DONE prompt or repair rule
+- long-task turns 481: completed 41, placeholder DONE 163 (34%), answer repair 177 (37%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
