@@ -119,6 +119,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "autopilot_rejected"
                 | "autopilot_cycle"
                 | "autopilot_tune"
+                | "autopilot_stopped"
         ) {
             continue;
         }

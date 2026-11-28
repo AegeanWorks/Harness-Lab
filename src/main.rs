@@ -930,6 +930,10 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         .get("analyzer-model")
         .cloned()
         .unwrap_or_else(|| "bridge".to_string());
+    let max_rejects = match map.get("max-rejects") {
+        Some(value) => value.parse::<usize>().map_err(|_| "bad --max-rejects".to_string())?,
+        None => 2,
+    };
     let answer = map.get("answer-model").cloned();
     // Optional judge transcripts: one paragraph per cycle. This is the seam
     // for an external agent (me, Antigravity, Claude) to judge without stdin.
@@ -944,6 +948,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         None => Vec::new(),
     };
     let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
+    let mut consecutive_rejects = 0usize;
     if !config_path().exists() {
         write_config(config_keep_last(), config_pct_limit(), config_reply_chars())?;
     }
@@ -998,6 +1003,25 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .cloned()
             .unwrap_or_default();
         let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
+        if verdict.eq_ignore_ascii_case("reject") {
+            consecutive_rejects += 1;
+        } else {
+            consecutive_rejects = 0;
+        }
+        if consecutive_rejects >= max_rejects {
+            log.append(
+                cycle as u64,
+                "autopilot_stopped",
+                "autopilot",
+                vec![
+                    ("reason".into(), Value::Str("consecutive reject verdicts".into())),
+                    ("rejects".into(), Value::Num(consecutive_rejects as u128)),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+            eprintln!("autopilot stopped: {} consecutive rejects", consecutive_rejects);
+            break;
+        }
         let prompt_tokens: u128 = cycle_lines
             .iter()
             .filter_map(|line| extract_num(line, "prompt_tokens"))
