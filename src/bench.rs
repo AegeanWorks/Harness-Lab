@@ -33,6 +33,8 @@ pub struct Arm {
     pub tasks: Vec<String>,
     pub rounds: usize,
     pub functions_added: usize,
+    /// Inventory at the end of the leg, used for fair before/after deltas.
+    pub functions_final: usize,
     pub total_ms: u128,
     pub mean_ms: u128,
     pub median_ms: u128,
@@ -64,6 +66,7 @@ impl Arm {
             tasks,
             rounds: count,
             functions_added: rounds.iter().map(|r| r.added.len()).sum(),
+            functions_final: rounds.last().map(|r| r.after_count as usize).unwrap_or(0),
             total_ms,
             mean_ms: total_ms / count.max(1) as u128,
             median_ms: median(&times),
@@ -81,13 +84,14 @@ impl Arm {
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{}}}",
             escape(&self.model),
             escape(&self.tag),
             escape(&self.rev),
             self.tasks.iter().map(|t| format!("\"{}\"", escape(t))).collect::<Vec<_>>().join(","),
             self.rounds,
             self.functions_added,
+            self.functions_final,
             self.total_ms,
             self.mean_ms,
             self.median_ms,
@@ -135,7 +139,7 @@ pub struct Comparison {
 /// Capability first: more functions gained wins even if slower. A slower arm
 /// with the same capability is a tradeoff that must be reported, not hidden.
 pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
-    let function_delta = after.functions_added as i64 - before.functions_added as i64;
+    let function_delta = after.functions_final as i64 - before.functions_final as i64;
     let speed_ratio = if after.median_ms == 0 {
         if before.median_ms == 0 {
             1.0
@@ -447,6 +451,7 @@ mod tests {
             tasks: vec!["t".into()],
             rounds: 3,
             functions_added: added,
+            functions_final: added,
             total_ms: median_ms * 3,
             mean_ms: median_ms,
             median_ms,
