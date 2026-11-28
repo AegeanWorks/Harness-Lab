@@ -72,6 +72,24 @@ impl FunctionRegistry {
     }
 }
 
+/// Split judge-requested capabilities into genuinely new ones and ones the
+/// inventory already carries. Re-adding an existing capability is a repeated
+/// declaration, not new capability (G-024).
+pub fn new_capabilities(requested: &[String], inventory: &[String]) -> (Vec<String>, Vec<String>) {
+    let mut fresh = Vec::new();
+    let mut present = Vec::new();
+    for name in requested {
+        if inventory.contains(name) || fresh.contains(name) {
+            if !present.contains(name) {
+                present.push(name.clone());
+            }
+        } else {
+            fresh.push(name.clone());
+        }
+    }
+    (fresh, present)
+}
+
 /// Capabilities never used by any reviewed session are removal candidates.
 /// Pure: callers decide whether to actually drop them.
 pub fn removal_candidates(inventory: &[String], used: &[String]) -> Vec<String> {
@@ -236,6 +254,19 @@ mod tests {
         assert_eq!(r.names(), vec!["alpha", "zeta"]);
         assert_eq!(r.len(), 2);
         assert_eq!(r.snapshot()[0].name, "alpha");
+    }
+
+    #[test]
+    fn new_capabilities_excludes_what_the_inventory_already_has() {
+        let requested = vec![
+            "formatter".to_string(),
+            "add".to_string(),
+            "formatter".to_string(),
+        ];
+        let inventory = vec!["add".to_string()];
+        let (fresh, present) = new_capabilities(&requested, &inventory);
+        assert_eq!(fresh, vec!["formatter"]);
+        assert_eq!(present, vec!["add", "formatter"]);
     }
 
     #[test]

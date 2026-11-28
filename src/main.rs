@@ -1337,11 +1337,22 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
             )
             .map_err(|e| e.to_string())?;
         }
-        for capability in if rejected {
+        let requested = if rejected {
             Vec::new()
         } else {
             extract_list(&review_line, "need_capability")
-        } {
+        };
+        let (fresh, present) = harness_lab::harness::new_capabilities(&requested, &registry.names());
+        if !present.is_empty() {
+            log.append(
+                cycle as u64,
+                "capability_already_present",
+                "autopilot",
+                vec![("names".into(), Value::List(present))],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        for capability in fresh {
             let need = harness_lab::needs::DeclaredNeed {
                 name: capability,
                 signature: String::new(),
@@ -1351,6 +1362,22 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
             if registry.insert(FunctionRegistry::from_need(&need, &judge)) {
                 added.push(need.name.clone());
             }
+        }
+        // Persist new capabilities as inventory evidence. Without this the
+        // next session's `load_registry` re-adds the same capability forever.
+        if !added.is_empty() {
+            log.append(
+                cycle as u64,
+                "functions_added",
+                "autopilot",
+                vec![
+                    ("count".into(), Value::Num(added.len() as u128)),
+                    ("added".into(), Value::List(added.clone())),
+                    ("available_after".into(), Value::List(registry.names())),
+                    ("origin".into(), Value::Str(judge.clone())),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
         }
 
         // Apply judge-requested removals as logged tombstones.
