@@ -154,3 +154,22 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Verification: `cargo test` exit 0 (107 lib tests + full suite), `check-tests`
   exit 0.
 - Commit: `93daa8f feat(analyze): report long-task placeholder and repair rates`.
+
+## Wave 10 -- compile-check capability (2026-11-28)
+
+- Goal: close the last capability item in README: actually compile generated
+  functions, not only check their shape.
+- Harness: new `src/bin/compile_check.rs` recovers declared functions from
+  `lab/events.jsonl`, deduplicates, withholds nonconforming stubs, renders a Rust
+  module and invokes `rustc --emit metadata` with a bounded wait; `Cargo.toml`
+  pins `default-run` so documented `cargo run -- <command>` still works.
+- Failing-first tests: `build_command_asks_for_metadata_only`,
+  `collect_specs_deduplicates_and_withholds_stubs` (bin unit tests, green).
+- Measurement: `cargo run --bin compile_check -- --dir lab --write lab/generated_functions.rs`
+  printed `compile-check: 1 function(s) compiled from lab\events.jsonl`, exit 0;
+  generated source `pub fn add(a: i64, b: i64) -> i64 { a + b }` saved and
+  committed. `cargo test` exit 0 (107 lib tests + 2 bin unit tests + full
+  integration/http suite), `check-tests` exit 0.
+- Note: a full disk (0 bytes free) was cleared by removing only my cargo
+  incremental caches and temp logs; no source or evidence was deleted.
+- Commit: `6a45f4a feat(compile): add log-driven rustc compile-check binary`.
