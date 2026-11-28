@@ -1218,7 +1218,10 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .filter_map(|line| extract_str(line, "raw"))
             .collect();
         let literals: Vec<String> = responses.iter().map(|r| format!("\"{}\"", rust_string(r))).collect();
-        let test_name = format!("autopilot_cycle_{}_bench", cycle);
+        // Use the log-wide cycle sequence, not the per-run counter, so a new
+        // run never overwrites a benchmark test from an earlier session.
+        let test_sequence = count_kind(&path, "autopilot_cycle").map_err(|e| e.to_string())? + 1;
+        let test_name = format!("autopilot_cycle_{}_bench", test_sequence);
         let test_source = format!(
             "use std::time::Instant;\n\
              use harness_lab::needs::check_protocol;\n\n\
