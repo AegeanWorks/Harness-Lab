@@ -1,4 +1,4 @@
-# Autopilot backlog -- cycle 2 (revise)
+# Autopilot backlog -- cycle 1 (revise)
 
 Judge reason: one labelled answer appeared but arithmetic is still unstable
 

@@ -1,1 +1,1 @@
-{"cycle":2,"verdict":"revise","review_reason":"one labelled answer appeared but arithmetic is still unstable","keep_last":3,"max_steps":6,"score":4,"score_delta":1,"confidence":80,"prompt_tokens":197,"completion_tokens":71,"call_ms":890,"added":[]}
+{"cycle":1,"verdict":"revise","review_reason":"one labelled answer appeared but arithmetic is still unstable","keep_last":3,"max_steps":6,"score":4,"score_delta":0,"confidence":80,"prompt_tokens":408,"completion_tokens":63,"call_ms":506,"added":[]}
