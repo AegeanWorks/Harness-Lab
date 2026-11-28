@@ -1,10 +1,10 @@
-# Autonomous harness report
+# Autopilot cycle 1 -- revise
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
+Tasks used: sum-pair, uppercase, long-report
 
 ## Results
 
@@ -149,6 +149,7 @@ Shared across models:
 |---:|---|---|---:|
 | 1 | tests/autopilot_cycle_44_bench.rs | true | 1747 |
 | 1 | tests/autopilot_cycle_45_bench.rs | true | 2096 |
+| 1 | tests/autopilot_cycle_46_bench.rs | true | 2498 |
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
