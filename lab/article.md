@@ -1,4 +1,4 @@
-# Autopilot cycle 3 -- revise
+# Evolving harness: model comparison
 
 ## Method
 
@@ -230,6 +230,7 @@ Shared across models: add
 | 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 0 | 0 | 1 | 3 | formatter |
 | 2 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
+| 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
 
 ## Generated test verification
 
@@ -281,7 +282,7 @@ Shared across models: add
 
 ## Wave trend
 
-82 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 77 declarations, 1 distinct capabilities
+83 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 78 declarations, 1 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED

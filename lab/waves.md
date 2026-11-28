@@ -1,0 +1,106 @@
+# Autonomous improvement waves
+
+Append-only journal of harness + lab improvements. Each wave cites the
+before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
+
+## Wave 1 -- strict NEED schema (2026-11-28)
+
+- Goal: README "Remaining work" item 1 -- reject malformed declarations with
+  explicit findings instead of synthesizing unusable functions.
+- Harness: `src/needs.rs` added `well_formed_need`; `parse_needs`,
+  `check_protocol` and `adherence` now require four non-empty fields and a
+  function-shaped signature. A response with any malformed NEED line is no
+  longer counted as protocol adherence.
+- Failing-first tests: `rejects_declarations_with_incomplete_fields`,
+  `adherence_requires_a_clean_protocol`, `well_formed_need_checks_every_field`
+  (failed before the change, green after).
+- Measurement (same fixture `lab/tests/strict-need-fixture`, same task):
+  before `tag=before`: functions 2 -> 3 (+1 bogus), adherence 100%, success 100%;
+  after `tag=after`: functions 2 -> 2 (+0), adherence 0%, success 0% (correctly
+  reported as a failed protocol round). Benchmark verdict: InsufficientData
+  (one round per leg), so no speed claim is made.
+- Verification: `cargo test` exit 0, 89 lib tests + all integration/http tests.
+- Commit: `78fe815 fix(needs): enforce strict NEED schema and honest adherence`.
+- Lab: `lab/article.md` regenerated from the appended events.
+
+## Wave 2 -- honest wave-trend metrics (2026-11-28)
+
+- Goal: the article claimed "capabilities added: 69/70" although every wave
+  re-declared the same `formatter`, and reported "score 0 -> 6" by comparing
+  pre-score placeholder zeros with a real score.
+- Harness: `src/bench.rs::trend_summary` now counts raw declarations and
+  distinct capabilities separately, compares only waves with a real judge
+  score, reports a single score honestly, and uses the previously unused
+  `token_change` to report token direction and delta.
+- Failing-first tests: four new `trend_summary_*` tests; all failed before the
+  change, green after (93 lib tests total, `cargo test` exit 0).
+- Measurement on the same log: before article line was
+  `75 waves: score 0 -> 6 (improving), tokens 830 -> 75640, capabilities added: 70`;
+  after line is
+  `75 waves: score 6 (only one scored wave), tokens 830 -> 75640 (growing (+74810)), 70 declarations, 1 distinct capabilities`.
+  No speed claim: this is a pure reporting change.
+- Commits: `5d5ae14 fix(bench): report distinct capabilities and real scored trend`,
+  `0dd3796 fix(bench): show the single available judge score in trend`.
+
+## Wave 3 -- stagnation from re-declarations (2026-11-28)
+
+- Goal: the ~50 identical "revise / formatter" waves were invisible to the
+  stagnation finding because it only fired when `added` was empty.
+- Harness: `src/analyze.rs` now compares the *set* of capabilities added in the
+  last three waves; re-declaring the same capability counts as no new gain.
+- Failing-first tests: `repeated_capability_review_is_stagnation` failed before
+  the change; `a_new_capability_breaks_stagnation` guards against over-firing.
+- Measurement: `cargo run -- analyze --dir lab` now reports
+  `autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop`,
+  and the regenerated `lab/article.md` carries that finding.
+- Verification: `cargo test` exit 0, 95 lib tests + all integration/http tests.
+- Commit: `fa2b5a4 fix(analyze): detect repeated re-declarations as stagnation`.
+
+## Wave 4 -- autopilot acts on stagnation (2026-11-28)
+
+- Goal: turn the Wave 3 finding into an automatic stop so repeated waves stop
+  burning tokens.
+- Harness: pure `analyze::repeated_wave` compares verdict, reason and the set
+  of added capabilities across waves; `cmd_autopilot` counts repeats and logs
+  `autopilot_stagnant`, breaking the loop after two.
+- Failing-first test: `repeated_wave_detects_identical_review_and_capability`.
+- Measurement: a real 4-cycle autopilot session against the local mock server
+  with four identical AI-authored judge blocks stopped after 2 cycles and
+  appended `{"kind":"autopilot_stagnant","payload":{"repeats":2,...}}` to
+  `lab/events.jsonl`; `cargo test` exit 0 (96 lib tests), `check-tests` exit 0.
+- Commits: `38866cd fix(autopilot): stop after repeated reviews with no new capability`,
+  `8216c2a docs(lab): refresh article with strict NEED and stagnation evidence`,
+  plus the two autopilot cycle commits `509b5d1` and `cef8aa8`.
+
+## Wave 5 -- per-session cycle isolation (2026-11-28)
+
+- Goal: `autopilot` reused tags `cycle1`, `cycle2` across sessions, so token
+  and speed metrics absorbed stale events; a 4-cycle run reported 75,640
+  prompt tokens in cycle 1, exactly the value left in `autopilot_state.json`
+  by an earlier session.
+- Harness: cycle tags now carry a unique session suffix; `analyze::fresh_cycle_line`
+  and `cycle_in_session` scope event selection; `autopilot_cycle` events carry
+  their tag so previous-wave and score-delta lookups stay inside the session.
+- Failing-first tests: `fresh_cycle_line_ignores_stale_sessions` (seq numbers
+  are not unique under concurrent appenders, so tag scoping replaced them).
+- Measurement: a 5-cycle autopilot run with six identical AI-authored judge
+  blocks stopped after 3 cycles with
+  `autopilot stopped: 2 repeated reviews with no new capability` and logged
+  `autopilot_stagnant` (repeats=2, tag `cycle3-13228-1795875245496`); cycle
+  token counters now read 0+0 from the local mock instead of stale 75640+54489.
+- Verification: `cargo test` exit 0 (98 lib tests), `check-tests` exit 0.
+- Commits: `5876a17`, `dcd8654`, `1cb0943`; autopilot wave commits `70e9b2f`,
+  `827baa0`, `3b5e14b`.
+
+## Wave 6 -- durable documentation (2026-11-28)
+
+- Goal: keep user-visible behaviour and gates discoverable (G-005, G-017).
+- Changes: `README.md` records the strict NEED schema, per-session tags,
+  stagnation stop and honest trend metrics; removes the completed "remaining
+  work" item. `help` now documents `check-tests` and the autonomous-wave
+  behaviour.
+- Verification: `cargo test` exit 0, `check-tests` exit 0, `cargo run -- help`
+  shows the new sections, regenerated article reports
+  `83 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 78 declarations, 1 distinct capabilities`
+  and the stagnation finding.
+- Commit: `825bf17 docs: record autonomous wave behavior and gates`.
