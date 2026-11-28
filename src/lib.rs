@@ -17,6 +17,7 @@ pub mod model;
 pub mod needs;
 pub mod ports;
 pub mod prompt;
+pub mod quality;
 pub mod revision;
 pub mod round;
 pub mod state;

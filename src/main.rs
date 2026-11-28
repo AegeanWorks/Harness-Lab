@@ -1554,6 +1554,17 @@ fn cmd_autotrigger(map: &HashMap<String, String>) -> Result<(), String> {
     Ok(())
 }
 
+fn cmd_check_tests(_map: &HashMap<String, String>) -> Result<(), String> {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let missing = harness_lab::quality::untested_functions(&root);
+    if missing.is_empty() {
+        println!("check-tests: every named function has a test reference");
+        Ok(())
+    } else {
+        Err(format!("functions without tests: {}", missing.join(", ")))
+    }
+}
+
 fn cmd_help(_map: &HashMap<String, String>) -> Result<(), String> {
     print!(
         "harness-lab -- agent operating guide\n\
@@ -2127,6 +2138,7 @@ fn main() -> ExitCode {
             "goal-add" => cmd_goal_add(&map),
             "goal-list" => cmd_goal_list(&map),
             "autotrigger" => cmd_autotrigger(&map),
+            "check-tests" => cmd_check_tests(&map),
             other => Err(format!(
                 "unknown command '{}'; run `help` for the agent guide",
                 other
