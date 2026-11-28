@@ -60,10 +60,22 @@ pub fn build_blind_prompt(brief: &TaskBrief) -> String {
 
 /// Prompt for the AI that judges a blind agent's answer.
 pub fn build_analysis_prompt(brief: &TaskBrief, answer: &str) -> String {
+    build_analysis_prompt_with_draft(brief, answer, &[])
+}
+
+pub fn build_analysis_prompt_with_draft(brief: &TaskBrief, answer: &str, draft: &[String]) -> String {
+    let draft_section = if draft.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "\nEvidence-backed draft from the log (verify or correct it):\n{}\n",
+            draft.join("\n")
+        )
+    };
     format!(
         "You are reviewing an agent's answer and the harness it used. Be concrete and evidence-backed.\n\
          Task: {}\n\
-         Agent answer:\n{}\n\
+         Agent answer:\n{}\n{}\
          Reply with these protocol lines; omit a line only when you have nothing to say.\n\
          VERDICT|<accept|reject|revise>|<one sentence reason>\n\
          SCORE|<0-10>|<reason>\n\
@@ -76,7 +88,7 @@ pub fn build_analysis_prompt(brief: &TaskBrief, answer: &str) -> String {
          RISK|<what may fail next>|<mitigation>\n\
          EVIDENCE|<log field or observation that supports your review>\n\
          You may add prose after those lines.",
-        brief.prompt, answer
+        brief.prompt, answer, draft_section
     )
 }
 
@@ -239,6 +251,19 @@ mod tests {
         let (prompt, changed) = apply_defect_fixes("add two integers", &[]);
         assert!(!changed);
         assert_eq!(prompt, "add two integers");
+    }
+
+    #[test]
+    fn analysis_prompt_can_carry_evidence_draft() {
+        let plain = build_analysis_prompt(&brief("analyze", vec![]), "answer");
+        let drafted = build_analysis_prompt_with_draft(
+            &brief("analyze", vec![]),
+            "answer",
+            &["NEED|add|from log".to_string()],
+        );
+        assert!(!plain.contains("Evidence-backed draft"));
+        assert!(drafted.contains("Evidence-backed draft"));
+        assert!(drafted.contains("NEED|add|from log"));
     }
 
     #[test]

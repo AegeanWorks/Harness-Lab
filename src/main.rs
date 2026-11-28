@@ -48,11 +48,13 @@ use harness_lab::http::{Api, HttpAdapter};
 use harness_lab::judge::{
     CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentAnswerer, StdioAgentJudge,
 };
-use harness_lab::prompt::{adapt_budget, build_short_answer_prompt, cap_prompt};
+use harness_lab::prompt::{
+    adapt_budget, build_analysis_prompt_with_draft, build_short_answer_prompt, cap_prompt,
+};
 use harness_lab::model::{ModelAdapter, ScriptedAdapter, TaskBrief};
 use harness_lab::needs::{ask_question, is_finished, parse_needs};
 use harness_lab::ports::{Answerer, DefaultSynthesizer, Judge};
-use harness_lab::prompt::{build_analysis_prompt, build_answer_prompt, build_continue_prompt, build_prompt};
+use harness_lab::prompt::{build_answer_prompt, build_continue_prompt, build_prompt};
 use harness_lab::revision;
 use harness_lab::state::{blind_transition, BlindPhase, BlindSignal};
 use harness_lab::round::{run_round, RoundOutcome};
@@ -863,7 +865,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             .join("\n");
         let review_brief = TaskBrief {
             task_id: task_id.clone(),
-            prompt: build_analysis_prompt(
+            prompt: build_analysis_prompt_with_draft(
                 &TaskBrief {
                     task_id: task_id.clone(),
                     prompt: task_prompt.clone(),
@@ -875,6 +877,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                     steps_total: 0,
                 },
                 &transcript_text,
+                &analyze::draft_review(&EventLog::read_lines(&path).unwrap_or_default()),
             ),
             available_functions: Vec::new(),
             phase: "analyze".into(),
@@ -2101,7 +2104,11 @@ fn cmd_blind(map: &HashMap<String, String>) -> Result<(), String> {
         // The reviewer is a separate call with a complete prompt of its own.
         let review_brief = TaskBrief {
             task_id: task_id.clone(),
-            prompt: build_analysis_prompt(&brief, &answer.raw),
+            prompt: harness_lab::prompt::build_analysis_prompt_with_draft(
+                &brief,
+                &answer.raw,
+                &analyze::draft_review(&EventLog::read_lines(&path).unwrap_or_default()),
+            ),
             available_functions: Vec::new(),
             phase: "analyze".into(),
             tag: tag.clone(),
