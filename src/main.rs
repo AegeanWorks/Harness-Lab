@@ -1052,6 +1052,14 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         None => Vec::new(),
     };
     let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
+    // Cycle tags are reused by every session; remember where this one began
+    // so its metrics and previous-wave comparisons cannot read older waves.
+    let start_seq = EventLog::read_lines(&path)
+        .map_err(|e| e.to_string())?
+        .iter()
+        .filter_map(|line| extract_num(line, "seq"))
+        .max()
+        .unwrap_or(0);
     let mut consecutive_rejects = 0usize;
     let mut consecutive_repeated = 0usize;
     if !config_path().exists() {
@@ -1102,7 +1110,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         let lines = EventLog::read_lines(&path).map_err(|e| e.to_string())?;
         let cycle_lines: Vec<&String> = lines
             .iter()
-            .filter(|line| extract_str(line, "tag").as_deref() == Some(tag.as_str()))
+            .filter(|line| harness_lab::analyze::fresh_cycle_line(line, &tag, start_seq))
             .collect();
         // A task that never reported DONE gets one more turn next cycle.
         // Budget is a diagnostic, not a gate: we tune and keep working.
@@ -1179,7 +1187,10 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         let score_delta = lines
             .iter()
             .rev()
-            .find(|line| line.contains("\"kind\":\"autopilot_cycle\""))
+            .find(|line| {
+                line.contains("\"kind\":\"autopilot_cycle\"")
+                    && extract_num(line, "seq").is_some_and(|seq| seq > start_seq)
+            })
             .and_then(|line| extract_num(line, "score"))
             .map(|previous| judge_score as i64 - previous as i64)
             .unwrap_or(0);
@@ -1562,7 +1573,10 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         if let Some(previous_cycle) = lines
             .iter()
             .rev()
-            .find(|line| line.contains("\"kind\":\"autopilot_cycle\""))
+            .find(|line| {
+                line.contains("\"kind\":\"autopilot_cycle\"")
+                    && extract_num(line, "seq").is_some_and(|seq| seq > start_seq)
+            })
         {
             let repeated = harness_lab::analyze::repeated_wave(
                 &extract_str(previous_cycle, "verdict").unwrap_or_default(),

@@ -471,6 +471,14 @@ pub fn analyze(lines: &[String]) -> Analysis {
     }
 }
 
+/// A cycle tag (`cycle1`) is reused by every autopilot session, so selecting
+/// events by tag alone mixes old sessions into the current wave's token and
+/// speed metrics. Only lines written after the session started count.
+pub fn fresh_cycle_line(line: &str, tag: &str, after_seq: u128) -> bool {
+    extract_str(line, "tag").as_deref() == Some(tag)
+        && extract_num(line, "seq").is_some_and(|seq| seq > after_seq)
+}
+
 /// True when a wave repeats the previous review *and* declares the same
 /// capabilities. Such a wave cannot make progress; the shell can stop instead
 /// of paying for another model call with an unchanged verdict and reason.
@@ -816,6 +824,18 @@ mod tests {
         assert!(review.defects.is_empty());
         assert!(review.score.is_none());
         assert!(review.needs.is_empty());
+    }
+
+    #[test]
+    fn fresh_cycle_line_ignores_stale_sessions() {
+        let stale = "{\"seq\":10,\"kind\":\"model_call\",\"payload\":{\"tag\":\"cycle1\",\"prompt_tokens\":75000}}".to_string();
+        let fresh = "{\"seq\":20,\"kind\":\"model_call\",\"payload\":{\"tag\":\"cycle1\",\"prompt_tokens\":100}}".to_string();
+        let other = "{\"seq\":30,\"kind\":\"model_call\",\"payload\":{\"tag\":\"cycle2\",\"prompt_tokens\":50}}".to_string();
+        let selected: Vec<&String> = [&stale, &fresh, &other]
+            .into_iter()
+            .filter(|line| fresh_cycle_line(line, "cycle1", 15))
+            .collect();
+        assert_eq!(selected, vec![&fresh]);
     }
 
     #[test]
