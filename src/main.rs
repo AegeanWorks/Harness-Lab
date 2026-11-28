@@ -1505,6 +1505,24 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             println!("autopilot satisfied: score {}/{}", judge_score, config_satisfied_score());
             break;
         }
+        // A refused benchmark verdict is inconclusive, not a failure: queue
+        // another measurement leg instead of drawing a conclusion.
+        let report = harness_lab::bench::summarize(&EventLog::read_lines(&path).map_err(|e| e.to_string())?);
+        for (_before, _after, comparison) in report.before_after() {
+            if harness_lab::bench::needs_remasure(comparison.verdict) {
+                log.append(
+                    cycle as u64,
+                    "remasure_scheduled",
+                    "autopilot",
+                    vec![
+                        ("verdict".into(), Value::Str(format!("{:?}", comparison.verdict))),
+                        ("reason".into(), Value::Str(comparison.reason.clone())),
+                    ],
+                )
+                .map_err(|e| e.to_string())?;
+                println!("remasure scheduled: {:?} -- {}", comparison.verdict, comparison.reason);
+            }
+        }
     }
     Ok(())
 }

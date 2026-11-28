@@ -153,6 +153,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "placeholder_completion"
                 | "false_completion"
                 | "capability_removed"
+                | "remasure_scheduled"
                 | "autopilot_rejected"
                 | "autopilot_tune"
                 | "autopilot_stopped"

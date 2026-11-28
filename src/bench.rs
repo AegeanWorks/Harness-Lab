@@ -596,6 +596,18 @@ impl BenchmarkReport {
     }
 }
 
+/// A refused verdict means the measurement was inconclusive, not that the
+/// change was bad. Such a leg should be re-measured instead of concluded.
+pub fn needs_remasure(verdict: Verdict) -> bool {
+    matches!(
+        verdict,
+        Verdict::Unstable
+            | Verdict::InsufficientData
+            | Verdict::NoChange
+            | Verdict::Uncommitted
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -646,6 +658,17 @@ mod tests {
             adherence_rate: 1.0,
             incomplete_rate: 0.0,
         }
+    }
+
+    #[test]
+    fn refused_verdicts_schedule_remasure() {
+        assert!(needs_remasure(Verdict::Unstable));
+        assert!(needs_remasure(Verdict::InsufficientData));
+        assert!(needs_remasure(Verdict::NoChange));
+        assert!(needs_remasure(Verdict::Uncommitted));
+        assert!(!needs_remasure(Verdict::Adopt));
+        assert!(!needs_remasure(Verdict::Reject));
+        assert!(!needs_remasure(Verdict::Tradeoff));
     }
 
     #[test]
