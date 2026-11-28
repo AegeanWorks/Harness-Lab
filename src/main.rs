@@ -1244,6 +1244,35 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         fs::write(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(&test_file), test_source)
             .map_err(|e| e.to_string())?;
 
+        // Self-verification: the generated benchmark test must pass before the
+        // cycle is committed as evidence.
+        let test_started = Instant::now();
+        let test_output = ProcessCommand::new("cargo")
+            .args(["test", "--test", &test_name])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()
+            .map_err(|e| format!("cannot run generated test: {}", e))?;
+        let test_ms = test_started.elapsed().as_millis();
+        let test_passed = test_output.status.success();
+        log.append(
+            cycle as u64,
+            "autopilot_test",
+            "autopilot",
+            vec![
+                ("test_file".into(), Value::Str(test_file.clone())),
+                ("passed".into(), Value::Str(test_passed.to_string())),
+                ("test_ms".into(), Value::Num(test_ms)),
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        if !test_passed {
+            eprintln!(
+                "autopilot generated test failed:\n{}",
+                String::from_utf8_lossy(&test_output.stderr)
+            );
+            return Err(format!("generated test {} failed", test_file));
+        }
+
         let state_file = "autopilot_state.json";
         fs::write(
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(state_file),
