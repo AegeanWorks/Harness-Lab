@@ -520,6 +520,10 @@ fn config_max_steps() -> usize {
     config_number("max_steps", 6) as usize
 }
 
+fn config_satisfied_score() -> u8 {
+    config_number("satisfied_score", 8) as u8
+}
+
 fn write_config(
     keep_last: usize,
     pct_limit: u64,
@@ -1018,6 +1022,7 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .cloned()
             .unwrap_or_default();
         let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
+        let judge_score = extract_num(&review_line, "score").unwrap_or(0) as u8;
         if verdict.eq_ignore_ascii_case("reject") {
             consecutive_rejects += 1;
         } else {
@@ -1144,11 +1149,12 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
         fs::write(
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(state_file),
             format!(
-                "{{\"cycle\":{},\"verdict\":\"{}\",\"keep_last\":{},\"max_steps\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"call_ms\":{},\"added\":[{}]}}\n",
+                "{{\"cycle\":{},\"verdict\":\"{}\",\"keep_last\":{},\"max_steps\":{},\"score\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"call_ms\":{},\"added\":[{}]}}\n",
                 cycle,
                 rust_string(&verdict),
                 after_keep,
                 config_max_steps(),
+                judge_score,
                 prompt_tokens,
                 completion_tokens,
                 call_ms,
@@ -1251,6 +1257,21 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             test_file,
             committed
         );
+        if judge_score >= config_satisfied_score() {
+            log.append(
+                cycle as u64,
+                "autopilot_satisfied",
+                "autopilot",
+                vec![
+                    ("score".into(), Value::Num(judge_score as u128)),
+                    ("threshold".into(), Value::Num(config_satisfied_score() as u128)),
+                    ("verdict".into(), Value::Str(verdict.clone())),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+            println!("autopilot satisfied: score {}/{}", judge_score, config_satisfied_score());
+            break;
+        }
     }
     Ok(())
 }
