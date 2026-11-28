@@ -39,6 +39,7 @@ pub struct RoundAnalysis {
     pub tool_call_success: bool,
     pub echo_detected: bool,
     pub final_answer: String,
+    pub context_pct: u128,
     pub raw_probe: String,
     pub final_response: String,
 }
@@ -236,6 +237,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.raw_probe = extract_str(line, "raw_probe").unwrap_or_default();
                 entry.probe_ms = extract_num(line, "probe_ms").unwrap_or(0);
                 entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
+                entry.context_pct = entry
+                    .context_pct
+                    .max(extract_num(line, "context_pct").unwrap_or(0));
                 entry.tool_calls.extend(extract_list(line, "tool_calls"));
                 if extract_str(line, "tool_call_success").as_deref() == Some("true") {
                     entry.tool_call_success = true;
@@ -250,6 +254,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.final_response = extract_str(line, "raw").unwrap_or_default();
                 entry.answer_ms = extract_num(line, "answer_ms").unwrap_or(0);
                 entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
+                entry.context_pct = entry
+                    .context_pct
+                    .max(extract_num(line, "context_pct").unwrap_or(0));
                 entry.tool_calls.extend(extract_list(line, "tool_calls"));
                 if extract_str(line, "tool_call_success").as_deref() == Some("true") {
                     entry.tool_call_success = true;
@@ -264,6 +271,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
                     .or_else(|| extract_num(line, "completion_tokens"))
                     .unwrap_or(0);
                 entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
+                entry.context_pct = entry
+                    .context_pct
+                    .max(extract_num(line, "context_pct").unwrap_or(0));
                 entry.before_count = extract_num(line, "functions_before").unwrap_or(0);
                 entry.after_count = extract_num(line, "functions_after").unwrap_or(0);
                 entry.success = extract_str(line, "success").as_deref() == Some("true");
