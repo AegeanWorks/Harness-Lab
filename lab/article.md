@@ -1,4 +1,4 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- revise
 
 ## Method
 
@@ -262,6 +262,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_73_bench.rs | true | 2406 |
 | 1 | tests/autopilot_cycle_74_bench.rs | true | 13426 |
 | 1 | tests/autopilot_cycle_75_bench.rs | true | 2165 |
+| 1 | tests/autopilot_cycle_76_bench.rs | true | 1938 |
 
 ## Wave trend
 
