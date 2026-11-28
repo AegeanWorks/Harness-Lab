@@ -208,6 +208,7 @@ Shared across models:
 | 1 | revise | capability exists but response is unstructured | 70875 | 50593 | 1011072 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 72696 | 53065 | 1026897 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 73306 | 53156 | 1027494 | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | 73816 | 53277 | 1028238 | 3 | formatter |
 
 ## Generated test verification
 
@@ -244,6 +245,7 @@ Shared across models:
 | 1 | tests/autopilot_cycle_70_bench.rs | true | 1654 |
 | 1 | tests/autopilot_cycle_71_bench.rs | true | 1630 |
 | 1 | tests/autopilot_cycle_72_bench.rs | true | 1736 |
+| 1 | tests/autopilot_cycle_73_bench.rs | true | 2406 |
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
