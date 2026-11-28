@@ -104,3 +104,18 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `83 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 78 declarations, 1 distinct capabilities`
   and the stagnation finding.
 - Commit: `825bf17 docs: record autonomous wave behavior and gates`.
+
+## Wave 7 -- judge-input hygiene (2026-11-28)
+
+- Goal: `--judge-file` with fewer blocks than `--cycles` silently fell back to
+  a different judge, and `run_judge_command` was dead code (compiler warning).
+- Harness: pure `analyze::missing_judge_blocks` plus an explicit, Why/Fix CLI
+  error before any model call; removed the unused `run_judge_command` and its
+  now-unused imports.
+- Failing-first test: `missing_judge_blocks_is_counted` (compile failure, then
+  green).
+- Measurement: `autopilot --cycles 3 --judge-file` with two blocks exits 1 with
+  `--judge-file has 2 review(s) but --cycles asks for 3; missing 1. Why: ... Fix: ...`;
+  `cargo build` is warning-free; `cargo test` exit 0 (100 lib tests),
+  `check-tests` exit 0.
+- Commit: `86afba2 fix(autopilot): validate judge blocks and drop dead judge runner`.
