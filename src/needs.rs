@@ -183,6 +183,31 @@ pub fn adherence(raw_responses: &[String]) -> f64 {
     followed as f64 / raw_responses.len() as f64
 }
 
+/// Lower the context-pressure threshold when the judge reported token growth.
+pub fn mitigate_token_risk(risks: &[String], current: u8) -> u8 {
+    let has_token_risk = risks
+        .iter()
+        .any(|item| item.to_ascii_lowercase().contains("token"));
+    if has_token_risk && current > 10 {
+        current.saturating_sub(5)
+    } else {
+        current
+    }
+}
+
+#[cfg(test)]
+mod risk_tests {
+    use super::*;
+
+    #[test]
+    fn token_risk_lowers_threshold() {
+        let risks = vec!["token growth|lower context pressure threshold".to_string()];
+        assert_eq!(mitigate_token_risk(&risks, 50), 45);
+        assert_eq!(mitigate_token_risk(&risks, 10), 10);
+        assert_eq!(mitigate_token_risk(&[], 50), 50);
+    }
+}
+
 /// A bare "DONE" or a line that merely talks about the word DONE is not a
 /// real completion. From a session where the model wrote "My answer is DONE".
 pub fn false_completion(raw: &str) -> bool {

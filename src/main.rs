@@ -1224,6 +1224,31 @@ fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
             .map_err(|e| e.to_string())?;
         }
 
+        // Act on judge-reported token-growth risk by tightening the budget.
+        let risk_items = extract_list(&review_line, "risk");
+        let pct_before = config_pct_limit();
+        let pct_after =
+            harness_lab::needs::mitigate_token_risk(&risk_items, pct_before as u8) as u64;
+        if pct_after != pct_before {
+            write_config(
+                config_keep_last(),
+                pct_after,
+                config_reply_chars(),
+                config_max_steps(),
+            )?;
+            log.append(
+                cycle as u64,
+                "risk_mitigation_applied",
+                "autopilot",
+                vec![
+                    ("risks".into(), Value::List(risk_items.clone())),
+                    ("pct_before".into(), Value::Num(pct_before as u128)),
+                    ("pct_after".into(), Value::Num(pct_after as u128)),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+
         // Bounded capability change from the AI review, never arbitrary code.
         // A `reject` verdict blocks changes: the judge owns that decision.
         let mut registry = load_registry(&path).map_err(|e| e.to_string())?;

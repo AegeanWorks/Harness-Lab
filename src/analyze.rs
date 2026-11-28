@@ -156,6 +156,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "remasure_scheduled"
                 | "review_draft"
                 | "defect_fix_applied"
+                | "risk_mitigation_applied"
                 | "autopilot_rejected"
                 | "autopilot_tune"
                 | "autopilot_stopped"
