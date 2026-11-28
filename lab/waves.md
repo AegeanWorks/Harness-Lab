@@ -247,3 +247,20 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Verification: `cargo test` exit 0 (113 lib tests + full suite), `check-tests`
   exit 0.
 - Commit: `bc2a1a7 fix(autopilot): persist new capabilities and skip re-declarations`.
+
+## Wave 15 -- less brittle finish protocol (2026-11-28)
+
+- Goal: answer "the interface is brittle for small models". The prompt taught
+  `DONE|<short summary>`, which the model copied verbatim 161 times; the parser
+  also rejected a plain `DONE: ...` finish.
+- Harness: `build_continue_prompt` now shows a concrete `DONE|report written`
+  example with no angle brackets; `needs::is_finished` accepts both `DONE|` and
+  `DONE:` while still rejecting empty/angle/placeholder summaries.
+- Failing-first tests: `accepts_a_plain_colon_finish_marker`, updated
+  `continue_prompt_keeps_one_task_and_the_transcript` (asserts no placeholder).
+- Measurement: new fixture `lab/tests/colon-finish` with step 2
+  `DONE: report written` → `test-multi done: 2 turns, summary=report written`,
+  exit 0. No speed claim (scripted fixture, no live model).
+- Verification: `cargo test` exit 0 (114 lib tests + full suite), `check-tests`
+  exit 0.
+- Commit: `3494a93 fix(prompt): replace placeholder DONE example and accept DONE: marker`.
