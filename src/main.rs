@@ -1577,6 +1577,7 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
             "autopilot_cycle",
             "autopilot",
             vec![
+                ("tag".into(), Value::Str(tag.clone())),
                 ("verdict".into(), Value::Str(verdict.clone())),
                 ("reason".into(), Value::Str(judge_reason.clone())),
                 ("score".into(), Value::Num(judge_score as u128)),
