@@ -1,4 +1,4 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- revise
 
 ## Method
 
@@ -21,6 +21,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha (bracket-before) | 5 | 0 | 142 | 150 | 87 | 198 |
 | alpha (capability-check) | 5 | 0 | 96 | 99 | 75 | 115 |
 | beta (capability-check) | 5 | 0 | 73 | 73 | 73 | 76 |
+| llama (realmodel-before) | 5 | 0 | 6972 | 3188 | 1229 | 17302 |
 | prompt-check (run) | 5 | 4 | 72 | 70 | 69 | 79 |
 
 - alpha before -> after on [filter-evens, format-report, max-of-two, sum-pair, uppercase]: capability +0, speed 73ms -> 73ms (x1.00), **Tradeoff** -- equal capability and quality, slower leg
@@ -37,6 +38,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | prompt-check | 5 | 100% | 0% | 100% | 70 |
 | alpha | 25 | 100% | 0% | 100% | 73 |
 | beta | 5 | 100% | 0% | 100% | 73 |
+| llama | 5 | 80% | 0% | 100% | 3188 |
 | strict-need-fixture | 2 | 50% | 0% | 100% | 101 |
 |  | 2 | 0% | 0% | 0% | 0 |
 | llama-adopt-r144 | 4 | 0% | 0% | 0% | 1444 |
@@ -163,6 +165,13 @@ Shared across models: add
   - DEFECT [major] echoed task -> expected give final answer
   - STRENGTH bounded context (evidence: no overflow observed)
   - RISK token growth -- mitigation: lower context pressure threshold
+  - EVIDENCE task_step.raw
+- conversation conv-11764-1795885118696-judge | subject llama | judge self | verdict Some("revise") | score Some(3) | confidence Some(85)
+  - ADD formatter -- the final result needs a short labelled line
+  - DEFECT [major] answer echoed the task -> expected reply with only the computed result
+  - DEFECT [major] max-of-two returned 8 instead of 7 -> expected compute the larger of the two inputs
+  - STRENGTH bounded rounds all finished (evidence: no context overflow was observed)
+  - RISK n_ctx 1024 context pressure -- mitigation: shorten the replayed transcript
   - EVIDENCE task_step.raw
 
 
@@ -314,6 +323,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_87_bench.rs | true | 2373 |
 | 2 | tests/autopilot_cycle_88_bench.rs | true | 1904 |
 | 3 | tests/autopilot_cycle_89_bench.rs | true | 1865 |
+| 1 | tests/autopilot_cycle_90_bench.rs | true | 5881 |
 
 ## Wave trend
 
@@ -355,10 +365,15 @@ Shared across models: add
 - round 39 (alpha / filter-evens): 1 requested but 0 added (already present or duplicate)
 - round 40 (alpha / uppercase): 1 requested but 0 added (already present or duplicate)
 - round 41 (alpha / max-of-two): 1 requested but 0 added (already present or duplicate)
+- round 42 (llama / sum-pair): 1 requested but 0 added (already present or duplicate)
+- round 43 (llama / format-report): 1 requested but 0 added (already present or duplicate)
+- round 44 (llama / filter-evens): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 45 (llama / uppercase): 1 requested but 0 added (already present or duplicate)
+- round 46 (llama / max-of-two): 1 requested but 0 added (already present or duplicate)
 - round 432 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 443 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
-- slowest round: 4 at 5033ms (llama-adopt-r144 / uppercase)
-- judge repeated the same verdict/capability pair 20 times -- reviews are template-driven, not independent evidence
-- long-task turns 451: completed 27, placeholder DONE 162 (36%), answer repair 161 (36%) -- tighten the DONE prompt or repair rule
+- slowest round: 46 at 17302ms (llama / max-of-two)
+- judge repeated the same verdict/capability pair 21 times -- reviews are template-driven, not independent evidence
+- long-task turns 452: completed 28, placeholder DONE 162 (36%), answer repair 161 (36%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

@@ -1,1 +1,1 @@
-{"cycle":3,"verdict":"revise","review_reason":"capability exists but response is unstructured","keep_last":3,"max_steps":6,"score":6,"score_delta":0,"confidence":75,"prompt_tokens":0,"completion_tokens":0,"call_ms":0,"added":[]}
+{"cycle":1,"verdict":"revise","review_reason":"protocol followed in 4 of 5 rounds but the final answers are unreliable","keep_last":3,"max_steps":6,"score":3,"score_delta":0,"confidence":85,"prompt_tokens":91,"completion_tokens":110,"call_ms":2290,"added":[]}

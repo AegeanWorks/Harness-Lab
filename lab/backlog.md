@@ -1,32 +1,25 @@
-# Autopilot backlog -- cycle 3 (revise)
+# Autopilot backlog -- cycle 1 (revise)
 
-Judge reason: capability exists but response is unstructured
+Judge reason: protocol followed in 4 of 5 rounds but the final answers are unreliable
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
 ## Add capability
 
-- formatter -- label the final result
-
-## Remove
-
-- none -- nothing redundant
-
-## Edit
-
-- probe prompt -- keep concrete NEED example
+- formatter -- the final result needs a short labelled line
 
 ## Fix defect
 
-- echoed task -- give final answer
+- answer echoed the task -- reply with only the computed result
+- max-of-two returned 8 instead of 7 -- compute the larger of the two inputs
 
 ## Strengths
 
-- bounded context -- no overflow observed
+- bounded rounds all finished -- no context overflow was observed
 
 ## Risks
 
-- token growth -- lower context pressure threshold
+- n_ctx 1024 context pressure -- shorten the replayed transcript
 
 ## Evidence
 
