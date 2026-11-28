@@ -183,6 +183,17 @@ pub fn adherence(raw_responses: &[String]) -> f64 {
     followed as f64 / raw_responses.len() as f64
 }
 
+/// A bare "DONE" or a line that merely talks about the word DONE is not a
+/// real completion. From a session where the model wrote "My answer is DONE".
+pub fn false_completion(raw: &str) -> bool {
+    let lower = raw.to_ascii_lowercase();
+    let trimmed = lower.trim();
+    if trimmed == "done" {
+        return true;
+    }
+    (lower.contains("answer is") || lower.contains("the answer is")) && lower.contains("done")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -222,6 +233,15 @@ mod tests {
         assert_eq!(needs[0].why, "first");
         let check = check_protocol(raw);
         assert_eq!(check.duplicates, vec!["add"]);
+    }
+
+    #[test]
+    fn detects_false_completions() {
+        assert!(false_completion("DONE"));
+        assert!(false_completion("My answer is DONE."));
+        assert!(false_completion("The answer is \"DONE\""));
+        assert!(!false_completion("DONE|all parts finished = 5"));
+        assert!(!false_completion("Task complete: sum=5"));
     }
 
     #[test]

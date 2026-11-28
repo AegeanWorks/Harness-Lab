@@ -809,9 +809,22 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
 
             all_needs.extend(parse_needs(&response.raw));
             if let Some(reported) = is_finished(&response.raw) {
-                summary = reported;
-                finished = true;
-                break;
+                if harness_lab::needs::false_completion(&response.raw) {
+                    let _ = log.append(
+                        round,
+                        "false_completion",
+                        &model,
+                        vec![
+                            ("step".into(), Value::Num(step as u128)),
+                            ("raw".into(), Value::Str(response.raw.clone())),
+                            ("conversation".into(), Value::Str(conversation.clone())),
+                        ],
+                    );
+                } else {
+                    summary = reported;
+                    finished = true;
+                    break;
+                }
             }
             if response.raw.contains("DONE|") {
                 let _ = log.append(
