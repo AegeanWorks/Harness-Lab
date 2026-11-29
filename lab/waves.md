@@ -1266,3 +1266,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   substantive_answer_with_done_is_not_a_false_completion was red; a pure
   precedence guard now lets a substantive DONE result finish. 197 lib tests,
   6 integration tests green.
+
+## Wave 78 -- capability evidence comes from the cycle log
+
+- Robustness report: generated benchmark tests fabricated functions_added
+  lines from the added vector, so certification was circular.
+  Failing-first test generated_capability_evidence_must_come_from_the_logged_
+  cycle was red; pure logged_capability_evidence now selects real logged
+  functions_added/needs_declared lines (conversation/tag preserved) and a
+  ghost name gets no certifying line. 198 lib tests green.

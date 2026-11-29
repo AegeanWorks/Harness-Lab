@@ -1696,7 +1696,8 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 .collect::<Vec<_>>()
                 .join("\n")
         };
-        let evidence_snapshot = harness_lab::analyze::capability_evidence_lines(&verifiable)
+        let cycle_owned: Vec<String> = cycle_lines.iter().map(|line| (*line).clone()).collect();
+        let evidence_snapshot = harness_lab::analyze::logged_capability_evidence(&cycle_owned, &verifiable)
             .iter()
             .map(|line| format!("\"{}\".to_string()", rust_string(line)))
             .collect::<Vec<_>>()

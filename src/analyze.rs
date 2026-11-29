@@ -551,6 +551,20 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
     }
 
     #[test]
+    fn generated_capability_evidence_must_come_from_the_logged_cycle() {
+        let logged = vec![
+            "{\"kind\":\"functions_added\",\"payload\":{\"added\":[\"add\"],\"conversation\":\"c1\",\"tag\":\"cycle1\"}}".to_string(),
+        ];
+        let snapshot = logged_capability_evidence(
+            &logged,
+            &["add".to_string(), "ghost".to_string()],
+        );
+        assert_eq!(snapshot.len(), 1);
+        assert!(snapshot[0].contains("\"conversation\""));
+        assert!(!snapshot.iter().any(|line| line.contains("ghost")));
+    }
+
+    #[test]
     fn capability_declared_rejects_hash_stub_capabilities() {
         let lines = capability_evidence_lines(&["cap_dee2dc".to_string(), "sum_pair".to_string()]);
         assert!(!capability_declared(&lines, "cap_dee2dc"));
@@ -984,6 +998,24 @@ pub fn capability_evidence_lines(names: &[String]) -> Vec<String> {
                 crate::events::escape(name)
             )
         })
+        .collect()
+}
+
+/// Select real capability evidence from a cycle log; never fabricate a line.
+pub fn logged_capability_evidence(lines: &[String], names: &[String]) -> Vec<String> {
+    lines
+        .iter()
+        .filter(|line| {
+            let kind = extract_str(line, "kind").unwrap_or_default();
+            let declared = extract_list(line, "added");
+            let requested = extract_list(line, "names");
+            (kind == "functions_added" || kind == "needs_declared")
+                && declared
+                    .iter()
+                    .chain(requested.iter())
+                    .any(|name| names.contains(name))
+        })
+        .cloned()
         .collect()
 }
 
