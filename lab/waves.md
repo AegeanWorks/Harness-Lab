@@ -1258,3 +1258,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle c6cf4b2 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 77 -- substantive DONE results are not false completions
+
+- Gap report: false_completion rejected a reply containing a real DONE|result
+  if prose elsewhere mentioned "answer is done". Failing-first test
+  substantive_answer_with_done_is_not_a_false_completion was red; a pure
+  precedence guard now lets a substantive DONE result finish. 197 lib tests,
+  6 integration tests green.

@@ -383,6 +383,11 @@ mod risk_tests {
 /// A bare "DONE" or a line that merely talks about the word DONE is not a
 /// real completion. From a session where the model wrote "My answer is DONE".
 pub fn false_completion(raw: &str) -> bool {
+    // A real labelled result with DONE outranks prose that merely mentions
+    // "done" elsewhere in the reply.
+    if is_finished(raw).is_some_and(|summary| crate::answer::is_substantive_summary(&summary)) {
+        return false;
+    }
     let lower = raw.to_ascii_lowercase();
     let trimmed = lower.trim();
     if trimmed == "done" {
@@ -464,6 +469,13 @@ mod tests {
         ];
         assert!((adherence(&responses) - 2.0 / 3.0).abs() < 1e-9);
         assert_eq!(adherence(&[]), 0.0);
+    }
+
+    #[test]
+    fn substantive_answer_with_done_is_not_a_false_completion() {
+        assert!(!false_completion("The answer is 5.\nDONE|sum = 5"));
+        assert!(!false_completion("The result is 42.\nDONE|answer = 42"));
+        assert!(false_completion("My answer is DONE."));
     }
 
     #[test]
