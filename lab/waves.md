@@ -1365,3 +1365,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 3aa1693 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 86 -- bare FINISHED no longer blocks repair
+
+- Late wave-85 report: is_completion_signal treated bare FINISHED as a real
+  completion, so needs_repair was skipped and the reply became a false
+  completion. Failing-first test bare_finished_marker_is_not_a_completion_
+  signal was red; a FINISHED signal now requires a substantive summary.
+  207 lib tests, 6 integration, 13 evidence tests green.

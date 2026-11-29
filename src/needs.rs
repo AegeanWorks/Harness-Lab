@@ -257,7 +257,9 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
 /// completion branches unchanged; re-prompting it wastes a model call.
 pub fn is_completion_signal(raw: &str) -> bool {
     let upper = raw.to_ascii_uppercase();
-    upper.contains("DONE") || upper.contains("TASK COMPLETE") || upper.contains("FINISHED")
+    upper.contains("DONE")
+        || upper.contains("TASK COMPLETE")
+        || (upper.contains("FINISHED") && crate::answer::is_substantive_summary(raw))
 }
 
 pub fn protocol_retry_line(check: &ProtocolCheck) -> Option<&str> {
@@ -469,6 +471,14 @@ mod tests {
         ];
         assert!((adherence(&responses) - 2.0 / 3.0).abs() < 1e-9);
         assert_eq!(adherence(&[]), 0.0);
+    }
+
+    #[test]
+    fn bare_finished_marker_is_not_a_completion_signal() {
+        assert!(!is_completion_signal("FINISHED"));
+        assert!(!is_completion_signal("finished"));
+        assert!(is_completion_signal("DONE|all parts finished = 5"));
+        assert!(is_completion_signal("FINISHED: the sum is 5"));
     }
 
     #[test]
