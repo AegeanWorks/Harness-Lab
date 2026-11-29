@@ -770,3 +770,21 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   article count now excludes cap_<hex> stubs: lab/article.md reads
   "94 declarations, 10 distinct capabilities" (was 13).
 - 150 lib tests, 6 integration tests, check-tests green, compile_check EXIT=0.
+
+## Wave 46 -- verifier-guided capability composition
+
+- Composition-design subagent report: unstructured-answer failures only
+  re-declared an existing add capability, so no growth happened.
+- Failing-first test compose_from_failure_derives_executable_report_from_
+  logged_failure was red; pure harness::compose_from_failure now composes
+  report_add = format!("{}={}", label, add(a, b)) from verified contracts
+  when a present capability is requested with an unstructured-answer reason.
+- verdict_reason is now logged so the composition rule can see it.
+- End-to-end cycle 69ba18a installed report_add with signature
+  fn(label: &str, a: i64, b: i64) -> String; compile_check --verify using
+  lab/compose-tasks.txt executed ok: report_add("sum", 2, 3) = sum=5.
+- Risk-review report: no-op benchmark tests were vacuous; failing-first
+  generated_benchmark_with_no_capability_does_not_claim_verification was red.
+  Generators now emit an explicit emptiness assertion and log
+  capability_verified=false for no-op cycles; existing generated tests were
+  sanitized (stub assertions removed, emptiness assertions added).

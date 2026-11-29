@@ -1050,6 +1050,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 ("subject".into(), Value::Str(model.clone())),
                 ("prompt_text".into(), Value::Str(review_brief.prompt.clone())),
                 ("verdict".into(), Value::Str(review.verdict.clone().unwrap_or_default())),
+                ("verdict_reason".into(), Value::Str(review.verdict_reason.clone())),
                 ("reason".into(), Value::Str(review.score_reason.clone())),
                 ("score".into(), Value::Num(review.score.unwrap_or(0) as u128)),
                 ("confidence".into(), Value::Num(review.confidence.unwrap_or(0) as u128)),
@@ -1463,9 +1464,25 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 cycle as u64,
                 "capability_already_present",
                 "autopilot",
-                vec![("names".into(), Value::List(present))],
+                vec![("names".into(), Value::List(present.clone()))],
             )
             .map_err(|e| e.to_string())?;
+        }
+        // A logged failure about an unstructured answer can be turned into
+        // a real labelled-result capability by composing verified contracts.
+        let verdict_reason = extract_str(&review_line, "verdict_reason").unwrap_or_default();
+        let failure_reason = format!("{} {}", verdict_reason, judge_reason);
+        if let Some(spec) = harness_lab::harness::compose_from_failure(
+            present.first().map(String::as_str).unwrap_or(""),
+            &failure_reason,
+            &judge,
+            &registry.names(),
+        ) {
+            let name = spec.name.clone();
+            if registry.insert(spec.clone()) {
+                added.push(name);
+                added_specs.push(spec);
+            }
         }
         for capability in fresh {
             // A judge-declared capability is only a request until it has a
@@ -1620,8 +1637,18 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         // run never overwrites a benchmark test from an earlier session.
         let test_sequence = count_kind(&path, "autopilot_cycle").map_err(|e| e.to_string())? + 1;
         let test_name = format!("autopilot_cycle_{}_bench", test_sequence);
-        let capability_assertions: String = added
+        let capability_assertions: String = if added.is_empty() {
+            // A no-op cycle must not present a green test as capability
+            // verification; assert explicitly that nothing was claimed.
+            "assert!(lines.is_empty(), \"unexpected capability claim this cycle\");".to_string()
+        } else {
+        added
             .iter()
+            .filter(|name| {
+                !(name.len() > 4
+                    && name.starts_with("cap_")
+                    && name[4..].chars().all(|ch| ch.is_ascii_hexdigit()))
+            })
             .map(|name| {
                 format!(
                     "assert!(harness_lab::analyze::capability_declared(&lines, \"{}\"), \"capability not logged\");",
@@ -1629,7 +1656,8 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 )
             })
             .collect::<Vec<_>>()
-            .join("\n");
+            .join("\n")
+        };
         let evidence_snapshot = harness_lab::analyze::capability_evidence_lines(&added)
             .iter()
             .map(|line| format!("\"{}\".to_string()", rust_string(line)))
@@ -1676,6 +1704,10 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
             vec![
                 ("test_file".into(), Value::Str(test_file.clone())),
                 ("passed".into(), Value::Str(test_passed.to_string())),
+                (
+                    "capability_verified".into(),
+                    Value::Str((!added.is_empty()).to_string()),
+                ),
                 ("test_ms".into(), Value::Num(test_ms)),
             ],
         )

@@ -11,5 +11,6 @@ let _ = check_protocol(raw);
 let ms = started.elapsed().as_millis();
 assert!(ms < 1000, "protocol benchmark too slow: {}ms", ms);
     let lines: Vec<String> = vec![];
+    assert!(lines.is_empty(), "unexpected capability claim this cycle");
 
 }

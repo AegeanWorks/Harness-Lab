@@ -335,6 +335,46 @@ pub fn contract_for(name: &str, origin: &str) -> Option<FunctionSpec> {
 
 /// Insert the declared name into a signature written as `fn(args) -> ret`,
 /// so generated source is a valid Rust item rather than an anonymous `fn`.
+/// Derive a labelled-result capability when the judge says the answer is
+/// unstructured but the arithmetic capability already exists. The body calls
+/// the already-verified base function; it is not a fabricated stub.
+pub fn compose_from_failure(
+    failed_name: &str,
+    reason: &str,
+    origin: &str,
+    inventory: &[String],
+) -> Option<FunctionSpec> {
+    let lower = reason.to_ascii_lowercase();
+    if !lower.contains("unstructured") && !lower.contains("unlabelled") {
+        return None;
+    }
+    let base = failed_name.trim();
+    if base.is_empty() || !base.chars().all(|ch| ch.is_ascii_alphanumeric() || ch == '_') {
+        return None;
+    }
+    let name = format!("report_{}", base);
+    if inventory.contains(&name) {
+        return None;
+    }
+    let contract = contract_for(base, origin)?;
+    if contract.signature.trim() != "fn(a: i64, b: i64) -> i64" {
+        return None;
+    }
+    contract_for("format_result", origin)?;
+    let spec = FunctionSpec {
+        name,
+        signature: "fn(label: &str, a: i64, b: i64) -> String".into(),
+        body: format!("format!(\"{{}}={{}}\", label, {}(a, b))", base),
+        origin: origin.to_string(),
+    };
+    if conformance_errors(&spec).is_empty() {
+        Some(spec)
+    } else {
+        None
+    }
+}
+
+
 pub fn render_signature(spec: &FunctionSpec) -> String {
     let name = spec.name.trim();
     let signature = spec.signature.trim();
@@ -432,6 +472,29 @@ mod tests {
         assert!(args.windows(2).any(|pair| pair == ["--verify", "tasks.txt"]));
         assert_eq!(args.last().unwrap(), "tasks.txt");
         assert_eq!(args.iter().filter(|a| a.as_str() == "lab").count(), 1);
+    }
+
+    #[test]
+    fn compose_from_failure_derives_executable_report_from_logged_failure() {
+        let inventory = vec!["add".to_string(), "format_result".to_string()];
+        let spec = compose_from_failure(
+            "add",
+            "task understood but output is unstructured",
+            "judge",
+            &inventory,
+        )
+        .expect("a composed labelled-result capability");
+        assert_eq!(spec.name, "report_add");
+        assert!(conformance_errors(&spec).is_empty());
+        assert!(spec.body.contains("add(a, b)"));
+        assert!(compose_from_failure(
+            "cap_dee2dc",
+            "task understood but output is unstructured",
+            "judge",
+            &inventory,
+        )
+        .is_none());
+        assert!(compose_from_failure("add", "arithmetic is wrong", "judge", &inventory).is_none());
     }
 
     #[test]

@@ -1,0 +1,10 @@
+# Built-in task briefs for the harness test bed.
+# Tab-separated: id <TAB> prompt <TAB> sample need line <TAB> sample answer
+# The need line follows the NEED|name|signature|body|why protocol. The sample
+# answer is only used by `demo`; real model docking supplies its own files.
+sum-pair	add two integers and report the sum of 2 and 3	NEED|add|fn(a: i64, b: i64) -> i64|a + b|add two integers	answer: add(2, 3) = 5
+format-report	produce a labelled report line for the value 5 with label sum	NEED|format_result|fn(label: &str, value: i64) -> String|format!("{label}={value}")|format a labelled result	answer: format_result("sum", 5) = sum=5
+filter-evens	given the integers 1 through 6, report only the even ones	NEED|filter_evens|fn(xs: &[i64]) -> Vec<i64>|xs.iter().copied().filter(|n| n % 2 == 0).collect()|keep only even numbers	answer: filter_evens(&[1,2,3,4,5,6]) = [2, 4, 6]
+uppercase	uppercase the string "harness" and report it	NEED|uppercase|fn(s: &str) -> String|s.to_uppercase()|uppercase a string	answer: uppercase("harness") = HARNESS
+max-of-two	return the larger of 7 and 4 and report it	NEED|max_of_two|fn(a: i64, b: i64) -> i64|if a > b { a } else { b }|larger of two integers	answer: max_of_two(7, 4) = 7
+report-sum	report the labelled sum of 2 and 3		answer: report_add("sum", 2, 3) = sum=5
