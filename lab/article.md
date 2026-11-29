@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- accept
+# Autopilot cycle 1 -- revise
 
 ## Method
 
@@ -288,6 +288,9 @@ Shared across models: add
   - EVIDENCE task_step.raw
 - conversation conv-24180-1795976556469-judge | subject llama | judge bridge | verdict Some("accept") | score Some(8) | confidence Some(90)
   - EVIDENCE task_step.raw
+- conversation conv-30496-1795977403998-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -422,6 +425,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 13374 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 11383 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 10662 | 3 |  |
+| 1 | accept | The value 5 is correct; the answer is unlabelled, a minor presentation gap. | 0 | 0 | 3042 | 3 |  |
 
 ## Generated test verification
 
@@ -521,10 +525,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_127_bench.rs | true | 3009 |
 | 1 | tests/autopilot_cycle_128_bench.rs | true | 2539 |
 | 1 | tests/autopilot_cycle_129_bench.rs | true | 2315 |
+| 1 | tests/autopilot_cycle_130_bench.rs | true | 1967 |
 
 ## Wave trend
 
-128 waves: score 6 -> 5 (degrading), tokens 830 -> 0 (shrinking (-830)), 96 declarations, 12 distinct capabilities
+129 waves: score 6 -> 8 (improving), tokens 830 -> 0 (shrinking (-830)), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -588,10 +593,9 @@ Shared across models: add
 - round 520 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
-- autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 45 times -- reviews are template-driven, not independent evidence
+- judge repeated the same verdict/capability pair 46 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 26% of sessions -- raise max_steps or shorten the task
-- long-task turns 535: completed 76, placeholder DONE 163 (30%), answer repair 245 (46%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 68, stall_recovery 8, verifier_fallback 0, placeholder_recovered 0
+- long-task turns 536: completed 77, placeholder DONE 163 (30%), answer repair 246 (46%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 69, stall_recovery 8, verifier_fallback 0, placeholder_recovered 0
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
