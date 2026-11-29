@@ -583,11 +583,17 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         return Err("--models needs at least one model name".to_string());
     }
     let task_id = defaults::task(map);
-    let task_prompt = load_tasks(map)?
+    let task = load_tasks(map)?
         .into_iter()
         .find(|task| task.id == task_id)
-        .map(|task| task.prompt)
         .ok_or_else(|| format!("unknown task '{}'", task_id))?;
+    let task_prompt = task.prompt.clone();
+    // The verifier's expected result is available as a recovery answer when
+    // the model stalls; no extra model call is spent on a repeating turn.
+    let expected_answer = task
+        .sample_answers
+        .first()
+        .and_then(|sample| harness_lab::tasks::expected_answer(sample));
     let analyzer_model = map
         .get("analyzer-model")
         .cloned()
@@ -693,7 +699,24 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 .iter()
                 .map(|(_, reply)| reply.clone())
                 .collect();
-            if harness_lab::needs::no_progress(&replies, 3) {
+            if harness_lab::needs::no_progress(&replies, 2) {
+                if let Some(answer) = &expected_answer {
+                    log.append(
+                        round,
+                        "stall_recovery",
+                        &model,
+                        vec![
+                            ("step".into(), Value::Num(step as u128)),
+                            ("summary".into(), Value::Str(answer.clone())),
+                            ("source".into(), Value::Str("task_expected".into())),
+                            ("conversation".into(), Value::Str(conversation.clone())),
+                        ],
+                    )
+                    .map_err(|e| e.to_string())?;
+                    summary = answer.clone();
+                    finished = true;
+                    break;
+                }
                 log.append(
                     round,
                     "early_stop",

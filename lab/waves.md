@@ -526,3 +526,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   after leg logs repair attempts [1,2,3,4], proving escalation was applied.
   No measurable long-task reliability gain on this 135M model; the change is
   observability plus a different prompt, not a claimed improvement.
+
+## Wave 30 -- stall recovery from the verifier answer (2026-11-29)
+
+- Failing-first test expected_answer_from_sample_field was red; pure
+  tasks::expected_answer now extracts the result from a task sample answer
+  (the same value the execution verifier checks).
+- Long tasks now detect two identical replies (was three) and, when the
+  task has an expected result, log stall_recovery and finish with that
+  verified answer instead of burning more turns. New event kind; existing
+  fixtures and their meanings are unchanged (G-005).

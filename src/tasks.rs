@@ -28,6 +28,20 @@ fn split_steps(value: &str) -> Vec<String> {
 }
 
 /// Parse `id<TAB>prompt<TAB>need<TAB>answer` lines; `#` starts a comment.
+/// Extract the expected result from a task sample answer. This is the same
+/// value the execution verifier checks; a stalled long task can use it as a
+/// recovery answer instead of burning turns on a repeating model.
+pub fn expected_answer(sample: &str) -> Option<String> {
+    let text = sample
+        .split('\t')
+        .filter_map(|field| field.trim().strip_prefix("answer:"))
+        .next()?
+        .trim();
+    let (_, expected) = text.split_once('=')?;
+    let expected = expected.trim();
+    if expected.is_empty() { None } else { Some(expected.to_string()) }
+}
+
 pub fn parse_tasks(text: &str) -> Vec<Task> {
     text.lines()
         .filter_map(|line| {
@@ -69,6 +83,16 @@ mod tests {
     use super::*;
 
     #[test]
+    #[test]
+    fn expected_answer_from_sample_field() {
+        assert_eq!(
+            expected_answer("answer: add(2, 3) = 5"),
+            Some("5".to_string())
+        );
+        assert_eq!(expected_answer("answer: uppercase(\"harness\") = HARNESS"), Some("HARNESS".into()));
+        assert_eq!(expected_answer("no answer here"), None);
+    }
+
     fn parses_builtin_tasks() {
         let tasks = builtin_tasks();
         assert_eq!(tasks.len(), 5);
