@@ -935,3 +935,7 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   completion_signals_are_excluded_from_repair was red; pure
   needs::is_completion_signal now gates the repair call.
 - 170 lib tests, 7 http tests, check-tests green.
+
+- Real-model verification (lab/repair-gate-after): false_completion_repairs=0
+  and task_completed completion_source=model_done; DONE signals now reach
+  the completion branches without a wasted repair turn.
