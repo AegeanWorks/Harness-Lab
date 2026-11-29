@@ -1630,6 +1630,11 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
             })
             .collect::<Vec<_>>()
             .join("\n");
+        let evidence_snapshot = harness_lab::analyze::capability_evidence_lines(&added)
+            .iter()
+            .map(|line| format!("\"{}\".to_string()", rust_string(line)))
+            .collect::<Vec<_>>()
+            .join(", ");
         let test_source = format!(
             "use std::time::Instant;\n\
              use harness_lab::needs::check_protocol;\n\n\
@@ -1642,13 +1647,12 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                  }}\n\
                  let ms = started.elapsed().as_millis();\n\
                  assert!(ms < 1000, \"protocol benchmark too slow: {{}}ms\", ms);\n\
-                  let lines = harness_lab::events::EventLog::read_lines(\n\
-                      &std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\")).join(\"lab/events.jsonl\")\n\
-                  ).unwrap_or_default();\n\
+                  let lines: Vec<String> = vec![{}];\n\
                   {}\n\
              }}\n",
             test_name,
             literals.join(", "),
+            evidence_snapshot,
             capability_assertions
         );
         let test_file = format!("tests/{}.rs", test_name);

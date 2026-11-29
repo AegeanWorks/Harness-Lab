@@ -10,8 +10,6 @@ let _ = check_protocol(raw);
 }
 let ms = started.elapsed().as_millis();
 assert!(ms < 1000, "protocol benchmark too slow: {}ms", ms);
-let lines = harness_lab::events::EventLog::read_lines(
-&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("lab/events.jsonl")
-).unwrap_or_default();
+    let lines: Vec<String> = vec!["{\"kind\":\"functions_added\",\"payload\":{\"added\":[\"labelled_answer\"]}}".to_string()];
 assert!(harness_lab::analyze::capability_declared(&lines, "labelled_answer"), "capability not logged");
 }

@@ -704,6 +704,23 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Rewrote the four live-judge tests against the pure interface; all pass.
 
 - End-to-end check of the pure judge: one unattended cycle installed
-  cap_22beb4 (the brief had no mapped DEFECT that cycle, so the fresh-
-  capability fallback was used), generated a green test, committed b184cbb,
+  cap_22beb4: the brief did contain DEFECT|answer echoed or ignored
+  protocol, but labelled_answer (its mapped capability) and all six named
+  candidates were already in the inventory, so the judge hashed the
+  inventory into a stub fn(x: i64) -> i64 { x + 1 }. Compile success proves
+  only compilability, not defect-derived behaviour.
   and compile_check --verify EXIT=0.
+
+
+## Wave 42 -- hermetic generated benchmarks and evidence artifacts
+
+- Hermetic report subagent identified generated tests reading mutable
+  lab/events.jsonl. Failing-first tests capability_evidence_lines_* and
+  generated_benchmarks_do_not_read_live_log were red.
+- analyze::capability_evidence_lines now snapshots log-shaped evidence;
+  generated tests embed the snapshot. All existing generated benchmarks
+  were migrated; git grep shows 0 live-log reads in them.
+- Evidence artifacts saved: lab/reports/wave42-*.md (subagent reports),
+  lab/source-after/analyze.txt, lab/retry-after/benchmark.json.
+- The test-attribute guard again caught a stolen #[test] during insertion;
+  repaired, 146 lib tests now run.

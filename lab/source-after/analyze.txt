@@ -1,0 +1,21 @@
+ANALYSIS
+========
+
+Rounds (before -> after):
+  #3                                   step 0/0 needs=[] +[] 0 -> 0 (0ms)
+
+Per model:
+                 rounds=1  avg=0ms requested=[] added=[]
+
+Functions ever requested (0): 
+Shared across models (0): 
+  unique to : 
+
+AI review of blind responses:
+  round 3 conversation=conv-2952-1795960047585-judge subject=llama judge=analyzer verdict=Some("revise") score=Some(6) confidence=Some(80)
+
+Findings:
+  - round 3 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
+  - slowest round: 3 at 0ms ( / )
+  - long-task turns 2: completed 1, placeholder DONE 0 (0%), answer repair 3 (150%) -- tighten the DONE prompt or repair rule
+  - completion sources: model_done 0, stall_recovery 1, verifier_fallback 0, placeholder_recovered 0

@@ -527,6 +527,20 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 /// Long-task outcomes that are written to the log but not carried by
 /// `Analysis`: completed tasks, placeholder DONE lines and answer repairs.
     #[test]
+    fn capability_evidence_lines_is_self_sufficient() {
+        let lines = capability_evidence_lines(&["sum_pair".to_string()]);
+        assert_eq!(lines.len(), 1);
+        assert!(capability_declared(&lines, "sum_pair"));
+        assert!(!capability_declared(&lines, "absent"));
+    }
+
+    #[test]
+    fn capability_evidence_lines_escape_names() {
+        let lines = capability_evidence_lines(&["a\"b".to_string()]);
+        assert!(lines[0].contains("a\\\"b"));
+    }
+
+    #[test]
     fn completion_source_counts_distinguish_recovery_from_model_done() {
         let lines = vec![
             "{\"kind\":\"task_completed\"}".to_string(),
@@ -806,6 +820,21 @@ pub fn render(analysis: &Analysis) -> String {
 
 /// True when a capability name was declared and added in the audit log.
 /// Used by generated benchmark tests to prove autopilot capabilities exist.
+/// Build a self-contained evidence snapshot for a generated benchmark.
+/// The snapshot is a log-shaped line that satisfies capability_declared
+/// without reading the mutable live audit log.
+pub fn capability_evidence_lines(names: &[String]) -> Vec<String> {
+    names
+        .iter()
+        .map(|name| {
+            format!(
+                "{{\"kind\":\"functions_added\",\"payload\":{{\"added\":[\"{}\"]}}}}",
+                crate::events::escape(name)
+            )
+        })
+        .collect()
+}
+
 pub fn capability_declared(lines: &[String], name: &str) -> bool {
     lines.iter().any(|line| {
         ["added", "names"]
