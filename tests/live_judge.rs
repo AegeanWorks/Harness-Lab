@@ -59,6 +59,13 @@ fn judge_picks_a_capability_absent_from_the_inventory() {
 }
 
 #[test]
+fn judge_emits_no_fake_capability_when_contracts_are_exhausted() {
+    let brief = "COLD START\nHarness inventory: add, uppercase, sum_pair, label_result, square_value, double_value, abs_value, count_chars, max_of_two, filter_evens\nTask: add two integers\nAgent answer:\nAgent: DONE|sum is 5\nEvidence-backed draft";
+    let review = ask(brief);
+    assert!(!review.lines().any(|line| line.starts_with("NEED|")), "{}", review);
+}
+
+#[test]
 fn judge_derives_capability_from_a_defect_in_the_brief() {
     let brief = "COLD START\nHarness inventory: add, uppercase\nTask: return larger of 7 and 4\nAgent answer:\nAgent: DONE|larger is 11\nEvidence-backed draft\nDEFECT|max-of-two returns 8 instead of 7|larger value|major";
     let review = ask(brief);

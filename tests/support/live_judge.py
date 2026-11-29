@@ -51,17 +51,12 @@ def defect_capability(prompt, inventory):
 
 
 def next_capability(inventory):
-    """Always return a valid, compiling contract the inventory lacks."""
+    """Return the next real contract the inventory lacks, or None.
+    Never manufacture a hash-named stub just to show growth."""
     for name, signature, body, why in CANDIDATES:
         if name not in inventory:
             return name, signature, body, why
-    seed = int(hashlib.sha1(",".join(sorted(inventory)).encode()).hexdigest()[:6], 16)
-    counter = 0
-    while True:
-        name = "cap_%x" % (seed + counter)
-        if name not in inventory:
-            return name, "fn(x: i64) -> i64", "x + 1", "generated capability %s" % name
-        counter += 1
+    return None
 
 
 def main():
@@ -74,16 +69,18 @@ def main():
     reason = ("reported answer carries a labelled numeric result" if labelled
               else "answer lacks a labelled result; harness needs a result helper")
     score = 8 if labelled else 6
-    name, signature, body, why = defect_capability(prompt, inventory) or next_capability(inventory)
+    choice = defect_capability(prompt, inventory) or next_capability(inventory)
     seed = int(hashlib.sha1((task + "|" + ",".join(sorted(inventory))).encode()).hexdigest()[:2], 16)
     score = max(0, min(10, score - (seed % 2)))
-    sys.stdout.write(
+    review = (
         "VERDICT|%s|%s\n"
         "SCORE|%d|%s\n"
-        "CONFIDENCE|85\n"
-        "NEED|%s|%s|%s|%s\n"
-        "EVIDENCE|task_step.raw\n" % (verdict, reason, score, reason, name, signature, body, why)
+        "CONFIDENCE|85\n" % (verdict, reason, score, reason)
     )
+    if choice:
+        review += "NEED|%s|%s|%s|%s\n" % choice
+    review += "EVIDENCE|task_step.raw\n"
+    sys.stdout.write(review)
 
 
 if __name__ == "__main__":

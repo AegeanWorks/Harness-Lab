@@ -730,3 +730,25 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   let lines: Vec<String> = vec!["{\"kind\":\"functions_added\",...}"];
   and the assertion capability_declared(&lines, "cap_dee2dc") passes with no
   live log read. Cycle committed a106d46; git status clean.
+
+## Wave 43 -- orphan detector covers tests/ too
+
+- Failing-first test orphaned_tests_in_tests_directory_are_detected was red:
+  check-tests only scanned src/ for assertion-bearing functions without
+  #[test]. It now wraps integration test sources for the shared detector
+  and skips helpers that are actually called by other tests.
+- 147 lib tests green; check-tests green.
+
+## Wave 44 -- no hash stubs counted as capabilities
+
+- Next-wave subagent report: cap_xxxxxx entries with body x + 1 compiled but
+  were never behaviourally verified, and generated benchmark assertions
+  merely re-wrapped the same added vector (self-attesting).
+- Failing-first test hash_named_stub_capability_is_withheld was red; pure
+  harness::stub_capability_errors now rejects cap_<hex> with body x + 1 at
+  the conformance gate, so autopilot logs capability_withheld instead.
+- Failing-first test judge_emits_no_fake_capability_when_contracts_are_
+  exhausted was red; the runtime judge now omits NEED rather than inventing
+  a hash-named stub when all real contracts are present.
+- 148 lib tests and 5 live-judge tests green; check-tests green;
+  compile_check --verify EXIT=0.

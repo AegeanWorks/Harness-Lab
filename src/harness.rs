@@ -255,6 +255,21 @@ fn format_arity_errors(body: &str) -> Vec<String> {
 }
 
 
+/// Reject hash-named fallback stubs: a name like cap_dee2dc with body
+/// `x + 1` compiles but is not a capability derived from an observed need.
+fn stub_capability_errors(spec: &FunctionSpec) -> Vec<String> {
+    let name = spec.name.trim();
+    let hash_name = name.len() > 4
+        && name.starts_with("cap_")
+        && name[4..].chars().all(|ch| ch.is_ascii_hexdigit());
+    let trivial = matches!(spec.body.trim(), "x + 1" | "x+1");
+    if hash_name && trivial {
+        vec![format!("'{}' is a generated stub, not a real capability", name)]
+    } else {
+        Vec::new()
+    }
+}
+
 pub fn conformance_errors(spec: &FunctionSpec) -> Vec<String> {
     let mut errors = Vec::new();
     let name = spec.name.trim();
@@ -290,6 +305,7 @@ pub fn conformance_errors(spec: &FunctionSpec) -> Vec<String> {
         }
     }
     errors.extend(format_arity_errors(body));
+    errors.extend(stub_capability_errors(spec));
     errors
 }
 
@@ -416,6 +432,23 @@ mod tests {
         assert!(args.windows(2).any(|pair| pair == ["--verify", "tasks.txt"]));
         assert_eq!(args.last().unwrap(), "tasks.txt");
         assert_eq!(args.iter().filter(|a| a.as_str() == "lab").count(), 1);
+    }
+
+    #[test]
+    fn hash_named_stub_capability_is_withheld() {
+        let spec = FunctionSpec {
+            name: "cap_dee2dc".into(),
+            signature: "fn(x: i64) -> i64".into(),
+            body: "x + 1".into(),
+            origin: "judge".into(),
+        };
+        assert!(!conformance_errors(&spec).is_empty(), "a hash stub is not a capability");
+        let real = FunctionSpec {
+            name: "increment".into(),
+            body: "x + 1".into(),
+            ..spec
+        };
+        assert!(stub_capability_errors(&real).is_empty());
     }
 
     #[test]
