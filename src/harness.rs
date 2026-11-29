@@ -157,9 +157,43 @@ pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
 /// result means the spec is ready to hand on; otherwise each string is a
 /// concrete reason it was withheld. Pure so the gate is testable without a
 /// compiler, filesystem or model call.
-/// Detect format! calls that pass more arguments than plain {}
-/// placeholders. Named placeholders are skipped rather than guessed. Pure:
+/// Detect format! calls whose argument count differs from the
+/// number of plain replacement fields. Named fields are skipped.
 /// this runs at the conformance gate, before any compiler or filesystem call.
+/// True when a format string uses named or implicit capture fields.
+fn has_named_format_fields(fmt: &str) -> bool {
+    let chars: Vec<char> = fmt.chars().collect();
+    for index in 0..chars.len() {
+        if chars[index] != '{' || chars.get(index + 1) == Some(&'{') {
+            continue;
+        }
+        if let Some(next) = chars.get(index + 1) {
+            if next.is_ascii_alphabetic() || *next == '_' {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Count replacement fields, ignoring escaped braces and format specs.
+fn count_format_fields(fmt: &str) -> usize {
+    let chars: Vec<char> = fmt.chars().collect();
+    let mut count = 0;
+    let mut index = 0;
+    while index < chars.len() {
+        if chars[index] == '{' {
+            if chars.get(index + 1) == Some(&'{') {
+                index += 2;
+                continue;
+            }
+            count += 1;
+        }
+        index += 1;
+    }
+    count
+}
+
 fn format_arity_errors(body: &str) -> Vec<String> {
     let mut errors = Vec::new();
     let mut rest = body;
@@ -212,11 +246,10 @@ fn format_arity_errors(body: &str) -> Vec<String> {
         }
         let Some(close) = close else { continue; };
         let fmt = &tail[..close];
-        if fmt.contains('{') && !fmt.contains("{}") {
-            continue; // named placeholders: not a safe count
+        if has_named_format_fields(fmt) {
+            continue; // named/implicit fields: not a safe count
         }
-        let plain = fmt.replace("{{", "").replace("}}", "");
-        let placeholders = plain.matches("{}").count();
+        let placeholders = count_format_fields(fmt);
         let args_text = tail[close + 1..].trim().strip_prefix(',').unwrap_or("").trim();
         let mut args = 0usize;
         if !args_text.is_empty() {
@@ -244,9 +277,9 @@ fn format_arity_errors(body: &str) -> Vec<String> {
                 }
             }
         }
-        if args > placeholders {
+        if args != placeholders {
             errors.push(format!(
-                "format! has {} argument(s) but {} plain placeholder(s)",
+                "format! has {} argument(s) but {} placeholder(s)",
                 args, placeholders
             ));
         }
@@ -633,6 +666,22 @@ mod tests {
         let (fresh, present) = new_capabilities(&requested, &inventory);
         assert_eq!(fresh, vec!["formatter"]);
         assert_eq!(present, vec!["add", "formatter"]);
+    }
+
+    #[test]
+    fn conformance_rejects_format_with_fewer_arguments_than_placeholders() {
+        let bad = FunctionSpec {
+            name: "label_result".into(),
+            signature: "fn(label: &str) -> String".into(),
+            body: "format!(\"{} {}\", label)".into(),
+            origin: "judge".into(),
+        };
+        assert!(!conformance_errors(&bad).is_empty(), "two fields, one argument");
+        let good = FunctionSpec {
+            body: "format!(\"{}: {}\", label, 5)".into(),
+            ..bad
+        };
+        assert!(conformance_errors(&good).is_empty(), "{:?}", conformance_errors(&good));
     }
 
     #[test]

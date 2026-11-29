@@ -841,3 +841,18 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 9fefd92 on the clean tree: no-op cycle, honest
   generated test, clean git status.
+
+## Wave 49 -- symmetric format arity and committed verdict artifact
+
+- Final-gap subagent found format_arity_errors only rejected too many
+  arguments; format!("{} {}", label) passed the gate but rustc rejected it.
+  Failing-first test conformance_rejects_format_with_fewer_arguments_than_
+  placeholders was red; the check now counts all replacement fields, skips
+  named captures, and requires args == placeholders.
+- Evidence subagent found the adherence_delta -0.5 claim was unbacked by a
+  committed artifact. Failing-first test
+  recheck_bracket_committed_benchmark_records_adherence_delta was red;
+  lab/recheck-bracket/benchmark.json is now force-added with the measured
+  field and same_tasks=true.
+- 161 lib tests, check-tests green, compile_check --verify
+  lab/compose-tasks.txt ok report_add = sum=5.
