@@ -1503,3 +1503,7 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   FINISHED marker inflated a verdict signal. Failing-first test
   answer_rate_ignores_placeholder_final_answers was red; answer_rate now
   uses answer::has_result. 226 lib tests, 14 evidence, 6 integration green.
+
+- Final committed cycle ddb8a0f; the Generated test verification table now
+  has a Capability verified column (old no-op rows show false, not a green
+  capability claim). Clean tree.
