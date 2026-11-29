@@ -788,3 +788,7 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Generators now emit an explicit emptiness assertion and log
   capability_verified=false for no-op cycles; existing generated tests were
   sanitized (stub assertions removed, emptiness assertions added).
+
+- Final verification cycle c0eab0d: no-op cycle logs
+  autopilot_test{capability_verified:"false"} and its generated test asserts
+  assert!(lines.is_empty()), so a green test no longer claims a capability.
