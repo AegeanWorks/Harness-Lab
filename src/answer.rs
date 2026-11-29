@@ -41,7 +41,9 @@ pub fn clean_answer(raw: &str) -> String {
 /// Pull a labelled result or a numeric conclusion out of prose.
 pub fn extract_result(raw: &str) -> Option<String> {
     for line in clean_answer(raw).lines() {
-        let line = line.trim();
+        // Small models often wrap a one-word answer in quotes; those quotes
+        // are presentation, not part of the result.
+        let line = line.trim().trim_matches('"').trim();
         if line.is_empty() {
             continue;
         }
@@ -157,6 +159,12 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn extracts_a_bare_word_answer_wrapped_in_quotes() {
+        assert_eq!(extract_result("\"Harnessed\""), Some("Harnessed".into()));
+        assert_eq!(extract_result("HARNESS"), Some("HARNESS".into()));
+    }
+
     fn extracts_numeric_conclusions_from_prose() {
         assert_eq!(extract_result("The sum of 2 and 3 is 5"), Some("5".into()));
         assert_eq!(extract_result("= 42"), Some("42".into()));
