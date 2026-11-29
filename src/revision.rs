@@ -45,6 +45,62 @@ fn git(args: &[&str]) -> Option<String> {
     Some(text.trim().to_string())
 }
 
+/// A transient index lock means no staging happened; retry is safe.
+pub fn retryable_git_error(stderr: &str) -> bool {
+    let lower = stderr.to_ascii_lowercase();
+    lower.contains("index.lock") || lower.contains("unable to create")
+}
+
+/// Like `git`, but capture stderr so a caller can classify the failure.
+fn git_with_stderr(args: &[&str]) -> Result<String, String> {
+    let mut child = Command::new("git")
+        .args(args)
+        .current_dir(root())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|error| error.to_string())?;
+    let deadline = Instant::now() + Duration::from_secs(2);
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) => {
+                if Instant::now() >= deadline {
+                    let _ = child.kill();
+                    return Err("git timed out".to_string());
+                }
+                thread::sleep(Duration::from_millis(10));
+            }
+            Err(error) => return Err(error.to_string()),
+        }
+    };
+    let mut errors = String::new();
+    if let Some(mut stderr) = child.stderr.take() {
+        let _ = stderr.read_to_string(&mut errors);
+    }
+    if !status.success() {
+        return Err(errors.trim().to_string());
+    }
+    let mut text = String::new();
+    if let Some(mut stdout) = child.stdout.take() {
+        let _ = stdout.read_to_string(&mut text);
+    }
+    Ok(text.trim().to_string())
+}
+
+fn git_with_retry(args: &[&str], label: &str) -> Result<String, String> {
+    for attempt in 0..3 {
+        match git_with_stderr(args) {
+            Ok(output) => return Ok(output),
+            Err(error) if attempt < 2 && retryable_git_error(&error) => {
+                thread::sleep(Duration::from_millis(50));
+            }
+            Err(error) => return Err(format!("{} failed: {}", label, error)),
+        }
+    }
+    Err(format!("{} failed after retries", label))
+}
+
 /// FNV-1a over Cargo.toml and every `src/*.rs` file, sorted by path.
 fn fingerprint() -> String {
     let mut files: Vec<PathBuf> = vec![root().join("Cargo.toml")];
@@ -76,12 +132,12 @@ pub fn commit(paths: &[&str], message: &str) -> Result<String, String> {
     // are still committed so every revision is reproducible.
     let mut args: Vec<&str> = vec!["add", "-f", "--"];
     args.extend_from_slice(paths);
-    git(&args).ok_or_else(|| "git add failed".to_string())?;
+    git_with_retry(&args, "git add")?;
     let add = git(&["diff", "--cached", "--quiet"]);
     if add.is_some() {
         return Ok("nothing to commit".to_string());
     }
-    git(&["commit", "-m", message]).ok_or_else(|| "git commit failed".to_string())
+    git_with_retry(&["commit", "-m", message], "git commit")
 }
 
 /// Format: `<source fingerprint>:<git HEAD>:<clean|dirty>`.
@@ -101,6 +157,14 @@ pub fn current() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn index_lock_contention_is_retryable() {
+        let lock = "fatal: Unable to create '.git/index.lock': File exists.";
+        assert!(retryable_git_error(lock));
+        assert!(retryable_git_error(&lock.to_ascii_uppercase()));
+        assert!(!retryable_git_error("fatal: pathspec 'x' did not match"));
+    }
 
     #[test]
     fn revision_is_stable_and_well_formed() {

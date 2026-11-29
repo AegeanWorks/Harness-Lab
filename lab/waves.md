@@ -1075,3 +1075,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 6b7baee on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 63 -- retry transient git lock contention
+
+- Operations report: autopilot commits aborted on transient .git/index.lock
+  collisions with no retry (Wave 51 needed a manual commit). Failing-first
+  test index_lock_contention_is_retryable was red; pure
+  revision::retryable_git_error now classifies lock errors and git_with_retry
+  retries add/commit up to three times with a 50ms pause. Other errors stay
+  fatal. 179 lib tests green.
