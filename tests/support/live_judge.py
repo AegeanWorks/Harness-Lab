@@ -5,6 +5,8 @@ on stdout. The review is derived from the brief at runtime: the verdict depends
 on the reported answer, and the capability is chosen from what the inventory
 actually lacks. No review text is pre-staged in a file.
 """
+import json
+import os
 
 import hashlib
 import re
@@ -18,6 +20,38 @@ CANDIDATES = [
     ("abs_value", "fn(x: i64) -> i64", "if x < 0 { -x } else { x }", "absolute value of an integer"),
     ("count_chars", "fn(s: &str) -> usize", "s.chars().count()", "count characters in a string"),
 ]
+
+
+KNOWN_CONTRACTS = {
+    "max_of_two": ("fn(a: i64, b: i64) -> i64", "if a > b { a } else { b }", "larger of two integers"),
+    "filter_evens": ("fn(xs: &[i64]) -> Vec<i64>", "xs.iter().copied().filter(|n| n % 2 == 0).collect()", "keep even numbers"),
+    "uppercase": ("fn(s: &str) -> String", "s.to_uppercase()", "uppercase a string"),
+}
+
+
+def defect_capability(inventory):
+    """Derive a capability from a logged DEFECT instead of a fixed list."""
+    path = os.environ.get("HARNESS_EVENTS", "lab/events.jsonl")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+    except OSError:
+        return None
+    for line in reversed(lines[-200:]):
+        if '"kind":"ai_analysis"' not in line:
+            continue
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        for observed in event.get("payload", {}).get("defect_observed", []):
+            normalized = re.sub(r"[^a-z0-9]+", " ", str(observed).lower()).strip()
+            for known in KNOWN_CONTRACTS:
+                if normalized.startswith(known.replace("_", " ")) and known not in inventory:
+                    signature, body, why = KNOWN_CONTRACTS[known]
+                    return known, signature, body, why
+                return name, signature, body, why
+    return None
 
 
 def next_capability(inventory):
@@ -49,7 +83,7 @@ def main():
     reason = ("reported answer carries a labelled numeric result" if labelled
               else "answer lacks a labelled result; harness needs a result helper")
     score = 8 if labelled else 6
-    name, signature, body, why = next_capability(inventory)
+    name, signature, body, why = defect_capability(inventory) or next_capability(inventory)
     seed = int(hashlib.sha1((task + "|" + ",".join(sorted(inventory))).encode()).hexdigest()[:2], 16)
     score = max(0, min(10, score - (seed % 2)))
     sys.stdout.write(

@@ -644,3 +644,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - The experiment-design report confirmed Wave 28 (full 5-task bracket) as
   the trustworthy verdict and flagged the noisy 2-task recheck as model
   adherence variance, not a harness regression.
+
+## Wave 38 -- judge derives capabilities from logged defects
+
+- Acting on the gap subagent report (fixed CANDIDATES list injected
+  capabilities rather than evolving them from observed failures).
+- Failing-first test judge_derives_a_capability_from_a_logged_defect was red;
+  the runtime judge now scans recent ai_analysis defect_observed fields and
+  selects a known executable contract named after the defect (e.g. a
+  max-of-two defect yields NEED|max_of_two), falling back to the fresh
+  candidate list only when no defect applies.
+- All three live-judge tests pass, including the inventory-absence rule.

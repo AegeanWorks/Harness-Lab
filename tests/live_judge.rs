@@ -58,3 +58,39 @@ fn judge_review_is_derived_from_the_brief() {
         assert!(!extended.contains(&second));
     }
 
+
+fn ask_with_events(prompt: &str, events_path: &str) -> String {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut child = Command::new("python")
+        .arg(format!("{}/tests/support/live_judge.py", root))
+        .env("HARNESS_EVENTS", events_path)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("python judge process");
+    child
+        .stdin
+        .take()
+        .expect("stdin")
+        .write_all(prompt.as_bytes())
+        .expect("write prompt");
+    let output = child.wait_with_output().expect("judge output");
+    assert!(output.status.success());
+    String::from_utf8(output.stdout).expect("utf-8 review")
+}
+
+#[test]
+fn judge_derives_a_capability_from_a_logged_defect() {
+    let dir = std::env::temp_dir().join(format!("hl-judge-defect-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let events = dir.join("events.jsonl");
+    std::fs::write(
+        &events,
+        "{\"kind\":\"ai_analysis\",\"payload\":{\"defect_observed\":[\"max-of-two returns 11\"],\"defect_severity\":[\"major\"]}}\n",
+    )
+    .unwrap();
+    let brief = "COLD START\nHarness inventory: add, uppercase\nTask: return the larger of 7 and 4\nAgent answer:\nAgent: DONE|larger is 11\nEvidence-backed draft\n";
+    let review = ask_with_events(brief, events.to_str().unwrap());
+    assert!(review.contains("NEED|max_of_two|"), "{}", review);
+    let _ = std::fs::remove_dir_all(&dir);
+}
