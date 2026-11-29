@@ -164,14 +164,20 @@ pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
     if field.is_empty() {
         return false;
     }
+    // A review line is not an observation: it cannot certify a citation it
+    // makes about itself.
+    let observations: Vec<&String> = lines
+        .iter()
+        .filter(|line| crate::events::extract_str(line, "kind").as_deref() != Some("ai_analysis"))
+        .collect();
     // Judge citations use kind.field, e.g. task_step.raw; check both parts.
     if let Some((kind, name)) = field.split_once('.') {
-        return lines.iter().any(|line| {
+        return observations.iter().any(|line| {
             crate::events::extract_str(line, "kind").as_deref() == Some(kind)
                 && line.contains(&format!("\"{}\":", name))
         });
     }
-    lines.iter().any(|line| {
+    observations.iter().any(|line| {
         crate::events::extract_str(line, "kind").as_deref() == Some(field)
             || line.contains(&format!("\"{}\":", field))
     })
@@ -628,6 +634,12 @@ mod tests {
         };
         let errors = conformance_errors(&spec);
         assert!(errors.iter().any(|e| e.contains("reserved Rust keyword")), "{:?}", errors);
+    }
+
+    #[test]
+    fn citation_cannot_be_supported_by_its_own_review_line() {
+        let lines = vec![r#"{"kind":"ai_analysis","payload":{"evidence":["ai_analysis.evidence"]}}"#.into()];
+        assert!(!evidence_supported(&lines, "ai_analysis.evidence"));
     }
 
     #[test]

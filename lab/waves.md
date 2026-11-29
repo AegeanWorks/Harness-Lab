@@ -1385,3 +1385,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle d674344 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 87 -- self-citations and held-out recomputation
+
+- Evidence report: evidence_supported scanned the reviewing ai_analysis line,
+  letting a fabricated self-citation suppress the honest finding. Failing-first
+  test citation_cannot_be_supported_by_its_own_review_line was red; review
+  lines are now excluded from the observation corpus. 211 lib tests green.
+- The committed held-out Qwen verdict now has a byte-for-byte recompute test
+  from its raw log. 14 evidence tests green.
