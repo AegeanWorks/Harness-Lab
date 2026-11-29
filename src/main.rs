@@ -1250,6 +1250,7 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
             inner.insert("answer-model".into(), helper.clone());
         }
         inner.insert("analyzer-model".into(), judge.clone());
+        inner.insert("timeout".into(), defaults::forwarded_timeout(map).to_string());
         if let Some(command) = map.get("judge-command") {
             inner.insert("judge-command".into(), command.clone());
         }

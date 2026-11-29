@@ -977,3 +977,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   loops log function_rejected for rejected names. Scripted fixture confirms
   function_rejected bad then task_completed added=[].
 - 172 lib tests, 6 integration tests, check-tests green.
+
+## Wave 57 — the speaking agent is the judge, durably
+
+- Added projects/harness-lab/AGENTS.md: the agent speaking with the operator
+  (hy4 flash free / opencode) is the judge on every cold start; support
+  scripts are fixtures only. G-028, README and the cold-start brief now name
+  the speaking agent. Failing-first assertion in
+  cold_start_review_carries_all_context was red, then green.
+- Failing-first test autopilot_forwards_its_timeout_to_each_session was red;
+  autopilot now forwards --timeout to per-cycle sessions so the judge bridge
+  gets the same budget and the speaking agent can answer.

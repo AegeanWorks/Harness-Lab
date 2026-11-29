@@ -17,6 +17,12 @@ pub fn value_or(map: &HashMap<String, String>, key: &str, default: &str) -> Stri
     map.get(key).cloned().unwrap_or_else(|| default.to_string())
 }
 
+/// Timeout handed to per-cycle sessions inside autopilot; the judge bridge
+/// needs the same budget as the outer run.
+pub fn forwarded_timeout(map: &HashMap<String, String>) -> u64 {
+    value_or(map, "timeout", "120").parse().unwrap_or(120)
+}
+
 pub fn endpoint(map: &HashMap<String, String>) -> String {
     value_or(map, "endpoint", LOCAL_ENDPOINT)
 }
@@ -36,6 +42,14 @@ pub fn task(map: &HashMap<String, String>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn autopilot_forwards_its_timeout_to_each_session() {
+        let mut map = HashMap::new();
+        assert_eq!(forwarded_timeout(&map), 120);
+        map.insert("timeout".to_string(), "600".to_string());
+        assert_eq!(forwarded_timeout(&map), 600);
+    }
 
     #[test]
     fn defaults_are_local_and_overridable() {
