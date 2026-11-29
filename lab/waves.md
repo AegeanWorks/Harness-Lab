@@ -1472,3 +1472,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   completion_metrics_counts_false_completions_as_placeholder_failures was
   red; both placeholder kinds now count. 222 lib tests, 14 evidence, 6
   integration green.
+
+- Final committed cycle 223f19f; article now reports
+  'placeholder DONE 188 (33%)' including false completions. Clean tree.
