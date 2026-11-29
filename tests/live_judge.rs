@@ -6,8 +6,12 @@ use std::process::{Command, Stdio};
 
 fn ask(prompt: &str) -> String {
     let root = env!("CARGO_MANIFEST_DIR");
+    // Keep brief-derived tests independent of defects in the canonical log.
+    let empty = std::env::temp_dir().join(format!("hl-judge-empty-{}.jsonl", std::process::id()));
+    let _ = std::fs::write(&empty, "");
     let mut child = Command::new("python")
         .arg(format!("{}/tests/support/live_judge.py", root))
+        .env("HARNESS_EVENTS", &empty)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -104,6 +108,22 @@ fn judge_derives_a_capability_from_a_logged_defect() {
             "{\"kind\":\"ai_analysis\",\"payload\":{\"defect_observed\":[\"echoed task\"]}}\n",
         )
         .unwrap();
+        let brief = "COLD START\nHarness inventory: add, max_of_two\nTask: add two integers\nAgent answer:\nAgent: DONE|task\nEvidence-backed draft\n";
+        let review = ask_with_events(brief, events.to_str().unwrap());
+        assert!(review.contains("NEED|labelled_answer|"), "{}", review);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn judge_finds_defects_beyond_a_short_tail() {
+        let dir = std::env::temp_dir().join(format!("hl-judge-tail-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let events = dir.join("events.jsonl");
+        let mut text = String::from("{\"kind\":\"ai_analysis\",\"payload\":{\"defect_observed\":[\"echoed task\"]}}\n");
+        for _ in 0..250 {
+            text.push_str("{\"kind\":\"round_start\"}\n");
+        }
+        std::fs::write(&events, text).unwrap();
         let brief = "COLD START\nHarness inventory: add, max_of_two\nTask: add two integers\nAgent answer:\nAgent: DONE|task\nEvidence-backed draft\n";
         let review = ask_with_events(brief, events.to_str().unwrap());
         assert!(review.contains("NEED|labelled_answer|"), "{}", review);

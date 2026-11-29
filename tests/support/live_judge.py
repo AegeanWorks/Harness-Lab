@@ -37,7 +37,7 @@ def defect_capability(inventory):
             lines = handle.read().splitlines()
     except OSError:
         return None
-    for line in reversed(lines[-200:]):
+    for line in reversed(lines):
         if '"kind":"ai_analysis"' not in line:
             continue
         try:

@@ -663,3 +663,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   labelled_answer contract (fn(value: i64) -> String) when absent.
 - Also fixed a latent NameError in defect_capability (stray return of an
   undefined name) exposed by that test.
+
+- Failing-first test judge_finds_defects_beyond_a_short_tail was red: the
+  judge only scanned the last 200 log lines, missing all 21 recorded
+  defects. It now scans the full log and derives labelled_answer from the
+  dominant echoed-task defect; canonical judge output confirms:
+  NEED|labelled_answer|fn(value: i64) -> String|format!("answer: {}", value).
+- Brief-derived tests now use an empty event log so they stay independent.
