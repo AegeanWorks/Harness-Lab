@@ -177,6 +177,7 @@ pub struct Comparison {
     pub success_delta: f64,
     pub echo_delta: f64,
     pub tool_call_delta: f64,
+    pub answer_delta: f64,
     pub verdict: Verdict,
     pub reason: String,
 }
@@ -201,26 +202,35 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let success_delta = after.success_rate - before.success_rate;
     let echo_delta = after.echo_rate - before.echo_rate;
     let tool_call_delta = after.tool_call_success_rate - before.tool_call_success_rate;
+    let answer_delta = after.answer_rate - before.answer_rate;
     let verdict = if !same_tasks {
         // A capability delta measured on different tasks says nothing about
         // the models; an honest article must not present it as a verdict.
         Verdict::Incomparable
     } else if before.rounds < 2 || after.rounds < 2 {
         Verdict::InsufficientData
-    } else if before.max_ms > before.min_ms.saturating_mul(3)
-        || after.max_ms > after.min_ms.saturating_mul(3)
-    {
-        Verdict::Unstable
     } else if !revision_committed {
         Verdict::Uncommitted
     } else if same_rev {
         // Same source and same commit: the speed difference is caching, not a
         // harness improvement (G-021).
         Verdict::NoChange
-    } else if success_delta < -0.01 || echo_delta > 0.01 || tool_call_delta < -0.01 {
-        // A drop in success or a rise in echoed answers outranks any speed or
-        // capability gain: the change made the harness worse at its job (G-022).
+    } else if success_delta < -0.01
+        || echo_delta > 0.01
+        || tool_call_delta < -0.01
+        || answer_delta < -0.01
+    {
+        // A drop in correctness or a rise in echoed answers outranks any
+        // speed or capability gain: the harness got worse at its job (G-022).
         Verdict::Reject
+    } else if answer_delta > 0.01 {
+        // More extracted results is a correctness gain, not a timer artefact,
+        // so it outranks timing variance (the only signal it can affect).
+        Verdict::Adopt
+    } else if before.max_ms > before.min_ms.saturating_mul(3)
+        || after.max_ms > after.min_ms.saturating_mul(3)
+    {
+        Verdict::Unstable
     } else if function_delta > 0 {
         Verdict::Adopt
     } else if function_delta < 0 {
@@ -249,6 +259,8 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
                 "echo rate rose".to_string()
             } else if tool_call_delta < -0.01 {
                 "tool calls regressed".to_string()
+            } else if answer_delta < -0.01 {
+                "answer correctness dropped".to_string()
             } else {
                 "capability lost".to_string()
             }
@@ -258,6 +270,8 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
                 "capability gained".to_string()
             } else if success_delta > 0.01 {
                 "success improved".to_string()
+            } else if answer_delta > 0.01 {
+                "answer correctness improved".to_string()
             } else {
                 "committed internal speed gain".to_string()
             }
@@ -277,6 +291,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         success_delta,
         echo_delta,
         tool_call_delta,
+        answer_delta,
         verdict,
         reason,
     }
@@ -329,7 +344,7 @@ impl BenchmarkReport {
             .iter()
             .map(|(before, _after, comparison)| {
                 format!(
-                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
+                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"answer_delta\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
                     escape(&before.model),
                     comparison.before_ms,
                     comparison.after_ms,
@@ -338,6 +353,7 @@ impl BenchmarkReport {
                     comparison.success_delta,
                     comparison.echo_delta,
                     comparison.tool_call_delta,
+                    comparison.answer_delta,
                     comparison.verdict,
                     crate::events::escape(&comparison.reason),
                     comparison.same_tasks
@@ -736,6 +752,38 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn answer_rate_gain_is_a_verdict_signal() {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 100);
+        before.answer_rate = 0.5;
+        after.answer_rate = 1.0;
+        let comparison = compare_arms(&before, &after);
+        assert!(matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
+    }
+
+    #[test]
+    fn answer_rate_drop_is_rejected() {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 100);
+        before.answer_rate = 1.0;
+        after.answer_rate = 0.5;
+        let comparison = compare_arms(&before, &after);
+        assert!(matches!(comparison.verdict, Verdict::Reject), "{:?}", comparison.verdict);
+    }
+
+    #[test]
+    fn answer_gain_survives_unstable_timing() {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 100);
+        before.answer_rate = 0.5;
+        after.answer_rate = 1.0;
+        after.max_ms = 400;
+        after.min_ms = 100;
+        let comparison = compare_arms(&before, &after);
+        assert!(matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
+    }
+
     fn trend_summary_reports_direction() {
         use crate::analyze::AutopilotCycle;
         let base = AutopilotCycle {

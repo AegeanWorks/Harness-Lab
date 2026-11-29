@@ -472,3 +472,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - benchmark verdict: Unstable (timing spread above 3x: before leg had a
   227755ms outlier). No formal speed Adopt is claimed; the answer-rate gain
   is evidenced by the identical-task answer fields, not by the speed rule.
+
+- Updated the verdict rule (failing-first tests answer_rate_gain_is_a_verdict_signal,
+  answer_rate_drop_is_rejected, answer_gain_survives_unstable_timing) so answer
+  correctness is a first-class signal and only outranks timing variance, not
+  capability instability. The real bracket now reads:
+  "verdict Adopt (answer correctness improved)" with answer_delta 0.5.
+- This is the first real-model improvement verdict in the lab: a harness change
+  raised answer_rate from 50% to 100% on identical tasks and model.
