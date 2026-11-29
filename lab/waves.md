@@ -1285,3 +1285,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   so a generated test could certify a withdrawn capability.
   Failing-first test logged_capability_evidence_keeps_withdrawal_tombstones
   was red; snapshots now include matching removals. 199 lib tests green.
+
+## Wave 80 -- held-out cross-model experiment (setup)
+
+- Seeded two inventories (baseline 5 contracts vs baseline + report_add +
+  finalize_labelled_answer) and two novel tasks (labelled-diff, final-max).
+  Four sweeps ran across llama:8250 and qwen:8251; first combination gave
+  NoChange because both legs shared one revision. Rerunning after legs at a
+  new commit to obtain a valid pair.

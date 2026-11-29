@@ -1,0 +1,2 @@
+labelled-diff	report a labelled difference of 9 and 4	NEED|report_add|fn(label: &str, a: i64, b: i64) -> String|format!("{}={}", label, a - b)|labelled difference	answer: diff=5
+final-max	report a final labelled maximum of 7 and 4	NEED|finalize_labelled_answer|fn(label: &str, value: i64) -> String|format!("answer: {}", format_result(label, value))|final labelled answer	answer: answer: max=7
