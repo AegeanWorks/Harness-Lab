@@ -104,6 +104,13 @@ pub fn self_reported_result(raw: &str) -> Option<String> {
     if upper.contains("DONE") || upper.contains("ASK|") || upper.contains("NEED|") {
         return None;
     }
+    let lower = raw.to_ascii_lowercase();
+    if ["still working", "not finished", "working on", "in progress", "continue the"]
+        .iter()
+        .any(|keyword| lower.contains(keyword))
+    {
+        return None;
+    }
     let cleaned = clean_answer(raw);
     let meaningful: Vec<&str> = cleaned.lines().filter(|line| !line.is_empty()).collect();
     if meaningful.is_empty() || meaningful.len() > 3 {
@@ -266,6 +273,13 @@ mod tests {
         );
         assert_eq!(recover_summary("The answer is DONE|<summary>."), None);
         assert_eq!(recover_summary("The result is 5"), None);
+    }
+
+    #[test]
+    fn self_reported_result_rejects_intermediate_progress_lines() {
+        assert_eq!(self_reported_result("still working on the long task = 1"), None);
+        assert_eq!(self_reported_result("not finished yet: partial = 3"), None);
+        assert_eq!(self_reported_result("The sum of 2 and 3 is 5"), Some("5".to_string()));
     }
 
     #[test]

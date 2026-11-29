@@ -810,3 +810,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   1 task step; the earlier run needed 3 steps plus stall_recovery.
 - Gates: 153 lib tests, check-tests green, compile_check --verify
   lab/compose-tasks.txt shows ok: report_add("sum", 2, 3) = sum=5.
+
+- Regression found by full suite: intermediate progress lines such as
+  "still working on the long task = 1" were credited as model_done, so the
+  three-turn multi fixture finished early. Failing-first test
+  self_reported_result_rejects_intermediate_progress_lines was red; the
+  helper now rejects progress phrasing and tests/http.rs is green again.

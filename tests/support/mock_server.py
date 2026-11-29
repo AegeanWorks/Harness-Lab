@@ -29,9 +29,13 @@ class Handler(BaseHTTPRequestHandler):
                 "EVIDENCE|blind_response.raw"
             )
         elif "working on this task until it is completely finished" in prompt:
-            # A stand-in for a local model that actually finishes a long task,
-            # so the autopilot reaches its AI review instead of a draft.
-            text = "DONE|sum of 2 and 3 is 5"
+            # Two-turn stand-in: declare the need first, then report DONE.
+            # The transcript marker distinguishes the continuation turn.
+            text = (
+                "DONE|all parts finished = 5"
+                if "Turn 1" in prompt or "Turn 2" in prompt
+                else "NEED|add|fn(a: i64, b: i64) -> i64|a + b|sum\nStill working on the parts."
+            )
 
         elif "Phase: probe" in prompt:
             if model == "alpha":
