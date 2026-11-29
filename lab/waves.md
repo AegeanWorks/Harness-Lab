@@ -1454,3 +1454,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   rustc rejects. Failing-first test underscore_is_not_a_valid_function_name
   was red; '_' is now in RESERVED_NAMES shared by parsing and conformance.
 - 220 lib tests, 6 integration, 14 evidence tests green.
+
+- Final committed cycle 193ebdd; article now qualifies both score and token
+  trends as (uncomparable judges). Report addendum records waves 89-91.

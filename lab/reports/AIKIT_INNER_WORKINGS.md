@@ -189,3 +189,27 @@ does not support them, and coverage/citation checks have repeatedly been found
 vacuous until narrowed. The wave process is effective at finding and fixing exactly
 these, but the headline self-improvement claim still lacks a cross-model held-out
 Adopt result.
+
+---
+
+## Post-report updates (waves 89-91)
+
+Three items listed in section 3 have since been fixed and are no longer open:
+
+- **Score trend pooling judges** (wave 89): `AutopilotCycle` now carries judge
+  identity from the preceding `ai_analysis` event; mixed judges render
+  `(uncomparable judges)` while homogeneous runs keep their direction.
+- **Token trend pooling judges** (wave 91): the same qualification now applies
+  to token cost. The article reads `score 6 -> 5 (uncomparable judges),
+  tokens 830 -> 380 (uncomparable judges)` rather than claiming degradation
+  and shrinking cost from different raters.
+- **Raw strings in `strip_noise`** (wave 89): `r"..."`, `r#"..."#` and
+  `br#"..."#` are skipped through their matching delimiters, so a quoted
+  fake call site cannot hide an orphaned test.
+
+Additional coverage-gate hardening in waves 90-91: bare protocol markers
+(`NEED`, `SCORE`, `VERDICT`, `EVIDENCE`, `TOOL`) are no longer extracted as
+answers; `pub(super)`, `pub(in crate::x)`, `pub async`, `pub const` and
+`async fn` definitions are now named and checked; and `_` is rejected as a
+function name. Current gate state: 220 lib tests, 14 committed-evidence
+tests, 6 integration tests, all green at commit `8ede08e`.
