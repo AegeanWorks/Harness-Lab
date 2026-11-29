@@ -140,6 +140,20 @@ pub fn build_retry_prompt(original_prompt: &str) -> String {
 }
 
 /// One bounded repair turn after an answer merely restated the task.
+/// Escalating repair prompt for long tasks. Repeating the same short prompt
+/// after a failed repair produced four identical turns on the real model;
+/// the second attempt explicitly tells the agent to stop repeating.
+pub fn build_recovery_prompt(task_prompt: &str, attempt: usize) -> String {
+    if attempt <= 1 {
+        return build_short_answer_prompt(task_prompt);
+    }
+    format!(
+        "Stop repeating the task or the transcript. Task: {}\n\
+         \x20  Reply with exactly one final line: DONE|<result>. No other text.\n",
+        task_prompt
+    )
+}
+
 pub fn build_short_answer_prompt(task_prompt: &str) -> String {
     format!(
         "Your answer only repeated the task. Task: {}\n\
@@ -278,6 +292,15 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn recovery_prompt_escalates_after_a_failed_repair() {
+        let first = build_recovery_prompt("add two integers", 1);
+        let second = build_recovery_prompt("add two integers", 2);
+        assert_ne!(first, second);
+        assert!(second.to_ascii_lowercase().contains("stop repeating"));
+        assert!(second.contains("DONE|"));
+    }
+
     fn cold_start_review_carries_all_context() {
         let mut b = brief("analyze", vec!["add".into()]);
         b.tag = "after".into();

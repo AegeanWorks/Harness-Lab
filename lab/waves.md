@@ -511,3 +511,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Verdict (derived from the log): Adopt (answer correctness improved),
   answer_delta 0.2. Correctness outranks the slower leg (G-022); keep is
   more accurate, revert is faster but loses answers.
+
+## Wave 29 -- escalating long-task repair (2026-11-29)
+
+- Failing-first test recovery_prompt_escalates_after_a_failed_repair was red;
+  prompt::build_recovery_prompt now changes tone on the second repair,
+  explicitly telling the model to stop repeating and emit one DONE line.
+- The long-task loop counts repair attempts and logs the attempt number on
+  task_answer_repair. No existing fixture meaning was changed.

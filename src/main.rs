@@ -52,9 +52,7 @@ use harness_lab::http::{Api, HttpAdapter};
 use harness_lab::judge::{
     CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentAnswerer, StdioAgentJudge,
 };
-use harness_lab::prompt::{
-    adapt_budget, build_short_answer_prompt, cap_prompt,
-};
+use harness_lab::prompt::{adapt_budget, cap_prompt};
 use harness_lab::model::{ModelAdapter, ScriptedAdapter, TaskBrief};
 use harness_lab::needs::{ask_question, is_finished, parse_needs, DeclaredNeed};
 use harness_lab::ports::{Answerer, DefaultSynthesizer, Judge};
@@ -634,6 +632,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         let mut budget_chars = config_prompt_chars();
         let mut all_needs: Vec<harness_lab::needs::DeclaredNeed> = Vec::new();
         let mut finished = false;
+        let mut repair_attempts = 0usize;
 
         for step in 1..=max_steps {
             round += 1;
@@ -661,7 +660,10 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             if harness_lab::answer::needs_repair(&response.raw) {
                 let repair_brief = TaskBrief {
                     task_id: task_id.clone(),
-                    prompt: build_short_answer_prompt(&task_prompt),
+                    prompt: harness_lab::prompt::build_recovery_prompt(
+                        &task_prompt,
+                        repair_attempts + 1,
+                    ),
                     available_functions: Vec::new(),
                     phase: "repair".into(),
                     tag: tag.clone(),
@@ -669,12 +671,14 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                     step,
                     steps_total: 0,
                 };
+                repair_attempts += 1;
                 if let Ok(repaired) = adapter.respond(&repair_brief) {
                     let _ = log.append(
                         round,
                         "task_answer_repair",
                         &model,
                         vec![
+                            ("attempt".into(), Value::Num(repair_attempts as u128)),
                             ("step".into(), Value::Num(step as u128)),
                             ("echoed_raw".into(), Value::Str(response.raw.clone())),
                             ("repaired_raw".into(), Value::Str(repaired.raw.clone())),
