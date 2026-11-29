@@ -411,8 +411,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
-    #[test]
     fn compile_gate_args_verify_task_results() {
         let args = compile_gate_args("lab/", "tasks.txt");
         assert!(args.windows(2).any(|pair| pair == ["--verify", "tasks.txt"]));
@@ -420,12 +418,14 @@ mod tests {
         assert_eq!(args.iter().filter(|a| a.as_str() == "lab").count(), 1);
     }
 
+    #[test]
     fn compile_failure_withdraws_every_capability_added_this_cycle() {
         let added = vec!["label_result".to_string(), "sum_pair".to_string()];
         assert_eq!(withdrawals_on_compile_failure(false, &added), added);
         assert!(withdrawals_on_compile_failure(true, &added).is_empty());
     }
 
+    #[test]
     fn new_capabilities_excludes_what_the_inventory_already_has() {
         let requested = vec![
             "formatter".to_string(),
@@ -439,7 +439,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn conformance_rejects_format_with_more_arguments_than_placeholders() {
         let spec = FunctionSpec {
             name: "label_result".into(),
@@ -450,6 +449,7 @@ mod tests {
         assert!(!conformance_errors(&spec).is_empty(), "a non-compiling body must be withheld");
     }
 
+    #[test]
     fn conformance_rejects_stubs_and_placeholders() {
         let valid = FunctionSpec {
             name: "add".into(),
@@ -517,7 +517,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn render_signature_does_not_duplicate_a_name_already_present() {
         // A judge may write `fn name(args)` instead of `fn(args)`.
         let spec = FunctionSpec {
@@ -532,6 +531,7 @@ mod tests {
         );
     }
 
+    #[test]
     fn render_signature_inserts_the_declared_name() {
         let spec = FunctionSpec {
             name: "add".into(),

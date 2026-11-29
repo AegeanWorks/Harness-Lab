@@ -29,9 +29,52 @@ fn function_names(source: &str) -> Vec<String> {
     names
 }
 
+/// Assertion-bearing functions inside `#[cfg(test)] mod tests` that lost
+/// their `#[test]` attribute would silently never run. Report them so the
+/// gate catches the failure mode where an inserted sibling steals it.
+pub fn orphaned_tests(source: &str) -> Vec<String> {
+    let mut result = Vec::new();
+    let mut in_tests = false;
+    let lines: Vec<&str> = source.lines().collect();
+    for (index, line) in lines.iter().enumerate() {
+        if line.trim_start().starts_with("mod tests") && line.contains('{') {
+            in_tests = true;
+        }
+        if !in_tests {
+            continue;
+        }
+        let Some(rest) = line.trim().strip_prefix("fn ") else { continue; };
+        let name: String = rest
+            .chars()
+            .take_while(|ch| ch.is_alphanumeric() || *ch == '_')
+            .collect();
+        if name.is_empty() {
+            continue;
+        }
+        let indent = line.len() - line.trim_start().len();
+        let mut body = String::new();
+        for follow in lines.iter().skip(index + 1) {
+            let follow_indent = follow.len() - follow.trim_start().len();
+            if follow.trim() == "}" && follow_indent == indent {
+                break;
+            }
+            body.push_str(follow);
+        }
+        if !body.contains("assert") && !line.contains("assert") {
+            continue;
+        }
+        let previous = if index > 0 { lines[index - 1].trim() } else { "" };
+        if previous != "#[test]" {
+            result.push(name);
+        }
+    }
+    result
+}
+
 /// Functions with no test reference anywhere in the project.
 pub fn untested_functions(root: &Path) -> Vec<String> {
     let mut sources = String::new();
+    let mut source_files: Vec<String> = Vec::new();
     if let Ok(entries) = fs::read_dir(root.join("src")) {
         for entry in entries.flatten() {
             let path = entry.path();
@@ -39,6 +82,7 @@ pub fn untested_functions(root: &Path) -> Vec<String> {
                 if let Ok(text) = fs::read_to_string(&path) {
                     sources.push_str(&text);
                     sources.push('\n');
+                    source_files.push(text);
                 }
             }
         }
@@ -73,6 +117,9 @@ pub fn untested_functions(root: &Path) -> Vec<String> {
             missing.push(name);
         }
     }
+    for text in &source_files {
+        missing.extend(orphaned_tests(text));
+    }
     missing.sort();
     missing.dedup();
     missing
@@ -90,6 +137,19 @@ pub fn lock_available(lock_pid: Option<u32>, live_pids: &[u32]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn detects_orphaned_test_functions() {
+        let source = [
+            "#[cfg(test)]",
+            "mod tests {",
+            "    #[test]",
+            "    fn good() { assert!(true); }",
+            "    fn bad() { assert!(true); }",
+            "}",
+        ].join("\n");
+        assert_eq!(orphaned_tests(&source), vec!["bad"]);
+    }
 
     #[test]
     fn stale_locks_can_be_taken_over() {

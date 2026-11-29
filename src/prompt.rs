@@ -305,8 +305,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
-    #[test]
     fn malformed_retry_prompt_shows_the_broken_line() {
         let text = build_malformed_retry_prompt(
             "add two integers",
@@ -317,6 +315,7 @@ mod tests {
         assert!(text.contains("add two integers"));
     }
 
+    #[test]
     fn recovery_prompt_escalates_after_a_failed_repair() {
         let first = build_recovery_prompt("add two integers", 1);
         let second = build_recovery_prompt("add two integers", 2);
@@ -325,6 +324,7 @@ mod tests {
         assert!(second.contains("DONE|"));
     }
 
+    #[test]
     fn cold_start_review_carries_all_context() {
         let mut b = brief("analyze", vec!["add".into()]);
         b.tag = "after".into();

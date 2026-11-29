@@ -229,13 +229,13 @@ mod tests {
     use super::*;
 
     #[test]
-    #[test]
     fn timeouts_are_retryable_for_a_local_model() {
         assert!(is_retryable(io::ErrorKind::TimedOut));
         assert!(is_retryable(io::ErrorKind::ConnectionReset));
         assert!(!is_retryable(io::ErrorKind::InvalidData));
     }
 
+    #[test]
     fn parses_endpoint_and_defaults_the_path() {
         let ollama = HttpAdapter::new("m", "http://127.0.0.1:11434", Api::Ollama, 5).unwrap();
         assert_eq!(ollama.host, "127.0.0.1");

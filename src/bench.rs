@@ -752,7 +752,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn answer_rate_gain_is_a_verdict_signal() {
         let mut before = arm("before", 1, 100);
         let mut after = arm("after", 1, 100);
@@ -784,6 +783,7 @@ mod tests {
         assert!(matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
     }
 
+    #[test]
     fn trend_summary_reports_direction() {
         use crate::analyze::AutopilotCycle;
         let base = AutopilotCycle {

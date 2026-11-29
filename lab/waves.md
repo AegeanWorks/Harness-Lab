@@ -627,3 +627,20 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   copied prompt fragment; success_rate stayed 0% and adherence 0%. The
   harness correctly refused to synthesize a function from those replies.
   No protocol-adherence gain is claimed from this change.
+
+## Wave 37 -- subagent audit repairs (2026-11-29)
+
+- Three read-only subagent reports were collected: gap audit, quality audit,
+  and experiment design. Key finding: inserting tests by line splice had
+  stolen #[test] attributes from sibling tests in answer.rs, bench.rs,
+  compile_check.rs, harness.rs, http.rs, needs.rs, prompt.rs, tasks.rs and
+  quality.rs, so those tests silently never ran (G-008/G-027).
+- Repaired all orphaned attributes, removed duplicate #[test] stacks, and
+  added a pure quality::orphaned_tests detector wired into check-tests;
+  failing-first test detects_orphaned_test_functions was red.
+- Verified: no duplicate attributes remain, cargo test --lib runs 142 tests
+  (was 141 with several named tests listed as 0), integration 6 passed,
+  check-tests green, compile_check EXIT=0.
+- The experiment-design report confirmed Wave 28 (full 5-task bracket) as
+  the trustworthy verdict and flagged the noisy 2-task recheck as model
+  adherence variance, not a harness regression.

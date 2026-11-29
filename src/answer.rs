@@ -173,12 +173,12 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn extracts_a_bare_word_answer_wrapped_in_quotes() {
         assert_eq!(extract_result("\"Harnessed\""), Some("Harnessed".into()));
         assert_eq!(extract_result("HARNESS"), Some("HARNESS".into()));
     }
 
+    #[test]
     fn extracts_numeric_conclusions_from_prose() {
         assert_eq!(extract_result("The sum of 2 and 3 is 5"), Some("5".into()));
         assert_eq!(extract_result("= 42"), Some("42".into()));
@@ -234,10 +234,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
-    #[test]
-    #[test]
-    #[test]
     fn model_stall_answer_never_uses_the_oracle() {
         let replies = vec!["echoing the task".into(), "The sum of 2 and 3 is 5".into()];
         assert_eq!(model_stall_answer(&replies), Some("5".to_string()));
@@ -246,6 +242,7 @@ mod tests {
     }
 
 
+    #[test]
     fn completion_summary_needs_a_result_to_be_substantive() {
         assert!(!is_substantive_summary("report written"));
         assert!(!is_substantive_summary("task complete"));
@@ -254,6 +251,7 @@ mod tests {
         assert!(is_substantive_summary("HARNESS"));
     }
 
+    #[test]
     fn a_bare_textual_answer_does_not_need_a_repair_turn() {
         // The uppercase task legitimately answers with a word, not a number.
         // Spending a repair turn on it is the 37% repair waste in the log.
@@ -270,6 +268,7 @@ mod tests {
         );
     }
 
+    #[test]
     fn ignores_echoed_tasks_and_empty_answers() {
         assert_eq!(extract_result("Task: add two integers and report the sum"), None);
         assert_eq!(extract_result(""), None);

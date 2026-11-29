@@ -392,7 +392,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn malformed_only_needs_a_protocol_retry() {
         let check = check_protocol("NEED|add|fn(a: i64, b: i64) -> i64|");
         assert!(should_retry_protocol(&check));
@@ -402,6 +401,7 @@ mod tests {
         assert!(!should_retry_protocol(&none));
     }
 
+    #[test]
     fn diagnoses_missing_and_malformed_protocol_lines() {
         let clean = check_protocol("NEED|add|fn()|1|sum");
         assert!(clean.had_need_lines);

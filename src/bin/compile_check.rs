@@ -319,7 +319,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn collect_specs_honors_removal_tombstones() {
         let added = Event {
             seq: 1, ts_ms: 1, round: 1, kind: "functions_added".into(),
@@ -334,6 +333,7 @@ mod tests {
         assert!(collect_specs(&[added, removed]).is_empty());
     }
 
+    #[test]
     fn build_command_asks_for_metadata_only() {
         let args = build_command(Path::new("src.rs"), Path::new("out"));
         assert_eq!(args[0], "rustc");

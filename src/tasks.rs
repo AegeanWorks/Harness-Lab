@@ -83,7 +83,6 @@ mod tests {
     use super::*;
 
     #[test]
-    #[test]
     fn expected_answer_from_sample_field() {
         assert_eq!(
             expected_answer("answer: add(2, 3) = 5"),
@@ -93,6 +92,7 @@ mod tests {
         assert_eq!(expected_answer("no answer here"), None);
     }
 
+    #[test]
     fn parses_builtin_tasks() {
         let tasks = builtin_tasks();
         assert_eq!(tasks.len(), 5);
