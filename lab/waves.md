@@ -816,3 +816,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   three-turn multi fixture finished early. Failing-first test
   self_reported_result_rejects_intermediate_progress_lines was red; the
   helper now rejects progress phrasing and tests/http.rs is green again.
+
+- Final committed cycle a8ee6f2 on the clean tree: no-op cycle with honest
+  generated test and clean git status.
