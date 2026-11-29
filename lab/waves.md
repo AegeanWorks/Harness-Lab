@@ -702,3 +702,8 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   harness). No file, environment or pre-staged review is read;
   git grep for HARNESS_EVENTS/events.jsonl in that file returns no matches.
 - Rewrote the four live-judge tests against the pure interface; all pass.
+
+- End-to-end check of the pure judge: one unattended cycle installed
+  cap_22beb4 (the brief had no mapped DEFECT that cycle, so the fresh-
+  capability fallback was used), generated a green test, committed b184cbb,
+  and compile_check --verify EXIT=0.
