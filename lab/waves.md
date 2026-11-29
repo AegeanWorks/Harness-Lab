@@ -1055,3 +1055,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle e75a971 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 61 -- recomputable headline verdict
+
+- Self-evolution report: the clean-bracket Adopt verdict was backed only by
+  a derived JSON while its raw events were gitignored. Failing-first test
+  clean_bracket_adopt_is_recomputable_from_committed_raw_log was red;
+  lab/reports/clean-bracket/events.jsonl is now committed and a test
+  recomputes bench::summarize(&lines).to_json() and compares it to the
+  recorded benchmark.json (6 evidence tests green).

@@ -3,6 +3,22 @@
 use std::path::Path;
 
 #[test]
+fn clean_bracket_adopt_is_recomputable_from_committed_raw_log() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let lines: Vec<String> = std::fs::read_to_string(
+        root.join("lab/reports/clean-bracket/events.jsonl"),
+    )
+    .expect("committed raw clean-bracket log")
+    .lines()
+    .map(str::to_string)
+    .collect();
+    let derived = harness_lab::bench::summarize(&lines).to_json();
+    let recorded = std::fs::read_to_string(root.join("lab/clean-bracket/benchmark.json"))
+        .expect("committed benchmark artifact");
+    assert_eq!(derived.trim(), recorded.trim(), "Adopt verdict must be derivable from committed evidence");
+}
+
+#[test]
 fn repair_gate_after_committed_artifact_records_long_task_model_done() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("lab/reports/repair-gate-after/events.jsonl");
