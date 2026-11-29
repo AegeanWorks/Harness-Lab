@@ -1186,3 +1186,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle aff05e1 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 72 -- recomputable 44% cap-hit rate
+
+- Evidence report: wave 71 published a 44% long-task cap-hit rate from
+  gitignored lab/events.jsonl. Failing-first test
+  long_task_cap_rate_44_is_recomputable_from_committed_raw_log was red;
+  lab/reports/long-task-cap/events.jsonl is now committed (92 completed,
+  72 incomplete, one autopilot_cycle) and analyze(&lines) recomputes 0.439
+  with the "cap hit in 44%" finding. 9 evidence tests green.

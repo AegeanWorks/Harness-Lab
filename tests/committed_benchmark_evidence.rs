@@ -3,6 +3,24 @@
 use std::path::Path;
 
 #[test]
+fn long_task_cap_rate_44_is_recomputable_from_committed_raw_log() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let lines: Vec<String> = std::fs::read_to_string(
+        root.join("lab/reports/long-task-cap/events.jsonl"),
+    )
+    .expect("committed cap-rate raw log")
+    .lines()
+    .map(str::to_string)
+    .collect();
+    let analysis = harness_lab::analyze::analyze(&lines);
+    assert!((analysis.cap_rate - 0.44).abs() < 0.005, "{}", analysis.cap_rate);
+    assert!(analysis
+        .findings
+        .iter()
+        .any(|finding| finding.contains("cap hit in 44%")));
+}
+
+#[test]
 fn qualified_citation_audit_emits_zero_unverifiable_findings_from_committed_log() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let lines: Vec<String> = std::fs::read_to_string(

@@ -1,0 +1,1 @@
+Source: all task_completed/task_incomplete events from lab/events.jsonl plus one autopilot_cycle to exercise exclusion; analyzed with harness_lab::analyze::analyze.
