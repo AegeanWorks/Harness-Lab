@@ -1,12 +1,12 @@
 # Autopilot backlog -- cycle 1 (revise)
 
-Judge reason: the installed label_result body has a format arity bug
+Judge reason: deliberately malformed contract
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
-## Remove
+## Add capability
 
-- label_result -- format!("{}", label, value) does not compile
+- bad_gate -- deliberately non-compiling body
 
 ## Evidence
 

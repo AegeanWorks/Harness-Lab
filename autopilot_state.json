@@ -1,1 +1,1 @@
-{"cycle":1,"verdict":"revise","review_reason":"the installed label_result body has a format arity bug","keep_last":3,"max_steps":6,"score":7,"score_delta":0,"confidence":90,"prompt_tokens":0,"completion_tokens":0,"call_ms":2,"added":[]}
+{"cycle":1,"verdict":"revise","review_reason":"deliberately malformed contract","keep_last":3,"max_steps":6,"score":7,"score_delta":0,"confidence":90,"prompt_tokens":0,"completion_tokens":0,"call_ms":5,"added":[]}
