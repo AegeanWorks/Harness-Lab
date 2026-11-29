@@ -64,7 +64,10 @@ pub fn orphaned_tests(source: &str) -> Vec<String> {
             continue;
         }
         let previous = if index > 0 { lines[index - 1].trim() } else { "" };
-        if previous != "#[test]" {
+        // Helpers called by real tests are covered indirectly; only an
+        // uncalled, attribute-less assertion function is truly orphaned.
+        let calls = source.matches(&format!("{}(", name)).count();
+        if previous != "#[test]" && calls <= 1 {
             result.push(name);
         }
     }
@@ -90,6 +93,7 @@ pub fn untested_functions(root: &Path) -> Vec<String> {
     // Inline `#[cfg(test)]` modules live in src/, so the source itself is
     // part of the test corpus.
     let mut tests = sources.clone();
+    let mut test_files: Vec<String> = Vec::new();
     if let Ok(entries) = fs::read_dir(root.join("tests")) {
         for entry in entries.flatten() {
             let path = entry.path();
@@ -97,6 +101,7 @@ pub fn untested_functions(root: &Path) -> Vec<String> {
                 if let Ok(text) = fs::read_to_string(&path) {
                     tests.push_str(&text);
                     tests.push('\n');
+                    test_files.push(text);
                 }
             }
         }
@@ -119,6 +124,10 @@ pub fn untested_functions(root: &Path) -> Vec<String> {
     }
     for text in &source_files {
         missing.extend(orphaned_tests(text));
+    }
+    for text in &test_files {
+        let wrapped = format!("mod tests {{\n{}\n}}", text);
+        missing.extend(orphaned_tests(&wrapped));
     }
     missing.sort();
     missing.dedup();
@@ -149,6 +158,18 @@ mod tests {
             "}",
         ].join("\n");
         assert_eq!(orphaned_tests(&source), vec!["bad"]);
+    }
+
+    #[test]
+    fn orphaned_tests_in_tests_directory_are_detected() {
+        let root = std::env::temp_dir().join(format!("hl-quality-tests-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(root.join("src"));
+        let _ = std::fs::create_dir_all(root.join("tests"));
+        std::fs::write(root.join("src/lib.rs"), "pub fn helper() {}\n").unwrap();
+        std::fs::write(root.join("tests/a.rs"), "fn orphan() { assert!(true); }\n").unwrap();
+        let missing = untested_functions(&root);
+        assert!(missing.contains(&"orphan".to_string()), "{:?}", missing);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
