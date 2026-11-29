@@ -459,7 +459,9 @@ pub fn conformance_errors(spec: &FunctionSpec) -> Vec<String> {
         errors.push(format!("'{}' is a reserved Rust keyword", spec.name));
     }
     let signature = spec.signature.trim();
-    if !signature.starts_with("fn") || !signature.contains('(') || !signature.contains(')') {
+    if !(signature.starts_with("fn(") || signature.starts_with("fn "))
+        || !signature.contains('(')
+        || !signature.contains(')') {
         errors.push(format!("'{}' is not a function signature", spec.signature));
     }
     // `->` is a valid return arrow, so only flag literal angle placeholders.
@@ -622,6 +624,18 @@ mod tests {
             "{\"kind\":\"task_completed\"}".to_string(),
         ];
         assert_eq!(count_task_completed(&lines), 2);
+    }
+
+    #[test]
+    fn conformance_rejects_fn_prefixed_signature() {
+        let spec = FunctionSpec {
+            name: "add".into(),
+            signature: "fnord() -> i64".into(),
+            body: "1".into(),
+            origin: "replay".into(),
+        };
+        let errors = conformance_errors(&spec);
+        assert!(errors.iter().any(|e| e.contains("not a function signature")), "{:?}", errors);
     }
 
     #[test]

@@ -1540,3 +1540,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 40619d9 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 97 -- unknown judges and fn-prefixed signatures
+
+- Gap report: token comparability ignored unknown (empty) judges while
+  the score path rejected them, publishing a direction from unidentified
+  raters. Failing-first test
+  trend_summary_does_not_claim_token_direction_when_a_judge_is_unknown was
+  red; token trends now require one known judge shared by every wave.
+- Quality report: well_formed_need and conformance_errors accepted any
+  signature starting with the letters fn (fnord, fnadd). Failing-first
+  test signature_must_start_with_the_fn_keyword was red; both gates now
+  require fn( or fn . 232 lib tests, 14 evidence, 6 integration green.

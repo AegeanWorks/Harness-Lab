@@ -765,13 +765,15 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
         .iter()
         .filter(|cycle| cycle.prompt_tokens > 0)
         .collect();
-    let token_judges: std::collections::BTreeSet<&str> = measured
-        .iter()
-        .map(|cycle| cycle.judge.as_str())
-        .filter(|judge| !judge.is_empty())
-        .collect();
+    // Unknown judges are not comparable: a direction would be a claim about
+    // raters we cannot identify, exactly like the score trend.
+    let token_judge = measured
+        .first()
+        .and_then(|cycle| (!cycle.judge.is_empty()).then_some(cycle.judge.as_str()));
+    let tokens_comparable = token_judge.is_some()
+        && measured.iter().all(|cycle| cycle.judge == token_judge.unwrap());
     let token_trend = if measured.len() >= 2 {
-        if token_judges.len() > 1 {
+        if !tokens_comparable {
             format!(
                 "tokens {} -> {} (uncomparable judges)",
                 measured[0].prompt_tokens,
@@ -1174,6 +1176,18 @@ mod tests {
     }
 
     #[test]
+    fn trend_summary_does_not_claim_token_direction_when_a_judge_is_unknown() {
+        use crate::analyze::AutopilotCycle;
+        let cycles = vec![
+            AutopilotCycle { score: 5, judge: "bridge/llama".into(), prompt_tokens: 830, ..Default::default() },
+            AutopilotCycle { score: 8, judge: "".into(), prompt_tokens: 380, ..Default::default() },
+        ];
+        let summary = trend_summary(&cycles);
+        assert!(summary.contains("tokens 830 -> 380 (uncomparable judges)"), "{}", summary);
+        assert!(!summary.contains("shrinking"), "{}", summary);
+    }
+
+    #[test]
     fn trend_summary_does_not_claim_token_direction_across_mixed_judges() {
         use crate::analyze::AutopilotCycle;
         let cycles = vec![
@@ -1191,6 +1205,7 @@ mod tests {
         let cycles: Vec<_> = [100, 250, 0]
             .iter()
             .map(|&prompt_tokens| AutopilotCycle {
+                judge: "bridge/test".into(),
                 prompt_tokens,
                 ..Default::default()
             })
@@ -1206,10 +1221,12 @@ mod tests {
         use crate::analyze::AutopilotCycle;
         let cycles = vec![
             AutopilotCycle {
+            judge: "bridge/test".into(),
                 prompt_tokens: 100,
                 ..Default::default()
             },
             AutopilotCycle {
+            judge: "bridge/test".into(),
                 prompt_tokens: 250,
                 ..Default::default()
             },

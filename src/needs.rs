@@ -65,7 +65,9 @@ pub fn well_formed_need(name: &str, signature: &str, body: &str, why: &str) -> b
     if !valid_name(name) || signature.is_empty() || body.is_empty() || why.is_empty() {
         return false;
     }
-    signature.starts_with("fn") && signature.contains('(') && signature.contains(')')
+    (signature.starts_with("fn(") || signature.starts_with("fn "))
+        && signature.contains('(')
+        && signature.contains(')')
 }
 
 /// A function an agent asked the harness to provide.
@@ -518,6 +520,14 @@ mod tests {
             assert!(parse_needs(&raw).is_empty(), "{}", raw);
             assert_eq!(check_protocol(&raw).malformed.len(), 1, "{}", raw);
         }
+    }
+
+    #[test]
+    fn signature_must_start_with_the_fn_keyword() {
+        assert!(!well_formed_need("add", "fnord() -> i64", "1", "sum"));
+        assert!(!well_formed_need("add", "fnadd(a: i64) -> i64", "1", "sum"));
+        assert!(well_formed_need("add", "fn() -> i64", "1", "sum"));
+        assert!(well_formed_need("add", "fn add() -> i64", "1", "sum"));
     }
 
     #[test]
