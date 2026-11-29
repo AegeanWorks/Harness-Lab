@@ -1299,3 +1299,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   did NOT generalize in that bracket. llama after leg was incomplete.
   Committed lab/reports/heldout/qwen/{events.jsonl,benchmark.json} with a
   recompute test. No generalization claim is made.
+
+- Final committed cycle c0ba798 on the clean tree: no-op cycle with honest
+  generated test and clean git status.
