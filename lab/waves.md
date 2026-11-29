@@ -1555,3 +1555,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 7a0f51b on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 98 -- signature names and real test references
+
+- Gap report: a named signature like fn other(...) was credited to NEED|add
+  and rendered as pub fn addother, so the logged capability was not
+  callable. Failing-first tests conformance_rejects_named_signature_that_
+  renames_the_capability and well_formed_need_rejects_signature_name_
+  mismatch were red; signature_declared_name now bounds both gates.
+- Audit report: untested_functions accepted comment/string mentions as
+  coverage. Failing-first test untested_function_not_certified_by_comment_
+  or_string was red; the corpus is now strip_noise'd (cmd_ names keep raw
+  matching) and definition_name rejects quoted test-data lines.
+- 236 lib tests, 14 evidence, 6 integration green; check-tests green.

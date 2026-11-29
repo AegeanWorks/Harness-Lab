@@ -68,6 +68,9 @@ pub fn well_formed_need(name: &str, signature: &str, body: &str, why: &str) -> b
     (signature.starts_with("fn(") || signature.starts_with("fn "))
         && signature.contains('(')
         && signature.contains(')')
+        && crate::harness::signature_declared_name(signature)
+            .map(|declared| declared == name)
+            .unwrap_or(true)
 }
 
 /// A function an agent asked the harness to provide.
@@ -520,6 +523,12 @@ mod tests {
             assert!(parse_needs(&raw).is_empty(), "{}", raw);
             assert_eq!(check_protocol(&raw).malformed.len(), 1, "{}", raw);
         }
+    }
+
+    #[test]
+    fn well_formed_need_rejects_signature_name_mismatch() {
+        assert!(!well_formed_need("add", "fn other(a: i64, b: i64) -> i64", "a + b", "sum"));
+        assert!(well_formed_need("add", "fn(a: i64, b: i64) -> i64", "a + b", "sum"));
     }
 
     #[test]

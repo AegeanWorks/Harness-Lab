@@ -9,7 +9,8 @@ use std::path::Path;
 /// through the public functions that call them.
 fn definition_name(line: &str) -> Option<String> {
     let trimmed = line.trim();
-    if trimmed.starts_with("//") {
+    // A line that starts with a quote is test data, not a definition.
+    if trimmed.starts_with("//") || trimmed.starts_with('"') {
         return None;
     }
     let position = trimmed.find("fn ")?;
@@ -234,6 +235,9 @@ pub fn untested_functions(root: &Path) -> Vec<String> {
             }
         }
     }
+    // Comments and string literals cannot call a function. Keep the raw
+    // corpus for cmd_ names (CLI tests pass commands as string arguments).
+    let code = strip_noise(&tests);
     let mut missing = Vec::new();
     for name in function_names(&sources) {
         // Constructors and trivial accessors are covered through their users;
@@ -244,7 +248,7 @@ pub fn untested_functions(root: &Path) -> Vec<String> {
         let referenced = if let Some(command) = name.strip_prefix("cmd_") {
             tests.contains(command) || tests.contains(&command.replace('_', "-"))
         } else {
-            tests.contains(&name)
+            code.contains(&name)
         };
         if !referenced {
             missing.push(name);
@@ -363,6 +367,23 @@ mod tests {
             function_names(&src),
             vec!["hidden", "nested", "spawned", "constant", "plain_async"]
         );
+    }
+
+    #[test]
+    fn untested_function_not_certified_by_comment_or_string() {
+        let root = std::env::temp_dir().join(format!("hl-quality-ghost-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("src")).unwrap();
+        std::fs::create_dir_all(root.join("tests")).unwrap();
+        std::fs::write(root.join("src/lib.rs"), "pub fn ghost() {}\n").unwrap();
+        std::fs::write(
+            root.join("tests/a.rs"),
+            "const NOTE: &str = \"ghost\";\n// ghost\n",
+        )
+        .unwrap();
+        let missing = untested_functions(&root);
+        std::fs::remove_dir_all(&root).unwrap();
+        assert!(missing.contains(&"ghost".to_string()), "{:?}", missing);
     }
 
     #[test]

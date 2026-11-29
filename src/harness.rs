@@ -445,6 +445,16 @@ pub fn conforming_additions(
     (specs, rejected)
 }
 
+/// The identifier a named signature declares, or None for fn(...).
+pub fn signature_declared_name(signature: &str) -> Option<String> {
+    let rest = signature.trim().strip_prefix("fn ")?;
+    let name: String = rest
+        .chars()
+        .take_while(|ch| ch.is_alphanumeric() || *ch == '_')
+        .collect();
+    (!name.is_empty()).then_some(name)
+}
+
 pub fn conformance_errors(spec: &FunctionSpec) -> Vec<String> {
     let mut errors = Vec::new();
     let name = spec.name.trim();
@@ -463,6 +473,14 @@ pub fn conformance_errors(spec: &FunctionSpec) -> Vec<String> {
         || !signature.contains('(')
         || !signature.contains(')') {
         errors.push(format!("'{}' is not a function signature", spec.signature));
+    }
+    if let Some(declared) = signature_declared_name(&spec.signature) {
+        if declared != name {
+            errors.push(format!(
+                "signature name '{}' does not match capability '{}'",
+                declared, name
+            ));
+        }
     }
     // `->` is a valid return arrow, so only flag literal angle placeholders.
     for placeholder in ["<args>", "<ret>", "<body>", "<why>", "<signature>"] {
@@ -624,6 +642,27 @@ mod tests {
             "{\"kind\":\"task_completed\"}".to_string(),
         ];
         assert_eq!(count_task_completed(&lines), 2);
+    }
+
+    #[test]
+    fn signature_declared_name_parses_named_form() {
+        assert_eq!(signature_declared_name("fn add(a: i64) -> i64"), Some("add".into()));
+        assert_eq!(signature_declared_name("fn(a: i64) -> i64"), None);
+    }
+
+    #[test]
+    fn conformance_rejects_named_signature_that_renames_the_capability() {
+        let spec = FunctionSpec {
+            name: "add".into(),
+            signature: "fn other(a: i64, b: i64) -> i64".into(),
+            body: "a + b".into(),
+            origin: "replay".into(),
+        };
+        assert!(
+            conformance_errors(&spec).iter().any(|e| e.contains("signature name")),
+            "{:?}",
+            conformance_errors(&spec)
+        );
     }
 
     #[test]
