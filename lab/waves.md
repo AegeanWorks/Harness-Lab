@@ -1206,3 +1206,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Failing-first test capability_declared_ignores_rejected_capabilities was
   red; the predicate now requires functions_added/added or needs_declared/
   names. 188 lib tests and 9 evidence tests green.
+
+- Final cycle 13b4b6b committed a 1-turn model_done completion; a subsequent
+  git commit attempt timed out under load but left the tree clean.
