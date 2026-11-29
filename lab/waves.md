@@ -458,3 +458,17 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   inventory_compile_check passed=false and capability_removed reason
   "inventory failed compile gate"; cycle reported added=[]; the inventory
   still compiles (8 functions, 5/5 task checks green).
+
+## Wave 25 -- real-model answer extraction improvement (2026-11-29)
+
+- Failing-first test extracts_a_bare_word_answer_wrapped_in_quotes was red;
+  extract_result now strips surrounding quotes, so a model answer of
+  "Harnessed" becomes a result instead of an empty final_answer.
+- Clean 2-task real-model bracket (sum-pair, uppercase), same model and
+  task set, separate conversations: before fc6fbb5 -> after b52b7f9.
+  Raw logs in lab/real-answer2-bracket/raw/.
+- final_answer: before ["5", ""] vs after ["5", "Harnessed"]; answer_rate
+  50% -> 100%, success 100% in both legs, echo 0% in both.
+- benchmark verdict: Unstable (timing spread above 3x: before leg had a
+  227755ms outlier). No formal speed Adopt is claimed; the answer-rate gain
+  is evidenced by the identical-task answer fields, not by the speed rule.
