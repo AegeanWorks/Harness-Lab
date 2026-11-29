@@ -23,7 +23,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (realmodel-before) | 5 | 0 | 6972 | 3188 | 1229 | 17302 |
 | prompt-check (run) | 5 | 4 | 72 | 70 | 69 | 79 |
 
-- alpha before -> after on [filter-evens, format-report, max-of-two, sum-pair, uppercase]: capability +0, speed 73ms -> 73ms (x1.00), **Tradeoff** -- equal capability and quality, slower leg
+- alpha before -> after on [filter-evens, format-report, max-of-two, sum-pair, uppercase]: capability +0, speed 73ms -> 73ms (x1.00), **Tradeoff** -- equal capability, quality and speed
   - keep: capability +0, speed x1.00, success +0; revert: capability +0, speed x1.00, success -0
 - llama-adopt-r144 before -> after on [sum-pair, uppercase]: capability +1, speed 1444ms -> 3780ms (x0.38), **Adopt** -- protocol adherence improved
   - keep: capability +1, speed x0.38, success +0; revert: capability -1, speed x2.62, success -0
@@ -325,6 +325,9 @@ Shared across models: add
 - conversation conv-29132-1795980549955-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-27100-1795980745107-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -472,6 +475,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 3291 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 3433 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 29447 | 3 |  |
+| 1 | revise | labelled result missing | 0 | 0 | 5238 | 3 |  |
 
 ## Generated test verification
 
@@ -584,10 +588,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_140_bench.rs | true | 3626 |
 | 1 | tests/autopilot_cycle_141_bench.rs | true | 4024 |
 | 1 | tests/autopilot_cycle_142_bench.rs | true | 19676 |
+| 1 | tests/autopilot_cycle_143_bench.rs | true | 7297 |
 
 ## Wave trend
 
-141 waves: score 6 -> 5 (degrading), tokens 830 -> 0 (shrinking (-830)), 96 declarations, 12 distinct capabilities
+142 waves: score 6 -> 5 (degrading), tokens 830 -> 0 (shrinking (-830)), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -633,9 +638,9 @@ Shared across models: add
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 58 times -- reviews are template-driven, not independent evidence
+- judge repeated the same verdict/capability pair 59 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 24% of sessions -- raise max_steps or shorten the task
-- long-task turns 548: completed 89, placeholder DONE 163 (30%), answer repair 258 (47%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 81, stall_recovery 8, verifier_fallback 0, placeholder_recovered 0
+- long-task turns 549: completed 90, placeholder DONE 163 (30%), answer repair 259 (47%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 82, stall_recovery 8, verifier_fallback 0, placeholder_recovered 0
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
