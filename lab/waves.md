@@ -562,3 +562,19 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Failing-first test timeouts_are_retryable_for_a_local_model was red; pure
   http::is_retryable now includes TimedOut and respond retries such turns
   once. Protocol generation is idempotent, so this is safe.
+
+## Wave 33 -- unattended multi-cycle loop on the real model (2026-11-29)
+
+- Ran three consecutive autopilot cycles with no human between them:
+  live local model at 8250, runtime judge process
+  (tests/support/live_judge.py), --timeout 600, compile+execute gate each
+  cycle. Log tags share session cycle1/cycle2/cycle3-21552-1795934620674.
+- Every cycle: inventory_compile_check passed=true, task_completed
+  success=true with summary 5, generated benchmark test green, explicit
+  commit (16410cb, a85792c, b067900). Zero task_incomplete in this run.
+- Capability growth: square_value added in cycle 1; cycles 2 and 3 added
+  nothing because the judge repeated the same verdict/capability pair.
+  Final inventory has 10 functions and compile_check --verify passes.
+- Honest note: success_rate was 100% across the three cycles, and the
+  long-task summaries came from stall recovery using the verifier answer;
+  the tiny model still produces the repeated replies that trigger it.
