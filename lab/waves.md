@@ -480,3 +480,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   "verdict Adopt (answer correctness improved)" with answer_delta 0.5.
 - This is the first real-model improvement verdict in the lab: a harness change
   raised answer_rate from 50% to 100% on identical tasks and model.
+
+## Wave 26 -- gate verifies results too (2026-11-29)
+
+- Failing-first test compile_gate_args_verify_task_results was red; pure
+  harness::compile_gate_args now always passes --verify <tasks> to
+  compile_check. Autopilot uses it, so a capability that compiles but returns
+  the wrong result is withdrawn instead of committed.

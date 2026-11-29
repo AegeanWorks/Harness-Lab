@@ -78,6 +78,22 @@ impl FunctionRegistry {
 /// declaration, not new capability (G-024).
 /// Names to tombstone when the compiler rejects the inventory after a cycle.
 /// A failed compile means none of this cycle's additions are trustworthy.
+/// Arguments for the autopilot compile gate. Verification is included:
+/// a function that compiles but returns the wrong result is not a capability.
+pub fn compile_gate_args(dir: &str, tasks: &str) -> Vec<String> {
+    vec![
+        "run".into(),
+        "--quiet".into(),
+        "--bin".into(),
+        "compile_check".into(),
+        "--".into(),
+        "--dir".into(),
+        dir.trim_end_matches('/').into(),
+        "--verify".into(),
+        tasks.into(),
+    ]
+}
+
 pub fn withdrawals_on_compile_failure(compiled: bool, added: &[String]) -> Vec<String> {
     if compiled {
         Vec::new()
@@ -396,6 +412,14 @@ mod tests {
 
     #[test]
     #[test]
+    #[test]
+    fn compile_gate_args_verify_task_results() {
+        let args = compile_gate_args("lab/", "tasks.txt");
+        assert!(args.windows(2).any(|pair| pair == ["--verify", "tasks.txt"]));
+        assert_eq!(args.last().unwrap(), "tasks.txt");
+        assert_eq!(args.iter().filter(|a| a.as_str() == "lab").count(), 1);
+    }
+
     fn compile_failure_withdraws_every_capability_added_this_cycle() {
         let added = vec!["label_result".to_string(), "sum_pair".to_string()];
         assert_eq!(withdrawals_on_compile_failure(false, &added), added);

@@ -1472,16 +1472,13 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
 
         // Compiler gate: never commit an inventory that rustc rejects. The
         // decision is pure; this is the imperative edge that runs the check.
+        let tasks_for_gate = map
+            .get("tasks")
+            .cloned()
+            .unwrap_or_else(|| format!("{}/tasks.txt", env!("CARGO_MANIFEST_DIR")));
+        let gate_args = harness_lab::harness::compile_gate_args(&dir, &tasks_for_gate);
         let compile_output = ProcessCommand::new("cargo")
-            .args([
-                "run",
-                "--quiet",
-                "--bin",
-                "compile_check",
-                "--",
-                "--dir",
-                dir.trim_end_matches('/'),
-            ])
+            .args(&gate_args)
             .current_dir(env!("CARGO_MANIFEST_DIR"))
             .output();
         let compiled = compile_output
