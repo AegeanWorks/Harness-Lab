@@ -1015,3 +1015,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Late report: dirty-revision guard must precede quality Adopt branches;
   added regression test dirty_revision_with_success_gain_is_not_adopt and
   __pycache__/ to .gitignore so support scripts cannot dirty a leg.
+
+- Final committed cycle 04e9f0e on the clean tree: no-op cycle with honest
+  generated test and clean git status.
