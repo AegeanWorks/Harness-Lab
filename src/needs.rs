@@ -234,6 +234,15 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
 /// A response whose only declarations are malformed is worth one bounded
 /// retry: the model tried the protocol but truncated a field. A clean
 /// declaration or an explicit NEED_NONE needs no retry.
+/// The exact model-authored line to quote in a bounded protocol retry.
+pub fn protocol_retry_line(check: &ProtocolCheck) -> Option<&str> {
+    check
+        .malformed
+        .first()
+        .or_else(|| check.truncated.first())
+        .map(String::as_str)
+}
+
 pub fn should_retry_protocol(check: &ProtocolCheck) -> bool {
     (!check.malformed.is_empty() || !check.truncated.is_empty())
         && check.needs.is_empty()
@@ -427,6 +436,17 @@ mod tests {
         ];
         assert!((adherence(&responses) - 2.0 / 3.0).abs() < 1e-9);
         assert_eq!(adherence(&[]), 0.0);
+    }
+
+    #[test]
+    fn truncated_line_drives_targeted_protocol_retry() {
+        let check = check_protocol("NEED|add|fn(a: i64, b: i64) -> i64|");
+        assert_eq!(
+            protocol_retry_line(&check),
+            Some("NEED|add|fn(a: i64, b: i64) -> i64|")
+        );
+        let clean = check_protocol("NEED|add|fn()|1|sum");
+        assert!(protocol_retry_line(&clean).is_none());
     }
 
     #[test]

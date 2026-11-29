@@ -226,6 +226,10 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         // A drop in correctness or a rise in echoed answers outranks any
         // speed or capability gain: the harness got worse at its job (G-022).
         Verdict::Reject
+    } else if success_delta > 0.01 {
+        // A higher task-success rate is a correctness gain, not a timer
+        // artefact; it outranks timing variance like the other quality signals.
+        Verdict::Adopt
     } else if adherence_delta > 0.01 {
         // A protocol adherence gain is not a timer artefact either.
         Verdict::Adopt
@@ -768,6 +772,17 @@ mod tests {
             incomplete_rate: 0.0,
             cap_rate: 0.0,
         }
+    }
+
+    #[test]
+    fn success_gain_is_a_verdict_signal() {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 100);
+        before.success_rate = 0.5;
+        after.success_rate = 1.0;
+        let comparison = compare_arms(&before, &after);
+        assert!(matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
+        assert_eq!(comparison.reason, "success improved");
     }
 
     #[test]

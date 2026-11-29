@@ -112,9 +112,7 @@ pub fn run_round(
         || crate::needs::should_retry_protocol(&first_check)
         || crate::core::echoes_task(&task.prompt, &probe.raw)
     {
-        let retry_prompt = first_check
-            .malformed
-            .first()
+        let retry_prompt = crate::needs::protocol_retry_line(&first_check)
             .map(|line| build_malformed_retry_prompt(&task.prompt, line))
             .unwrap_or_else(|| build_retry_prompt(&task.prompt));
         let retry_brief = TaskBrief {

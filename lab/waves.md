@@ -898,3 +898,17 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final cycle 6556ee2: 1-turn model_done completion, no new capability,
   generated test committed manually after the harness hit a git add lock.
+
+## Wave 52 -- targeted protocol retry and success verdicts
+
+- Success-rate report: truncated NEED lines got the generic retry prompt
+  because round.rs only quoted malformed lines. Failing-first test
+  truncated_line_drives_targeted_protocol_retry was red; pure
+  needs::protocol_retry_line now returns the model-authored truncated line
+  verbatim for build_malformed_retry_prompt. No field is invented.
+- Remaining-gap report: success_delta > 0 never produced Adopt although the
+  reason builder supported "success improved". Failing-first test
+  success_gain_is_a_verdict_signal was red; a pure success gain now yields
+  Adopt. Committed lab/tokenbudget2/benchmark.json now reports
+  success_delta 0.5, verdict Adopt, reason "success improved".
+- 168 lib tests, check-tests green.
