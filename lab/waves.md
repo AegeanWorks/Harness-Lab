@@ -1427,3 +1427,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Final committed cycle 91d1e5c; article trend now reads
   '159 waves: score 6 -> 5 (uncomparable judges)' instead of claiming
   degradation across different judges. Clean tree.
+
+## Wave 90 -- protocol markers and coverage-gate variants
+
+- Gap report: bare protocol markers (NEED, SCORE, VERDICT, EVIDENCE, TOOL)
+  were extracted as real answers and could earn Adopt. Failing-first test
+  protocol_marker_is_not_an_extracted_answer was red; the bare-token
+  blacklist now includes every protocol marker while HARNESS stays an answer.
+- Quality report: function_names ignored pub(super), pub(in crate::x),
+  pub async, pub const and async fns, and definition lines self-certified.
+  Failing-first tests visibility_and_modifier_variants_are_named and
+  untested_pub_super_function_is_reported were red; a shared definition_name
+  parser now names and excludes all these forms.
+- 218 lib tests, 6 integration, 14 evidence tests green.

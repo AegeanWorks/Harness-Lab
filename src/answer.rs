@@ -67,8 +67,13 @@ pub fn extract_result(raw: &str) -> Option<String> {
             && line
                 .chars()
                 .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-')
-            && !["done", "need_none", "task", "answer", "summary", "finished"]
-                .contains(&line.to_ascii_lowercase().as_str())
+            && ![
+                "done", "need_none", "task", "answer", "summary", "finished",
+                "need", "score", "verdict", "confidence", "evidence", "drop",
+                "edit", "defect", "strength", "risk", "tool",
+            ]
+            .iter()
+            .any(|token| *token == line.to_ascii_lowercase().as_str())
         {
             return Some(line.to_string());
         }
@@ -207,6 +212,14 @@ pub fn recover_summary(raw: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn protocol_marker_is_not_an_extracted_answer() {
+        for marker in ["NEED", "SCORE", "VERDICT", "EVIDENCE", "TOOL"] {
+            assert_eq!(extract_result(marker), None, "{}", marker);
+        }
+        assert_eq!(extract_result("HARNESS"), Some("HARNESS".into()));
+    }
 
     #[test]
     fn finished_marker_is_not_an_extracted_answer() {

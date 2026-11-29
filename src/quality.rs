@@ -4,29 +4,51 @@
 use std::fs;
 use std::path::Path;
 
-fn function_names(source: &str) -> Vec<String> {
-    let mut names = Vec::new();
-    for line in source.lines() {
-        let line = line.trim();
-        for marker in ["pub fn ", "pub(crate) fn ", "fn cmd_"] {
-            if let Some(rest) = line.strip_prefix(marker) {
-                let name: String = rest
-                    .chars()
-                    .take_while(|ch| ch.is_alphanumeric() || *ch == '_')
-                    .collect();
-                let name = if marker == "fn cmd_" {
-                    format!("cmd_{}", name)
-                } else {
-                    name
-                };
-                if !name.is_empty() {
-                    names.push(name);
-                }
+/// Parse a named function definition, including visibility and modifier
+/// variants. Private helpers are intentionally not named: they are checked
+/// through the public functions that call them.
+fn definition_name(line: &str) -> Option<String> {
+    let trimmed = line.trim();
+    if trimmed.starts_with("//") {
+        return None;
+    }
+    let position = trimmed.find("fn ")?;
+    let head = trimmed[..position].trim();
+    let rest = &trimmed[position + 3..];
+    let name: String = rest
+        .chars()
+        .take_while(|ch| ch.is_alphanumeric() || *ch == '_')
+        .collect();
+    if name.is_empty() {
+        return None;
+    }
+    let allowed = if head.is_empty() {
+        name.starts_with("cmd_")
+    } else {
+        let mut flat = head.to_string();
+        let mut groups: Vec<String> = Vec::new();
+        while let Some(start) = flat.find("pub(") {
+            if let Some(end) = flat[start..].find(')') {
+                let end = start + end;
+                groups.push(flat[start..=end].to_string());
+                flat.replace_range(start..=end, "");
+            } else {
                 break;
             }
         }
-    }
-    names
+        flat.split_whitespace()
+            .chain(groups.iter().map(String::as_str))
+            .all(|token| {
+                matches!(token, "pub" | "async" | "const" | "unsafe" | "extern" | "default")
+                    || token.starts_with("pub(")
+                    || (token.starts_with('\"') && token.ends_with('\"'))
+            })
+    };
+    allowed.then_some(name)
+}
+
+fn function_names(source: &str) -> Vec<String> {
+    source.lines().filter_map(definition_name).collect()
 }
 
 /// Assertion-bearing functions inside `#[cfg(test)] mod tests` that lost
@@ -192,11 +214,7 @@ pub fn untested_functions(root: &Path) -> Vec<String> {
     let mut tests = String::new();
     for text in &source_files {
         for line in text.lines() {
-            let trimmed = line.trim_start();
-            if trimmed.starts_with("pub fn ")
-                || trimmed.starts_with("fn ")
-                || trimmed.starts_with("pub(crate) fn ")
-            {
+            if definition_name(line).is_some() {
                 continue;
             }
             tests.push_str(line);
@@ -329,6 +347,34 @@ mod tests {
         assert!(lock_available(None, &[]));
         assert!(!lock_available(Some(42), &[42, 43]));
         assert!(lock_available(Some(42), &[43]));
+    }
+
+    #[test]
+    fn visibility_and_modifier_variants_are_named() {
+        let src = [
+            "pub(super) fn hidden() {}",
+            "pub(in crate::x) fn nested() {}",
+            "pub async fn spawned() {}",
+            "pub const fn constant() {}",
+            "async fn plain_async() {}",
+        ]
+        .join("\n");
+        assert_eq!(
+            function_names(&src),
+            vec!["hidden", "nested", "spawned", "constant", "plain_async"]
+        );
+    }
+
+    #[test]
+    fn untested_pub_super_function_is_reported() {
+        let root = std::env::temp_dir().join(format!("hl-quality-super-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("src")).unwrap();
+        std::fs::create_dir_all(root.join("tests")).unwrap();
+        std::fs::write(root.join("src/lib.rs"), "pub(super) fn orphan_super() {}\n").unwrap();
+        let missing = untested_functions(&root);
+        std::fs::remove_dir_all(&root).unwrap();
+        assert!(missing.contains(&"orphan_super".to_string()), "{:?}", missing);
     }
 
     #[test]
