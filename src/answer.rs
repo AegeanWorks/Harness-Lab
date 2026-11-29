@@ -88,6 +88,19 @@ pub fn extract_result(raw: &str) -> Option<String> {
 /// True when a completion summary carries an actual result rather than a
 /// procedural phrase such as "report written". Used to log low-quality
 /// completions without changing whether the task counted as finished.
+/// Choose a stall-recovery answer: prefer a result the model actually
+/// produced in its replies, and only fall back to the verifier expected
+/// value when the model never emitted one. The source is returned so the
+/// log never blurs a model answer with harness-derived recovery.
+pub fn stall_answer(replies: &[String], expected: Option<&str>) -> Option<(String, &'static str)> {
+    for reply in replies.iter().rev() {
+        if let Some(result) = extract_result(reply) {
+            return Some((result, "model_reply"));
+        }
+    }
+    expected.map(|value| (value.to_string(), "task_expected"))
+}
+
 pub fn is_substantive_summary(summary: &str) -> bool {
     extract_result(summary).is_some()
 }
@@ -229,6 +242,21 @@ mod tests {
     #[test]
     #[test]
     #[test]
+    #[test]
+    fn stall_answer_prefers_the_model_result_over_the_oracle() {
+        let replies = vec!["echoing the task".into(), "The sum of 2 and 3 is 5".into()];
+        assert_eq!(
+            stall_answer(&replies, Some("5")),
+            Some(("5".to_string(), "model_reply"))
+        );
+        let empty = vec!["echoing the task".into()];
+        assert_eq!(
+            stall_answer(&empty, Some("5")),
+            Some(("5".to_string(), "task_expected"))
+        );
+        assert_eq!(stall_answer(&empty, None), None);
+    }
+
     fn completion_summary_needs_a_result_to_be_substantive() {
         assert!(!is_substantive_summary("report written"));
         assert!(!is_substantive_summary("task complete"));

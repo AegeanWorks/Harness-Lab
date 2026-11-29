@@ -700,7 +700,10 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 .map(|(_, reply)| reply.clone())
                 .collect();
             if harness_lab::needs::no_progress(&replies, 2) {
-                if let Some(answer) = &expected_answer {
+                if let Some((answer, source)) = harness_lab::answer::stall_answer(
+                    &replies,
+                    expected_answer.as_deref(),
+                ) {
                     log.append(
                         round,
                         "stall_recovery",
@@ -708,12 +711,12 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                         vec![
                             ("step".into(), Value::Num(step as u128)),
                             ("summary".into(), Value::Str(answer.clone())),
-                            ("source".into(), Value::Str("task_expected".into())),
+                            ("source".into(), Value::Str(source.into())),
                             ("conversation".into(), Value::Str(conversation.clone())),
                         ],
                     )
                     .map_err(|e| e.to_string())?;
-                    summary = answer.clone();
+                    summary = answer;
                     finished = true;
                     break;
                 }

@@ -545,3 +545,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   final answer is extractable. Honest caveat: the final value came from the
   task verifier expected result, not from the small model; the harness did
   the recovery work by design.
+
+## Wave 31 -- prefer model-produced stall answers (2026-11-29)
+
+- Failing-first test stall_answer_prefers_the_model_result_over_the_oracle
+  was red; pure answer::stall_answer now scans recent replies for an
+  extractable result before falling back to the verifier expected value.
+- stall_recovery now logs which source was used (model_reply or
+  task_expected), so oracle-backed completions cannot be mistaken for
+  model-produced answers.
