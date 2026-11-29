@@ -912,3 +912,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Adopt. Committed lab/tokenbudget2/benchmark.json now reports
   success_delta 0.5, verdict Adopt, reason "success improved".
 - 168 lib tests, check-tests green.
+
+- Real-model 1-task bracket (lab/retry-bracket, before 77b2c38, after
+  fc100e8): both legs success_rate 0%, answer_rate 100%. The after leg did
+  log protocol_retry with first_raw = the truncated NEED prefix, but the
+  retried raw was "++++++++++++++++++" — the 135M model could not complete
+  the protocol line. No success-rate improvement is claimed; targeted retry
+  is honest protocol handling, not a demonstrated gain on this model.
