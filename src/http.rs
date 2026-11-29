@@ -40,6 +40,19 @@ pub struct HttpAdapter {
     timeout_secs: u64,
 }
 
+/// A local model may be slow under CPU load; a timed-out turn is safe to
+/// retry once because generation is idempotent for our protocol.
+fn is_retryable(kind: io::ErrorKind) -> bool {
+    matches!(
+        kind,
+        io::ErrorKind::TimedOut
+            | io::ErrorKind::ConnectionReset
+            | io::ErrorKind::ConnectionAborted
+            | io::ErrorKind::BrokenPipe
+            | io::ErrorKind::UnexpectedEof
+    )
+}
+
 impl HttpAdapter {
     pub fn new(model: &str, endpoint: &str, api: Api, timeout_secs: u64) -> Result<Self, String> {
         let rest = endpoint.strip_prefix("http://").ok_or_else(|| {
@@ -171,14 +184,7 @@ impl ModelAdapter for HttpAdapter {
                     break;
                 }
                 Err(error) => {
-                    let retryable = matches!(
-                        error.kind(),
-                        io::ErrorKind::ConnectionReset
-                            | io::ErrorKind::ConnectionAborted
-                            | io::ErrorKind::BrokenPipe
-                            | io::ErrorKind::UnexpectedEof
-                    );
-                    if attempt == 1 || !retryable {
+                    if attempt == 1 || !is_retryable(error.kind()) {
                         return Err(format!(
                             "model at {}:{} failed: {}",
                             self.host, self.port, error
@@ -223,6 +229,13 @@ mod tests {
     use super::*;
 
     #[test]
+    #[test]
+    fn timeouts_are_retryable_for_a_local_model() {
+        assert!(is_retryable(io::ErrorKind::TimedOut));
+        assert!(is_retryable(io::ErrorKind::ConnectionReset));
+        assert!(!is_retryable(io::ErrorKind::InvalidData));
+    }
+
     fn parses_endpoint_and_defaults_the_path() {
         let ollama = HttpAdapter::new("m", "http://127.0.0.1:11434", Api::Ollama, 5).unwrap();
         assert_eq!(ollama.host, "127.0.0.1");

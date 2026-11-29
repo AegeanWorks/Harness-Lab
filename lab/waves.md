@@ -554,3 +554,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - stall_recovery now logs which source was used (model_reply or
   task_expected), so oracle-backed completions cannot be mistaken for
   model-produced answers.
+
+## Wave 32 -- retry slow local turns (2026-11-29)
+
+- The unattended 3-cycle run died on a transient model timeout; the adapter
+  retried resets but not timeouts.
+- Failing-first test timeouts_are_retryable_for_a_local_model was red; pure
+  http::is_retryable now includes TimedOut and respond retries such turns
+  once. Protocol generation is idempotent, so this is safe.
