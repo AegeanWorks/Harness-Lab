@@ -1488,3 +1488,7 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   bare_numeric_answer_is_extracted_without_repair was red; all-digit tokens
   are now accepted without weakening protocol-marker guards.
 - 224 lib tests, 6 integration, 14 evidence tests green.
+
+- Final committed cycle a866a23; article now reports completion sources
+  'model_done 93, stall_recovery 17, verifier_fallback 0,
+  placeholder_recovered 2'. Clean tree.
