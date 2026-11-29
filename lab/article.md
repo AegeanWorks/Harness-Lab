@@ -274,6 +274,9 @@ Shared across models: add
 - conversation conv-26480-1795971239902-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-27236-1795972731439-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -498,6 +501,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_123_bench.rs | true | 2534 |
 | 1 | tests/autopilot_cycle_124_bench.rs | true | 9577 |
 | 1 | tests/autopilot_cycle_125_bench.rs | true | 5095 |
+| 1 | tests/autopilot_cycle_125_bench.rs | true | 1963 |
 
 ## Wave trend
 
@@ -564,8 +568,8 @@ Shared across models: add
 - round 518 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 520 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
-- judge repeated the same verdict/capability pair 41 times -- reviews are template-driven, not independent evidence
-- long-task turns 528: completed 69, placeholder DONE 163 (31%), answer repair 238 (45%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 61, stall_recovery 8, verifier_fallback 0, placeholder_recovered 0
+- judge repeated the same verdict/capability pair 42 times -- reviews are template-driven, not independent evidence
+- long-task turns 529: completed 70, placeholder DONE 163 (31%), answer repair 239 (45%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 62, stall_recovery 8, verifier_fallback 0, placeholder_recovered 0
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
