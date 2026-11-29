@@ -4,6 +4,26 @@
 use std::path::Path;
 
 #[test]
+fn generated_benchmarks_do_not_embed_hash_stub_evidence() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    for entry in std::fs::read_dir(root).expect("tests directory") {
+        let path = entry.expect("entry").path();
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        if !name.starts_with("autopilot_cycle_") || !name.ends_with("_bench.rs") {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path).expect("generated benchmark");
+        assert!(
+            !source.contains("cap_be8aab")
+                && !source.contains("cap_22beb4")
+                && !source.contains("cap_dee2dc"),
+            "{} embeds a withheld hash stub",
+            name
+        );
+    }
+}
+
+#[test]
 fn generated_benchmark_with_no_capability_does_not_claim_verification() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
     let mut checked = 0;

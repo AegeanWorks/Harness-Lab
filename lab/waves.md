@@ -1234,3 +1234,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Switched the worker model experiment to Qwen2.5-0.5B-Instruct served on
   127.0.0.1:8251 via HARNESS_MODEL_DIR; local_model_server.py no longer
   hardcodes the model directory.
+
+- Other-model result: Qwen2.5-0.5B-Instruct on port 8251 declared no NEED
+  (success 0%) but answered sum=5 (answer_rate 100%). Artifact committed at
+  lab/reports/qwen-one/events.jsonl with a recompute test (10 evidence tests).
+- Sanitized three older generated benchmarks that still embedded withheld
+  hash-stub evidence; added a guard test so none can be reintroduced.
