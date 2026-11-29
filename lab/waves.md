@@ -1587,3 +1587,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 899cee3 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 100 -- cap rates count every conversation
+
+- Audit report: summarize grouped arms by (tag, model) but filtered cap hits
+  by a single display conversation, understating incomplete_rate/cap_rate
+  for multi-session arms. Failing-first test
+  summarize_cap_rate_counts_every_conversation_in_an_arm was red; a
+  conversation set per arm now drives the filter. 239 lib tests, 14
+  evidence tests green; committed artifacts still recompute byte-for-byte.

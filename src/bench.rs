@@ -354,6 +354,14 @@ pub fn summarize(lines: &[String]) -> BenchmarkReport {
             .or_default()
             .push(round.clone());
     }
+    let mut conversations: BTreeMap<(String, String), BTreeSet<String>> =
+        BTreeMap::new();
+    for round in &analysis.rounds {
+        conversations
+            .entry((round.tag.clone(), round.model.clone()))
+            .or_default()
+            .insert(round.conversation.clone());
+    }
     let mut arms: Vec<Arm> = grouped
         .iter()
         .map(|((_, model), rounds)| Arm::from_rounds(model, rounds))
@@ -361,15 +369,24 @@ pub fn summarize(lines: &[String]) -> BenchmarkReport {
     // Arm::from_rounds only sees measured rounds; cap hits are separate
     // events, so count them from the log and publish the real rate.
     for arm in &mut arms {
+        let arm_conversations = conversations
+            .get(&(arm.tag.clone(), arm.model.clone()))
+            .cloned()
+            .unwrap_or_default();
+        let in_arm = |line: &&String| {
+            extract_str(line, "conversation")
+                .map(|conversation| arm_conversations.contains(&conversation))
+                .unwrap_or(false)
+        };
         let completed = lines
             .iter()
             .filter(|line| line.contains("\"kind\":\"task_completed\""))
-            .filter(|line| extract_str(line, "conversation").as_deref() == Some(arm.conversation.as_str()))
+            .filter(in_arm)
             .count();
         let incomplete = lines
             .iter()
             .filter(|line| line.contains("\"kind\":\"task_incomplete\""))
-            .filter(|line| extract_str(line, "conversation").as_deref() == Some(arm.conversation.as_str()))
+            .filter(in_arm)
             .count();
         let total = completed + incomplete;
         if total > 0 {
@@ -895,6 +912,21 @@ mod tests {
         assert_eq!(report.arms.len(), 1, "{:?}", report.arms.iter().map(|a| (&a.model, a.rounds)).collect::<Vec<_>>());
         assert_eq!(report.arms[0].rounds, 1);
         assert!((report.arms[0].success_rate - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn summarize_cap_rate_counts_every_conversation_in_an_arm() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"A\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":1,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"success\":\"true\",\"final_answer\":\"5\"}}".to_string(),
+            "{\"round\":2,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"B\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":2,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"success\":\"true\",\"final_answer\":\"5\"}}".to_string(),
+            "{\"kind\":\"task_completed\",\"model\":\"m\",\"payload\":{\"conversation\":\"A\"}}".to_string(),
+            "{\"kind\":\"task_incomplete\",\"model\":\"m\",\"payload\":{\"conversation\":\"B\"}}".to_string(),
+        ];
+        let report = summarize(&lines);
+        assert_eq!(report.arms.len(), 1);
+        assert!((report.arms[0].cap_rate - 0.5).abs() < 1e-9, "{:?}", report.arms[0].cap_rate);
     }
 
     #[test]
