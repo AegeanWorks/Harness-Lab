@@ -670,3 +670,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   dominant echoed-task defect; canonical judge output confirms:
   NEED|labelled_answer|fn(value: i64) -> String|format!("answer: {}", value).
 - Brief-derived tests now use an empty event log so they stay independent.
+
+- End-to-end confirmation: an unattended autopilot cycle on the live model
+  with the runtime judge installed added=[labelled_answer], generated a
+  green benchmark test and committed 1c615c1; compile_check --verify EXIT=0
+  with 14 functions. This capability came from the logged echoed-task DEFECT
+  rather than a fixed candidate, closing the gap subagent report.
