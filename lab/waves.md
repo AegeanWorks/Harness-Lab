@@ -819,3 +819,22 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle a8ee6f2 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 48 -- parameter safety and adherence verdicts
+
+- Correctness subagent found compose_from_failure could emit two parameters
+  named label when composing from format_result; conformance accepted it and
+  the compile gate then withdrew every capability that cycle. Failing-first
+  tests compose_from_failure_avoids_duplicate_label_parameter and
+  conformance_rejects_duplicate_parameter_names were red; the helper now
+  picks report_label and conformance rejects duplicate bindings.
+- Measurement subagent found truncated NEED lines were scored as zero and
+  adherence never affected verdicts. Failing-first tests
+  truncated_declaration_is_classified_separately_from_placeholders,
+  partial_adherence_credits_truncated_declarations, adherence_gain_is_a_
+  verdict_signal and adherence_drop_is_rejected were red; ProtocolCheck now
+  has truncated (0.5 credit), adherence_delta is exported in benchmark JSON
+  and drives Reject/Adopt. lab/recheck-bracket --json reports
+  adherence_delta -0.5.
+- Gates: 160 lib tests, check-tests green, compile_check --verify
+  lab/compose-tasks.txt ok report_add = sum=5.

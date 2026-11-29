@@ -257,6 +257,34 @@ fn format_arity_errors(body: &str) -> Vec<String> {
 
 /// Reject hash-named fallback stubs: a name like cap_dee2dc with body
 /// `x + 1` compiles but is not a capability derived from an observed need.
+/// Reject signatures that bind a parameter name twice; rustc would refuse
+/// the rendered item even though the body looks executable.
+fn duplicate_parameter_errors(signature: &str) -> Vec<String> {
+    let Some(params) = signature
+        .trim()
+        .strip_prefix("fn")
+        .and_then(|rest| rest.trim_start().strip_prefix('('))
+        .and_then(|rest| rest.split_once(')'))
+        .map(|(params, _)| params)
+    else {
+        return Vec::new();
+    };
+    let mut names: Vec<&str> = params
+        .split(',')
+        .filter_map(|part| part.split(':').next())
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .collect();
+    names.sort_unstable();
+    let before = names.len();
+    names.dedup();
+    if names.len() < before {
+        vec!["signature binds a parameter name more than once".to_string()]
+    } else {
+        Vec::new()
+    }
+}
+
 fn stub_capability_errors(spec: &FunctionSpec) -> Vec<String> {
     let name = spec.name.trim();
     let hash_name = name.len() > 4
@@ -305,6 +333,7 @@ pub fn conformance_errors(spec: &FunctionSpec) -> Vec<String> {
         }
     }
     errors.extend(format_arity_errors(body));
+    errors.extend(duplicate_parameter_errors(signature));
     errors.extend(stub_capability_errors(spec));
     errors
 }
@@ -382,10 +411,11 @@ pub fn compose_from_failure(
     if args.iter().any(|arg| arg.is_empty()) {
         return None;
     }
+    let label = if args.contains(&"label") { "report_label" } else { "label" };
     let spec = FunctionSpec {
         name,
-        signature: format!("fn(label: &str, {}) -> String", params),
-        body: format!("format!(\"{{}}={{}}\", label, {}({}))", base, args.join(", ")),
+        signature: format!("fn({}: &str, {}) -> String", label, params),
+        body: format!("format!(\"{{}}={{}}\", {}, {}({}))", label, base, args.join(", ")),
         origin: origin.to_string(),
     };
     if conformance_errors(&spec).is_empty() {
@@ -516,6 +546,41 @@ mod tests {
         )
         .is_none());
         assert!(compose_from_failure("add", "arithmetic is wrong", "judge", &inventory).is_none());
+    }
+
+    #[test]
+    fn compose_from_failure_avoids_duplicate_label_parameter() {
+        let inventory = vec!["format_result".to_string()];
+        let spec = compose_from_failure("format_result", "answer is unstructured", "judge", &inventory)
+            .expect("composed spec");
+        assert!(conformance_errors(&spec).is_empty(), "{:?}", conformance_errors(&spec));
+        let params = spec
+            .signature
+            .split_once('(')
+            .unwrap()
+            .1
+            .split_once(')')
+            .unwrap()
+            .0;
+        let names: Vec<&str> = params
+            .split(',')
+            .map(|part| part.split(':').next().unwrap_or("").trim())
+            .collect();
+        let mut unique = names.clone();
+        unique.sort();
+        unique.dedup();
+        assert_eq!(names.len(), unique.len(), "{:?}", names);
+    }
+
+    #[test]
+    fn conformance_rejects_duplicate_parameter_names() {
+        let spec = FunctionSpec {
+            name: "bad_params".into(),
+            signature: "fn(a: i64, a: i64) -> i64".into(),
+            body: "a + a".into(),
+            origin: "test".into(),
+        };
+        assert!(!conformance_errors(&spec).is_empty());
     }
 
     #[test]

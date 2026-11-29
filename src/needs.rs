@@ -161,14 +161,32 @@ pub struct ProtocolCheck {
     pub had_need_lines: bool,
     pub declared_none: bool,
     pub malformed: Vec<String>,
+    /// Lines that tried the protocol but lost the final field to a token cap.
+    pub truncated: Vec<String>,
     pub duplicates: Vec<String>,
 }
 
 /// Parse needs *and* report protocol problems, so a model that ignores or
 /// misuses `NEED|...` is visible in the log instead of looking like a round
 /// that legitimately needed nothing.
+/// A declaration truncated after its signature is distinguishable from a
+/// copied placeholder: the name is real and the signature is well formed.
+fn is_truncated_declaration(rest: &str) -> bool {
+    if !rest.ends_with('|') {
+        return false;
+    }
+    let parts: Vec<&str> = rest.split('|').collect();
+    if parts.len() < 3 {
+        return false;
+    }
+    let name = parts[0].trim();
+    let signature = parts[1].trim();
+    valid_name(name) && signature.starts_with("fn") && signature.contains('(') && signature.contains(')')
+}
+
 pub fn check_protocol(raw: &str) -> ProtocolCheck {
     let needs = parse_needs(raw);
+    let mut truncated = Vec::new();
     let mut had_need_lines = false;
     let mut malformed = Vec::new();
     let mut duplicates = Vec::new();
@@ -184,7 +202,11 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
             continue;
         };
         let Some((name, signature, body, why)) = split_need_fields(rest) else {
-            malformed.push(line.to_string());
+            if is_truncated_declaration(rest) {
+                truncated.push(line.to_string());
+            } else {
+                malformed.push(line.to_string());
+            }
             continue;
         };
         let (name, signature, body, why) = (name.trim(), signature.trim(), body.trim(), why.trim());
@@ -204,6 +226,7 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
         had_need_lines,
         declared_none: raw.contains("NEED_NONE"),
         malformed,
+        truncated,
         duplicates,
     }
 }
@@ -212,7 +235,9 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
 /// retry: the model tried the protocol but truncated a field. A clean
 /// declaration or an explicit NEED_NONE needs no retry.
 pub fn should_retry_protocol(check: &ProtocolCheck) -> bool {
-    !check.malformed.is_empty() && check.needs.is_empty() && !check.declared_none
+    (!check.malformed.is_empty() || !check.truncated.is_empty())
+        && check.needs.is_empty()
+        && !check.declared_none
 }
 
 /// Fraction of responses that followed the protocol cleanly: at least one
@@ -223,14 +248,21 @@ pub fn adherence(raw_responses: &[String]) -> f64 {
     if raw_responses.is_empty() {
         return 0.0;
     }
-    let followed = raw_responses
+    let credit: f64 = raw_responses
         .iter()
-        .filter(|raw| {
+        .map(|raw| {
             let check = check_protocol(raw);
-            check.malformed.is_empty() && (!check.needs.is_empty() || check.declared_none)
+            if check.malformed.is_empty() && (!check.needs.is_empty() || check.declared_none) {
+                1.0
+            } else if check.malformed.is_empty() && !check.truncated.is_empty() {
+                // A truncated field is a partial protocol success, not zero.
+                0.5
+            } else {
+                0.0
+            }
         })
-        .count();
-    followed as f64 / raw_responses.len() as f64
+        .sum();
+    credit / raw_responses.len() as f64
 }
 
 /// True when the last few replies are effectively identical: continuing would
@@ -389,6 +421,25 @@ mod tests {
         ];
         assert!((adherence(&responses) - 2.0 / 3.0).abs() < 1e-9);
         assert_eq!(adherence(&[]), 0.0);
+    }
+
+    #[test]
+    fn truncated_declaration_is_classified_separately_from_placeholders() {
+        let check = check_protocol("NEED|add|fn(a: i64, b: i64) -> i64|");
+        assert_eq!(check.truncated.len(), 1);
+        assert!(check.malformed.is_empty());
+        let placeholder = check_protocol("NEED|name|fn()|");
+        assert!(placeholder.truncated.is_empty());
+        assert_eq!(placeholder.malformed.len(), 1);
+    }
+
+    #[test]
+    fn partial_adherence_credits_truncated_declarations() {
+        let score = adherence(&[
+            "NEED|add|fn(a: i64, b: i64) -> i64|".to_string(),
+            "neither".to_string(),
+        ]);
+        assert!((score - 0.25).abs() < 1e-9, "{}", score);
     }
 
     #[test]

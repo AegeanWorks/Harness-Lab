@@ -178,6 +178,7 @@ pub struct Comparison {
     pub echo_delta: f64,
     pub tool_call_delta: f64,
     pub answer_delta: f64,
+    pub adherence_delta: f64,
     pub verdict: Verdict,
     pub reason: String,
 }
@@ -203,6 +204,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let echo_delta = after.echo_rate - before.echo_rate;
     let tool_call_delta = after.tool_call_success_rate - before.tool_call_success_rate;
     let answer_delta = after.answer_rate - before.answer_rate;
+    let adherence_delta = after.adherence_rate - before.adherence_rate;
     let verdict = if !same_tasks {
         // A capability delta measured on different tasks says nothing about
         // the models; an honest article must not present it as a verdict.
@@ -219,10 +221,14 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         || echo_delta > 0.01
         || tool_call_delta < -0.01
         || answer_delta < -0.01
+        || adherence_delta < -0.01
     {
         // A drop in correctness or a rise in echoed answers outranks any
         // speed or capability gain: the harness got worse at its job (G-022).
         Verdict::Reject
+    } else if adherence_delta > 0.01 {
+        // A protocol adherence gain is not a timer artefact either.
+        Verdict::Adopt
     } else if answer_delta > 0.01 {
         // More extracted results is a correctness gain, not a timer artefact,
         // so it outranks timing variance (the only signal it can affect).
@@ -261,6 +267,8 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
                 "tool calls regressed".to_string()
             } else if answer_delta < -0.01 {
                 "answer correctness dropped".to_string()
+            } else if adherence_delta < -0.01 {
+                "protocol adherence dropped".to_string()
             } else {
                 "capability lost".to_string()
             }
@@ -272,6 +280,8 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
                 "success improved".to_string()
             } else if answer_delta > 0.01 {
                 "answer correctness improved".to_string()
+            } else if adherence_delta > 0.01 {
+                "protocol adherence improved".to_string()
             } else {
                 "committed internal speed gain".to_string()
             }
@@ -292,6 +302,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         echo_delta,
         tool_call_delta,
         answer_delta,
+        adherence_delta,
         verdict,
         reason,
     }
@@ -344,7 +355,7 @@ impl BenchmarkReport {
             .iter()
             .map(|(before, _after, comparison)| {
                 format!(
-                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"answer_delta\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
+                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"answer_delta\":{},\"adherence_delta\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
                     escape(&before.model),
                     comparison.before_ms,
                     comparison.after_ms,
@@ -354,6 +365,7 @@ impl BenchmarkReport {
                     comparison.echo_delta,
                     comparison.tool_call_delta,
                     comparison.answer_delta,
+                    comparison.adherence_delta,
                     comparison.verdict,
                     crate::events::escape(&comparison.reason),
                     comparison.same_tasks
@@ -756,6 +768,27 @@ mod tests {
             incomplete_rate: 0.0,
             cap_rate: 0.0,
         }
+    }
+
+    #[test]
+    fn adherence_gain_is_a_verdict_signal() {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 100);
+        before.adherence_rate = 0.5;
+        after.adherence_rate = 1.0;
+        let comparison = compare_arms(&before, &after);
+        assert!(matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
+        assert!(comparison.adherence_delta > 0.49);
+    }
+
+    #[test]
+    fn adherence_drop_is_rejected() {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 100);
+        before.adherence_rate = 1.0;
+        after.adherence_rate = 0.5;
+        let comparison = compare_arms(&before, &after);
+        assert!(matches!(comparison.verdict, Verdict::Reject), "{:?}", comparison.verdict);
     }
 
     #[test]
