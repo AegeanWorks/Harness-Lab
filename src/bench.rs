@@ -684,6 +684,13 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
     let distinct: BTreeSet<&str> = cycles
         .iter()
         .flat_map(|cycle| cycle.added.iter().map(String::as_str))
+        // Hash-named x + 1 fills are rejected by the conformance gate; they
+        // must not inflate the article's capability count.
+        .filter(|name| {
+            !(name.len() > 4
+                && name.starts_with("cap_")
+                && name[4..].chars().all(|ch| ch.is_ascii_hexdigit()))
+        })
         .collect();
     format!(
         "{} waves: {}, tokens {} -> {} ({} ({})), {} declarations, {} distinct capabilities",
@@ -799,6 +806,21 @@ mod tests {
         assert!(summary.contains("2 waves"));
         assert!(summary.contains("improving"));
         assert!(summary.contains("2 declarations, 1 distinct"));
+    }
+
+    #[test]
+    fn trend_summary_excludes_hash_stub_capabilities() {
+        use crate::analyze::AutopilotCycle;
+        let cycles: Vec<_> = ["cap_dee2dc", "add"]
+            .iter()
+            .map(|name| AutopilotCycle {
+                score: 5,
+                added: vec![name.to_string()],
+                ..Default::default()
+            })
+            .collect();
+        let summary = trend_summary(&cycles);
+        assert!(summary.contains("2 declarations, 1 distinct"), "{}", summary);
     }
 
     #[test]

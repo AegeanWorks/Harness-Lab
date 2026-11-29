@@ -527,6 +527,18 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 /// Long-task outcomes that are written to the log but not carried by
 /// `Analysis`: completed tasks, placeholder DONE lines and answer repairs.
     #[test]
+    fn previous_cycle_for_stagnation_spans_unattended_sessions() {
+        let lines = vec![
+            "{\"kind\":\"autopilot_cycle\",\"payload\":{\"tag\":\"cycle1-old\",\"added\":[]}}".to_string(),
+            "{\"kind\":\"autopilot_cycle\",\"payload\":{\"tag\":\"cycle1-new\",\"added\":[]}}".to_string(),
+        ];
+        let previous = previous_cycle_for_stagnation(&lines).expect("previous cycle");
+        // The current cycle is appended later, so the newest logged cycle
+        // is the one to compare against for stagnation.
+        assert!(previous.contains("cycle1-new"), "{}", previous);
+    }
+
+    #[test]
     fn capability_evidence_lines_is_self_sufficient() {
         let lines = capability_evidence_lines(&["sum_pair".to_string()]);
         assert_eq!(lines.len(), 1);
@@ -594,6 +606,15 @@ pub fn missing_judge_blocks(cycles: usize, blocks: usize) -> usize {
 /// Select log lines belonging to one wave. Tags carry a session suffix, so a
 /// `cycle1` from an older session can never enter this session's metrics.
 /// Seq numbers are not unique when several sessions append to one log.
+/// Latest autopilot cycle for stagnation checks. Unlike token/speed
+/// metrics, stagnation must span separate unattended one-cycle sessions.
+pub fn previous_cycle_for_stagnation(lines: &[String]) -> Option<&String> {
+    lines
+        .iter()
+        .rev()
+        .find(|line| line.contains("\"kind\":\"autopilot_cycle\""))
+}
+
 pub fn fresh_cycle_line(line: &str, tag: &str) -> bool {
     extract_str(line, "tag").as_deref() == Some(tag)
 }

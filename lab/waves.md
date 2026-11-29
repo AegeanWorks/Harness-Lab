@@ -757,3 +757,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   added=[] (all real contracts already present, no NEED emitted), generated
   a hermetic test with an empty snapshot vec![] and no live-log read, and
   committed 679f041. Honest outcome: no fabricated capability growth.
+
+## Wave 45 -- stagnation across unattended sessions and honest counts
+
+- Subagent no-op report: stagnation lookup was session-scoped (pid+ms per
+  run), so repeated unattended cycles never stopped.
+- Failing-first test previous_cycle_for_stagnation_spans_unattended_sessions
+  was red; pure analyze::previous_cycle_for_stagnation now returns the last
+  logged cycle regardless of session, and autopilot uses it. Verified with
+  two live-model cycles: autopilot_stagnant repeats=2 and the loop stopped.
+- Failing-first test trend_summary_excludes_hash_stub_capabilities was red;
+  article count now excludes cap_<hex> stubs: lab/article.md reads
+  "94 declarations, 10 distinct capabilities" (was 13).
+- 150 lib tests, 6 integration tests, check-tests green, compile_check EXIT=0.

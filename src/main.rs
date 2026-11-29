@@ -1837,14 +1837,7 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         );
         // An unchanged review that re-declares the same capability is a
         // stalled loop: stop before another wave burns tokens (G-023).
-        if let Some(previous_cycle) = lines
-            .iter()
-            .rev()
-            .find(|line| {
-                line.contains("\"kind\":\"autopilot_cycle\"")
-                    && harness_lab::analyze::cycle_in_session(line, &session_id)
-            })
-        {
+        if let Some(previous_cycle) = harness_lab::analyze::previous_cycle_for_stagnation(&lines) {
             let repeated = harness_lab::analyze::repeated_wave(
                 &extract_str(previous_cycle, "verdict").unwrap_or_default(),
                 &extract_str(previous_cycle, "reason").unwrap_or_default(),
