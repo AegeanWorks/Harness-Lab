@@ -676,3 +676,19 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   green benchmark test and committed 1c615c1; compile_check --verify EXIT=0
   with 14 functions. This capability came from the logged echoed-task DEFECT
   rather than a fixed candidate, closing the gap subagent report.
+
+## Wave 40 -- completion_source on task_completed (2026-11-29)
+
+- Subagent report identified that task_completed could not distinguish a
+  model-produced answer from stall recovery or verifier fallback.
+- Failing-first tests completion_source_defaults_to_model_done_when_absent
+  and completion_source_counts_distinguish_recovery_from_model_done were red.
+  Both long-task paths now set completion_source (model_done by default,
+  stall_recovery, verifier_fallback, placeholder_recovered) and analyze
+  reports the breakdown.
+- Same-task real-model run (lab/source-after): stall_recovery source=
+  model_reply summary=5, then task_completed completion_source=stall_recovery
+  summary=5; analyze prints "completion sources: model_done 0,
+  stall_recovery 1, verifier_fallback 0, placeholder_recovered 0".
+- The test-attribute repair guard caught another stolen #[test] during this
+  insertion; repaired, 144 lib tests now run.

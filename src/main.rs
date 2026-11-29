@@ -638,6 +638,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         let mut budget_chars = config_prompt_chars();
         let mut all_needs: Vec<harness_lab::needs::DeclaredNeed> = Vec::new();
         let mut finished = false;
+        let mut completion_source = "model_done";
         let mut repair_attempts = 0usize;
 
         for step in 1..=max_steps {
@@ -714,6 +715,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                     )
                     .map_err(|e| e.to_string())?;
                     summary = answer;
+                    completion_source = "stall_recovery";
                     finished = true;
                     break;
                 }
@@ -731,6 +733,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                     )
                     .map_err(|e| e.to_string())?;
                     summary = oracle.clone();
+                    completion_source = "verifier_fallback";
                     finished = true;
                     break;
                 }
@@ -921,6 +924,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                         ],
                     );
                     summary = recovered;
+                    completion_source = "placeholder_recovered";
                     finished = true;
                     break;
                 }
@@ -960,6 +964,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 ("task_id".into(), Value::Str(task_id.clone())),
                 ("success".into(), Value::Str("true".into())),
                 ("summary".into(), Value::Str(summary.clone())),
+                ("completion_source".into(), Value::Str(completion_source.into())),
                 ("steps".into(), Value::Num(transcript.len() as u128)),
                 ("needs".into(), Value::List(all_needs.iter().map(|n| n.name.clone()).collect())),
                 ("added".into(), Value::List(added.clone())),
@@ -2151,6 +2156,7 @@ fn cmd_test_multi(map: &HashMap<String, String>) -> Result<(), String> {
     let mut all_needs: Vec<harness_lab::needs::DeclaredNeed> = Vec::new();
     let mut summary = String::new();
     let mut finished = false;
+    let mut completion_source = "model_done";
 
     for (index, file) in steps {
         round += 1;
@@ -2234,6 +2240,7 @@ fn cmd_test_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 ],
             );
             summary = recovered;
+            completion_source = "placeholder_recovered";
             finished = true;
             break;
         }
@@ -2265,6 +2272,7 @@ fn cmd_test_multi(map: &HashMap<String, String>) -> Result<(), String> {
         name,
         vec![
             ("summary".into(), Value::Str(summary.clone())),
+            ("completion_source".into(), Value::Str(completion_source.into())),
             ("steps".into(), Value::Num(transcript.len() as u128)),
             ("needs".into(), Value::List(all_needs.iter().map(|n| n.name.clone()).collect())),
             ("added".into(), Value::List(added)),

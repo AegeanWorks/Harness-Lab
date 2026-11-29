@@ -463,6 +463,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         .filter(|line| line.contains("\"kind\":\"task_step\""))
         .count();
     let (completed, placeholders, repairs) = completion_metrics(&lines);
+    let (model_done, stall, fallback, recovered) = completion_source_counts(&lines);
     if steps > 0 {
         findings.push(format!(
             "long-task turns {}: completed {}, placeholder DONE {} ({:.0}%), answer repair {} ({:.0}%) -- tighten the DONE prompt or repair rule",
@@ -472,6 +473,10 @@ pub fn analyze(lines: &[String]) -> Analysis {
             placeholders as f64 * 100.0 / steps as f64,
             repairs,
             repairs as f64 * 100.0 / steps as f64
+        ));
+        findings.push(format!(
+            "completion sources: model_done {}, stall_recovery {}, verifier_fallback {}, placeholder_recovered {}",
+            model_done, stall, fallback, recovered
         ));
     }
     let cap_rate = if total_tasks == 0 {
@@ -521,6 +526,34 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 
 /// Long-task outcomes that are written to the log but not carried by
 /// `Analysis`: completed tasks, placeholder DONE lines and answer repairs.
+    #[test]
+    fn completion_source_counts_distinguish_recovery_from_model_done() {
+        let lines = vec![
+            "{\"kind\":\"task_completed\"}".to_string(),
+            "{\"kind\":\"task_completed\",\"completion_source\":\"stall_recovery\"}".to_string(),
+            "{\"kind\":\"task_completed\",\"completion_source\":\"verifier_fallback\"}".to_string(),
+        ];
+        assert_eq!(completion_source_counts(&lines), (1, 1, 1, 0));
+    }
+
+/// Count task_completed events by origin so recovery-backed completions
+/// are never mistaken for a model that produced the answer itself.
+pub fn completion_source_counts(lines: &[String]) -> (usize, usize, usize, usize) {
+    let mut model_done = 0;
+    let mut stall = 0;
+    let mut fallback = 0;
+    let mut placeholder = 0;
+    for line in lines.iter().filter(|line| line.contains("\"kind\":\"task_completed\"")) {
+        match crate::answer::completion_source(line) {
+            "stall_recovery" => stall += 1,
+            "verifier_fallback" => fallback += 1,
+            "placeholder_recovered" => placeholder += 1,
+            _ => model_done += 1,
+        }
+    }
+    (model_done, stall, fallback, placeholder)
+}
+
 pub fn completion_metrics(lines: &[String]) -> (usize, usize, usize) {
     let mut completed = 0;
     let mut placeholders = 0;

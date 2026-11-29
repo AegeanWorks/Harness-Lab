@@ -95,6 +95,20 @@ pub fn model_stall_answer(replies: &[String]) -> Option<String> {
     replies.iter().rev().find_map(|reply| extract_result(reply))
 }
 
+/// Completion origin recorded on task_completed. Older logs have no field,
+/// which means the agent itself reported DONE (back-compatible default).
+pub fn completion_source(line: &str) -> &'static str {
+    let needle = "\"completion_source\":\"";
+    let Some(index) = line.find(needle) else { return "model_done"; };
+    let value = line[index + needle.len()..].split('"').next().unwrap_or("");
+    match value {
+        "stall_recovery" => "stall_recovery",
+        "verifier_fallback" => "verifier_fallback",
+        "placeholder_recovered" => "placeholder_recovered",
+        _ => "model_done",
+    }
+}
+
 pub fn is_substantive_summary(summary: &str) -> bool {
     extract_result(summary).is_some()
 }
@@ -231,6 +245,15 @@ mod tests {
         );
         assert_eq!(recover_summary("The answer is DONE|<summary>."), None);
         assert_eq!(recover_summary("The result is 5"), None);
+    }
+
+    #[test]
+    fn completion_source_defaults_to_model_done_when_absent() {
+        assert_eq!(completion_source("{\"kind\":\"task_completed\"}"), "model_done");
+        assert_eq!(
+            completion_source("{\"completion_source\":\"verifier_fallback\"}"),
+            "verifier_fallback"
+        );
     }
 
     #[test]
