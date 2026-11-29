@@ -97,7 +97,7 @@ impl Arm {
             echo_rate: rounds.iter().filter(|r| r.echo_detected).count() as f64 / count.max(1) as f64,
             answer_rate: rounds
                 .iter()
-                .filter(|r| !r.final_answer.is_empty())
+                .filter(|r| crate::answer::has_result(&r.final_answer))
                 .count() as f64
                 / count.max(1) as f64,
             context_pct: rounds.iter().map(|r| r.context_pct).max().unwrap_or(0),
@@ -678,11 +678,15 @@ impl BenchmarkReport {
 
         if !self.analysis.self_tests.is_empty() {
             out.push_str("\n## Generated test verification\n\n");
-            out.push_str("| Cycle | Test | Passed | Duration ms |\n|---:|---|---|---:|\n");
+            out.push_str("| Cycle | Test | Passed | Capability verified | Duration ms |\n|---:|---|---|---|---:|\n");
             for test in &self.analysis.self_tests {
                 out.push_str(&format!(
-                    "| {} | {} | {} | {} |\n",
-                    test.round, test.test_file, test.passed, test.test_ms
+                    "| {} | {} | {} | {} | {} |\n",
+                    test.round,
+                    test.test_file,
+                    test.passed,
+                    test.capability_verified,
+                    test.test_ms
                 ));
             }
         }
@@ -1008,6 +1012,18 @@ mod tests {
         after.answer_rate = 0.5;
         let comparison = compare_arms(&before, &after);
         assert!(matches!(comparison.verdict, Verdict::Reject), "{:?}", comparison.verdict);
+    }
+
+    #[test]
+    fn answer_rate_ignores_placeholder_final_answers() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c\",\"task_id\":\"t\"}}".into(),
+            "{\"round\":1,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"final_answer\":\"5\"}}".into(),
+            "{\"round\":2,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c\",\"task_id\":\"t\"}}".into(),
+            "{\"round\":2,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"final_answer\":\"FINISHED\"}}".into(),
+        ];
+        let report = summarize(&lines);
+        assert!((report.arms[0].answer_rate - 0.5).abs() < 1e-9, "{:?}", report.arms[0].answer_rate);
     }
 
     #[test]

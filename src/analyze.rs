@@ -88,6 +88,7 @@ pub struct SelfTest {
     pub round: u64,
     pub test_file: String,
     pub passed: bool,
+    pub capability_verified: bool,
     pub test_ms: u128,
 }
 
@@ -233,6 +234,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
             self_tests.push(SelfTest {
                 round: round as u64,
                 test_file: extract_str(line, "test_file").unwrap_or_default(),
+                capability_verified: extract_str(line, "capability_verified").as_deref() == Some("true"),
                 passed: extract_str(line, "passed").as_deref() == Some("true"),
                 test_ms: extract_num(line, "test_ms").unwrap_or(0),
             });
@@ -1315,6 +1317,18 @@ mod tests {
         ];
         assert_eq!(repeated_review_count(&lines), 2);
         assert_eq!(repeated_review_count(&[]), 0);
+    }
+
+    #[test]
+    fn self_test_records_capability_verification_field() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"autopilot_test\",\"payload\":{\"passed\":\"true\",\"capability_verified\":\"false\"}}".to_string(),
+            "{\"round\":1,\"kind\":\"autopilot_test\",\"payload\":{\"passed\":\"true\",\"capability_verified\":\"true\"}}".to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.self_tests.len(), 2);
+        assert!(!analysis.self_tests[0].capability_verified);
+        assert!(analysis.self_tests[1].capability_verified);
     }
 
     #[test]

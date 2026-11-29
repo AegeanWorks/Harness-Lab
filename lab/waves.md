@@ -1492,3 +1492,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Final committed cycle a866a23; article now reports completion sources
   'model_done 93, stall_recovery 17, verifier_fallback 0,
   placeholder_recovered 2'. Clean tree.
+
+## Wave 94 -- honest verification rows and answer rates
+
+- Robustness report: SelfTest dropped the logged capability_verified field,
+  so the article rendered every generated test as a green verification.
+  Failing-first test self_test_records_capability_verification_field was
+  red; the field is kept and the table now has a Capability verified column.
+- Gap report: answer_rate counted any non-empty final_answer, so a legacy
+  FINISHED marker inflated a verdict signal. Failing-first test
+  answer_rate_ignores_placeholder_final_answers was red; answer_rate now
+  uses answer::has_result. 226 lib tests, 14 evidence, 6 integration green.
