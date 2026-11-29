@@ -1209,3 +1209,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final cycle 13b4b6b committed a 1-turn model_done completion; a subsequent
   git commit attempt timed out under load but left the tree clean.
+
+## Wave 74 -- git timeout retry and honest empty reviews
+
+- Operations report: git_with_stderr returned "git timed out" but
+  retryable_git_error only knew lock errors, so a slow git aborted cycles.
+  Failing-first tests timeout_is_retryable_git_error and
+  git_timeout_is_transient_and_retried were red; pure GIT_TIMEOUT_SECS=10
+  is now the single bound and timeouts are retryable.
+- Gap report: review_or_draft scanned whole ai_analysis events, so a prompt
+  teaching VERDICT| counted as a real review. Failing-first test
+  prompt_text_protocol_examples_do_not_count_as_a_review was red; the
+  predicate now checks logged review fields only. 191 lib tests, 6 integration.

@@ -541,6 +541,13 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 /// Long-task outcomes that are written to the log but not carried by
 /// `Analysis`: completed tasks, placeholder DONE lines and answer repairs.
     #[test]
+    fn prompt_text_protocol_examples_do_not_count_as_a_review() {
+        let draft = vec!["NEED|add|from log".to_string()];
+        let event = r#"{"kind":"ai_analysis","payload":{"prompt_text":"Reply with VERDICT|revise|x SCORE|5|y","verdict":"","reason":""}}"#;
+        assert_eq!(review_or_draft(event, &draft), "NEED|add|from log");
+    }
+
+    #[test]
     fn capability_declared_ignores_rejected_capabilities() {
         let lines = vec![
             "{\"kind\":\"function_rejected\",\"payload\":{\"names\":[\"stub\"]}}".to_string(),
@@ -977,6 +984,29 @@ pub fn capability_declared(lines: &[String], name: &str) -> bool {
 
 /// Use the evidence draft when the judge produced no protocol lines at all.
 pub fn review_or_draft(review: &str, draft: &[String]) -> String {
+    if review.contains("\"kind\":\"ai_analysis\"") {
+        // The persisted event embeds a prompt that *teaches* the protocol;
+        // only its logged review fields prove the judge actually replied.
+        let has_fields = ["verdict", "verdict_reason", "score_reason", "reason"]
+            .iter()
+            .any(|key| extract_str(review, key).is_some_and(|value| !value.is_empty()))
+            || [
+                "need_capability",
+                "need_why",
+                "defect_observed",
+                "defect_expected",
+                "evidence",
+                "drop_element",
+                "edit_element",
+            ]
+            .iter()
+            .any(|key| !extract_list(review, key).is_empty());
+        return if has_fields {
+            review.to_string()
+        } else {
+            draft.join("\n")
+        };
+    }
     let protocol = ["VERDICT|", "SCORE|", "NEED|", "DEFECT|", "EVIDENCE|"];
     if protocol.iter().any(|key| review.contains(key)) {
         review.to_string()

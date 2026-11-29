@@ -9,6 +9,9 @@ use std::process::{Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
+/// Single source of truth for bounded git calls in the autopilot shell.
+pub const GIT_TIMEOUT_SECS: u64 = 10;
+
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
 }
@@ -23,7 +26,7 @@ fn git(args: &[&str]) -> Option<String> {
         .spawn()
         .ok()?;
     let mut output = child.stdout.take()?;
-    let deadline = Instant::now() + Duration::from_secs(2);
+    let deadline = Instant::now() + Duration::from_secs(GIT_TIMEOUT_SECS);
     let status = loop {
         match child.try_wait() {
             Ok(Some(status)) => break status,
@@ -48,7 +51,9 @@ fn git(args: &[&str]) -> Option<String> {
 /// A transient index lock means no staging happened; retry is safe.
 pub fn retryable_git_error(stderr: &str) -> bool {
     let lower = stderr.to_ascii_lowercase();
-    lower.contains("index.lock") || lower.contains("unable to create")
+    lower.contains("index.lock")
+        || lower.contains("unable to create")
+        || lower.contains("timed out")
 }
 
 /// Like `git`, but capture stderr so a caller can classify the failure.
@@ -60,7 +65,7 @@ fn git_with_stderr(args: &[&str]) -> Result<String, String> {
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|error| error.to_string())?;
-    let deadline = Instant::now() + Duration::from_secs(2);
+    let deadline = Instant::now() + Duration::from_secs(GIT_TIMEOUT_SECS);
     let status = loop {
         match child.try_wait() {
             Ok(Some(status)) => break status,
@@ -157,6 +162,20 @@ pub fn current() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn git_timeout_is_transient_and_retried() {
+        assert!(retryable_git_error("git timed out"));
+        assert!(GIT_TIMEOUT_SECS >= 10);
+        assert!(!retryable_git_error("fatal: pathspec 'x' did not match"));
+    }
+
+    #[test]
+    fn timeout_is_retryable_git_error() {
+        assert!(retryable_git_error("git timed out"));
+        assert!(retryable_git_error("GIT TIMED OUT"));
+        assert!(!retryable_git_error("fatal: pathspec 'x' did not match"));
+    }
 
     #[test]
     fn index_lock_contention_is_retryable() {
