@@ -621,3 +621,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   line and the five-field schema. Clean declarations and NEED_NONE are
   unaffected. This targets the truncated NEED lines seen in real-model
   sweeps without fabricating a declaration.
+
+- Real-model measurement (2 tasks, lab/retry-after): protocol_retry fired in
+  both rounds, but the retried replies were "++++++++++++++++++" and a
+  copied prompt fragment; success_rate stayed 0% and adherence 0%. The
+  harness correctly refused to synthesize a function from those replies.
+  No protocol-adherence gain is claimed from this change.
