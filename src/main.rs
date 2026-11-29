@@ -832,6 +832,21 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                         ],
                     );
                 } else {
+                    if !harness_lab::answer::is_substantive_summary(&reported) {
+                        // A result-less DONE is a quality defect worth logging;
+                        // the task still finishes so existing fixtures keep
+                        // their meaning (G-005: add a new event kind).
+                        let _ = log.append(
+                            round,
+                            "incomplete_summary",
+                            &model,
+                            vec![
+                                ("step".into(), Value::Num(step as u128)),
+                                ("summary".into(), Value::Str(reported.clone())),
+                                ("conversation".into(), Value::Str(conversation.clone())),
+                            ],
+                        );
+                    }
                     summary = reported;
                     finished = true;
                     break;
@@ -2147,6 +2162,18 @@ fn cmd_test_multi(map: &HashMap<String, String>) -> Result<(), String> {
 
         all_needs.extend(parse_needs(&raw));
         if let Some(reported) = is_finished(&raw) {
+            if !harness_lab::answer::is_substantive_summary(&reported) {
+                let _ = log.append(
+                    round,
+                    "incomplete_summary",
+                    name,
+                    vec![
+                        ("step".into(), Value::Num(index as u128)),
+                        ("summary".into(), Value::Str(reported.clone())),
+                        ("conversation".into(), Value::Str(conversation.clone())),
+                    ],
+                );
+            }
             summary = reported;
             finished = true;
             break;

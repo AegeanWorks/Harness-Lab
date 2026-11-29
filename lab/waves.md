@@ -487,3 +487,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   harness::compile_gate_args now always passes --verify <tasks> to
   compile_check. Autopilot uses it, so a capability that compiles but returns
   the wrong result is withdrawn instead of committed.
+
+## Wave 27 -- observe result-less completions (2026-11-29)
+
+- Failing-first test completion_summary_needs_a_result_to_be_substantive was
+  red; pure answer::is_substantive_summary now identifies DONE summaries with
+  no extractable result ("report written").
+- Both long-task paths log a new incomplete_summary event for such
+  completions without changing whether the task counts as finished, so
+  existing fixtures keep their meaning (G-005).
+- Verified with scripted fixture: test-multi on DONE|report written logs
+  task_completed AND incomplete_summary with summary="report written".

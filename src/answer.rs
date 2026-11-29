@@ -85,6 +85,13 @@ pub fn extract_result(raw: &str) -> Option<String> {
 }
 
 /// True when the answer contains at least one extractable result.
+/// True when a completion summary carries an actual result rather than a
+/// procedural phrase such as "report written". Used to log low-quality
+/// completions without changing whether the task counted as finished.
+pub fn is_substantive_summary(summary: &str) -> bool {
+    extract_result(summary).is_some()
+}
+
 pub fn has_result(raw: &str) -> bool {
     extract_result(raw).is_some()
 }
@@ -221,6 +228,15 @@ mod tests {
 
     #[test]
     #[test]
+    #[test]
+    fn completion_summary_needs_a_result_to_be_substantive() {
+        assert!(!is_substantive_summary("report written"));
+        assert!(!is_substantive_summary("task complete"));
+        assert!(is_substantive_summary("sum of 2 and 3 is 5"));
+        assert!(is_substantive_summary("sum=5"));
+        assert!(is_substantive_summary("HARNESS"));
+    }
+
     fn a_bare_textual_answer_does_not_need_a_repair_turn() {
         // The uppercase task legitimately answers with a word, not a number.
         // Spending a repair turn on it is the 37% repair waste in the log.
