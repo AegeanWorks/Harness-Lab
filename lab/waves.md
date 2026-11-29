@@ -895,3 +895,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   format!("answer: {}", format_result(label, value)); compile_check --verify
   lab/compose-tasks.txt executes
   ok: finalize_labelled_answer("sum", 5) = answer: sum=5.
+
+- Final cycle 6556ee2: 1-turn model_done completion, no new capability,
+  generated test committed manually after the harness hit a git add lock.
