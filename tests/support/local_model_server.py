@@ -15,7 +15,10 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 torch.set_num_threads(1)
 
-MODEL_DIR = os.path.join("lab", "models", "SmolLM2-135M-Instruct")
+MODEL_DIR = os.environ.get(
+    "HARNESS_MODEL_DIR",
+    os.path.join("lab", "models", "SmolLM2-135M-Instruct"),
+)
 tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
 model = AutoModelForCausalLM.from_pretrained(MODEL_DIR)
 model.eval()

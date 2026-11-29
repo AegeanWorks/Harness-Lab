@@ -1224,3 +1224,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 5a8e531 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 75 -- removed capabilities are not declarations
+
+- Quality subagent: capability_declared ignored capability_removed tombstones,
+  certifying withdrawn stubs. Failing-first test
+  capability_declared_respects_removal_tombstones was red; the predicate now
+  rejects removed names and hash stubs. 193 lib tests green.
+- Switched the worker model experiment to Qwen2.5-0.5B-Instruct served on
+  127.0.0.1:8251 via HARNESS_MODEL_DIR; local_model_server.py no longer
+  hardcodes the model directory.

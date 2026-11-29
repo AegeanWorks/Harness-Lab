@@ -541,6 +541,23 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 /// Long-task outcomes that are written to the log but not carried by
 /// `Analysis`: completed tasks, placeholder DONE lines and answer repairs.
     #[test]
+    fn capability_declared_respects_removal_tombstones() {
+        let lines = vec![
+            "{\"kind\":\"functions_added\",\"payload\":{\"added\":[\"bad_gate\",\"add\"]}}".to_string(),
+            "{\"kind\":\"capability_removed\",\"payload\":{\"name\":\"bad_gate\"}}".to_string(),
+        ];
+        assert!(!capability_declared(&lines, "bad_gate"));
+        assert!(capability_declared(&lines, "add"));
+    }
+
+    #[test]
+    fn capability_declared_rejects_hash_stub_capabilities() {
+        let lines = capability_evidence_lines(&["cap_dee2dc".to_string(), "sum_pair".to_string()]);
+        assert!(!capability_declared(&lines, "cap_dee2dc"));
+        assert!(capability_declared(&lines, "sum_pair"));
+    }
+
+    #[test]
     fn prompt_text_protocol_examples_do_not_count_as_a_review() {
         let draft = vec!["NEED|add|from log".to_string()];
         let event = r#"{"kind":"ai_analysis","payload":{"prompt_text":"Reply with VERDICT|revise|x SCORE|5|y","verdict":"","reason":""}}"#;
@@ -971,6 +988,13 @@ pub fn capability_evidence_lines(names: &[String]) -> Vec<String> {
 }
 
 pub fn capability_declared(lines: &[String], name: &str) -> bool {
+    // Removals are tombstones: the registry and compile gate both honour them.
+    if lines.iter().any(|line| {
+        extract_str(line, "kind").as_deref() == Some("capability_removed")
+            && extract_str(line, "name").as_deref() == Some(name)
+    }) {
+        return false;
+    }
     lines.iter().any(|line| {
         let kind = extract_str(line, "kind").unwrap_or_default();
         let (key, allowed) = match kind.as_str() {
@@ -978,7 +1002,9 @@ pub fn capability_declared(lines: &[String], name: &str) -> bool {
             "needs_declared" => ("names", true),
             _ => ("", false),
         };
-        allowed && extract_list(line, key).iter().any(|item| item == name)
+        let items = extract_list(line, key);
+        let verifiable = crate::harness::verifiable_capabilities(&items);
+        allowed && verifiable.iter().any(|item| item == name)
     })
 }
 
