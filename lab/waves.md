@@ -1457,3 +1457,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 193ebdd; article now qualifies both score and token
   trends as (uncomparable judges). Report addendum records waves 89-91.
+
+## Wave 92 -- NoChange reasons respect quality deltas
+
+- Evidence report: a NoChange verdict with same_rev and success_delta -0.5
+  still published 'speed difference is caching', denying a real quality
+  drop. Failing-first test
+  no_change_reason_does_not_call_a_quality_delta_caching was red; the
+  reason and both render notes now qualify quality differences as not
+  attributable to the harness. 221 lib tests, 14 evidence tests green.

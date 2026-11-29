@@ -260,12 +260,22 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     };
     let revert_speed_ratio = finite_ratio(after.median_ms, before.median_ms);
     let speed_tied = before.median_ms == after.median_ms;
+    let quality_changed = success_delta.abs() > 0.01
+        || echo_delta.abs() > 0.01
+        || tool_call_delta.abs() > 0.01
+        || answer_delta.abs() > 0.01
+        || adherence_delta.abs() > 0.01;
     let reason = match verdict {
         Verdict::Incomparable => "different task sets".to_string(),
         Verdict::InsufficientData => "fewer than two rounds in a leg".to_string(),
         Verdict::Unstable => "timing spread above 3x".to_string(),
         Verdict::Uncommitted => "revision is not a clean git commit".to_string(),
-        Verdict::NoChange => "same harness revision; speed difference is caching".to_string(),
+        Verdict::NoChange => if quality_changed {
+            "same harness revision; quality difference not attributable to the harness"
+                .to_string()
+        } else {
+            "same harness revision; speed difference is caching".to_string()
+        },
         Verdict::Reject => {
             if success_delta < -0.01 {
                 "success rate dropped".to_string()
@@ -464,7 +474,17 @@ impl BenchmarkReport {
             } else if comparison.verdict == Verdict::Unstable {
                 " (timing spread above 3x -- rerun for a stable comparison)".to_string()
             } else if comparison.same_rev {
-                " (same harness revision -- timing difference is caching/warmup)".to_string()
+                if comparison.success_delta.abs() > 0.01
+                    || comparison.echo_delta.abs() > 0.01
+                    || comparison.tool_call_delta.abs() > 0.01
+                    || comparison.answer_delta.abs() > 0.01
+                    || comparison.adherence_delta.abs() > 0.01
+                {
+                    " (same harness revision -- quality difference not attributable to the harness)"
+                        .to_string()
+                } else {
+                    " (same harness revision -- timing difference is caching/warmup)".to_string()
+                }
             } else {
                 String::new()
             };
@@ -527,7 +547,17 @@ impl BenchmarkReport {
             } else if !comparison.revision_committed {
                 " -- revision is not a clean git commit, so no claim is made".to_string()
             } else if comparison.same_rev {
-                " -- same harness revision, so the timing difference is caching/warmup".to_string()
+                if comparison.success_delta.abs() > 0.01
+                    || comparison.echo_delta.abs() > 0.01
+                    || comparison.tool_call_delta.abs() > 0.01
+                    || comparison.answer_delta.abs() > 0.01
+                    || comparison.adherence_delta.abs() > 0.01
+                {
+                    " -- same harness revision, so the quality difference is not attributable"
+                        .to_string()
+                } else {
+                    " -- same harness revision, so the timing difference is caching/warmup".to_string()
+                }
             } else {
                 String::new()
             };
@@ -979,6 +1009,19 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert!(matches!(comparison.verdict, Verdict::Reject), "{:?}", comparison.verdict);
     }
+
+    #[test]
+    fn no_change_reason_does_not_call_a_quality_delta_caching() {
+        let mut before = arm("before", 1, 100);
+        before.success_rate = 1.0;
+        let mut after = arm("after", 1, 200);
+        after.rev = before.rev.clone();
+        after.success_rate = 0.5;
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.verdict, Verdict::NoChange);
+        assert!(!comparison.reason.contains("caching"), "{}", comparison.reason);
+    }
+
 
     #[test]
     fn tool_call_gain_is_a_verdict_signal() {
