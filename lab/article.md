@@ -393,6 +393,9 @@ Shared across models: add
 - conversation conv-28748-1795991510083-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-14704-1795991918848-judge | subject qwen | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -562,145 +565,147 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 11549 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 2998 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 19907 | 3 |  |
+| 1 | revise | labelled result missing | 0 | 0 | 4816 | 3 |  |
 
 ## Generated test verification
 
-| Cycle | Test | Passed | Duration ms |
-|---:|---|---|---:|
-| 1 | tests/autopilot_cycle_44_bench.rs | true | 1747 |
-| 1 | tests/autopilot_cycle_45_bench.rs | true | 2096 |
-| 1 | tests/autopilot_cycle_46_bench.rs | true | 2498 |
-| 1 | tests/autopilot_cycle_47_bench.rs | true | 1998 |
-| 1 | tests/autopilot_cycle_48_bench.rs | true | 1722 |
-| 1 | tests/autopilot_cycle_49_bench.rs | true | 1827 |
-| 1 | tests/autopilot_cycle_50_bench.rs | true | 1678 |
-| 1 | tests/autopilot_cycle_51_bench.rs | true | 2118 |
-| 1 | tests/autopilot_cycle_52_bench.rs | true | 1904 |
-| 1 | tests/autopilot_cycle_53_bench.rs | false | 3820 |
-| 1 | tests/autopilot_cycle_53_bench.rs | true | 3075 |
-| 1 | tests/autopilot_cycle_53_bench.rs | true | 4360 |
-| 1 | tests/autopilot_cycle_54_bench.rs | true | 1702 |
-| 1 | tests/autopilot_cycle_55_bench.rs | true | 2135 |
-| 1 | tests/autopilot_cycle_56_bench.rs | true | 1586 |
-| 1 | tests/autopilot_cycle_57_bench.rs | true | 1635 |
-| 1 | tests/autopilot_cycle_58_bench.rs | true | 1832 |
-| 1 | tests/autopilot_cycle_59_bench.rs | true | 1595 |
-| 1 | tests/autopilot_cycle_60_bench.rs | true | 1694 |
-| 1 | tests/autopilot_cycle_61_bench.rs | true | 1539 |
-| 1 | tests/autopilot_cycle_62_bench.rs | true | 1646 |
-| 1 | tests/autopilot_cycle_63_bench.rs | true | 2077 |
-| 1 | tests/autopilot_cycle_64_bench.rs | true | 2058 |
-| 1 | tests/autopilot_cycle_65_bench.rs | true | 1575 |
-| 1 | tests/autopilot_cycle_66_bench.rs | true | 1533 |
-| 1 | tests/autopilot_cycle_67_bench.rs | true | 1612 |
-| 1 | tests/autopilot_cycle_68_bench.rs | true | 1601 |
-| 1 | tests/autopilot_cycle_69_bench.rs | true | 1609 |
-| 1 | tests/autopilot_cycle_70_bench.rs | true | 1654 |
-| 1 | tests/autopilot_cycle_71_bench.rs | true | 1630 |
-| 1 | tests/autopilot_cycle_72_bench.rs | true | 1736 |
-| 1 | tests/autopilot_cycle_73_bench.rs | true | 2406 |
-| 1 | tests/autopilot_cycle_74_bench.rs | true | 13426 |
-| 1 | tests/autopilot_cycle_75_bench.rs | true | 2165 |
-| 1 | tests/autopilot_cycle_76_bench.rs | true | 1938 |
-| 2 | tests/autopilot_cycle_77_bench.rs | true | 1898 |
-| 1 | tests/autopilot_cycle_78_bench.rs | false | 3320 |
-| 1 | tests/autopilot_cycle_78_bench.rs | true | 2168 |
-| 2 | tests/autopilot_cycle_79_bench.rs | true | 2113 |
-| 3 | tests/autopilot_cycle_80_bench.rs | true | 2090 |
-| 1 | tests/autopilot_cycle_81_bench.rs | true | 2129 |
-| 2 | tests/autopilot_cycle_82_bench.rs | true | 2113 |
-| 3 | tests/autopilot_cycle_83_bench.rs | true | 2176 |
-| 1 | tests/autopilot_cycle_84_bench.rs | true | 2340 |
-| 1 | tests/autopilot_cycle_85_bench.rs | true | 3039 |
-| 1 | tests/autopilot_cycle_86_bench.rs | false | 43169 |
-| 1 | tests/autopilot_cycle_86_bench.rs | true | 187137 |
-| 1 | tests/autopilot_cycle_87_bench.rs | true | 2373 |
-| 2 | tests/autopilot_cycle_88_bench.rs | true | 1904 |
-| 3 | tests/autopilot_cycle_89_bench.rs | true | 1865 |
-| 1 | tests/autopilot_cycle_90_bench.rs | true | 5881 |
-| 2 | tests/autopilot_cycle_91_bench.rs | true | 2281 |
-| 1 | tests/autopilot_cycle_92_bench.rs | true | 2347 |
-| 1 | tests/autopilot_cycle_93_bench.rs | true | 1592 |
-| 1 | tests/autopilot_cycle_94_bench.rs | true | 1749 |
-| 1 | tests/autopilot_cycle_95_bench.rs | true | 9074 |
-| 1 | tests/autopilot_cycle_95_bench.rs | true | 4197 |
-| 1 | tests/autopilot_cycle_96_bench.rs | true | 3697 |
-| 1 | tests/autopilot_cycle_97_bench.rs | true | 2694 |
-| 1 | tests/autopilot_cycle_98_bench.rs | true | 6333 |
-| 1 | tests/autopilot_cycle_99_bench.rs | true | 9403 |
-| 1 | tests/autopilot_cycle_100_bench.rs | true | 6915 |
-| 1 | tests/autopilot_cycle_101_bench.rs | true | 1379 |
-| 1 | tests/autopilot_cycle_102_bench.rs | false | 11101 |
-| 1 | tests/autopilot_cycle_102_bench.rs | true | 7313 |
-| 2 | tests/autopilot_cycle_103_bench.rs | true | 2488 |
-| 3 | tests/autopilot_cycle_104_bench.rs | true | 2365 |
-| 1 | tests/autopilot_cycle_105_bench.rs | true | 1589 |
-| 2 | tests/autopilot_cycle_106_bench.rs | true | 2080 |
-| 3 | tests/autopilot_cycle_107_bench.rs | true | 1455 |
-| 1 | tests/autopilot_cycle_108_bench.rs | true | 2267 |
-| 1 | tests/autopilot_cycle_109_bench.rs | true | 1702 |
-| 1 | tests/autopilot_cycle_110_bench.rs | true | 2931 |
-| 1 | tests/autopilot_cycle_111_bench.rs | true | 2210 |
-| 1 | tests/autopilot_cycle_112_bench.rs | true | 8194 |
-| 1 | tests/autopilot_cycle_113_bench.rs | true | 2582 |
-| 2 | tests/autopilot_cycle_114_bench.rs | true | 8981 |
-| 1 | tests/autopilot_cycle_115_bench.rs | true | 4077 |
-| 1 | tests/autopilot_cycle_116_bench.rs | true | 1903 |
-| 1 | tests/autopilot_cycle_117_bench.rs | true | 7383 |
-| 1 | tests/autopilot_cycle_118_bench.rs | true | 10955 |
-| 1 | tests/autopilot_cycle_118_bench.rs | true | 15706 |
-| 1 | tests/autopilot_cycle_119_bench.rs | true | 5809 |
-| 1 | tests/autopilot_cycle_120_bench.rs | true | 2255 |
-| 1 | tests/autopilot_cycle_121_bench.rs | true | 6288 |
-| 1 | tests/autopilot_cycle_122_bench.rs | true | 2793 |
-| 1 | tests/autopilot_cycle_123_bench.rs | true | 2534 |
-| 1 | tests/autopilot_cycle_124_bench.rs | true | 9577 |
-| 1 | tests/autopilot_cycle_125_bench.rs | true | 5095 |
-| 1 | tests/autopilot_cycle_125_bench.rs | true | 1963 |
-| 1 | tests/autopilot_cycle_126_bench.rs | true | 4890 |
-| 1 | tests/autopilot_cycle_127_bench.rs | true | 3009 |
-| 1 | tests/autopilot_cycle_128_bench.rs | true | 2539 |
-| 1 | tests/autopilot_cycle_129_bench.rs | true | 2315 |
-| 1 | tests/autopilot_cycle_130_bench.rs | true | 1967 |
-| 1 | tests/autopilot_cycle_131_bench.rs | true | 3792 |
-| 1 | tests/autopilot_cycle_132_bench.rs | true | 2188 |
-| 1 | tests/autopilot_cycle_133_bench.rs | true | 10196 |
-| 1 | tests/autopilot_cycle_134_bench.rs | true | 3017 |
-| 1 | tests/autopilot_cycle_135_bench.rs | true | 7285 |
-| 1 | tests/autopilot_cycle_136_bench.rs | true | 2043 |
-| 1 | tests/autopilot_cycle_137_bench.rs | true | 2567 |
-| 1 | tests/autopilot_cycle_138_bench.rs | true | 1754 |
-| 1 | tests/autopilot_cycle_139_bench.rs | true | 2383 |
-| 1 | tests/autopilot_cycle_140_bench.rs | true | 3626 |
-| 1 | tests/autopilot_cycle_141_bench.rs | true | 4024 |
-| 1 | tests/autopilot_cycle_142_bench.rs | true | 19676 |
-| 1 | tests/autopilot_cycle_143_bench.rs | true | 7297 |
-| 1 | tests/autopilot_cycle_144_bench.rs | true | 4723 |
-| 1 | tests/autopilot_cycle_145_bench.rs | true | 20162 |
-| 1 | tests/autopilot_cycle_146_bench.rs | true | 10195 |
-| 1 | tests/autopilot_cycle_147_bench.rs | true | 12754 |
-| 1 | tests/autopilot_cycle_147_bench.rs | true | 5376 |
-| 1 | tests/autopilot_cycle_148_bench.rs | true | 7789 |
-| 1 | tests/autopilot_cycle_149_bench.rs | true | 3012 |
-| 1 | tests/autopilot_cycle_150_bench.rs | true | 4778 |
-| 1 | tests/autopilot_cycle_151_bench.rs | true | 3170 |
-| 1 | tests/autopilot_cycle_152_bench.rs | true | 2640 |
-| 1 | tests/autopilot_cycle_153_bench.rs | true | 10775 |
-| 1 | tests/autopilot_cycle_154_bench.rs | true | 8998 |
-| 1 | tests/autopilot_cycle_155_bench.rs | true | 5048 |
-| 1 | tests/autopilot_cycle_156_bench.rs | true | 3480 |
-| 1 | tests/autopilot_cycle_157_bench.rs | true | 5559 |
-| 1 | tests/autopilot_cycle_158_bench.rs | true | 2153 |
-| 1 | tests/autopilot_cycle_159_bench.rs | true | 4627 |
-| 1 | tests/autopilot_cycle_160_bench.rs | true | 4513 |
-| 1 | tests/autopilot_cycle_161_bench.rs | true | 5752 |
-| 1 | tests/autopilot_cycle_162_bench.rs | true | 8359 |
-| 1 | tests/autopilot_cycle_163_bench.rs | true | 3781 |
-| 1 | tests/autopilot_cycle_164_bench.rs | true | 3456 |
+| Cycle | Test | Passed | Capability verified | Duration ms |
+|---:|---|---|---|---:|
+| 1 | tests/autopilot_cycle_44_bench.rs | true | false | 1747 |
+| 1 | tests/autopilot_cycle_45_bench.rs | true | false | 2096 |
+| 1 | tests/autopilot_cycle_46_bench.rs | true | false | 2498 |
+| 1 | tests/autopilot_cycle_47_bench.rs | true | false | 1998 |
+| 1 | tests/autopilot_cycle_48_bench.rs | true | false | 1722 |
+| 1 | tests/autopilot_cycle_49_bench.rs | true | false | 1827 |
+| 1 | tests/autopilot_cycle_50_bench.rs | true | false | 1678 |
+| 1 | tests/autopilot_cycle_51_bench.rs | true | false | 2118 |
+| 1 | tests/autopilot_cycle_52_bench.rs | true | false | 1904 |
+| 1 | tests/autopilot_cycle_53_bench.rs | false | false | 3820 |
+| 1 | tests/autopilot_cycle_53_bench.rs | true | false | 3075 |
+| 1 | tests/autopilot_cycle_53_bench.rs | true | false | 4360 |
+| 1 | tests/autopilot_cycle_54_bench.rs | true | false | 1702 |
+| 1 | tests/autopilot_cycle_55_bench.rs | true | false | 2135 |
+| 1 | tests/autopilot_cycle_56_bench.rs | true | false | 1586 |
+| 1 | tests/autopilot_cycle_57_bench.rs | true | false | 1635 |
+| 1 | tests/autopilot_cycle_58_bench.rs | true | false | 1832 |
+| 1 | tests/autopilot_cycle_59_bench.rs | true | false | 1595 |
+| 1 | tests/autopilot_cycle_60_bench.rs | true | false | 1694 |
+| 1 | tests/autopilot_cycle_61_bench.rs | true | false | 1539 |
+| 1 | tests/autopilot_cycle_62_bench.rs | true | false | 1646 |
+| 1 | tests/autopilot_cycle_63_bench.rs | true | false | 2077 |
+| 1 | tests/autopilot_cycle_64_bench.rs | true | false | 2058 |
+| 1 | tests/autopilot_cycle_65_bench.rs | true | false | 1575 |
+| 1 | tests/autopilot_cycle_66_bench.rs | true | false | 1533 |
+| 1 | tests/autopilot_cycle_67_bench.rs | true | false | 1612 |
+| 1 | tests/autopilot_cycle_68_bench.rs | true | false | 1601 |
+| 1 | tests/autopilot_cycle_69_bench.rs | true | false | 1609 |
+| 1 | tests/autopilot_cycle_70_bench.rs | true | false | 1654 |
+| 1 | tests/autopilot_cycle_71_bench.rs | true | false | 1630 |
+| 1 | tests/autopilot_cycle_72_bench.rs | true | false | 1736 |
+| 1 | tests/autopilot_cycle_73_bench.rs | true | false | 2406 |
+| 1 | tests/autopilot_cycle_74_bench.rs | true | false | 13426 |
+| 1 | tests/autopilot_cycle_75_bench.rs | true | false | 2165 |
+| 1 | tests/autopilot_cycle_76_bench.rs | true | false | 1938 |
+| 2 | tests/autopilot_cycle_77_bench.rs | true | false | 1898 |
+| 1 | tests/autopilot_cycle_78_bench.rs | false | false | 3320 |
+| 1 | tests/autopilot_cycle_78_bench.rs | true | false | 2168 |
+| 2 | tests/autopilot_cycle_79_bench.rs | true | false | 2113 |
+| 3 | tests/autopilot_cycle_80_bench.rs | true | false | 2090 |
+| 1 | tests/autopilot_cycle_81_bench.rs | true | false | 2129 |
+| 2 | tests/autopilot_cycle_82_bench.rs | true | false | 2113 |
+| 3 | tests/autopilot_cycle_83_bench.rs | true | false | 2176 |
+| 1 | tests/autopilot_cycle_84_bench.rs | true | false | 2340 |
+| 1 | tests/autopilot_cycle_85_bench.rs | true | false | 3039 |
+| 1 | tests/autopilot_cycle_86_bench.rs | false | false | 43169 |
+| 1 | tests/autopilot_cycle_86_bench.rs | true | false | 187137 |
+| 1 | tests/autopilot_cycle_87_bench.rs | true | false | 2373 |
+| 2 | tests/autopilot_cycle_88_bench.rs | true | false | 1904 |
+| 3 | tests/autopilot_cycle_89_bench.rs | true | false | 1865 |
+| 1 | tests/autopilot_cycle_90_bench.rs | true | false | 5881 |
+| 2 | tests/autopilot_cycle_91_bench.rs | true | false | 2281 |
+| 1 | tests/autopilot_cycle_92_bench.rs | true | false | 2347 |
+| 1 | tests/autopilot_cycle_93_bench.rs | true | false | 1592 |
+| 1 | tests/autopilot_cycle_94_bench.rs | true | false | 1749 |
+| 1 | tests/autopilot_cycle_95_bench.rs | true | false | 9074 |
+| 1 | tests/autopilot_cycle_95_bench.rs | true | false | 4197 |
+| 1 | tests/autopilot_cycle_96_bench.rs | true | false | 3697 |
+| 1 | tests/autopilot_cycle_97_bench.rs | true | false | 2694 |
+| 1 | tests/autopilot_cycle_98_bench.rs | true | false | 6333 |
+| 1 | tests/autopilot_cycle_99_bench.rs | true | false | 9403 |
+| 1 | tests/autopilot_cycle_100_bench.rs | true | false | 6915 |
+| 1 | tests/autopilot_cycle_101_bench.rs | true | false | 1379 |
+| 1 | tests/autopilot_cycle_102_bench.rs | false | false | 11101 |
+| 1 | tests/autopilot_cycle_102_bench.rs | true | false | 7313 |
+| 2 | tests/autopilot_cycle_103_bench.rs | true | false | 2488 |
+| 3 | tests/autopilot_cycle_104_bench.rs | true | false | 2365 |
+| 1 | tests/autopilot_cycle_105_bench.rs | true | false | 1589 |
+| 2 | tests/autopilot_cycle_106_bench.rs | true | false | 2080 |
+| 3 | tests/autopilot_cycle_107_bench.rs | true | false | 1455 |
+| 1 | tests/autopilot_cycle_108_bench.rs | true | false | 2267 |
+| 1 | tests/autopilot_cycle_109_bench.rs | true | false | 1702 |
+| 1 | tests/autopilot_cycle_110_bench.rs | true | false | 2931 |
+| 1 | tests/autopilot_cycle_111_bench.rs | true | false | 2210 |
+| 1 | tests/autopilot_cycle_112_bench.rs | true | false | 8194 |
+| 1 | tests/autopilot_cycle_113_bench.rs | true | false | 2582 |
+| 2 | tests/autopilot_cycle_114_bench.rs | true | false | 8981 |
+| 1 | tests/autopilot_cycle_115_bench.rs | true | false | 4077 |
+| 1 | tests/autopilot_cycle_116_bench.rs | true | false | 1903 |
+| 1 | tests/autopilot_cycle_117_bench.rs | true | false | 7383 |
+| 1 | tests/autopilot_cycle_118_bench.rs | true | false | 10955 |
+| 1 | tests/autopilot_cycle_118_bench.rs | true | false | 15706 |
+| 1 | tests/autopilot_cycle_119_bench.rs | true | false | 5809 |
+| 1 | tests/autopilot_cycle_120_bench.rs | true | false | 2255 |
+| 1 | tests/autopilot_cycle_121_bench.rs | true | false | 6288 |
+| 1 | tests/autopilot_cycle_122_bench.rs | true | false | 2793 |
+| 1 | tests/autopilot_cycle_123_bench.rs | true | false | 2534 |
+| 1 | tests/autopilot_cycle_124_bench.rs | true | true | 9577 |
+| 1 | tests/autopilot_cycle_125_bench.rs | true | false | 5095 |
+| 1 | tests/autopilot_cycle_125_bench.rs | true | false | 1963 |
+| 1 | tests/autopilot_cycle_126_bench.rs | true | false | 4890 |
+| 1 | tests/autopilot_cycle_127_bench.rs | true | false | 3009 |
+| 1 | tests/autopilot_cycle_128_bench.rs | true | false | 2539 |
+| 1 | tests/autopilot_cycle_129_bench.rs | true | false | 2315 |
+| 1 | tests/autopilot_cycle_130_bench.rs | true | false | 1967 |
+| 1 | tests/autopilot_cycle_131_bench.rs | true | false | 3792 |
+| 1 | tests/autopilot_cycle_132_bench.rs | true | false | 2188 |
+| 1 | tests/autopilot_cycle_133_bench.rs | true | false | 10196 |
+| 1 | tests/autopilot_cycle_134_bench.rs | true | false | 3017 |
+| 1 | tests/autopilot_cycle_135_bench.rs | true | false | 7285 |
+| 1 | tests/autopilot_cycle_136_bench.rs | true | false | 2043 |
+| 1 | tests/autopilot_cycle_137_bench.rs | true | false | 2567 |
+| 1 | tests/autopilot_cycle_138_bench.rs | true | false | 1754 |
+| 1 | tests/autopilot_cycle_139_bench.rs | true | false | 2383 |
+| 1 | tests/autopilot_cycle_140_bench.rs | true | false | 3626 |
+| 1 | tests/autopilot_cycle_141_bench.rs | true | false | 4024 |
+| 1 | tests/autopilot_cycle_142_bench.rs | true | false | 19676 |
+| 1 | tests/autopilot_cycle_143_bench.rs | true | false | 7297 |
+| 1 | tests/autopilot_cycle_144_bench.rs | true | false | 4723 |
+| 1 | tests/autopilot_cycle_145_bench.rs | true | false | 20162 |
+| 1 | tests/autopilot_cycle_146_bench.rs | true | false | 10195 |
+| 1 | tests/autopilot_cycle_147_bench.rs | true | false | 12754 |
+| 1 | tests/autopilot_cycle_147_bench.rs | true | false | 5376 |
+| 1 | tests/autopilot_cycle_148_bench.rs | true | false | 7789 |
+| 1 | tests/autopilot_cycle_149_bench.rs | true | false | 3012 |
+| 1 | tests/autopilot_cycle_150_bench.rs | true | false | 4778 |
+| 1 | tests/autopilot_cycle_151_bench.rs | true | false | 3170 |
+| 1 | tests/autopilot_cycle_152_bench.rs | true | false | 2640 |
+| 1 | tests/autopilot_cycle_153_bench.rs | true | false | 10775 |
+| 1 | tests/autopilot_cycle_154_bench.rs | true | false | 8998 |
+| 1 | tests/autopilot_cycle_155_bench.rs | true | false | 5048 |
+| 1 | tests/autopilot_cycle_156_bench.rs | true | false | 3480 |
+| 1 | tests/autopilot_cycle_157_bench.rs | true | false | 5559 |
+| 1 | tests/autopilot_cycle_158_bench.rs | true | false | 2153 |
+| 1 | tests/autopilot_cycle_159_bench.rs | true | false | 4627 |
+| 1 | tests/autopilot_cycle_160_bench.rs | true | false | 4513 |
+| 1 | tests/autopilot_cycle_161_bench.rs | true | false | 5752 |
+| 1 | tests/autopilot_cycle_162_bench.rs | true | false | 8359 |
+| 1 | tests/autopilot_cycle_163_bench.rs | true | false | 3781 |
+| 1 | tests/autopilot_cycle_164_bench.rs | true | false | 3456 |
+| 1 | tests/autopilot_cycle_165_bench.rs | true | false | 5288 |
 
 ## Wave trend
 
-163 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
+164 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -748,9 +753,9 @@ Shared across models: add
 - AI review cites unverifiable evidence 'compile_check' -- not present in the log
 - AI review cites unverifiable evidence 'compile_check' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 81 times -- reviews are template-driven, not independent evidence
+- judge repeated the same verdict/capability pair 82 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 39% of sessions -- raise max_steps or shorten the task
-- long-task turns 571: completed 112, placeholder DONE 188 (33%), answer repair 272 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 93, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- long-task turns 572: completed 113, placeholder DONE 188 (33%), answer repair 272 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 94, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
