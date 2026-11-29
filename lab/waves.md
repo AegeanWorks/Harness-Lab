@@ -1537,3 +1537,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Experiment report proposed a NeedsHeldout verdict gate; deferred because
   a new verdict variant would invalidate byte-for-byte recompute artifacts
   across waves 61-95 and needs a full regeneration first.
+
+- Final committed cycle 40619d9 on the clean tree: no-op cycle with honest
+  generated test and clean git status.
