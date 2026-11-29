@@ -45,7 +45,9 @@ use harness_lab::defaults;
 use harness_lab::answer::recover_summary;
 use harness_lab::bench::summarize;
 use harness_lab::events::{extract_list, extract_num, extract_str, EventLog, Value};
-use harness_lab::harness::{conformance_errors, contract_for, FunctionRegistry, FunctionSpec};
+use harness_lab::harness::{
+    conformance_errors, contract_for, withdrawals_on_compile_failure, FunctionRegistry, FunctionSpec,
+};
 use harness_lab::http::{Api, HttpAdapter};
 use harness_lab::judge::{
     CommandJudge, FileJudge, LiteralJudge, StdinJudge, StdioAgentAnswerer, StdioAgentJudge,
@@ -1466,6 +1468,63 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 ],
             )
             .map_err(|e| e.to_string())?;
+        }
+
+        // Compiler gate: never commit an inventory that rustc rejects. The
+        // decision is pure; this is the imperative edge that runs the check.
+        let compile_output = ProcessCommand::new("cargo")
+            .args([
+                "run",
+                "--quiet",
+                "--bin",
+                "compile_check",
+                "--",
+                "--dir",
+                dir.trim_end_matches('/'),
+            ])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output();
+        let compiled = compile_output
+            .as_ref()
+            .map(|out| out.status.success())
+            .unwrap_or(false);
+        let compile_error = compile_output
+            .as_ref()
+            .map(|out| String::from_utf8_lossy(&out.stderr).trim().to_string())
+            .unwrap_or_else(|error| error.to_string());
+        log.append(
+            cycle as u64,
+            "inventory_compile_check",
+            "autopilot",
+            vec![
+                ("passed".into(), Value::Str(compiled.to_string())),
+                ("added".into(), Value::List(added.clone())),
+                (
+                    "error".into(),
+                    Value::Str(compile_error.chars().take(400).collect::<String>()),
+                ),
+            ],
+        )
+        .map_err(|e| e.to_string())?;
+        for name in withdrawals_on_compile_failure(compiled, &added) {
+            log.append(
+                cycle as u64,
+                "capability_removed",
+                "autopilot",
+                vec![
+                    ("name".into(), Value::Str(name)),
+                    (
+                        "reason".into(),
+                        Value::Str("inventory failed compile gate".into()),
+                    ),
+                    ("conversation".into(), Value::Str(conversation_for(map)?)),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        if !compiled {
+            added.clear();
+            added_specs.clear();
         }
 
         // Apply judge-requested removals as logged tombstones.

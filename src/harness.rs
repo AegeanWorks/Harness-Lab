@@ -76,6 +76,16 @@ impl FunctionRegistry {
 /// Split judge-requested capabilities into genuinely new ones and ones the
 /// inventory already carries. Re-adding an existing capability is a repeated
 /// declaration, not new capability (G-024).
+/// Names to tombstone when the compiler rejects the inventory after a cycle.
+/// A failed compile means none of this cycle's additions are trustworthy.
+pub fn withdrawals_on_compile_failure(compiled: bool, added: &[String]) -> Vec<String> {
+    if compiled {
+        Vec::new()
+    } else {
+        added.to_vec()
+    }
+}
+
 pub fn new_capabilities(requested: &[String], inventory: &[String]) -> (Vec<String>, Vec<String>) {
     let mut fresh = Vec::new();
     let mut present = Vec::new();
@@ -385,6 +395,13 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn compile_failure_withdraws_every_capability_added_this_cycle() {
+        let added = vec!["label_result".to_string(), "sum_pair".to_string()];
+        assert_eq!(withdrawals_on_compile_failure(false, &added), added);
+        assert!(withdrawals_on_compile_failure(true, &added).is_empty());
+    }
+
     fn new_capabilities_excludes_what_the_inventory_already_has() {
         let requested = vec![
             "formatter".to_string(),

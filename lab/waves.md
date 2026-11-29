@@ -444,3 +444,17 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   this small model from the word/placeholder recovery fixes; those fixes are
   validated by failing-first unit tests, not by this real-model bracket.
 - Honest conclusion: no real-model success-rate improvement demonstrated.
+
+## Wave 24 -- automatic compile gate in autopilot (2026-11-29)
+
+- Failing-first test compile_failure_withdraws_every_capability_added_this_cycle
+  was red (function missing); pure harness::withdrawals_on_compile_failure now
+  decides which capabilities to tombstone when rustc rejects the inventory.
+- Autopilot now runs compile_check each cycle, logs inventory_compile_check,
+  logs capability_removed tombstones on failure and clears the added list
+  before generating the benchmark test and article.
+- End-to-end proof: judge text declared bad_gate with body
+  format!("{}", bad_gate) (String where i64 expected). Log shows
+  inventory_compile_check passed=false and capability_removed reason
+  "inventory failed compile gate"; cycle reported added=[]; the inventory
+  still compiles (8 functions, 5/5 task checks green).
