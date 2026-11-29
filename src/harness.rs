@@ -161,6 +161,34 @@ pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
 /// number of plain replacement fields. Named fields are skipped.
 /// this runs at the conformance gate, before any compiler or filesystem call.
 /// True when a format string uses named or implicit capture fields.
+/// Named format arguments (width = 5) are counted as arguments but do not
+/// consume a plain replacement field, so arity cannot be inferred.
+fn has_named_format_arguments(args: &str) -> bool {
+    let mut depth = 0i32;
+    let mut in_string = false;
+    let mut escaped = false;
+    for ch in args.chars() {
+        if in_string {
+            if escaped {
+                escaped = false;
+            } else if ch == '\\' {
+                escaped = true;
+            } else if ch == '"' {
+                in_string = false;
+            }
+            continue;
+        }
+        match ch {
+            '"' => in_string = true,
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => depth -= 1,
+            '=' if depth == 0 => return true,
+            _ => {}
+        }
+    }
+    false
+}
+
 fn has_named_format_fields(fmt: &str) -> bool {
     let chars: Vec<char> = fmt.chars().collect();
     for index in 0..chars.len() {
@@ -246,8 +274,9 @@ fn format_arity_errors(body: &str) -> Vec<String> {
         }
         let Some(close) = close else { continue; };
         let fmt = &tail[..close];
-        if has_named_format_fields(fmt) {
-            continue; // named/implicit fields: not a safe count
+        let args_text = tail[close + 1..].trim().strip_prefix(',').unwrap_or("").trim();
+        if has_named_format_fields(fmt) || has_named_format_arguments(args_text) {
+            continue; // named fields or named arguments: not a safe count
         }
         let placeholders = count_format_fields(fmt);
         let args_text = tail[close + 1..].trim().strip_prefix(',').unwrap_or("").trim();
@@ -666,6 +695,17 @@ mod tests {
         let (fresh, present) = new_capabilities(&requested, &inventory);
         assert_eq!(fresh, vec!["formatter"]);
         assert_eq!(present, vec!["add", "formatter"]);
+    }
+
+    #[test]
+    fn conformance_accepts_named_format_arguments() {
+        let spec = FunctionSpec {
+            name: "padded_label".into(),
+            signature: "fn(value: i64) -> String".into(),
+            body: "format!(\"{:width$}\", value, width = 5)".into(),
+            origin: "judge".into(),
+        };
+        assert!(conformance_errors(&spec).is_empty(), "{:?}", conformance_errors(&spec));
     }
 
     #[test]

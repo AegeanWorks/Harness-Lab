@@ -23,7 +23,7 @@ fn valid_name(name: &str) -> bool {
     if !(first.is_ascii_alphabetic() || first == '_') {
         return false;
     }
-    if !chars.all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-') {
+    if !chars.all(|ch| ch.is_ascii_alphanumeric() || ch == '_') {
         return false;
     }
     !["name", "signature", "body", "why", "function"].contains(&name.to_ascii_lowercase().as_str())
@@ -377,6 +377,12 @@ mod tests {
         assert_eq!(needs[0].body, "a + b");
         assert_eq!(needs[0].why, "sum two ints");
         assert_eq!(needs[1].name, "shout");
+    }
+
+    #[test]
+    fn rejects_names_that_are_not_rust_identifiers() {
+        assert!(parse_needs("NEED|add-two|fn()|1|sum").is_empty());
+        assert_eq!(check_protocol("NEED|add-two|fn()|1|sum").malformed.len(), 1);
     }
 
     #[test]

@@ -859,3 +859,18 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 2cae8d8 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 50 — identifier alignment and named format arguments
+
+- Gap subagent found valid_name accepted hyphens that conformance rejects,
+  so NEED|add-two|fn()|1|sum could be logged as an added capability that
+  rustc cannot compile. Failing-first test
+  rejects_names_that_are_not_rust_identifiers was red; the parser now
+  accepts only Rust identifier characters.
+- Robustness subagent found a valid named format argument body
+  format!("{:width$}", value, width = 5) was falsely withheld because the
+  arity check counted width = 5 as a field-consuming argument. Failing-first
+  test conformance_accepts_named_format_arguments was red; named arguments
+  now skip arity inference.
+- 163 lib tests, check-tests green, compile_check --verify
+  lab/compose-tasks.txt ok report_add = sum=5.
