@@ -589,3 +589,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   red (it fell back to an existing sum_pair); the runtime judge now selects
   from a larger contract list and synthesizes a novel cap_* contract when
   all candidates are present, so each cycle can grow the inventory.
+
+## Wave 35 -- capability growth every cycle, model-produced answers (2026-11-29)
+
+- Re-ran three unattended cycles on the live model with the updated runtime
+  judge (session cycle1/2/3-19720-1795935166818). Each cycle added a NEW
+  capability: double_value, abs_value, count_chars. Commits 24e02ff,
+  d582242, c5c5728. inventory_compile_check passed=true in all three.
+- All three cycles logged task_completed success=true with summary 5, and
+  stall_recovery source=model_reply: the result came from the model's own
+  reply, not the verifier fallback. No verifier_fallback events in this run.
+- Final inventory: 13 functions, compile_check --verify passes.
