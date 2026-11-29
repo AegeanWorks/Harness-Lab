@@ -691,8 +691,6 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
     if cycles.is_empty() {
         return "no autopilot cycles recorded".to_string();
     }
-    let first = &cycles[0];
-    let last = &cycles[cycles.len() - 1];
     // Early cycles predate the judge score and record 0. Comparing those
     // placeholders with real scores made the trend read "0 -> 6"; only real
     // scores describe direction.
@@ -718,18 +716,38 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
     } else {
         "score not yet scored by a judge".to_string()
     };
-    let token_change = last.prompt_tokens as i64 - first.prompt_tokens as i64;
-    let token_direction = if token_change > 0 {
-        "growing"
-    } else if token_change < 0 {
-        "shrinking"
+    // Token counts are measurements, not placeholders: an absent count is
+    // stored as 0 and must not create a direction claim.
+    let measured: Vec<&crate::analyze::AutopilotCycle> = cycles
+        .iter()
+        .filter(|cycle| cycle.prompt_tokens > 0)
+        .collect();
+    let token_trend = if measured.len() >= 2 {
+        let token_change = measured[measured.len() - 1].prompt_tokens as i64
+            - measured[0].prompt_tokens as i64;
+        let token_direction = if token_change > 0 {
+            "growing"
+        } else if token_change < 0 {
+            "shrinking"
+        } else {
+            "stable"
+        };
+        let token_delta = if token_change >= 0 {
+            format!("+{}", token_change)
+        } else {
+            token_change.to_string()
+        };
+        format!(
+            "tokens {} -> {} ({} ({}))",
+            measured[0].prompt_tokens,
+            measured[measured.len() - 1].prompt_tokens,
+            token_direction,
+            token_delta
+        )
+    } else if measured.len() == 1 {
+        format!("tokens {} (only one measured wave)", measured[0].prompt_tokens)
     } else {
-        "stable"
-    };
-    let token_delta = if token_change >= 0 {
-        format!("+{}", token_change)
-    } else {
-        token_change.to_string()
+        "token cost not yet measured".to_string()
     };
     // A wave that re-declares an existing capability is not progress; count
     // both the raw declarations and the distinct capabilities they produced.
@@ -746,13 +764,10 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
         })
         .collect();
     format!(
-        "{} waves: {}, tokens {} -> {} ({} ({})), {} declarations, {} distinct capabilities",
+        "{} waves: {}, {}, {} declarations, {} distinct capabilities",
         cycles.len(),
         score_trend,
-        first.prompt_tokens,
-        last.prompt_tokens,
-        token_direction,
-        token_delta,
+        token_trend,
         declarations,
         distinct.len()
     )
@@ -1050,6 +1065,22 @@ mod tests {
             ..Default::default()
         }]);
         assert!(summary.contains("score 6 (only one scored wave)"), "{}", summary);
+    }
+
+    #[test]
+    fn trend_summary_ignores_unmeasured_token_waves() {
+        use crate::analyze::AutopilotCycle;
+        let cycles: Vec<_> = [100, 250, 0]
+            .iter()
+            .map(|&prompt_tokens| AutopilotCycle {
+                prompt_tokens,
+                ..Default::default()
+            })
+            .collect();
+        let summary = trend_summary(&cycles);
+        assert!(summary.contains("growing (+150)"), "{}", summary);
+        assert!(!summary.contains("shrinking"), "{}", summary);
+        assert!(summary.contains("3 waves"), "{}", summary);
     }
 
     #[test]

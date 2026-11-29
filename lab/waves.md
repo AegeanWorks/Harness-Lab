@@ -1352,3 +1352,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 22d9980 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 85 -- token trends use measured waves only
+
+- Measurement report: trend_summary filtered unscored waves but computed the
+  token delta from raw first/last cycles, so a missing count (stored as 0)
+  published a bogus direction. Failing-first test
+  trend_summary_ignores_unmeasured_token_waves was red after correcting its
+  inputs; token trends now use only positive measurements, with explicit
+  one-measurement and no-measurement wording. 206 lib tests, 13 evidence
+  tests green.
