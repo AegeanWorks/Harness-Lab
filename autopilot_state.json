@@ -1,1 +1,1 @@
-{"cycle":1,"verdict":"revise","review_reason":"answer lacks a labelled result; harness needs a result helper","keep_last":3,"max_steps":6,"score":5,"score_delta":0,"confidence":85,"prompt_tokens":0,"completion_tokens":0,"call_ms":37961,"added":["cap_dee2dc"]}
+{"cycle":1,"verdict":"revise","review_reason":"answer lacks a labelled result; harness needs a result helper","keep_last":3,"max_steps":6,"score":6,"score_delta":0,"confidence":85,"prompt_tokens":0,"completion_tokens":0,"call_ms":25000,"added":[]}

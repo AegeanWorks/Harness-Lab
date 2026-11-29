@@ -10,7 +10,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 | Model | Rounds | Functions added | Mean ms | Median ms | Min ms | Max ms |
 |---|---:|---:|---:|---:|---:|---:|
-|  () | 13 | 0 | 0 | 0 | 0 | 0 |
+|  () | 14 | 0 | 0 | 0 | 0 | 0 |
 | alpha (after) | 5 | 0 | 76 | 73 | 72 | 91 |
 | llama-adopt-r144 (after) | 2 | 1 | 3780 | 3780 | 2527 | 5033 |
 | strict-need-fixture (after) | 1 | 0 | 113 | 113 | 113 | 113 |
@@ -40,7 +40,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | beta | 5 | 100% | 0% | 100% | 73 |
 | llama | 5 | 80% | 0% | 100% | 3188 |
 | strict-need-fixture | 2 | 50% | 0% | 100% | 101 |
-|  | 13 | 0% | 0% | 0% | 0 |
+|  | 14 | 0% | 0% | 0% | 0 |
 | llama-adopt-r144 | 4 | 0% | 0% | 0% | 1444 |
 
 ## Harness evolution
@@ -232,6 +232,8 @@ Shared across models: add
 - conversation conv-16944-1795961172371-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(85)
   - ADD cap_dee2dc -- generated capability cap_dee2dc
   - EVIDENCE task_step.raw
+- conversation conv-30908-1795963077051-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -348,6 +350,7 @@ Shared across models: add
 | 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 30598 | 3 | cap_be8aab |
 | 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 6005 | 3 | labelled_answer |
 | 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 4975 | 3 | cap_22beb4 |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 37961 | 3 | cap_dee2dc |
 
 ## Generated test verification
 
@@ -427,10 +430,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_109_bench.rs | true | 1702 |
 | 1 | tests/autopilot_cycle_110_bench.rs | true | 2931 |
 | 1 | tests/autopilot_cycle_111_bench.rs | true | 2210 |
+| 1 | tests/autopilot_cycle_112_bench.rs | true | 8194 |
 
 ## Wave trend
 
-110 waves: score 6 -> 5 (degrading), tokens 830 -> 0 (shrinking (-830)), 93 declarations, 12 distinct capabilities
+111 waves: score 6 -> 5 (degrading), tokens 830 -> 0 (shrinking (-830)), 94 declarations, 13 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -486,9 +490,10 @@ Shared across models: add
 - round 504 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 506 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 508 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 510 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
-- judge repeated the same verdict/capability pair 26 times -- reviews are template-driven, not independent evidence
-- long-task turns 507: completed 54, placeholder DONE 163 (32%), answer repair 211 (42%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 52, stall_recovery 2, verifier_fallback 0, placeholder_recovered 0
+- judge repeated the same verdict/capability pair 27 times -- reviews are template-driven, not independent evidence
+- long-task turns 509: completed 55, placeholder DONE 163 (32%), answer repair 214 (42%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 52, stall_recovery 3, verifier_fallback 0, placeholder_recovered 0
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
