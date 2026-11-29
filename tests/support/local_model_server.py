@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
-torch.set_num_threads(2)
+torch.set_num_threads(1)
 
 MODEL_DIR = os.path.join("lab", "models", "SmolLM2-135M-Instruct")
 tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
@@ -32,7 +32,7 @@ class Handler(BaseHTTPRequestHandler):
         with __import__("torch").no_grad():
             output = model.generate(
                 **inputs,
-                max_new_tokens=32,
+                max_new_tokens=24,
                 do_sample=False,
                 pad_token_id=tokenizer.eos_token_id,
             )
