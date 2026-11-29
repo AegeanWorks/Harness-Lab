@@ -6,7 +6,7 @@ Generated from the AI review of the session. Every item cites the logged evidenc
 
 ## Add capability
 
-- cap_22beb4 -- generated capability cap_22beb4
+- cap_dee2dc -- generated capability cap_dee2dc
 
 ## Evidence
 
