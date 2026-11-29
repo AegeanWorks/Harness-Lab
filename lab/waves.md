@@ -1571,3 +1571,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 05e5c0d with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 99 -- rejection tombstones and the last fn boundary
+
+- Audit report: function_rejected was not a tombstone in capability_declared
+  or logged_capability_evidence, so a withheld stub could certify itself
+  from an old needs_declared line. Failing-first test
+  rejected_capability_cannot_certify_itself_from_a_declaration was red;
+  rejection lines now carry name/names and block certification.
+- Gap report: is_truncated_declaration still accepted fnord() and awarded
+  0.5 protocol adherence. Failing-first test
+  bogus_fnlike_signature_is_not_credited_as_truncated was red; the last
+  unqualified starts_with("fn") now requires fn( or fn . 238 lib tests,
+  14 evidence, 6 integration green.

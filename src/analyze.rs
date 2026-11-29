@@ -607,6 +607,18 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
     }
 
     #[test]
+    fn rejected_capability_cannot_certify_itself_from_a_declaration() {
+        let lines = vec![
+            "{\"kind\":\"needs_declared\",\"payload\":{\"names\":[\"stub\"]}}".to_string(),
+            "{\"kind\":\"function_rejected\",\"payload\":{\"name\":\"stub\"}}".to_string(),
+        ];
+        assert!(!capability_declared(&lines, "stub"));
+        let snapshot = logged_capability_evidence(&lines, &["stub".to_string()]);
+        assert!(snapshot.iter().any(|l| l.contains("\"kind\":\"function_rejected\"")));
+        assert!(!capability_declared(&snapshot, "stub"));
+    }
+
+    #[test]
     fn capability_declared_ignores_rejected_capabilities() {
         let lines = vec![
             "{\"kind\":\"function_rejected\",\"payload\":{\"names\":[\"stub\"]}}".to_string(),
@@ -1056,6 +1068,14 @@ pub fn capability_evidence_lines(names: &[String]) -> Vec<String> {
 }
 
 /// Select real capability evidence from a cycle log; never fabricate a line.
+/// A rejection is as binding a tombstone as a removal: the capability was
+/// explicitly withheld and must not certify itself from an old declaration.
+fn is_rejection_for(line: &str, name: &str) -> bool {
+    extract_str(line, "kind").as_deref() == Some("function_rejected")
+        && (extract_str(line, "name").as_deref() == Some(name)
+            || extract_list(line, "names").iter().any(|item| item == name))
+}
+
 pub fn logged_capability_evidence(lines: &[String], names: &[String]) -> Vec<String> {
     lines
         .iter()
@@ -1063,10 +1083,13 @@ pub fn logged_capability_evidence(lines: &[String], names: &[String]) -> Vec<Str
             let kind = extract_str(line, "kind").unwrap_or_default();
             let declared = extract_list(line, "added");
             let requested = extract_list(line, "names");
-            let removed = extract_str(line, "name")
+            let listed = extract_str(line, "name")
                 .map(|name| names.contains(&name))
-                .unwrap_or(false);
-            (kind == "capability_removed" && removed)
+                .unwrap_or(false)
+                || extract_list(line, "names")
+                    .iter()
+                    .any(|name| names.contains(name));
+            ((kind == "capability_removed" || kind == "function_rejected") && listed)
                 || ((kind == "functions_added" || kind == "needs_declared")
                     && declared
                         .iter()
@@ -1080,8 +1103,9 @@ pub fn logged_capability_evidence(lines: &[String], names: &[String]) -> Vec<Str
 pub fn capability_declared(lines: &[String], name: &str) -> bool {
     // Removals are tombstones: the registry and compile gate both honour them.
     if lines.iter().any(|line| {
-        extract_str(line, "kind").as_deref() == Some("capability_removed")
-            && extract_str(line, "name").as_deref() == Some(name)
+        is_rejection_for(line, name)
+            || (extract_str(line, "kind").as_deref() == Some("capability_removed")
+                && extract_str(line, "name").as_deref() == Some(name))
     }) {
         return false;
     }

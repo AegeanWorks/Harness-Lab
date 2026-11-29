@@ -206,7 +206,10 @@ fn is_truncated_declaration(rest: &str) -> bool {
     }
     let name = parts[0].trim();
     let signature = parts[1].trim();
-    valid_name(name) && signature.starts_with("fn") && signature.contains('(') && signature.contains(')')
+    valid_name(name)
+        && (signature.starts_with("fn(") || signature.starts_with("fn "))
+        && signature.contains('(')
+        && signature.contains(')')
 }
 
 /// Lines that look like a declaration but use the wrong keyword or case.
@@ -529,6 +532,14 @@ mod tests {
     fn well_formed_need_rejects_signature_name_mismatch() {
         assert!(!well_formed_need("add", "fn other(a: i64, b: i64) -> i64", "a + b", "sum"));
         assert!(well_formed_need("add", "fn(a: i64, b: i64) -> i64", "a + b", "sum"));
+    }
+
+    #[test]
+    fn bogus_fnlike_signature_is_not_credited_as_truncated() {
+        let check = check_protocol("NEED|add|fnord()|");
+        assert!(check.truncated.is_empty(), "fnord() is not a function signature");
+        assert_eq!(check.malformed.len(), 1);
+        assert!(adherence(&["NEED|add|fnord()|".to_string()]).abs() < 1e-9);
     }
 
     #[test]
