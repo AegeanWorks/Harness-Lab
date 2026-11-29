@@ -1293,3 +1293,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Four sweeps ran across llama:8250 and qwen:8251; first combination gave
   NoChange because both legs shared one revision. Rerunning after legs at a
   new commit to obtain a valid pair.
+
+- Held-out cross-model run completed: Qwen on two novel tasks (labelled-diff,
+  final-max) went success 50% -> 0%, verdict Reject; evolved capabilities
+  did NOT generalize in that bracket. llama after leg was incomplete.
+  Committed lab/reports/heldout/qwen/{events.jsonl,benchmark.json} with a
+  recompute test. No generalization claim is made.

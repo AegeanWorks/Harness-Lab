@@ -3,6 +3,23 @@
 use std::path::Path;
 
 #[test]
+fn heldout_qwen_bracket_records_no_generalization_gain() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let lines: Vec<String> = std::fs::read_to_string(
+        root.join("lab/reports/heldout/qwen/events.jsonl"),
+    )
+    .expect("committed held-out qwen log")
+    .lines()
+    .map(str::to_string)
+    .collect();
+    let report = harness_lab::bench::summarize(&lines);
+    let pair = &report.before_after()[0].2;
+    assert_eq!(pair.verdict, harness_lab::bench::Verdict::Reject);
+    assert!(pair.success_delta < -0.01);
+    assert!(pair.same_tasks);
+}
+
+#[test]
 fn qwen_model_declares_no_need_but_answers_correctly() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let lines: Vec<String> = std::fs::read_to_string(
