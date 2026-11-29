@@ -988,3 +988,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Failing-first test autopilot_forwards_its_timeout_to_each_session was red;
   autopilot now forwards --timeout to per-cycle sessions so the judge bridge
   gets the same budget and the speaking agent can answer.
+
+- End-to-end proof with the speaking agent as judge: autopilot emitted a
+  cold-start review_request whose brief said "You are the AI JUDGE - the
+  agent the operator is speaking with (hy4 flash free)". I authored the
+  review (VERDICT|accept, SCORE|8) through the bridge; the harness logged
+  ai_analysis verdict=accept with my reason, committed cycle 5108d71, and
+  stopped with "autopilot satisfied: score 8/8".
+
+- Real-model token-budget result (lab/budget-after2, 2 tasks): success_rate
+  100%, adherence 100%, answer 100% at 64 tokens vs 0% success / 0%
+  adherence at 24 tokens in lab/budget-before2. The combined bracket verdict
+  was Uncommitted because the after leg was recorded while __pycache__ made
+  the tree dirty; no formal Adopt verdict is claimed for that bracket.
