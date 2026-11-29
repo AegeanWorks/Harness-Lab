@@ -208,6 +208,13 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
     }
 }
 
+/// A response whose only declarations are malformed is worth one bounded
+/// retry: the model tried the protocol but truncated a field. A clean
+/// declaration or an explicit NEED_NONE needs no retry.
+pub fn should_retry_protocol(check: &ProtocolCheck) -> bool {
+    !check.malformed.is_empty() && check.needs.is_empty() && !check.declared_none
+}
+
 /// Fraction of responses that followed the protocol cleanly: at least one
 /// well-formed declaration or an explicit NEED_NONE, and no malformed lines.
 /// A response full of copied placeholders is a finding, not adherence.
@@ -385,6 +392,16 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn malformed_only_needs_a_protocol_retry() {
+        let check = check_protocol("NEED|add|fn(a: i64, b: i64) -> i64|");
+        assert!(should_retry_protocol(&check));
+        let clean = check_protocol("NEED|add|fn()|1|sum");
+        assert!(!should_retry_protocol(&clean));
+        let none = check_protocol("NEED_NONE");
+        assert!(!should_retry_protocol(&none));
+    }
+
     fn diagnoses_missing_and_malformed_protocol_lines() {
         let clean = check_protocol("NEED|add|fn()|1|sum");
         assert!(clean.had_need_lines);

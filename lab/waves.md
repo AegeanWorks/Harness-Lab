@@ -611,3 +611,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Honest overall reading: results with a 135M CPU model are noisy; the
   earlier full 5-task bracket (Adopt, answer_delta 0.2) and this re-run
   disagree on protocol adherence, so no stable success-rate claim is made.
+
+## Wave 36 -- retry malformed NEED declarations (2026-11-29)
+
+- Failing-first tests malformed_only_needs_a_protocol_retry and
+  malformed_retry_prompt_shows_the_broken_line were red.
+- A probe whose only declarations are malformed now triggers the existing
+  bounded protocol retry, with a prompt that quotes the exact truncated
+  line and the five-field schema. Clean declarations and NEED_NONE are
+  unaffected. This targets the truncated NEED lines seen in real-model
+  sweeps without fabricating a declaration.

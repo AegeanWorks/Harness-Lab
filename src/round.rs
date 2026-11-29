@@ -13,7 +13,9 @@ use crate::model::{ModelAdapter, TaskBrief};
 use crate::needs::DeclaredNeed;
 use crate::needs::check_protocol;
 use crate::ports::{EvidenceSink, FunctionSynthesizer};
-use crate::prompt::{build_prompt, build_retry_prompt, build_short_answer_prompt};
+use crate::prompt::{
+    build_malformed_retry_prompt, build_prompt, build_retry_prompt, build_short_answer_prompt,
+};
 use crate::revision;
 
 /// Full before/after evidence for a single model round.
@@ -107,11 +109,17 @@ pub fn run_round(
     // One bounded retry when the model completely ignored the protocol.
     let first_check = check_protocol(&probe.raw);
     if (!first_check.had_need_lines && !first_check.declared_none)
+        || crate::needs::should_retry_protocol(&first_check)
         || crate::core::echoes_task(&task.prompt, &probe.raw)
     {
+        let retry_prompt = first_check
+            .malformed
+            .first()
+            .map(|line| build_malformed_retry_prompt(&task.prompt, line))
+            .unwrap_or_else(|| build_retry_prompt(&task.prompt));
         let retry_brief = TaskBrief {
             task_id: task.task_id.clone(),
-            prompt: build_retry_prompt(&task.prompt),
+            prompt: retry_prompt,
             available_functions: before_names.clone(),
             phase: "retry".into(),
             tag: task.tag.clone(),

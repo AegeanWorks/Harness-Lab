@@ -128,6 +128,19 @@ pub fn build_cold_start_review(
 }
 
 /// A single retry after the model ignored the declaration protocol.
+/// Retry prompt for a declaration that tried the protocol but truncated a
+/// field. Showing the exact broken line lets a small model fix that line.
+pub fn build_malformed_retry_prompt(task: &str, malformed: &str) -> String {
+    format!(
+        "Your NEED line was incomplete: {}\n\
+         \x20  The protocol is NEED|name|fn(args) -> ret|body|why with all five fields.\n\
+         \x20  Task: {}\n\
+         \x20  Reply with one complete NEED line.",
+        malformed,
+        task
+    )
+}
+
 pub fn build_retry_prompt(original_prompt: &str) -> String {
     format!(
         "Your previous reply did not declare any functions.\n\
@@ -293,6 +306,17 @@ mod tests {
 
     #[test]
     #[test]
+    #[test]
+    fn malformed_retry_prompt_shows_the_broken_line() {
+        let text = build_malformed_retry_prompt(
+            "add two integers",
+            "NEED|add|fn(a: i64, b: i64) -> i64|",
+        );
+        assert!(text.contains("NEED|add|fn(a: i64, b: i64) -> i64|"));
+        assert!(text.contains("NEED|name|fn(args) -> ret|body|why"));
+        assert!(text.contains("add two integers"));
+    }
+
     fn recovery_prompt_escalates_after_a_failed_repair() {
         let first = build_recovery_prompt("add two integers", 1);
         let second = build_recovery_prompt("add two integers", 2);
