@@ -374,6 +374,9 @@ pub fn false_completion(raw: &str) -> bool {
         || lower.contains("<summary>done</summary>")
         || lower.contains("done</summary>")
         || (lower.contains("final answer") && lower.contains("done"))
+        || is_finished(raw)
+            .map(|summary| !crate::answer::is_substantive_summary(&summary))
+            .unwrap_or(false)
 }
 
 #[cfg(test)]
@@ -443,6 +446,16 @@ mod tests {
         ];
         assert!((adherence(&responses) - 2.0 / 3.0).abs() < 1e-9);
         assert_eq!(adherence(&[]), 0.0);
+    }
+
+    #[test]
+    fn resultless_done_example_is_not_credited_as_model_done() {
+        assert!(false_completion("DONE: report written"));
+        assert!(false_completion(
+            "DONE|report written (one short line, no angle brackets)"
+        ));
+        assert!(!false_completion("DONE|all parts finished = 5"));
+        assert!(!false_completion("Task complete: sum=5"));
     }
 
     #[test]

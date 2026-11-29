@@ -1103,3 +1103,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Failing-first test llama_realmodel_before_timings_are_recomputable_from_
   committed_raw_log was red; lab/reports/realmodel-before/events.jsonl is
   now committed and summarize(&lines) reproduces all four numbers.
+
+## Wave 66 -- result-less DONE is not a completion
+
+- Late gap report: copied DONE|report written was still counted as a
+  model_done completion in cmd_multi. Failing-first test
+  resultless_done_example_is_not_credited_as_model_done was red;
+  false_completion now rejects a DONE summary with no substantive result.
+  DONE|all parts finished = 5 and Task complete: sum=5 remain real.
+  181 lib tests and 6 integration tests green.
