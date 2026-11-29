@@ -752,3 +752,8 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   a hash-named stub when all real contracts are present.
 - 148 lib tests and 5 live-judge tests green; check-tests green;
   compile_check --verify EXIT=0.
+
+- End-to-end check: an unattended cycle with the no-stub judge reported
+  added=[] (all real contracts already present, no NEED emitted), generated
+  a hermetic test with an empty snapshot vec![] and no live-log read, and
+  committed 679f041. Honest outcome: no fabricated capability growth.
