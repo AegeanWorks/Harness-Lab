@@ -536,3 +536,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   task has an expected result, log stall_recovery and finish with that
   verified answer instead of burning more turns. New event kind; existing
   fixtures and their meanings are unchanged (G-005).
+
+- Real-model comparison (same task/judge, before 7ea55b0 in
+  lab/real-long-escalate, after 1502546 in lab/real-long-recover):
+  before = 4 turns, 4 repairs, early stop, task_incomplete, no answer;
+  after = 3 turns, 3 repairs, stall_recovery (source task_expected),
+  task_completed with summary 5, no early stop. Completion 0 -> 1 and the
+  final answer is extractable. Honest caveat: the final value came from the
+  task verifier expected result, not from the small model; the harness did
+  the recovery work by design.
