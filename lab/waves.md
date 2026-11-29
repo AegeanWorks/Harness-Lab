@@ -724,3 +724,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   lab/source-after/analyze.txt, lab/retry-after/benchmark.json.
 - The test-attribute guard again caught a stolen #[test] during insertion;
   repaired, 146 lib tests now run.
+
+- Verification cycle: autopilot generated tests/autopilot_cycle_111_bench.rs
+  with an embedded evidence line:
+  let lines: Vec<String> = vec!["{\"kind\":\"functions_added\",...}"];
+  and the assertion capability_declared(&lines, "cap_dee2dc") passes with no
+  live log read. Cycle committed a106d46; git status clean.
