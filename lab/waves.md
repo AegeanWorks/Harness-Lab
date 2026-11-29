@@ -498,3 +498,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   existing fixtures keep their meaning (G-005).
 - Verified with scripted fixture: test-multi on DONE|report written logs
   task_completed AND incomplete_summary with summary="report written".
+
+## Wave 28 -- complete 5-task real-model verdict (2026-11-29)
+
+- Re-ran the full five built-in tasks on the real local model with the
+  threaded server and --timeout 600; both legs are clean committed revisions
+  (before fc6fbb5, after c61b1c0), 5/5 rounds each, zero warnings.
+  Raw logs in lab/full-bracket/raw/.
+- benchmark --dir lab/full-bracket: success 100% both, echo 0% both,
+  answer_rate 40% -> 60% (uppercase escaped result now extracted), median
+  116344ms -> 132710ms (x0.88, slower).
+- Verdict (derived from the log): Adopt (answer correctness improved),
+  answer_delta 0.2. Correctness outranks the slower leg (G-022); keep is
+  more accurate, revert is faster but loses answers.
