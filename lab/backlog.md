@@ -1,8 +1,12 @@
-# Autopilot backlog -- cycle 2 (revise)
+# Autopilot backlog -- cycle 1 (revise)
 
-Judge reason: answer lacks a labelled result; harness needs a result helper
+Judge reason: labelled result missing
 
 Generated from the AI review of the session. Every item cites the logged evidence.
+
+## Add capability
+
+- add -- already requested but answer is unlabelled
 
 ## Evidence
 

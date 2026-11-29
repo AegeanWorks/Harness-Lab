@@ -1,16 +1,16 @@
-# Autopilot cycle 2 -- revise
+# Autopilot cycle 1 -- revise
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
+Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two, report-sum
 
 ## Results
 
 | Model | Rounds | Functions added | Mean ms | Median ms | Min ms | Max ms |
 |---|---:|---:|---:|---:|---:|---:|
-|  () | 16 | 0 | 0 | 0 | 0 | 0 |
+|  () | 17 | 0 | 0 | 0 | 0 | 0 |
 | alpha (after) | 5 | 0 | 76 | 73 | 72 | 91 |
 | llama-adopt-r144 (after) | 2 | 1 | 3780 | 3780 | 2527 | 5033 |
 | strict-need-fixture (after) | 1 | 0 | 113 | 113 | 113 | 113 |
@@ -40,7 +40,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | beta | 5 | 100% | 0% | 100% | 73 |
 | llama | 5 | 80% | 0% | 100% | 3188 |
 | strict-need-fixture | 2 | 50% | 0% | 100% | 101 |
-|  | 16 | 0% | 0% | 0% | 0 |
+|  | 17 | 0% | 0% | 0% | 0 |
 | llama-adopt-r144 | 4 | 0% | 0% | 0% | 1444 |
 
 ## Harness evolution
@@ -238,6 +238,9 @@ Shared across models: add
   - EVIDENCE task_step.raw
 - conversation conv-30596-1795963997681-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
   - EVIDENCE task_step.raw
+- conversation conv-25956-1795964378063-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -357,6 +360,7 @@ Shared across models: add
 | 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 37961 | 3 | cap_dee2dc |
 | 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 25000 | 3 |  |
 | 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 12069 | 3 |  |
+| 2 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 11508 | 3 |  |
 
 ## Generated test verification
 
@@ -439,10 +443,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_112_bench.rs | true | 8194 |
 | 1 | tests/autopilot_cycle_113_bench.rs | true | 2582 |
 | 2 | tests/autopilot_cycle_114_bench.rs | true | 8981 |
+| 1 | tests/autopilot_cycle_115_bench.rs | true | 4077 |
 
 ## Wave trend
 
-113 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 94 declarations, 10 distinct capabilities
+114 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 94 declarations, 10 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -501,9 +506,11 @@ Shared across models: add
 - round 510 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 512 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 514 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 516 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
-- judge repeated the same verdict/capability pair 29 times -- reviews are template-driven, not independent evidence
-- long-task turns 513: completed 57, placeholder DONE 163 (32%), answer repair 220 (43%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 52, stall_recovery 5, verifier_fallback 0, placeholder_recovered 0
+- autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
+- judge repeated the same verdict/capability pair 30 times -- reviews are template-driven, not independent evidence
+- long-task turns 515: completed 58, placeholder DONE 163 (32%), answer repair 223 (43%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 52, stall_recovery 6, verifier_fallback 0, placeholder_recovered 0
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
