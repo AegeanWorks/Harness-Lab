@@ -1,4 +1,4 @@
-# Autopilot backlog -- cycle 1 (revise)
+# Autopilot backlog -- cycle 2 (revise)
 
 Judge reason: answer lacks a labelled result; harness needs a result helper
 
@@ -6,7 +6,7 @@ Generated from the AI review of the session. Every item cites the logged evidenc
 
 ## Add capability
 
-- square_value -- square a single integer
+- sum_pair -- add two integers with an explicit pair contract
 
 ## Evidence
 
