@@ -964,3 +964,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle dfbe46d on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 56 -- model budget and long-task conformance gate
+
+- Success subagent measured the canonical NEED example at 29 tokens while
+  local_model_server.py capped generation at 24. Failing-first Python guard
+  test_model_budget.py was red (29 > 24); MAX_NEW_TOKENS is now 64 in
+  tests/support/model_budget.py and the guard is green.
+- Gap subagent found long-task NEED installs bypassed conformance. Failing-
+  first test long_task_additions_withhold_nonconforming_declarations was red;
+  pure harness::conforming_additions now filters specs and both cmd_multi
+  loops log function_rejected for rejected names. Scripted fixture confirms
+  function_rejected bad then task_completed added=[].
+- 172 lib tests, 6 integration tests, check-tests green.

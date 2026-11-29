@@ -9,6 +9,8 @@ import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from model_budget import MAX_NEW_TOKENS
+
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 torch.set_num_threads(1)
@@ -32,7 +34,7 @@ class Handler(BaseHTTPRequestHandler):
         with __import__("torch").no_grad():
             output = model.generate(
                 **inputs,
-                max_new_tokens=24,
+                max_new_tokens=MAX_NEW_TOKENS,
                 do_sample=False,
                 pad_token_id=tokenizer.eos_token_id,
             )

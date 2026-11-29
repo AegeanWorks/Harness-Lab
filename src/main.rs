@@ -961,10 +961,26 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         // Only after completion do we change the harness.
         let before_names = registry.names();
         let mut added = Vec::new();
-        for need in &all_needs {
-            if registry.insert(FunctionRegistry::from_need(need, &model)) {
-                added.push(need.name.clone());
+        let (specs, rejected) = harness_lab::harness::conforming_additions(
+            &all_needs,
+            &registry.names(),
+            &model,
+        );
+        for spec in specs {
+            if registry.insert(spec.clone()) {
+                added.push(spec.name.clone());
             }
+        }
+        for name in rejected {
+            let _ = log.append(
+                round,
+                "function_rejected",
+                &model,
+                vec![
+                    ("name".into(), Value::Str(name)),
+                    ("reason".into(), Value::Str("non-conforming declaration".into())),
+                ],
+            );
         }
         let after_names = registry.names();
         log.append(
@@ -2311,10 +2327,26 @@ fn cmd_test_multi(map: &HashMap<String, String>) -> Result<(), String> {
     }
     let before_names = registry.names();
     let mut added = Vec::new();
-    for need in &all_needs {
-        if registry.insert(FunctionRegistry::from_need(need, name)) {
-            added.push(need.name.clone());
+    let (specs, rejected) = harness_lab::harness::conforming_additions(
+        &all_needs,
+        &registry.names(),
+        name,
+    );
+    for spec in specs {
+        if registry.insert(spec.clone()) {
+            added.push(spec.name.clone());
         }
+    }
+    for rejected_name in rejected {
+        let _ = log.append(
+            round,
+            "function_rejected",
+            name,
+            vec![
+                ("name".into(), Value::Str(rejected_name)),
+                ("reason".into(), Value::Str("non-conforming declaration".into())),
+            ],
+        );
     }
     log.append(
         round,

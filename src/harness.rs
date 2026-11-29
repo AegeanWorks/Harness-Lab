@@ -406,6 +406,29 @@ fn stub_capability_errors(spec: &FunctionSpec) -> Vec<String> {
     }
 }
 
+/// Filter declarations that can actually enter the inventory. Long-task
+/// loops must apply the same gate as probe rounds.
+pub fn conforming_additions(
+    needs: &[DeclaredNeed],
+    inventory: &[String],
+    origin: &str,
+) -> (Vec<FunctionSpec>, Vec<String>) {
+    let mut specs: Vec<FunctionSpec> = Vec::new();
+    let mut rejected: Vec<String> = Vec::new();
+    for need in needs {
+        let spec = FunctionRegistry::from_need(need, origin);
+        if inventory.contains(&spec.name) || specs.iter().any(|other| other.name == spec.name) {
+            continue;
+        }
+        if conformance_errors(&spec).is_empty() {
+            specs.push(spec);
+        } else {
+            rejected.push(need.name.clone());
+        }
+    }
+    (specs, rejected)
+}
+
 pub fn conformance_errors(spec: &FunctionSpec) -> Vec<String> {
     let mut errors = Vec::new();
     let name = spec.name.trim();
@@ -704,6 +727,34 @@ mod tests {
         assert!(conformance_errors(&upper).is_empty());
         assert!(compose_from_failure("filter_evens", "unstructured answer", "judge", &inventory).is_none());
         assert!(compose_from_failure("add", "arithmetic is wrong", "judge", &inventory).is_none());
+    }
+
+    #[test]
+    fn long_task_additions_withhold_nonconforming_declarations() {
+        let needs = vec![
+            DeclaredNeed {
+                name: "good".into(),
+                signature: "fn(a: i64) -> i64".into(),
+                body: "a".into(),
+                why: "ok".into(),
+            },
+            DeclaredNeed {
+                name: "bad".into(),
+                signature: "fn(a: i64, a: i64) -> i64".into(),
+                body: "a + a".into(),
+                why: "duplicate parameter".into(),
+            },
+            DeclaredNeed {
+                name: "arity".into(),
+                signature: "fn(label: &str) -> String".into(),
+                body: "format!(\"{} {}\", label)".into(),
+                why: "bad arity".into(),
+            },
+        ];
+        let (specs, rejected) = conforming_additions(&needs, &["existing".to_string()], "model");
+        assert_eq!(specs.len(), 1);
+        assert_eq!(specs[0].name, "good");
+        assert_eq!(rejected, vec!["bad".to_string(), "arity".to_string()]);
     }
 
     #[test]
