@@ -1151,3 +1151,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 52ff440 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 70 -- test gate ignores comments and strings
+
+- Test-gate report: orphaned_tests counted name( occurrences in comments,
+  letting an attribute-less assertion function hide and its production
+  function be counted as tested. Failing-first test
+  comment_mention_cannot_hide_an_orphaned_test was red; pure strip_noise
+  removes comments and string contents before counting call sites.
+  184 lib tests green, check-tests green.

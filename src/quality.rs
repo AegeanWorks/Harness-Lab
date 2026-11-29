@@ -32,9 +32,46 @@ fn function_names(source: &str) -> Vec<String> {
 /// Assertion-bearing functions inside `#[cfg(test)] mod tests` that lost
 /// their `#[test]` attribute would silently never run. Report them so the
 /// gate catches the failure mode where an inserted sibling steals it.
+/// Remove comments and string contents before counting call sites: neither
+/// can invoke a test function, so neither may hide an orphan.
+fn strip_noise(source: &str) -> String {
+    let mut out = String::new();
+    let mut chars = source.chars().peekable();
+    let mut in_string = false;
+    let mut escaped = false;
+    while let Some(ch) = chars.next() {
+        if in_string {
+            if escaped {
+                escaped = false;
+            } else if ch == '\\' {
+                escaped = true;
+            } else if ch == '"' {
+                in_string = false;
+            }
+            continue;
+        }
+        if ch == '"' {
+            in_string = true;
+            continue;
+        }
+        if ch == '/' && chars.peek() == Some(&'/') {
+            while let Some(next) = chars.next() {
+                if next == '\n' {
+                    out.push('\n');
+                    break;
+                }
+            }
+            continue;
+        }
+        out.push(ch);
+    }
+    out
+}
+
 pub fn orphaned_tests(source: &str) -> Vec<String> {
     let mut result = Vec::new();
     let mut in_tests = false;
+    let scan = strip_noise(source);
     let lines: Vec<&str> = source.lines().collect();
     for (index, line) in lines.iter().enumerate() {
         if line.trim_start().starts_with("mod tests") && line.contains('{') {
@@ -66,7 +103,7 @@ pub fn orphaned_tests(source: &str) -> Vec<String> {
         let previous = if index > 0 { lines[index - 1].trim() } else { "" };
         // Helpers called by real tests are covered indirectly; only an
         // uncalled, attribute-less assertion function is truly orphaned.
-        let calls = source.matches(&format!("{}(", name)).count();
+        let calls = scan.matches(&format!("{}(", name)).count();
         if previous != "#[test]" && calls <= 1 {
             result.push(name);
         }
@@ -158,6 +195,19 @@ mod tests {
             "}",
         ].join("\n");
         assert_eq!(orphaned_tests(&source), vec!["bad"]);
+    }
+
+    #[test]
+    fn comment_mention_cannot_hide_an_orphaned_test() {
+        let source = [
+            "#[test]",
+            "fn inserted() { assert!(true); }",
+            "// keep checks_total() for later",
+            "fn checks_total() { assert_eq!(total(), 1); }",
+        ]
+        .join("\n");
+        let wrapped = format!("mod tests {{\n{}\n}}", source);
+        assert!(orphaned_tests(&wrapped).contains(&"checks_total".to_string()));
     }
 
     #[test]
