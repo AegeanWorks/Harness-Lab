@@ -14,7 +14,7 @@
 /// synthesize a bogus function called `name`.
 /// Names that cannot become Rust functions or protocol placeholders.
 pub const RESERVED_NAMES: &[&str] = &[
-    "name", "signature", "body", "why", "function",
+    "name", "signature", "body", "why", "function", "_",
     "as", "break", "const", "continue", "crate", "else", "enum",
     "extern", "false", "fn", "for", "if", "impl", "in", "let",
     "loop", "match", "mod", "move", "mut", "pub", "ref", "return",
@@ -483,6 +483,12 @@ mod tests {
         ];
         assert!((adherence(&responses) - 2.0 / 3.0).abs() < 1e-9);
         assert_eq!(adherence(&[]), 0.0);
+    }
+
+    #[test]
+    fn underscore_is_not_a_valid_function_name() {
+        assert!(parse_needs("NEED|_|fn()|1|sum").is_empty());
+        assert_eq!(check_protocol("NEED|_|fn()|1|sum").malformed.len(), 1);
     }
 
     #[test]

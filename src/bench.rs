@@ -731,28 +731,41 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
         .iter()
         .filter(|cycle| cycle.prompt_tokens > 0)
         .collect();
+    let token_judges: std::collections::BTreeSet<&str> = measured
+        .iter()
+        .map(|cycle| cycle.judge.as_str())
+        .filter(|judge| !judge.is_empty())
+        .collect();
     let token_trend = if measured.len() >= 2 {
-        let token_change = measured[measured.len() - 1].prompt_tokens as i64
-            - measured[0].prompt_tokens as i64;
-        let token_direction = if token_change > 0 {
-            "growing"
-        } else if token_change < 0 {
-            "shrinking"
+        if token_judges.len() > 1 {
+            format!(
+                "tokens {} -> {} (uncomparable judges)",
+                measured[0].prompt_tokens,
+                measured[measured.len() - 1].prompt_tokens
+            )
         } else {
-            "stable"
-        };
-        let token_delta = if token_change >= 0 {
-            format!("+{}", token_change)
-        } else {
-            token_change.to_string()
-        };
-        format!(
-            "tokens {} -> {} ({} ({}))",
-            measured[0].prompt_tokens,
-            measured[measured.len() - 1].prompt_tokens,
-            token_direction,
-            token_delta
-        )
+            let token_change = measured[measured.len() - 1].prompt_tokens as i64
+                - measured[0].prompt_tokens as i64;
+            let token_direction = if token_change > 0 {
+                "growing"
+            } else if token_change < 0 {
+                "shrinking"
+            } else {
+                "stable"
+            };
+            let token_delta = if token_change >= 0 {
+                format!("+{}", token_change)
+            } else {
+                token_change.to_string()
+            };
+            format!(
+                "tokens {} -> {} ({} ({}))",
+                measured[0].prompt_tokens,
+                measured[measured.len() - 1].prompt_tokens,
+                token_direction,
+                token_delta
+            )
+        }
     } else if measured.len() == 1 {
         format!("tokens {} (only one measured wave)", measured[0].prompt_tokens)
     } else {
@@ -1099,6 +1112,18 @@ mod tests {
         ];
         let summary = trend_summary(&cycles);
         assert!(summary.contains("score 5 -> 8 (improving)"), "{}", summary);
+    }
+
+    #[test]
+    fn trend_summary_does_not_claim_token_direction_across_mixed_judges() {
+        use crate::analyze::AutopilotCycle;
+        let cycles = vec![
+            AutopilotCycle { score: 5, judge: "self/llama".into(), prompt_tokens: 830, ..Default::default() },
+            AutopilotCycle { score: 8, judge: "bridge/llama".into(), prompt_tokens: 380, ..Default::default() },
+        ];
+        let summary = trend_summary(&cycles);
+        assert!(summary.contains("tokens 830 -> 380 (uncomparable judges)"), "{}", summary);
+        assert!(!summary.contains("shrinking"), "{}", summary);
     }
 
     #[test]

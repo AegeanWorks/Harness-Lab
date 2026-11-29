@@ -1443,3 +1443,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 5b9e1f8 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 91 -- token costs and wildcard names
+
+- Gap report: wave 89 qualified the score trend but token direction was
+  still published across mixed judges. Failing-first test
+  trend_summary_does_not_claim_token_direction_across_mixed_judges was red;
+  token trend now renders '(uncomparable judges)' for mixed measurement sets.
+- Protocol report: NEED|_|... was accepted and synthesized pub fn _(), which
+  rustc rejects. Failing-first test underscore_is_not_a_valid_function_name
+  was red; '_' is now in RESERVED_NAMES shared by parsing and conformance.
+- 220 lib tests, 6 integration, 14 evidence tests green.
