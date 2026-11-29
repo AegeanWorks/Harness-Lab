@@ -953,3 +953,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle ff343bd on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 55 -- benchmark cap-hit metrics from the log
+
+- Late wave-54 gap report: Arm::from_rounds hardcoded incomplete_rate and
+  cap_rate to 0.0, contradicting analyze (72 cap hits, 27% sessions).
+  Failing-first test summarize_reports_incomplete_rate_from_logged_task_
+  incomplete was red; summarize now counts task_completed/task_incomplete
+  per arm conversation and publishes the real fraction. 171 lib tests green.

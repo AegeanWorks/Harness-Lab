@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::analyze::{analyze, Analysis, RoundAnalysis};
 use crate::core::revision_is_committed;
-use crate::events::escape;
+use crate::events::{escape, extract_str};
 
 /// Robust central value — a single slow run must not dominate.
 pub fn median(values: &[u128]) -> u128 {
@@ -328,10 +328,30 @@ pub fn summarize(lines: &[String]) -> BenchmarkReport {
             .or_default()
             .push(round.clone());
     }
-    let arms = grouped
+    let mut arms: Vec<Arm> = grouped
         .iter()
         .map(|((_, model), rounds)| Arm::from_rounds(model, rounds))
         .collect();
+    // Arm::from_rounds only sees measured rounds; cap hits are separate
+    // events, so count them from the log and publish the real rate.
+    for arm in &mut arms {
+        let completed = lines
+            .iter()
+            .filter(|line| line.contains("\"kind\":\"task_completed\""))
+            .filter(|line| extract_str(line, "conversation").as_deref() == Some(arm.conversation.as_str()))
+            .count();
+        let incomplete = lines
+            .iter()
+            .filter(|line| line.contains("\"kind\":\"task_incomplete\""))
+            .filter(|line| extract_str(line, "conversation").as_deref() == Some(arm.conversation.as_str()))
+            .count();
+        let total = completed + incomplete;
+        if total > 0 {
+            let rate = incomplete as f64 / total as f64;
+            arm.incomplete_rate = rate;
+            arm.cap_rate = rate;
+        }
+    }
     BenchmarkReport { arms, analysis }
 }
 
@@ -772,6 +792,20 @@ mod tests {
             incomplete_rate: 0.0,
             cap_rate: 0.0,
         }
+    }
+
+    #[test]
+    fn summarize_reports_incomplete_rate_from_logged_task_incomplete() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"round_start\",\"model\":\"llama\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c1\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":1,\"kind\":\"round_end\",\"model\":\"llama\",\"payload\":{\"success\":\"true\",\"final_answer\":\"5\"}}".to_string(),
+            "{\"round\":1,\"kind\":\"task_completed\",\"model\":\"llama\",\"payload\":{\"conversation\":\"c1\"}}".to_string(),
+            "{\"round\":2,\"kind\":\"task_incomplete\",\"model\":\"llama\",\"payload\":{\"conversation\":\"c1\"}}".to_string(),
+        ];
+        let report = summarize(&lines);
+        assert_eq!(report.arms.len(), 1);
+        assert!((report.arms[0].incomplete_rate - 0.5).abs() < 1e-9, "{:?}", report.arms[0].incomplete_rate);
+        assert!((report.arms[0].cap_rate - 0.5).abs() < 1e-9, "{:?}", report.arms[0].cap_rate);
     }
 
     #[test]
