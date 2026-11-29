@@ -253,6 +253,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         Verdict::Tradeoff
     };
     let revert_speed_ratio = finite_ratio(after.median_ms, before.median_ms);
+    let speed_tied = before.median_ms == after.median_ms;
     let reason = match verdict {
         Verdict::Incomparable => "different task sets".to_string(),
         Verdict::InsufficientData => "fewer than two rounds in a leg".to_string(),
@@ -289,7 +290,13 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
                 "committed internal speed gain".to_string()
             }
         }
-        Verdict::Tradeoff => "equal capability and quality, slower leg".to_string(),
+        Verdict::Tradeoff => {
+            if speed_tied {
+                "equal capability, quality and speed".to_string()
+            } else {
+                "equal capability and quality, slower leg".to_string()
+            }
+        }
     };
     Comparison {
         function_delta,
@@ -832,6 +839,14 @@ mod tests {
         assert!(!comparison.revision_committed);
         assert_eq!(comparison.verdict, Verdict::Uncommitted);
         assert_ne!(comparison.verdict, Verdict::Adopt);
+    }
+
+    #[test]
+    fn tied_medians_do_not_claim_a_slower_leg() {
+        let comparison = compare_arms(&arm("before", 2, 100), &arm("after", 2, 100));
+        assert_eq!(comparison.verdict, Verdict::Tradeoff);
+        assert_eq!(comparison.speed_ratio, 1.0);
+        assert!(!comparison.reason.contains("slower"), "{}", comparison.reason);
     }
 
     #[test]

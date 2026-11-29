@@ -1160,3 +1160,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   comment_mention_cannot_hide_an_orphaned_test was red; pure strip_noise
   removes comments and string contents before counting call sites.
   184 lib tests green, check-tests green.
+
+- Late gap report: Tradeoff always claimed "slower leg" even when medians
+  were equal (article: 73ms -> 73ms x1.00). Failing-first test
+  tied_medians_do_not_claim_a_slower_leg was red; pure compare_arms now
+  emits "equal capability, quality and speed" for tied medians.
+  185 lib tests green.
