@@ -345,7 +345,10 @@ pub fn compose_from_failure(
     inventory: &[String],
 ) -> Option<FunctionSpec> {
     let lower = reason.to_ascii_lowercase();
-    if !lower.contains("unstructured") && !lower.contains("unlabelled") {
+    if !["unstructured", "unlabelled", "unlabeled", "label", "format"]
+        .iter()
+        .any(|keyword| lower.contains(keyword))
+    {
         return None;
     }
     let base = failed_name.trim();
@@ -357,14 +360,32 @@ pub fn compose_from_failure(
         return None;
     }
     let contract = contract_for(base, origin)?;
-    if contract.signature.trim() != "fn(a: i64, b: i64) -> i64" {
+    let signature = contract.signature.trim();
+    let params = signature
+        .strip_prefix("fn")?
+        .trim_start()
+        .strip_prefix('(')?
+        .split_once(')')?
+        .0
+        .trim();
+    let ret = signature.rsplit_once("->")?.1.trim();
+    if params.is_empty() || params.contains('<') {
         return None;
     }
-    contract_for("format_result", origin)?;
+    if !["i64", "u64", "i32", "bool", "String", "&str", "char"].contains(&ret) {
+        return None;
+    }
+    let args: Vec<&str> = params
+        .split(',')
+        .map(|part| part.split(':').next().unwrap_or("").trim())
+        .collect();
+    if args.iter().any(|arg| arg.is_empty()) {
+        return None;
+    }
     let spec = FunctionSpec {
         name,
-        signature: "fn(label: &str, a: i64, b: i64) -> String".into(),
-        body: format!("format!(\"{{}}={{}}\", label, {}(a, b))", base),
+        signature: format!("fn(label: &str, {}) -> String", params),
+        body: format!("format!(\"{{}}={{}}\", label, {}({}))", base, args.join(", ")),
         origin: origin.to_string(),
     };
     if conformance_errors(&spec).is_empty() {
@@ -494,6 +515,21 @@ mod tests {
             &inventory,
         )
         .is_none());
+        assert!(compose_from_failure("add", "arithmetic is wrong", "judge", &inventory).is_none());
+    }
+
+    #[test]
+    fn compose_from_failure_derives_reports_from_any_conforming_display_contract() {
+        let inventory = vec!["add".to_string(), "max_of_two".to_string()];
+        let max = compose_from_failure("max_of_two", "labelled result missing", "judge", &inventory)
+            .expect("report_max_of_two");
+        assert_eq!(max.name, "report_max_of_two");
+        assert!(conformance_errors(&max).is_empty());
+        let upper = compose_from_failure("uppercase", "answer is unlabelled", "judge", &inventory)
+            .expect("report_uppercase");
+        assert_eq!(upper.signature, "fn(label: &str, s: &str) -> String");
+        assert!(conformance_errors(&upper).is_empty());
+        assert!(compose_from_failure("filter_evens", "unstructured answer", "judge", &inventory).is_none());
         assert!(compose_from_failure("add", "arithmetic is wrong", "judge", &inventory).is_none());
     }
 

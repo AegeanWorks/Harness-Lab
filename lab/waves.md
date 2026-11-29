@@ -792,3 +792,21 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Final verification cycle c0eab0d: no-op cycle logs
   autopilot_test{capability_verified:"false"} and its generated test asserts
   assert!(lines.is_empty()), so a green test no longer claims a capability.
+
+## Wave 47 -- model-authored completions and generalized composition
+
+- Generalization subagent report: compose_from_failure was limited to add
+  and two keywords. Failing-first test
+  compose_from_failure_derives_reports_from_any_conforming_display_contract
+  was red; it now derives report_<base> for any conforming built-in contract
+  with a Display return and an answer-shape failure reason.
+- Long-task subagent report: model-authored completion rate was 0/1 because
+  a correct bare answer without DONE burned turns and needed stall recovery.
+  Failing-first test self_reported_result_credits_a_substantive_answer_
+  without_done was red; pure answer::self_reported_result now credits it as
+  completion_source=model_done.
+- Same-task real-model run (lab/model-done-after): analyze reports
+  "completion sources: model_done 1, stall_recovery 0" with summary=5 and
+  1 task step; the earlier run needed 3 steps plus stall_recovery.
+- Gates: 153 lib tests, check-tests green, compile_check --verify
+  lab/compose-tasks.txt shows ok: report_add("sum", 2, 3) = sum=5.

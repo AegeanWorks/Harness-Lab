@@ -97,6 +97,27 @@ pub fn model_stall_answer(replies: &[String]) -> Option<String> {
 
 /// Completion origin recorded on task_completed. Older logs have no field,
 /// which means the agent itself reported DONE (back-compatible default).
+/// A substantive answer without a DONE marker is still the model finishing
+/// the task. Prompt echoes, placeholders and transcript replays are not.
+pub fn self_reported_result(raw: &str) -> Option<String> {
+    let upper = raw.to_ascii_uppercase();
+    if upper.contains("DONE") || upper.contains("ASK|") || upper.contains("NEED|") {
+        return None;
+    }
+    let cleaned = clean_answer(raw);
+    let meaningful: Vec<&str> = cleaned.lines().filter(|line| !line.is_empty()).collect();
+    if meaningful.is_empty() || meaningful.len() > 3 {
+        return None;
+    }
+    if meaningful
+        .iter()
+        .any(|line| line.to_ascii_lowercase().contains("turn ") || line.contains("Agent:") || line.contains("User:"))
+    {
+        return None;
+    }
+    extract_result(raw)
+}
+
 pub fn completion_source(line: &str) -> &'static str {
     let needle = "\"completion_source\":\"";
     let Some(index) = line.find(needle) else { return "model_done"; };
@@ -245,6 +266,17 @@ mod tests {
         );
         assert_eq!(recover_summary("The answer is DONE|<summary>."), None);
         assert_eq!(recover_summary("The result is 5"), None);
+    }
+
+    #[test]
+    fn self_reported_result_credits_a_substantive_answer_without_done() {
+        assert_eq!(
+            self_reported_result("The sum of 2 and 3 is 5"),
+            Some("5".to_string())
+        );
+        assert_eq!(self_reported_result("Task: add two integers and report the sum"), None);
+        assert_eq!(self_reported_result("DONE|<summary>"), None);
+        assert_eq!(self_reported_result("Conversation so far\nTurn 1 Agent: 5"), None);
     }
 
     #[test]

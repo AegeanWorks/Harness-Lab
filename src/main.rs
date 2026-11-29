@@ -799,6 +799,15 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             .map_err(|e| e.to_string())?;
             println!("task step {} | {} | {}ms", step, model, step_ms);
 
+            // A substantive answer without DONE is still the model finishing
+            // the task. Credit it as model_done instead of burning turns and
+            // relying on stall recovery.
+            if let Some(result) = harness_lab::answer::self_reported_result(&response.raw) {
+                summary = result;
+                finished = true;
+                break;
+            }
+
             // The model may ask us something while it is working. Answer it in
             // the same conversation so it can continue; this is also the seam
             // for manual interactive testing.
