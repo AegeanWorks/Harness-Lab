@@ -1240,3 +1240,7 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   lab/reports/qwen-one/events.jsonl with a recompute test (10 evidence tests).
 - Sanitized three older generated benchmarks that still embedded withheld
   hash-stub evidence; added a guard test so none can be reintroduced.
+
+- Autopilot cycle 36d7f4f with Qwen as worker and me as bridge judge:
+  task_completed model_done summary "The sum of 2 and 3 is 5.", verdict
+  accept (score 8), autopilot satisfied 8/8. No new capability needed.
