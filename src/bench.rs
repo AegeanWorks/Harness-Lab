@@ -185,17 +185,18 @@ pub struct Comparison {
 
 /// Capability first: more functions gained wins even if slower. A slower arm
 /// with the same capability is a tradeoff that must be reported, not hidden.
+/// Finite speed ratio: a missing/zero duration is never an infinite speedup.
+fn finite_ratio(numerator: u128, denominator: u128) -> f64 {
+    if denominator == 0 {
+        if numerator == 0 { 1.0 } else { 0.0 }
+    } else {
+        numerator as f64 / denominator as f64
+    }
+}
+
 pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let function_delta = after.functions_final as i64 - before.functions_final as i64;
-    let speed_ratio = if after.median_ms == 0 {
-        if before.median_ms == 0 {
-            1.0
-        } else {
-            f64::INFINITY
-        }
-    } else {
-        before.median_ms as f64 / after.median_ms as f64
-    };
+    let speed_ratio = finite_ratio(before.median_ms, after.median_ms);
     let same_tasks = before.tasks == after.tasks;
     let same_rev = before.rev == after.rev;
     let revision_committed =
@@ -251,11 +252,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     } else {
         Verdict::Tradeoff
     };
-    let revert_speed_ratio = if before.median_ms == 0 {
-        1.0
-    } else {
-        after.median_ms as f64 / before.median_ms as f64
-    };
+    let revert_speed_ratio = finite_ratio(after.median_ms, before.median_ms);
     let reason = match verdict {
         Verdict::Incomparable => "different task sets".to_string(),
         Verdict::InsufficientData => "fewer than two rounds in a leg".to_string(),
@@ -834,6 +831,22 @@ mod tests {
         assert!(!comparison.revision_committed);
         assert_eq!(comparison.verdict, Verdict::Uncommitted);
         assert_ne!(comparison.verdict, Verdict::Adopt);
+    }
+
+    #[test]
+    fn zero_ms_baseline_is_not_an_infinite_speedup_or_adopt() {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 100);
+        before.median_ms = 50;
+        after.median_ms = 0;
+        let comparison = compare_arms(&before, &after);
+        assert!(comparison.speed_ratio.is_finite(), "{:?}", comparison.speed_ratio);
+        assert_ne!(comparison.verdict, Verdict::Adopt);
+        let report = BenchmarkReport {
+            arms: vec![before, after],
+            analysis: Analysis::default(),
+        };
+        assert!(!report.to_json().contains(":inf"));
     }
 
     #[test]

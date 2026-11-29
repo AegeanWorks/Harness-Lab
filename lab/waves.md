@@ -1084,3 +1084,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   revision::retryable_git_error now classifies lock errors and git_with_retry
   retries add/commit up to three times with a 50ms pause. Other errors stay
   fatal. 179 lib tests green.
+
+## Wave 64 -- finite speed ratios
+
+- Late gap report: a zero after-duration produced speed_ratio=inf, invalid
+  JSON ("speed_ratio":inf) and a false Adopt verdict. Failing-first test
+  zero_ms_baseline_is_not_an_infinite_speedup_or_adopt was red; pure
+  finite_ratio now returns 0.0 for a missing baseline and 1.0 when both are
+  zero, used for both speed_ratio and revert_speed_ratio. 180 lib tests green.
