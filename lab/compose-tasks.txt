@@ -8,3 +8,4 @@ filter-evens	given the integers 1 through 6, report only the even ones	NEED|filt
 uppercase	uppercase the string "harness" and report it	NEED|uppercase|fn(s: &str) -> String|s.to_uppercase()|uppercase a string	answer: uppercase("harness") = HARNESS
 max-of-two	return the larger of 7 and 4 and report it	NEED|max_of_two|fn(a: i64, b: i64) -> i64|if a > b { a } else { b }|larger of two integers	answer: max_of_two(7, 4) = 7
 report-sum	report the labelled sum of 2 and 3		answer: report_add("sum", 2, 3) = sum=5
+finalize	report a final labelled answer		answer: finalize_labelled_answer("sum", 5) = answer: sum=5

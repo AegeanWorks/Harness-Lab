@@ -877,3 +877,21 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 140853e on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 51 — repeated defects drive new capabilities
+
+- Self-evolution subagent: built-in contracts saturated, cycles added=[],
+  but 17 echoed-task DEFECT pairs are logged. Pure
+  analyze::repeated_defect_pairs counts recurring defect/expected pairs;
+  failing-first test repeated_defect_pairs_counts_only_recurring_pairs was red.
+- Pure harness::compose_from_repeated_defect derives
+  finalize_labelled_answer = format!("answer: {}", format_result(label, value))
+  from a recurring echo defect; failing-first test was red.
+- Correctness subagent: hash-stub-only cycles filtered stub evidence from
+  generated assertions but still logged capability_verified=true. Pure
+  harness::verifiable_capabilities now defines the honest set; failing-first
+  test hash_stub_only_capabilities_yield_no_verifiable_claim was red.
+- End-to-end cycle 62138b4 added=[finalize_labelled_answer] with body
+  format!("answer: {}", format_result(label, value)); compile_check --verify
+  lab/compose-tasks.txt executes
+  ok: finalize_labelled_answer("sum", 5) = answer: sum=5.

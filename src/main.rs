@@ -1493,6 +1493,22 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 added_specs.push(spec);
             }
         }
+        // When the primary derivation saturates, a recurring answer-shape
+        // defect is evidence for a finalizer built from verified contracts.
+        if added.is_empty() {
+            let repeated = harness_lab::analyze::repeated_defect_pairs(&lines, 2);
+            if let Some(spec) = harness_lab::harness::compose_from_repeated_defect(
+                &repeated,
+                &judge,
+                &registry.names(),
+            ) {
+                let name = spec.name.clone();
+                if registry.insert(spec.clone()) {
+                    added.push(name);
+                    added_specs.push(spec);
+                }
+            }
+        }
         for capability in fresh {
             // A judge-declared capability is only a request until it has a
             // real signature and an executable body. Prefer the full contract
@@ -1646,28 +1662,22 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         // run never overwrites a benchmark test from an earlier session.
         let test_sequence = count_kind(&path, "autopilot_cycle").map_err(|e| e.to_string())? + 1;
         let test_name = format!("autopilot_cycle_{}_bench", test_sequence);
-        let capability_assertions: String = if added.is_empty() {
-            // A no-op cycle must not present a green test as capability
-            // verification; assert explicitly that nothing was claimed.
+        let verifiable = harness_lab::harness::verifiable_capabilities(&added);
+        let capability_assertions: String = if verifiable.is_empty() {
             "assert!(lines.is_empty(), \"unexpected capability claim this cycle\");".to_string()
         } else {
-        added
-            .iter()
-            .filter(|name| {
-                !(name.len() > 4
-                    && name.starts_with("cap_")
-                    && name[4..].chars().all(|ch| ch.is_ascii_hexdigit()))
-            })
-            .map(|name| {
-                format!(
-                    "assert!(harness_lab::analyze::capability_declared(&lines, \"{}\"), \"capability not logged\");",
-                    rust_string(name)
-                )
-            })
-            .collect::<Vec<_>>()
-            .join("\n")
+            verifiable
+                .iter()
+                .map(|name| {
+                    format!(
+                        "assert!(harness_lab::analyze::capability_declared(&lines, \"{}\"), \"capability not logged\");",
+                        rust_string(name)
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
         };
-        let evidence_snapshot = harness_lab::analyze::capability_evidence_lines(&added)
+        let evidence_snapshot = harness_lab::analyze::capability_evidence_lines(&verifiable)
             .iter()
             .map(|line| format!("\"{}\".to_string()", rust_string(line)))
             .collect::<Vec<_>>()
@@ -1715,7 +1725,7 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 ("passed".into(), Value::Str(test_passed.to_string())),
                 (
                     "capability_verified".into(),
-                    Value::Str((!added.is_empty()).to_string()),
+                    Value::Str((!verifiable.is_empty()).to_string()),
                 ),
                 ("test_ms".into(), Value::Num(test_ms)),
             ],

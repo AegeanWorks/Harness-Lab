@@ -94,6 +94,20 @@ pub fn compile_gate_args(dir: &str, tasks: &str) -> Vec<String> {
     ]
 }
 
+/// Capability names that can honestly back a generated test assertion.
+/// Hash-named fallbacks are excluded even if their body compiles.
+pub fn verifiable_capabilities(added: &[String]) -> Vec<String> {
+    added
+        .iter()
+        .filter(|name| {
+            !(name.len() > 4
+                && name.starts_with("cap_")
+                && name[4..].chars().all(|ch| ch.is_ascii_hexdigit()))
+        })
+        .cloned()
+        .collect()
+}
+
 pub fn withdrawals_on_compile_failure(compiled: bool, added: &[String]) -> Vec<String> {
     if compiled {
         Vec::new()
@@ -316,6 +330,38 @@ fn format_arity_errors(body: &str) -> Vec<String> {
     errors
 }
 
+
+/// A recurring answer-shape defect is evidence the harness should gain a
+/// finalizer built from an already-verified formatter contract.
+pub fn compose_from_repeated_defect(
+    repeated: &[(String, String)],
+    origin: &str,
+    inventory: &[String],
+) -> Option<FunctionSpec> {
+    let name = "finalize_labelled_answer";
+    if inventory.iter().any(|existing| existing == name) {
+        return None;
+    }
+    let matched = repeated.iter().any(|(observed, expected)| {
+        observed.to_ascii_lowercase().contains("echo")
+            && expected.to_ascii_lowercase().contains("final answer")
+    });
+    if !matched {
+        return None;
+    }
+    contract_for("format_result", origin)?;
+    let spec = FunctionSpec {
+        name: name.to_string(),
+        signature: "fn(label: &str, value: i64) -> String".into(),
+        body: "format!(\"answer: {}\", format_result(label, value))".into(),
+        origin: origin.to_string(),
+    };
+    if conformance_errors(&spec).is_empty() {
+        Some(spec)
+    } else {
+        None
+    }
+}
 
 /// Reject hash-named fallback stubs: a name like cap_dee2dc with body
 /// `x + 1` compiles but is not a capability derived from an observed need.
@@ -658,6 +704,35 @@ mod tests {
         assert!(conformance_errors(&upper).is_empty());
         assert!(compose_from_failure("filter_evens", "unstructured answer", "judge", &inventory).is_none());
         assert!(compose_from_failure("add", "arithmetic is wrong", "judge", &inventory).is_none());
+    }
+
+    #[test]
+    fn compose_from_repeated_defect_derives_finalizer_from_echo_defect_but_not_a_single_or_duplicate() {
+        let pair = ("echoed task".to_string(), "give final answer".to_string());
+        let inventory = vec!["format_result".to_string()];
+        let spec = compose_from_repeated_defect(&[pair.clone(), pair.clone()], "judge", &inventory)
+            .expect("derived finalizer");
+        assert_eq!(spec.name, "finalize_labelled_answer");
+        assert!(conformance_errors(&spec).is_empty(), "{:?}", conformance_errors(&spec));
+        assert!(spec.body.contains("format_result("));
+        assert!(compose_from_repeated_defect(
+            &[("slow turn".to_string(), "shorter reply".to_string())],
+            "judge",
+            &inventory,
+        )
+        .is_none());
+        let mut present = inventory.clone();
+        present.push("finalize_labelled_answer".to_string());
+        assert!(compose_from_repeated_defect(&[pair.clone(), pair], "judge", &present).is_none());
+    }
+
+    #[test]
+    fn hash_stub_only_capabilities_yield_no_verifiable_claim() {
+        assert!(verifiable_capabilities(&["cap_dee2dc".to_string()]).is_empty());
+        assert_eq!(
+            verifiable_capabilities(&["add".to_string(), "cap_dee2dc".to_string()]),
+            vec!["add".to_string()]
+        );
     }
 
     #[test]

@@ -527,6 +527,24 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 /// Long-task outcomes that are written to the log but not carried by
 /// `Analysis`: completed tasks, placeholder DONE lines and answer repairs.
     #[test]
+    fn repeated_defect_pairs_counts_only_recurring_pairs() {
+        let line = |observed: &str, expected: &str| {
+            format!(
+                "{{\"kind\":\"ai_analysis\",\"payload\":{{\"defect_observed\":[\"{}\"],\"defect_expected\":[\"{}\"]}}}}",
+                observed, expected
+            )
+        };
+        let lines = vec![
+            line("echoed task", "give final answer"),
+            line("echoed task", "give final answer"),
+            line("slow turn", "shorter reply"),
+        ];
+        let repeated = repeated_defect_pairs(&lines, 2);
+        assert!(repeated.contains(&("echoed task".to_string(), "give final answer".to_string())));
+        assert!(!repeated.iter().any(|(observed, _)| observed == "slow turn"));
+    }
+
+    #[test]
     fn previous_cycle_for_stagnation_spans_unattended_sessions() {
         let lines = vec![
             "{\"kind\":\"autopilot_cycle\",\"payload\":{\"tag\":\"cycle1-old\",\"added\":[]}}".to_string(),
@@ -894,6 +912,24 @@ pub fn draft_review(lines: &[String]) -> Vec<String> {
     }
     items.push("EVIDENCE|task_step.raw".to_string());
     items
+}
+
+/// Defect/expected pairs that recur across reviews. A single complaint is
+/// noise; a repeated pattern is evidence the harness should grow a capability.
+pub fn repeated_defect_pairs(lines: &[String], min: usize) -> Vec<(String, String)> {
+    let mut counts: BTreeMap<(String, String), usize> = BTreeMap::new();
+    for line in lines.iter().filter(|line| line.contains("\"kind\":\"ai_analysis\"")) {
+        let observed = extract_list(line, "defect_observed");
+        let expected = extract_list(line, "defect_expected");
+        for (seen, wanted) in observed.into_iter().zip(expected) {
+            *counts.entry((seen, wanted)).or_insert(0) += 1;
+        }
+    }
+    counts
+        .into_iter()
+        .filter(|(_, count)| *count >= min)
+        .map(|(pair, _)| pair)
+        .collect()
 }
 
 #[cfg(test)]
