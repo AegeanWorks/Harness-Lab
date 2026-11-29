@@ -63,7 +63,8 @@ pub fn extract_result(raw: &str) -> Option<String> {
         // whose answer is a word rather than a digit.
         if line.chars().count() <= 40
             && !line.contains(|ch: char| ch.is_whitespace())
-            && line.chars().any(|ch| ch.is_ascii_alphabetic())
+            && (line.chars().any(|ch| ch.is_ascii_alphabetic())
+                || (!line.is_empty() && line.chars().all(|ch| ch.is_ascii_digit())))
             && line
                 .chars()
                 .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-')
@@ -212,6 +213,15 @@ pub fn recover_summary(raw: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bare_numeric_answer_is_extracted_without_repair() {
+        assert_eq!(extract_result("5"), Some("5".into()));
+        assert!(!needs_repair("5"));
+        assert_eq!(self_reported_result("5"), Some("5".into()));
+        assert!(is_substantive_summary("5"));
+        assert_eq!(extract_result("NEED"), None);
+    }
 
     #[test]
     fn protocol_marker_is_not_an_extracted_answer() {

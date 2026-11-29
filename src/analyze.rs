@@ -730,12 +730,37 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 /// Count task_completed events by origin so recovery-backed completions
 /// are never mistaken for a model that produced the answer itself.
 pub fn completion_source_counts(lines: &[String]) -> (usize, usize, usize, usize) {
+    let mut recovery_by_conversation: std::collections::BTreeMap<String, &'static str> =
+        std::collections::BTreeMap::new();
+    for line in lines {
+        let source = if line.contains("\"kind\":\"stall_recovery\"") {
+            Some("stall_recovery")
+        } else if line.contains("\"kind\":\"verifier_fallback\"") {
+            Some("verifier_fallback")
+        } else if line.contains("\"kind\":\"placeholder_recovered\"") {
+            Some("placeholder_recovered")
+        } else {
+            None
+        };
+        if let (Some(source), Some(conversation)) = (source, extract_str(line, "conversation")) {
+            recovery_by_conversation.entry(conversation).or_insert(source);
+        }
+    }
     let mut model_done = 0;
     let mut stall = 0;
     let mut fallback = 0;
     let mut placeholder = 0;
     for line in lines.iter().filter(|line| line.contains("\"kind\":\"task_completed\"")) {
-        match crate::answer::completion_source(line) {
+        // An explicit logged field always wins; otherwise a recovery event in
+        // the same conversation proves the answer did not come from the model.
+        let source = if line.contains("\"completion_source\"") {
+            crate::answer::completion_source(line)
+        } else {
+            extract_str(line, "conversation")
+                .and_then(|conversation| recovery_by_conversation.get(&conversation).copied())
+                .unwrap_or("model_done")
+        };
+        match source {
             "stall_recovery" => stall += 1,
             "verifier_fallback" => fallback += 1,
             "placeholder_recovered" => placeholder += 1,
@@ -1290,6 +1315,20 @@ mod tests {
         ];
         assert_eq!(repeated_review_count(&lines), 2);
         assert_eq!(repeated_review_count(&[]), 0);
+    }
+
+    #[test]
+    fn unlabeled_completion_uses_logged_recovery_event() {
+        let lines = vec![
+            "{\"kind\":\"stall_recovery\",\"payload\":{\"conversation\":\"c1\"}}".to_string(),
+            "{\"kind\":\"task_completed\",\"payload\":{\"conversation\":\"c1\"}}".to_string(),
+        ];
+        assert_eq!(completion_source_counts(&lines), (0, 1, 0, 0));
+        let explicit = vec![
+            "{\"kind\":\"stall_recovery\",\"payload\":{\"conversation\":\"c1\"}}".to_string(),
+            "{\"kind\":\"task_completed\",\"payload\":{\"conversation\":\"c1\",\"completion_source\":\"model_done\"}}".to_string(),
+        ];
+        assert_eq!(completion_source_counts(&explicit), (1, 0, 0, 0));
     }
 
     #[test]

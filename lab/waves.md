@@ -1475,3 +1475,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 223f19f; article now reports
   'placeholder DONE 188 (33%)' including false completions. Clean tree.
+
+## Wave 93 -- completion sources and bare numeric answers
+
+- Analysis report: completion_source_counts defaulted unlabeled task_completed
+  events to model_done even when a recovery event in the same conversation
+  proved otherwise. Failing-first test
+  unlabeled_completion_uses_logged_recovery_event was red; recovery events
+  now key a conversation map, while explicit fields still win.
+- Gap report: extract_result rejected a bare numeric final answer, burning a
+  repair turn and deflating answer_rate. Failing-first test
+  bare_numeric_answer_is_extracted_without_repair was red; all-digit tokens
+  are now accepted without weakening protocol-marker guards.
+- 224 lib tests, 6 integration, 14 evidence tests green.
