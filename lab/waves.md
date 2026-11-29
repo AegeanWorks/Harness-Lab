@@ -1166,3 +1166,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   tied_medians_do_not_claim_a_slower_leg was red; pure compare_arms now
   emits "equal capability, quality and speed" for tied medians.
   185 lib tests green.
+
+- Final committed cycle 3d041ee on the clean tree: no-op cycle with honest
+  generated test and clean git status.
