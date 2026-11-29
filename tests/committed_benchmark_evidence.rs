@@ -3,6 +3,29 @@
 use std::path::Path;
 
 #[test]
+fn llama_realmodel_before_timings_are_recomputable_from_committed_raw_log() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let lines: Vec<String> = std::fs::read_to_string(
+        root.join("lab/reports/realmodel-before/events.jsonl"),
+    )
+    .expect("committed realmodel-before raw log")
+    .lines()
+    .map(str::to_string)
+    .collect();
+    let report = harness_lab::bench::summarize(&lines);
+    let arm = report
+        .arms
+        .iter()
+        .find(|arm| arm.tag == "realmodel-before" && arm.model == "llama")
+        .expect("realmodel-before arm");
+    assert_eq!(arm.rounds, 5);
+    assert_eq!(arm.mean_ms, 6972);
+    assert_eq!(arm.median_ms, 3188);
+    assert_eq!(arm.min_ms, 1229);
+    assert_eq!(arm.max_ms, 17302);
+}
+
+#[test]
 fn clean_bracket_adopt_is_recomputable_from_committed_raw_log() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let lines: Vec<String> = std::fs::read_to_string(

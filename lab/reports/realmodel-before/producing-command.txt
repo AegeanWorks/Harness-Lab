@@ -1,0 +1,1 @@
+Source: lab/events.jsonl rounds 42-46, tag=realmodel-before, model=llama (sweep --tag realmodel-before, wave 17). Extracted with lab/extract_realmodel.py; timings recomputed with harness_lab::bench::summarize.

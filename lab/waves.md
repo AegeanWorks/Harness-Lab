@@ -1095,3 +1095,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 0420ee0 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 65 -- recomputable headline Results table
+
+- Evidence report: article.md realmodel-before timings (mean 6972, median
+  3188, min 1229, max 17302) came from gitignored lab/events.jsonl.
+  Failing-first test llama_realmodel_before_timings_are_recomputable_from_
+  committed_raw_log was red; lab/reports/realmodel-before/events.jsonl is
+  now committed and summarize(&lines) reproduces all four numbers.
