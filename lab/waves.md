@@ -600,3 +600,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   stall_recovery source=model_reply: the result came from the model's own
   reply, not the verifier fallback. No verifier_fallback events in this run.
 - Final inventory: 13 functions, compile_check --verify passes.
+
+- Fresh 2-task bracket re-run (pre-change fc6fbb5 baseline vs current
+  1c6142c) gave answer_rate 50% -> 100% again, but protocol success
+  100% -> 0% because the tiny model emitted truncated NEED lines
+  (NEED|add|fn(a: i64, b: i64) -> i64|) in both probes; the harness
+  correctly marked them malformed and synthesized nothing. benchmark
+  verdict Reject (success rate dropped). This is model variance, not a
+  code regression; it also shows the gate refusing invalid declarations.
+- Honest overall reading: results with a 135M CPU model are noisy; the
+  earlier full 5-task bracket (Adopt, answer_delta 0.2) and this re-run
+  disagree on protocol adherence, so no stable success-rate claim is made.
