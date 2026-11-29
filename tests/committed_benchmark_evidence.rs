@@ -3,6 +3,27 @@
 use std::path::Path;
 
 #[test]
+fn qwen_model_declares_no_need_but_answers_correctly() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let lines: Vec<String> = std::fs::read_to_string(
+        root.join("lab/reports/qwen-one/events.jsonl"),
+    )
+    .expect("committed qwen raw log")
+    .lines()
+    .map(str::to_string)
+    .collect();
+    let report = harness_lab::bench::summarize(&lines);
+    let arm = report
+        .arms
+        .iter()
+        .find(|arm| arm.model == "qwen")
+        .expect("qwen arm");
+    assert_eq!(arm.success_rate, 0.0);
+    assert_eq!(arm.answer_rate, 1.0);
+    assert_eq!(arm.rounds, 1);
+}
+
+#[test]
 fn long_task_cap_rate_44_is_recomputable_from_committed_raw_log() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let lines: Vec<String> = std::fs::read_to_string(

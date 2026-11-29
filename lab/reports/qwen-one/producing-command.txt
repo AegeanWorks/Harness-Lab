@@ -1,0 +1,1 @@
+sweep: cargo run --quiet -- sweep --dir lab/qwen-one --endpoint http://127.0.0.1:8251/v1/chat/completions --api openai --models qwen --tasks lab/tasks-1.txt --timeout 300 --tag after
