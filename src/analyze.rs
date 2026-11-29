@@ -551,6 +551,20 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
     }
 
     #[test]
+    fn logged_capability_evidence_keeps_withdrawal_tombstones() {
+        let lines = vec![
+            "{\"kind\":\"functions_added\",\"payload\":{\"added\":[\"kept\",\"withdrawn\"]}}".to_string(),
+            "{\"kind\":\"capability_removed\",\"payload\":{\"name\":\"withdrawn\"}}".to_string(),
+        ];
+        let snapshot = logged_capability_evidence(
+            &lines,
+            &["kept".to_string(), "withdrawn".to_string()],
+        );
+        assert!(capability_declared(&snapshot, "kept"));
+        assert!(!capability_declared(&snapshot, "withdrawn"));
+    }
+
+    #[test]
     fn generated_capability_evidence_must_come_from_the_logged_cycle() {
         let logged = vec![
             "{\"kind\":\"functions_added\",\"payload\":{\"added\":[\"add\"],\"conversation\":\"c1\",\"tag\":\"cycle1\"}}".to_string(),
@@ -1009,11 +1023,15 @@ pub fn logged_capability_evidence(lines: &[String], names: &[String]) -> Vec<Str
             let kind = extract_str(line, "kind").unwrap_or_default();
             let declared = extract_list(line, "added");
             let requested = extract_list(line, "names");
-            (kind == "functions_added" || kind == "needs_declared")
-                && declared
-                    .iter()
-                    .chain(requested.iter())
-                    .any(|name| names.contains(name))
+            let removed = extract_str(line, "name")
+                .map(|name| names.contains(&name))
+                .unwrap_or(false);
+            (kind == "capability_removed" && removed)
+                || ((kind == "functions_added" || kind == "needs_declared")
+                    && declared
+                        .iter()
+                        .chain(requested.iter())
+                        .any(|name| names.contains(name)))
         })
         .cloned()
         .collect()

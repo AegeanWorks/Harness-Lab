@@ -1278,3 +1278,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle b05917c with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 79 -- snapshots keep withdrawal tombstones
+
+- Gap report: logged_capability_evidence dropped capability_removed lines,
+  so a generated test could certify a withdrawn capability.
+  Failing-first test logged_capability_evidence_keeps_withdrawal_tombstones
+  was red; snapshots now include matching removals. 199 lib tests green.
