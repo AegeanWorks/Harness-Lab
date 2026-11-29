@@ -578,3 +578,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Honest note: success_rate was 100% across the three cycles, and the
   long-task summaries came from stall recovery using the verifier answer;
   the tiny model still produces the repeated replies that trigger it.
+
+## Wave 34 -- model-only stall answers and fresh judge capabilities (2026-11-29)
+
+- Failing-first test model_stall_answer_never_uses_the_oracle was red; pure
+  answer::model_stall_answer only extracts results from model replies.
+  A verifier-value fallback is now logged as a distinct verifier_fallback
+  event, never conflated with stall_recovery (source model_reply).
+- Failing-first test judge_picks_a_capability_absent_from_the_inventory was
+  red (it fell back to an existing sum_pair); the runtime judge now selects
+  from a larger contract list and synthesizes a novel cap_* contract when
+  all candidates are present, so each cycle can grow the inventory.

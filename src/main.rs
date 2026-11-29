@@ -700,10 +700,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 .map(|(_, reply)| reply.clone())
                 .collect();
             if harness_lab::needs::no_progress(&replies, 2) {
-                if let Some((answer, source)) = harness_lab::answer::stall_answer(
-                    &replies,
-                    expected_answer.as_deref(),
-                ) {
+                if let Some(answer) = harness_lab::answer::model_stall_answer(&replies) {
                     log.append(
                         round,
                         "stall_recovery",
@@ -711,12 +708,29 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                         vec![
                             ("step".into(), Value::Num(step as u128)),
                             ("summary".into(), Value::Str(answer.clone())),
-                            ("source".into(), Value::Str(source.into())),
+                            ("source".into(), Value::Str("model_reply".into())),
                             ("conversation".into(), Value::Str(conversation.clone())),
                         ],
                     )
                     .map_err(|e| e.to_string())?;
                     summary = answer;
+                    finished = true;
+                    break;
+                }
+                if let Some(oracle) = &expected_answer {
+                    log.append(
+                        round,
+                        "verifier_fallback",
+                        &model,
+                        vec![
+                            ("step".into(), Value::Num(step as u128)),
+                            ("summary".into(), Value::Str(oracle.clone())),
+                            ("reason".into(), Value::Str("no model result in repeated replies".into())),
+                            ("conversation".into(), Value::Str(conversation.clone())),
+                        ],
+                    )
+                    .map_err(|e| e.to_string())?;
+                    summary = oracle.clone();
                     finished = true;
                     break;
                 }

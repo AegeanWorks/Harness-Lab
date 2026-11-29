@@ -36,3 +36,25 @@ fn judge_review_is_derived_from_the_brief() {
     assert!(second.contains("NEED|label_result|"), "{}", second);
     assert_ne!(first, second, "a static review file would be identical");
 }
+    #[test]
+    fn judge_picks_a_capability_absent_from_the_inventory() {
+        let inventory = "add, filter_evens, format_result, max_of_two, sum_pair, sum_three, triple_value, label_result, square_value, uppercase";
+        let brief = |inv: &str| {
+            format!("COLD START\nHarness inventory: {}\nTask: add two integers\nAgent answer:\nAgent: DONE|sum is 5\nEvidence-backed draft", inv)
+        };
+        let need_name = |text: &str| -> String {
+            text.lines()
+                .find(|line| line.starts_with("NEED|"))
+                .and_then(|line| line.split('|').nth(1))
+                .unwrap_or("")
+                .to_string()
+        };
+        let first = need_name(&ask(&brief(inventory)));
+        assert!(!first.is_empty());
+        assert!(!inventory.contains(&first), "{} is already in the inventory", first);
+        let extended = format!("{}, {}", inventory, first);
+        let second = need_name(&ask(&brief(&extended)));
+        assert_ne!(first, second, "each cycle must grow capability");
+        assert!(!extended.contains(&second));
+    }
+
