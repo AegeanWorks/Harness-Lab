@@ -1037,3 +1037,18 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 7224517 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 60 -- committed long-task evidence and no phantom arms
+
+- Reliability report: model_done long-task claims lived only in gitignored
+  lab/ dirs. Failing-first test
+  repair_gate_after_committed_artifact_records_long_task_model_done was red;
+  a 3-step scripted long task (task_completed steps=3,
+  completion_source=model_done, no false_completion) is now committed at
+  lab/reports/repair-gate-after/events.jsonl with its producing command.
+- Gap report: supplementary events with a round field created zero-value
+  phantom arms (blank model, 0% success). Failing-first test
+  supplementary_events_do_not_become_benchmark_arms was red; analyze now
+  ignores those kinds. benchmark --dir lab/incomplete-check no longer shows
+  the phantom arm.
+- 177 lib tests, 5 evidence tests green.

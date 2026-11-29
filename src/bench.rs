@@ -797,6 +797,19 @@ mod tests {
     }
 
     #[test]
+    fn supplementary_events_do_not_become_benchmark_arms() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":1,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"total_ms\":10,\"success\":\"true\"}}".to_string(),
+            "{\"round\":2,\"kind\":\"incomplete_summary\",\"model\":\"m\",\"payload\":{\"conversation\":\"c\"}}".to_string(),
+        ];
+        let report = summarize(&lines);
+        assert_eq!(report.arms.len(), 1, "{:?}", report.arms.iter().map(|a| (&a.model, a.rounds)).collect::<Vec<_>>());
+        assert_eq!(report.arms[0].rounds, 1);
+        assert!((report.arms[0].success_rate - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
     fn summarize_reports_incomplete_rate_from_logged_task_incomplete() {
         let lines = vec![
             "{\"round\":1,\"kind\":\"round_start\",\"model\":\"llama\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c1\",\"task_id\":\"t\"}}".to_string(),

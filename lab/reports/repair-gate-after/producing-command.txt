@@ -1,0 +1,1 @@
+run: cargo run --quiet -- init --dir lab/long-multi-evidence && cargo run --quiet -- test-new --dir lab/long-multi-evidence --name long --steps 3 && cargo run --quiet -- test-multi --dir lab/long-multi-evidence --name long --tag before

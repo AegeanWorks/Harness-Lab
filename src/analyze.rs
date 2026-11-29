@@ -166,6 +166,20 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "autopilot_satisfied"
                 | "autopilot_score_regression"
                 | "autopilot_low_confidence"
+                | "incomplete_summary"
+                | "function_rejected"
+                | "stall_recovery"
+                | "verifier_fallback"
+                | "placeholder_recovered"
+                | "protocol_retry"
+                | "protocol_retry_failed"
+                | "answer_repair"
+                | "answer_repair_failed"
+                | "context_pressure"
+                | "capability_already_present"
+                | "capability_withheld"
+                | "inventory_compile_check"
+                | "autopilot_stagnant"
         ) {
             continue;
         }

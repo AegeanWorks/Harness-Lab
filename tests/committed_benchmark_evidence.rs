@@ -3,6 +3,20 @@
 use std::path::Path;
 
 #[test]
+fn repair_gate_after_committed_artifact_records_long_task_model_done() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("lab/reports/repair-gate-after/events.jsonl");
+    let text = std::fs::read_to_string(&path).expect("committed long-task artifact");
+    assert!(text.contains("\"kind\":\"task_completed\""));
+    assert!(text.contains("\"completion_source\":\"model_done\""));
+    assert!(text.contains("\"steps\":3"));
+    assert!(
+        !text.contains("\"kind\":\"false_completion\""),
+        "a DONE signal must not burn a repair turn"
+    );
+}
+
+#[test]
 fn clean_bracket_adopt_reason_is_success_improved() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("lab/clean-bracket/benchmark.json");
     let text = std::fs::read_to_string(&path).expect("committed benchmark artifact");
