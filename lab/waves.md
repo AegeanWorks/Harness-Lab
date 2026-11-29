@@ -1064,3 +1064,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   lab/reports/clean-bracket/events.jsonl is now committed and a test
   recomputes bench::summarize(&lines).to_json() and compares it to the
   recorded benchmark.json (6 evidence tests green).
+
+## Wave 62 -- echoed NEED_NONE is not a declaration
+
+- Late gap report: check_protocol used raw.contains("NEED_NONE"), so a model
+  parroting the prompt instruction was credited as an explicit no-needs
+  declaration (success + adherence 1.0). Failing-first test
+  echoed_prompt_needs_none_is_not_a_declaration was red; only a standalone
+  NEED_NONE line now counts. 178 lib tests green.

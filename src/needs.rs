@@ -224,7 +224,7 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
     ProtocolCheck {
         needs,
         had_need_lines,
-        declared_none: raw.contains("NEED_NONE"),
+        declared_none: raw.lines().any(|line| line.trim() == "NEED_NONE"),
         malformed,
         truncated,
         duplicates,
@@ -443,6 +443,14 @@ mod tests {
         ];
         assert!((adherence(&responses) - 2.0 / 3.0).abs() < 1e-9);
         assert_eq!(adherence(&[]), 0.0);
+    }
+
+    #[test]
+    fn echoed_prompt_needs_none_is_not_a_declaration() {
+        let echoed = "If you truly need nothing, write NEED_NONE.".to_string();
+        assert!(!check_protocol(&echoed).declared_none, "prompt echo must not count");
+        assert!(adherence(&[echoed]).abs() < 1e-9);
+        assert!(check_protocol("NEED_NONE").declared_none);
     }
 
     #[test]
