@@ -3,6 +3,28 @@
 use std::path::Path;
 
 #[test]
+fn qualified_citation_audit_emits_zero_unverifiable_findings_from_committed_log() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let lines: Vec<String> = std::fs::read_to_string(
+        root.join("lab/reports/evidence-citations/events.jsonl"),
+    )
+    .expect("committed citation fixture")
+    .lines()
+    .map(str::to_string)
+    .collect();
+    assert!(harness_lab::harness::evidence_supported(&lines, "task_step.raw"));
+    let analysis = harness_lab::analyze::analyze(&lines);
+    assert!(
+        analysis
+            .findings
+            .iter()
+            .all(|finding| !finding.contains("unverifiable evidence")),
+        "{:?}",
+        analysis.findings
+    );
+}
+
+#[test]
 fn llama_realmodel_before_timings_are_recomputable_from_committed_raw_log() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let lines: Vec<String> = std::fs::read_to_string(

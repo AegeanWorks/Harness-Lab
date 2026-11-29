@@ -1115,3 +1115,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 22b84a6 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 67 -- committed citation audit fixture
+
+- Verification report: wave 59 claim about zero false unverifiable-evidence
+  findings had no committed artifact. Failing-first test
+  qualified_citation_audit_emits_zero_unverifiable_findings_from_committed_log
+  was red; lab/reports/evidence-citations/events.jsonl is now committed with
+  a task_step.raw citation and a test recomputes analyze findings (0 such).

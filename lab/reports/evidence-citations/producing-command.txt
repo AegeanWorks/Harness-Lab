@@ -1,0 +1,1 @@
+Synthetic fixture: one task_step with raw, one ai_analysis citing task_step.raw; verified by cargo test --test committed_benchmark_evidence qualified_citation
