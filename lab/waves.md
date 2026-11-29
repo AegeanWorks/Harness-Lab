@@ -1423,3 +1423,7 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   trend_summary_reports_uncomparable_judges_when_judges_are_mixed and
   trend_summary_keeps_direction_for_one_judge were red.
 - 215 lib tests, 6 integration, 14 evidence tests green.
+
+- Final committed cycle 91d1e5c; article trend now reads
+  '159 waves: score 6 -> 5 (uncomparable judges)' instead of claiming
+  degradation across different judges. Clean tree.
