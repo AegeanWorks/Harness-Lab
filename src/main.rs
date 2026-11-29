@@ -664,7 +664,9 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             let step_ms = started.elapsed().as_millis();
             // Same bounded repair as protocol rounds: echoed long-task turns
             // never become the agent's answer.
-            if harness_lab::answer::needs_repair(&response.raw) {
+            if !harness_lab::needs::is_completion_signal(&response.raw)
+                && harness_lab::answer::needs_repair(&response.raw)
+            {
                 let repair_brief = TaskBrief {
                     task_id: task_id.clone(),
                     prompt: harness_lab::prompt::build_recovery_prompt(

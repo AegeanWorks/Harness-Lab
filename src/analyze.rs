@@ -151,7 +151,6 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "task_question"
                 | "task_answer_repair"
                 | "task_answer"
-                | "task_incomplete"
                 | "task_completed"
                 | "placeholder_completion"
                 | "false_completion"
@@ -526,6 +525,25 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 
 /// Long-task outcomes that are written to the log but not carried by
 /// `Analysis`: completed tasks, placeholder DONE lines and answer repairs.
+    #[test]
+    fn incomplete_long_tasks_are_reported_as_cap_hits() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"task_step\"}".to_string(),
+            "{\"round\":1,\"kind\":\"task_completed\"}".to_string(),
+            "{\"round\":2,\"kind\":\"task_incomplete\"}".to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.incomplete_tasks, 1);
+        assert!(analysis
+            .findings
+            .iter()
+            .any(|finding| finding.contains("1 long task(s) ended without DONE")));
+        assert!(analysis
+            .findings
+            .iter()
+            .any(|finding| finding.contains("cap hit in 50%")));
+    }
+
     #[test]
     fn repeated_defect_pairs_counts_only_recurring_pairs() {
         let line = |observed: &str, expected: &str| {

@@ -235,6 +235,13 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
 /// retry: the model tried the protocol but truncated a field. A clean
 /// declaration or an explicit NEED_NONE needs no retry.
 /// The exact model-authored line to quote in a bounded protocol retry.
+/// A reply already carrying a completion marker must reach the DONE/false-
+/// completion branches unchanged; re-prompting it wastes a model call.
+pub fn is_completion_signal(raw: &str) -> bool {
+    let upper = raw.to_ascii_uppercase();
+    upper.contains("DONE") || upper.contains("TASK COMPLETE") || upper.contains("FINISHED")
+}
+
 pub fn protocol_retry_line(check: &ProtocolCheck) -> Option<&str> {
     check
         .malformed
@@ -436,6 +443,15 @@ mod tests {
         ];
         assert!((adherence(&responses) - 2.0 / 3.0).abs() < 1e-9);
         assert_eq!(adherence(&[]), 0.0);
+    }
+
+    #[test]
+    fn completion_signals_are_excluded_from_repair() {
+        assert!(is_completion_signal("DONE"));
+        assert!(is_completion_signal("DONE|<summary>"));
+        assert!(is_completion_signal("My answer is DONE."));
+        assert!(is_completion_signal("DONE|all parts finished = 5"));
+        assert!(!is_completion_signal("Your answer only repeated the task."));
     }
 
     #[test]

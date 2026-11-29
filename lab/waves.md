@@ -922,3 +922,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 439017d on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 53 -- dead cap-hit accounting and completion-signal repair gate
+
+- Gap subagent found task_incomplete was in the early-ignore list of
+  analyze(), so incomplete_tasks and cap_rate were always zero despite 72
+  logged events. Failing-first test incomplete_long_tasks_are_reported_as_
+  cap_hits was red; the ignore was removed. analyze --dir lab now reports
+  "72 long task(s) ended without DONE" and "cap hit in 27% of sessions".
+- Reliability subagent found bare DONE replies burned a repair call before
+  the false-completion branch. Failing-first test
+  completion_signals_are_excluded_from_repair was red; pure
+  needs::is_completion_signal now gates the repair call.
+- 170 lib tests, 7 http tests, check-tests green.
