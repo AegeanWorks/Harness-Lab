@@ -809,6 +809,19 @@ mod tests {
     }
 
     #[test]
+    fn dirty_revision_with_success_gain_is_not_adopt() {
+        let mut before = arm("before", 0, 100);
+        before.success_rate = 0.0;
+        let mut after = arm("after", 1, 50);
+        after.success_rate = 1.0;
+        after.rev = "0123456789abcdef:bbbbbbb:dirty".to_string();
+        let comparison = compare_arms(&before, &after);
+        assert!(!comparison.revision_committed);
+        assert_eq!(comparison.verdict, Verdict::Uncommitted);
+        assert_ne!(comparison.verdict, Verdict::Adopt);
+    }
+
+    #[test]
     fn success_gain_is_a_verdict_signal() {
         let mut before = arm("before", 1, 100);
         let mut after = arm("after", 1, 100);

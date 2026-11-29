@@ -1001,3 +1001,17 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   adherence at 24 tokens in lab/budget-before2. The combined bracket verdict
   was Uncommitted because the after leg was recorded while __pycache__ made
   the tree dirty; no formal Adopt verdict is claimed for that bracket.
+
+## Wave 58 -- clean real-model success-rate verdict
+
+- Clean 2-task bracket: before 77b2c38 (24-token budget) success 0%,
+  adherence 0%, functions 0; after 16bf8a4 (64-token budget) success 100%,
+  adherence 100%, answer 100%, functions 1. Both legs clean commits and
+  2 rounds each; benchmark --dir lab/clean-bracket --json reports
+  success_delta 1, adherence_delta 1, verdict Adopt, same_tasks true.
+  This is the first stable committed real-model success-rate verdict.
+- Failing-first test clean_bracket_committed_benchmark_records_real_model_
+  success_gain was red; lab/clean-bracket/benchmark.json is now committed.
+- Late report: dirty-revision guard must precede quality Adopt branches;
+  added regression test dirty_revision_with_success_gain_is_not_adopt and
+  __pycache__/ to .gitignore so support scripts cannot dirty a leg.
