@@ -655,3 +655,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   max-of-two defect yields NEED|max_of_two), falling back to the fresh
   candidate list only when no defect applies.
 - All three live-judge tests pass, including the inventory-absence rule.
+
+## Wave 39 -- defect-to-capability mapping for answer echoes
+
+- Failing-first test judge_maps_echo_defect_to_a_new_capability was red; the
+  runtime judge now maps a logged "echoed task" defect to a new
+  labelled_answer contract (fn(value: i64) -> String) when absent.
+- Also fixed a latent NameError in defect_capability (stray return of an
+  undefined name) exposed by that test.

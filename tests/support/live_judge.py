@@ -47,10 +47,14 @@ def defect_capability(inventory):
         for observed in event.get("payload", {}).get("defect_observed", []):
             normalized = re.sub(r"[^a-z0-9]+", " ", str(observed).lower()).strip()
             for known in KNOWN_CONTRACTS:
-                if normalized.startswith(known.replace("_", " ")) and known not in inventory:
+                if known not in inventory and normalized.startswith(known.replace("_", " ")):
                     signature, body, why = KNOWN_CONTRACTS[known]
                     return known, signature, body, why
-                return name, signature, body, why
+            if (normalized.startswith("echoed task") or "answer echoed" in normalized) and "labelled_answer" not in inventory:
+                return ("labelled_answer", "fn(value: i64) -> String",
+                        'format!("answer: {}", value)',
+                        "give a labelled answer instead of echoing the task")
+    return None
     return None
 
 

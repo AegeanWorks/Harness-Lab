@@ -94,3 +94,19 @@ fn judge_derives_a_capability_from_a_logged_defect() {
     assert!(review.contains("NEED|max_of_two|"), "{}", review);
     let _ = std::fs::remove_dir_all(&dir);
 }
+    #[test]
+    fn judge_maps_echo_defect_to_a_new_capability() {
+        let dir = std::env::temp_dir().join(format!("hl-judge-echo-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let events = dir.join("events.jsonl");
+        std::fs::write(
+            &events,
+            "{\"kind\":\"ai_analysis\",\"payload\":{\"defect_observed\":[\"echoed task\"]}}\n",
+        )
+        .unwrap();
+        let brief = "COLD START\nHarness inventory: add, max_of_two\nTask: add two integers\nAgent answer:\nAgent: DONE|task\nEvidence-backed draft\n";
+        let review = ask_with_events(brief, events.to_str().unwrap());
+        assert!(review.contains("NEED|labelled_answer|"), "{}", review);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
