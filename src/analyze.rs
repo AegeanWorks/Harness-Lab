@@ -752,7 +752,8 @@ pub fn completion_metrics(lines: &[String]) -> (usize, usize, usize) {
     for line in lines {
         if line.contains("\"kind\":\"task_completed\"") {
             completed += 1;
-        } else if line.contains("\"kind\":\"placeholder_completion\"") {
+        } else if line.contains("\"kind\":\"placeholder_completion\"")
+            || line.contains("\"kind\":\"false_completion\"") {
             placeholders += 1;
         } else if line.contains("\"kind\":\"task_answer_repair\"") {
             repairs += 1;
@@ -1289,6 +1290,23 @@ mod tests {
         ];
         assert_eq!(repeated_review_count(&lines), 2);
         assert_eq!(repeated_review_count(&[]), 0);
+    }
+
+    #[test]
+    fn completion_metrics_counts_false_completions_as_placeholder_failures() {
+        let lines = vec![
+            "{\"kind\":\"task_step\"}".to_string(),
+            "{\"kind\":\"task_step\"}".to_string(),
+            "{\"kind\":\"false_completion\"}".to_string(),
+            "{\"kind\":\"placeholder_completion\"}".to_string(),
+        ];
+        assert_eq!(completion_metrics(&lines), (0, 2, 0));
+        let findings = analyze(&lines).findings;
+        assert!(
+            findings.iter().any(|f| f.contains("placeholder DONE 2 (100%)")),
+            "{:?}",
+            findings
+        );
     }
 
     #[test]

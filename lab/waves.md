@@ -1466,3 +1466,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   no_change_reason_does_not_call_a_quality_delta_caching was red; the
   reason and both render notes now qualify quality differences as not
   attributable to the harness. 221 lib tests, 14 evidence tests green.
+
+- Late gap report: completion_metrics ignored false_completion events, so
+  the article understated failed DONE turns (163 vs 188). Failing-first test
+  completion_metrics_counts_false_completions_as_placeholder_failures was
+  red; both placeholder kinds now count. 222 lib tests, 14 evidence, 6
+  integration green.
