@@ -65,6 +65,50 @@ fn strip_noise(source: &str) -> String {
             }
             continue;
         }
+        // Rust raw strings (r"...", r#"..."#, br#"..."#) can contain
+        // ordinary quotes; treating them as normal strings leaks fake calls.
+        if ch == 'r' || ch == 'b' {
+            let mut look = chars.clone();
+            let mut prefix = 0usize;
+            if ch == 'b' {
+                if look.next() == Some('r') {
+                    prefix = 1;
+                } else {
+                    out.push(ch);
+                    continue;
+                }
+            }
+            let mut hashes = 0usize;
+            while look.peek() == Some(&'#') {
+                look.next();
+                hashes += 1;
+            }
+            if look.peek() == Some(&'"') {
+                for _ in 0..prefix {
+                    chars.next();
+                }
+                for _ in 0..hashes {
+                    chars.next();
+                }
+                chars.next();
+                while let Some(next) = chars.next() {
+                    if next == '\n' {
+                        out.push('\n');
+                    }
+                    if next == '"' {
+                        let mut matched = 0usize;
+                        while matched < hashes && chars.peek() == Some(&'#') {
+                            chars.next();
+                            matched += 1;
+                        }
+                        if matched == hashes {
+                            break;
+                        }
+                    }
+                }
+                continue;
+            }
+        }
         if ch == '"' {
             in_string = true;
             continue;
@@ -224,6 +268,22 @@ mod tests {
             "}",
         ].join("\n");
         assert_eq!(orphaned_tests(&source), vec!["bad"]);
+    }
+
+
+    #[test]
+    fn raw_string_mention_cannot_hide_an_orphaned_test() {
+        let source = [
+            "#[cfg(test)]",
+            "mod tests {",
+            "    #[test]",
+            "    fn inserted() { assert!(true); }",
+            "    const DOC: &str = r#\"docs say \"checks_total()\" here\"#;",
+            "    fn checks_total() { assert_eq!(total(), 1); }",
+            "}",
+        ]
+        .join("\n");
+        assert!(orphaned_tests(&source).contains(&"checks_total".to_string()));
     }
 
     #[test]

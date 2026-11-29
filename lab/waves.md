@@ -1408,3 +1408,18 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 4f28f08 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 89 -- raw strings and honest score trends
+
+- Gap report: strip_noise treated raw strings as ordinary strings, so a
+  quoted fake call site could hide an orphaned test from check-tests.
+  Failing-first test raw_string_mention_cannot_hide_an_orphaned_test was
+  red; strip_noise now skips r"...", r#"..."# and br#"..."# through their
+  matching delimiters. (This was open gap #6 in the architecture report.)
+- Trend report: trend_summary compared scores from different judges and
+  subjects as one rater. AutopilotCycle now carries judge identity from the
+  preceding ai_analysis event; mixed judges render '(uncomparable judges)'
+  while homogeneous runs keep their direction. Failing-first tests
+  trend_summary_reports_uncomparable_judges_when_judges_are_mixed and
+  trend_summary_keeps_direction_for_one_judge were red.
+- 215 lib tests, 6 integration, 14 evidence tests green.

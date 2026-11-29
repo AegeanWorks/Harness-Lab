@@ -698,7 +698,16 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
         cycles.iter().filter(|cycle| cycle.score > 0).collect();
     let score_trend = if scored.len() >= 2 {
         let score_change = scored[scored.len() - 1].score as i64 - scored[0].score as i64;
-        let direction = if score_change > 0 {
+        let judge_keys: std::collections::BTreeSet<&str> = scored
+            .iter()
+            .map(|cycle| cycle.judge.as_str())
+            .filter(|judge| !judge.is_empty())
+            .collect();
+        let comparable = judge_keys.len() == 1
+            && scored.iter().all(|cycle| cycle.judge == *judge_keys.iter().next().unwrap());
+        let direction = if !comparable {
+            "uncomparable judges"
+        } else if score_change > 0 {
             "improving"
         } else if score_change < 0 {
             "degrading"
@@ -998,6 +1007,7 @@ mod tests {
     fn trend_summary_reports_direction() {
         use crate::analyze::AutopilotCycle;
         let base = AutopilotCycle {
+            judge: "bridge/test".into(),
             score: 5,
             prompt_tokens: 100,
             added: vec!["add".into()],
@@ -1049,6 +1059,7 @@ mod tests {
             .iter()
             .map(|score| AutopilotCycle {
                 score: *score,
+                judge: "bridge/test".into(),
                 ..Default::default()
             })
             .collect();
@@ -1065,6 +1076,29 @@ mod tests {
             ..Default::default()
         }]);
         assert!(summary.contains("score 6 (only one scored wave)"), "{}", summary);
+    }
+
+    #[test]
+    fn trend_summary_reports_uncomparable_judges_when_judges_are_mixed() {
+        use crate::analyze::AutopilotCycle;
+        let cycles = vec![
+            AutopilotCycle { score: 5, judge: "self/llama".into(), ..Default::default() },
+            AutopilotCycle { score: 8, judge: "bridge/llama".into(), ..Default::default() },
+        ];
+        let summary = trend_summary(&cycles);
+        assert!(summary.contains("score 5 -> 8 (uncomparable judges)"), "{}", summary);
+        assert!(!summary.contains("improving"), "{}", summary);
+    }
+
+    #[test]
+    fn trend_summary_keeps_direction_for_one_judge() {
+        use crate::analyze::AutopilotCycle;
+        let cycles = vec![
+            AutopilotCycle { score: 5, judge: "bridge/llama".into(), ..Default::default() },
+            AutopilotCycle { score: 8, judge: "bridge/llama".into(), ..Default::default() },
+        ];
+        let summary = trend_summary(&cycles);
+        assert!(summary.contains("score 5 -> 8 (improving)"), "{}", summary);
     }
 
     #[test]

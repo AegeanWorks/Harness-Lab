@@ -76,6 +76,7 @@ pub struct AutopilotCycle {
     pub prompt_tokens: u128,
     pub completion_tokens: u128,
     pub call_ms: u128,
+    pub judge: String,
     pub keep_last: u128,
     pub added: Vec<String>,
     pub test_file: String,
@@ -134,6 +135,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut by_round: BTreeMap<u64, RoundAnalysis> = BTreeMap::new();
     let mut ai_entries: Vec<AiEntry> = Vec::new();
     let mut autopilot_cycles: Vec<AutopilotCycle> = Vec::new();
+    let mut last_judge = String::new();
     let mut self_tests: Vec<SelfTest> = Vec::new();
     let mut incomplete_tasks = 0usize;
 
@@ -184,6 +186,14 @@ pub fn analyze(lines: &[String]) -> Analysis {
             continue;
         }
         if kind == "ai_analysis" {
+            let judge_key = format!(
+                "{}/{}",
+                extract_str(line, "model").unwrap_or_default(),
+                extract_str(line, "subject").unwrap_or_default()
+            );
+            if !judge_key.is_empty() && !judge_key.starts_with('/') {
+                last_judge = judge_key;
+            }
             let reason = extract_str(line, "reason").unwrap_or_default();
             ai_entries.push(AiEntry {
                 round: round as u64,
@@ -230,6 +240,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         }
         if kind == "autopilot_cycle" {
             autopilot_cycles.push(AutopilotCycle {
+                judge: last_judge.clone(),
                 round: round as u64,
                 verdict: extract_str(line, "verdict").unwrap_or_default(),
                 reason: extract_str(line, "reason").unwrap_or_default(),
