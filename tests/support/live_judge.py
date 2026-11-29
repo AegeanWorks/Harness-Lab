@@ -1,12 +1,11 @@
-"""Live judge agent process for autopilot --judge-command.
+"""Pure live judge agent process for autopilot --judge-command.
 
 Reads one cold-start review brief from stdin and emits harness protocol lines
-on stdout. The review is derived from the brief at runtime: the verdict depends
-on the reported answer, and the capability is chosen from what the inventory
-actually lacks. No review text is pre-staged in a file.
+on stdout. The review is a function of the brief alone: verdict comes from the
+reported answer, and the capability comes from a DEFECT line inside the brief
+or from what the inventory lacks. No log file, environment or pre-staged file
+is read.
 """
-import json
-import os
 
 import hashlib
 import re
@@ -21,7 +20,6 @@ CANDIDATES = [
     ("count_chars", "fn(s: &str) -> usize", "s.chars().count()", "count characters in a string"),
 ]
 
-
 KNOWN_CONTRACTS = {
     "max_of_two": ("fn(a: i64, b: i64) -> i64", "if a > b { a } else { b }", "larger of two integers"),
     "filter_evens": ("fn(xs: &[i64]) -> Vec<i64>", "xs.iter().copied().filter(|n| n % 2 == 0).collect()", "keep even numbers"),
@@ -29,32 +27,26 @@ KNOWN_CONTRACTS = {
 }
 
 
-def defect_capability(inventory):
-    """Derive a capability from a logged DEFECT instead of a fixed list."""
-    path = os.environ.get("HARNESS_EVENTS", "lab/events.jsonl")
-    try:
-        with open(path, encoding="utf-8") as handle:
-            lines = handle.read().splitlines()
-    except OSError:
-        return None
-    for line in reversed(lines):
-        if '"kind":"ai_analysis"' not in line:
+def field(prompt, key):
+    match = re.search(key + r":\s*([^\n]+)", prompt)
+    return match.group(1).strip() if match else ""
+
+
+def defect_capability(prompt, inventory):
+    """Derive a capability from a DEFECT line carried in the brief."""
+    for line in prompt.splitlines():
+        if not line.strip().startswith("DEFECT|"):
             continue
-        try:
-            event = json.loads(line)
-        except ValueError:
-            continue
-        for observed in event.get("payload", {}).get("defect_observed", []):
-            normalized = re.sub(r"[^a-z0-9]+", " ", str(observed).lower()).strip()
-            for known in KNOWN_CONTRACTS:
-                if known not in inventory and normalized.startswith(known.replace("_", " ")):
-                    signature, body, why = KNOWN_CONTRACTS[known]
-                    return known, signature, body, why
-            if (normalized.startswith("echoed task") or "answer echoed" in normalized) and "labelled_answer" not in inventory:
-                return ("labelled_answer", "fn(value: i64) -> String",
-                        'format!("answer: {}", value)',
-                        "give a labelled answer instead of echoing the task")
-    return None
+        observed = line.split("|")[1] if len(line.split("|")) > 1 else ""
+        normalized = re.sub(r"[^a-z0-9]+", " ", str(observed).lower()).strip()
+        for known in KNOWN_CONTRACTS:
+            if known not in inventory and normalized.startswith(known.replace("_", " ")):
+                signature, body, why = KNOWN_CONTRACTS[known]
+                return known, signature, body, why
+        if (normalized.startswith("echoed task") or "answer echoed" in normalized) and "labelled_answer" not in inventory:
+            return ("labelled_answer", "fn(value: i64) -> String",
+                    'format!("answer: {}", value)',
+                    "give a labelled answer instead of echoing the task")
     return None
 
 
@@ -72,11 +64,6 @@ def next_capability(inventory):
         counter += 1
 
 
-def field(prompt, key):
-    match = re.search(key + r":\s*([^\n]+)", prompt)
-    return match.group(1).strip() if match else ""
-
-
 def main():
     prompt = sys.stdin.read()
     inventory = {name.strip() for name in field(prompt, "Harness inventory").split(",") if name.strip()}
@@ -87,7 +74,7 @@ def main():
     reason = ("reported answer carries a labelled numeric result" if labelled
               else "answer lacks a labelled result; harness needs a result helper")
     score = 8 if labelled else 6
-    name, signature, body, why = defect_capability(inventory) or next_capability(inventory)
+    name, signature, body, why = defect_capability(prompt, inventory) or next_capability(inventory)
     seed = int(hashlib.sha1((task + "|" + ",".join(sorted(inventory))).encode()).hexdigest()[:2], 16)
     score = max(0, min(10, score - (seed % 2)))
     sys.stdout.write(

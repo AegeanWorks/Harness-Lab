@@ -692,3 +692,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   stall_recovery 1, verifier_fallback 0, placeholder_recovered 0".
 - The test-attribute repair guard caught another stolen #[test] during this
   insertion; repaired, 144 lib tests now run.
+
+## Wave 41 -- pure brief-to-review judge (2026-11-29)
+
+- Second wave-review subagent flagged circular evidence: the judge read
+  lab/events.jsonl at runtime while the same loop authored those defects.
+- tests/support/live_judge.py now derives capabilities only from DEFECT
+  lines carried in the cold-start brief (already built from the log by the
+  harness). No file, environment or pre-staged review is read;
+  git grep for HARNESS_EVENTS/events.jsonl in that file returns no matches.
+- Rewrote the four live-judge tests against the pure interface; all pass.
