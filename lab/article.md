@@ -402,6 +402,9 @@ Shared across models: add
 - conversation conv-29164-1795992285360-judge | subject qwen | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-25048-1795992993947-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -574,6 +577,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 4816 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 15589 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 4475 | 3 |  |
+| 1 | revise | labelled result missing | 0 | 0 | 12556 | 3 |  |
 
 ## Generated test verification
 
@@ -712,10 +716,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_165_bench.rs | true | false | 5288 |
 | 1 | tests/autopilot_cycle_166_bench.rs | true | false | 2460 |
 | 1 | tests/autopilot_cycle_167_bench.rs | true | false | 3529 |
+| 1 | tests/autopilot_cycle_168_bench.rs | true | false | 42774 |
 
 ## Wave trend
 
-166 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
+167 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -763,9 +768,9 @@ Shared across models: add
 - AI review cites unverifiable evidence 'compile_check' -- not present in the log
 - AI review cites unverifiable evidence 'compile_check' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 82 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 39% of sessions -- raise max_steps or shorten the task
-- long-task turns 574: completed 115, placeholder DONE 188 (33%), answer repair 273 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 96, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- judge repeated the same verdict/capability pair 83 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 38% of sessions -- raise max_steps or shorten the task
+- long-task turns 575: completed 116, placeholder DONE 188 (33%), answer repair 274 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 97, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
