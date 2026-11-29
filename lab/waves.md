@@ -1198,3 +1198,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 2cee9e9 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 73 -- withheld capabilities are not declared
+
+- Late gap report: capability_declared accepted names from any line with an
+  added/names field, including function_rejected, certifying withheld stubs.
+  Failing-first test capability_declared_ignores_rejected_capabilities was
+  red; the predicate now requires functions_added/added or needs_declared/
+  names. 188 lib tests and 9 evidence tests green.

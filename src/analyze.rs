@@ -541,6 +541,16 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 /// Long-task outcomes that are written to the log but not carried by
 /// `Analysis`: completed tasks, placeholder DONE lines and answer repairs.
     #[test]
+    fn capability_declared_ignores_rejected_capabilities() {
+        let lines = vec![
+            "{\"kind\":\"function_rejected\",\"payload\":{\"names\":[\"stub\"]}}".to_string(),
+            "{\"kind\":\"functions_added\",\"payload\":{\"added\":[\"real\"]}}".to_string(),
+        ];
+        assert!(!capability_declared(&lines, "stub"));
+        assert!(capability_declared(&lines, "real"));
+    }
+
+    #[test]
     fn long_task_cap_rate_excludes_autopilot_cycles() {
         let lines: Vec<String> = vec![
             "{\"round\":1,\"kind\":\"autopilot_cycle\"}".into(),
@@ -955,9 +965,13 @@ pub fn capability_evidence_lines(names: &[String]) -> Vec<String> {
 
 pub fn capability_declared(lines: &[String], name: &str) -> bool {
     lines.iter().any(|line| {
-        ["added", "names"]
-            .iter()
-            .any(|key| extract_list(line, key).iter().any(|item| item == name))
+        let kind = extract_str(line, "kind").unwrap_or_default();
+        let (key, allowed) = match kind.as_str() {
+            "functions_added" => ("added", true),
+            "needs_declared" => ("names", true),
+            _ => ("", false),
+        };
+        allowed && extract_list(line, key).iter().any(|item| item == name)
     })
 }
 
