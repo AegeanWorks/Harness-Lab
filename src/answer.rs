@@ -67,7 +67,7 @@ pub fn extract_result(raw: &str) -> Option<String> {
             && line
                 .chars()
                 .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-')
-            && !["done", "need_none", "task", "answer", "summary"]
+            && !["done", "need_none", "task", "answer", "summary", "finished"]
                 .contains(&line.to_ascii_lowercase().as_str())
         {
             return Some(line.to_string());
@@ -207,6 +207,14 @@ pub fn recover_summary(raw: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finished_marker_is_not_an_extracted_answer() {
+        assert_eq!(extract_result("FINISHED"), None);
+        assert!(!is_substantive_summary("finished"));
+        assert!(crate::needs::false_completion("finished"));
+        assert!(is_substantive_summary("DONE|all parts finished = 5"));
+    }
 
     #[test]
     fn extracts_labelled_results() {

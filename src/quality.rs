@@ -142,9 +142,23 @@ pub fn untested_functions(root: &Path) -> Vec<String> {
             }
         }
     }
-    // Inline `#[cfg(test)]` modules live in src/, so the source itself is
-    // part of the test corpus.
-    let mut tests = sources.clone();
+    // A function's own definition is not a reference to it. Keep the rest
+    // of src/ (inline test modules) in the corpus, but drop definition lines
+    // so an entirely untested pub fn cannot certify itself.
+    let mut tests = String::new();
+    for text in &source_files {
+        for line in text.lines() {
+            let trimmed = line.trim_start();
+            if trimmed.starts_with("pub fn ")
+                || trimmed.starts_with("fn ")
+                || trimmed.starts_with("pub(crate) fn ")
+            {
+                continue;
+            }
+            tests.push_str(line);
+            tests.push('\n');
+        }
+    }
     let mut test_files: Vec<String> = Vec::new();
     if let Ok(entries) = fs::read_dir(root.join("tests")) {
         for entry in entries.flatten() {
@@ -255,6 +269,18 @@ mod tests {
         assert!(lock_available(None, &[]));
         assert!(!lock_available(Some(42), &[42, 43]));
         assert!(lock_available(Some(42), &[43]));
+    }
+
+    #[test]
+    fn untested_public_function_is_reported() {
+        let root = std::env::temp_dir().join(format!("hl-quality-gap-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("src")).unwrap();
+        std::fs::create_dir_all(root.join("tests")).unwrap();
+        std::fs::write(root.join("src/lib.rs"), "pub fn orphan_fn() {}\n").unwrap();
+        let missing = untested_functions(&root);
+        std::fs::remove_dir_all(&root).unwrap();
+        assert!(missing.contains(&"orphan_fn".to_string()), "{:?}", missing);
     }
 
     #[test]

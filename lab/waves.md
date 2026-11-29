@@ -1337,3 +1337,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 9195dee on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 84 -- real answers and a non-vacuous coverage gate
+
+- Gap report: a bare FINISHED marker was extracted as a real answer,
+  inflating answer_rate and passing false_completion. Failing-first test
+  finished_marker_is_not_an_extracted_answer was red; finished is now a
+  bare-token blacklist entry. 204 lib tests green.
+- Audit report: untested_functions seeded its corpus with the entire src/,
+  so every definition certified itself and check-tests was vacuous.
+  Failing-first test untested_public_function_is_reported was red; the
+  corpus now excludes function-definition lines. 205 lib tests green,
+  check-tests still green with all real references intact.
