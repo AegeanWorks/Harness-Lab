@@ -1,0 +1,4 @@
+Raw log: the original local sweep output preserved at lab/tokenbudget2/events.jsonl
+(force-added here because /lab/ is gitignored). success_delta 0.5 / Adopt.
+Recompute: cargo run --quiet -- benchmark --dir lab/tokenbudget2 --json
+The committed benchmark.json is byte-for-byte equal to that recomputation.

@@ -1313,3 +1313,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 8f83a53 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 82 -- citation keys and recomputable older verdicts
+
+- Late wave-81 report: evidence_supported accepted a field name appearing
+  only as a JSON value. Failing-first test
+  evidence_supported_requires_a_logged_field_key was red; qualified
+  citations now require a real "key": token. 201 lib tests green.
+- Audit report: two committed verdicts (tokenbudget2 Adopt 0.5,
+  recheck-bracket Reject -0.5) were only substring-asserted in benchmark.json
+  with no committed raw log. Failing-first recompute tests were red; both
+  event logs are now force-added under lab/reports/ with producing commands
+  and both benchmarks reproduce byte-for-byte. 13 evidence tests green.

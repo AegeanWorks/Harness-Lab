@@ -158,6 +158,38 @@ fn clean_bracket_committed_benchmark_records_real_model_success_gain() {
 }
 
 #[test]
+fn tokenbudget2_adopt_is_recomputable_from_committed_raw_log() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let raw: Vec<String> = std::fs::read_to_string(
+        root.join("lab/reports/tokenbudget2/events.jsonl"),
+    )
+    .expect("committed raw tokenbudget2 log")
+    .lines()
+    .map(str::to_string)
+    .collect();
+    let derived = harness_lab::bench::summarize(&raw).to_json();
+    let recorded = std::fs::read_to_string(root.join("lab/tokenbudget2/benchmark.json"))
+        .expect("committed benchmark artifact");
+    assert_eq!(derived.trim(), recorded.trim(), "Adopt must be derivable from committed evidence");
+}
+
+#[test]
+fn recheck_bracket_reject_is_recomputable_from_committed_raw_log() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let raw: Vec<String> = std::fs::read_to_string(
+        root.join("lab/reports/recheck-bracket/events.jsonl"),
+    )
+    .expect("committed raw recheck-bracket log")
+    .lines()
+    .map(str::to_string)
+    .collect();
+    let derived = harness_lab::bench::summarize(&raw).to_json();
+    let recorded = std::fs::read_to_string(root.join("lab/recheck-bracket/benchmark.json"))
+        .expect("committed benchmark artifact");
+    assert_eq!(derived.trim(), recorded.trim(), "Reject must be derivable from committed evidence");
+}
+
+#[test]
 fn tokenbudget2_committed_benchmark_records_success_gain_verdict() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("lab/tokenbudget2/benchmark.json");
     let text = std::fs::read_to_string(&path).expect("committed benchmark artifact");

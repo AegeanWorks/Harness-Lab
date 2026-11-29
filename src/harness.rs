@@ -168,10 +168,13 @@ pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
     if let Some((kind, name)) = field.split_once('.') {
         return lines.iter().any(|line| {
             crate::events::extract_str(line, "kind").as_deref() == Some(kind)
-                && line.contains(&format!("\"{}\"", name))
+                && line.contains(&format!("\"{}\":", name))
         });
     }
-    lines.iter().any(|line| line.contains(&format!("\"{}\"", field)))
+    lines.iter().any(|line| {
+        crate::events::extract_str(line, "kind").as_deref() == Some(field)
+            || line.contains(&format!("\"{}\":", field))
+    })
 }
 
 /// Check a synthesized function before it enters the inventory. An empty
@@ -610,6 +613,12 @@ mod tests {
             "{\"kind\":\"task_completed\"}".to_string(),
         ];
         assert_eq!(count_task_completed(&lines), 2);
+    }
+
+    #[test]
+    fn evidence_supported_requires_a_logged_field_key() {
+        let lines = vec![r#"{"kind":"task_step","payload":{"note":"raw"}}"#.to_string()];
+        assert!(!evidence_supported(&lines, "task_step.raw"));
     }
 
     #[test]
