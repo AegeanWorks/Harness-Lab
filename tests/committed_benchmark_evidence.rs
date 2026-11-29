@@ -3,6 +3,16 @@
 use std::path::Path;
 
 #[test]
+fn clean_bracket_adopt_reason_is_success_improved() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("lab/clean-bracket/benchmark.json");
+    let text = std::fs::read_to_string(&path).expect("committed benchmark artifact");
+    assert!(
+        text.contains("\"reason\":\"success improved\""),
+        "Adopt must credit the success-rate gain"
+    );
+}
+
+#[test]
 fn clean_bracket_committed_benchmark_records_real_model_success_gain() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("lab/clean-bracket/benchmark.json");
     let text = std::fs::read_to_string(&path).expect("committed benchmark artifact");

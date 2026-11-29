@@ -278,14 +278,16 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
             }
         }
         Verdict::Adopt => {
-            if function_delta > 0 {
-                "capability gained".to_string()
-            } else if success_delta > 0.01 {
+            // Credit the signal that actually earned the verdict, in the same
+            // order as the verdict chain (quality before capability/speed).
+            if success_delta > 0.01 {
                 "success improved".to_string()
-            } else if answer_delta > 0.01 {
-                "answer correctness improved".to_string()
             } else if adherence_delta > 0.01 {
                 "protocol adherence improved".to_string()
+            } else if answer_delta > 0.01 {
+                "answer correctness improved".to_string()
+            } else if function_delta > 0 {
+                "capability gained".to_string()
             } else {
                 "committed internal speed gain".to_string()
             }
@@ -819,6 +821,17 @@ mod tests {
         assert!(!comparison.revision_committed);
         assert_eq!(comparison.verdict, Verdict::Uncommitted);
         assert_ne!(comparison.verdict, Verdict::Adopt);
+    }
+
+    #[test]
+    fn adopt_reason_credits_success_over_capability_gain() {
+        let mut before = arm("before", 0, 100);
+        before.success_rate = 0.0;
+        let mut after = arm("after", 1, 100);
+        after.success_rate = 1.0;
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.verdict, Verdict::Adopt);
+        assert_eq!(comparison.reason, "success improved", "{}", comparison.reason);
     }
 
     #[test]

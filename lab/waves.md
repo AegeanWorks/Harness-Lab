@@ -1018,3 +1018,19 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 04e9f0e on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 59 -- verifiable evidence and honest verdict reason
+
+- Gap subagent found evidence_supported only matched bare fields while every
+  judge citation is kind.field (task_step.raw), producing ~58 false
+  "cites unverifiable evidence" findings. Failing-first test
+  evidence_supported_accepts_kind_qualified_log_field was red; qualified
+  citations now require a matching kind plus field. analyze --dir lab now
+  emits 0 such false findings.
+- Verification subagent found the clean bracket verdict was earned by
+  success_delta=1 but reason said "capability gained". Failing-first tests
+  adopt_reason_credits_success_over_capability_gain and
+  clean_bracket_adopt_reason_is_success_improved were red; Adopt reasons now
+  follow the verdict precedence and the committed JSON is regenerated.
+  benchmark now prints "verdict Adopt (success improved)".
+- 176 lib tests, 4 evidence tests green.

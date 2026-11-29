@@ -164,6 +164,13 @@ pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
     if field.is_empty() {
         return false;
     }
+    // Judge citations use kind.field, e.g. task_step.raw; check both parts.
+    if let Some((kind, name)) = field.split_once('.') {
+        return lines.iter().any(|line| {
+            crate::events::extract_str(line, "kind").as_deref() == Some(kind)
+                && line.contains(&format!("\"{}\"", name))
+        });
+    }
     lines.iter().any(|line| line.contains(&format!("\"{}\"", field)))
 }
 
@@ -603,6 +610,14 @@ mod tests {
             "{\"kind\":\"task_completed\"}".to_string(),
         ];
         assert_eq!(count_task_completed(&lines), 2);
+    }
+
+    #[test]
+    fn evidence_supported_accepts_kind_qualified_log_field() {
+        let lines = vec!["{\"kind\":\"task_step\",\"payload\":{\"raw\":\"5\"}}".to_string()];
+        assert!(evidence_supported(&lines, "task_step.raw"));
+        assert!(!evidence_supported(&lines, "task_step.prompt_text"));
+        assert!(!evidence_supported(&lines, "blind_response.raw"));
     }
 
     #[test]
