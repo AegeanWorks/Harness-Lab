@@ -1140,3 +1140,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle b75bdd0 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 69 -- preserved brackets in logged signatures
+
+- Late gap report: extract_list broke on `]` inside a quoted list item,
+  silently dropping persisted signatures like fn(xs: &[i64]) -> Vec<i64>.
+  Failing-first test extract_list_preserves_closing_bracket_inside_quoted_
+  item was red; the terminator now applies only outside strings.
+  183 lib tests green.

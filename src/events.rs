@@ -162,7 +162,7 @@ pub fn extract_list(line: &str, key: &str) -> Vec<String> {
             }
             continue;
         }
-        if ch == ']' {
+        if ch == ']' && !in_string {
             break;
         }
         if in_string {
@@ -299,6 +299,15 @@ impl EvidenceSink for EventLog {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn extract_list_preserves_closing_bracket_inside_quoted_item() {
+        let line = "{\"kind\":\"functions_added\",\"payload\":{\"signature\":[\"fn(xs: &[i64]) -> Vec<i64>\"]}}";
+        assert_eq!(
+            extract_list(line, "signature"),
+            vec!["fn(xs: &[i64]) -> Vec<i64>".to_string()]
+        );
+    }
+
     use super::*;
 
     #[test]
