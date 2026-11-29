@@ -387,7 +387,7 @@ fn duplicate_parameter_errors(signature: &str) -> Vec<String> {
     let Some(params) = signature
         .trim()
         .strip_prefix("fn")
-        .and_then(|rest| rest.trim_start().strip_prefix('('))
+        .and_then(|rest| rest.find('(').map(|index| &rest[index + 1..]))
         .and_then(|rest| rest.split_once(')'))
         .map(|(params, _)| params)
     else {
@@ -622,6 +622,22 @@ mod tests {
             "{\"kind\":\"task_completed\"}".to_string(),
         ];
         assert_eq!(count_task_completed(&lines), 2);
+    }
+
+    #[test]
+    fn conformance_rejects_duplicate_parameters_in_named_signature() {
+        let spec = FunctionSpec {
+            name: "dup_sum".into(),
+            signature: "fn dup_sum(a: i64, a: i64) -> i64".into(),
+            body: "a + a".into(),
+            origin: "replay".into(),
+        };
+        let errors = conformance_errors(&spec);
+        assert!(
+            errors.iter().any(|e| e.contains("binds a parameter name more than once")),
+            "{:?}",
+            errors
+        );
     }
 
     #[test]

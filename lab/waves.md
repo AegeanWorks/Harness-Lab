@@ -1394,3 +1394,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   lines are now excluded from the observation corpus. 211 lib tests green.
 - The committed held-out Qwen verdict now has a byte-for-byte recompute test
   from its raw log. 14 evidence tests green.
+
+## Wave 88 -- named signatures and an architecture report
+
+- Late wave-87 gap report: duplicate_parameter_errors only parsed fn(...), so
+  fn name(a: i64, a: i64) passed the pure gate and failed only at rustc.
+  Failing-first test conformance_rejects_duplicate_parameters_in_named_
+  signature was red; parsing now starts at the first '(' after fn. 212 lib
+  tests, 6 integration, 14 evidence tests green.
+- Wrote and committed lab/reports/AIKIT_INNER_WORKINGS.md: architecture of the
+  parent governance layer and the harness, strengths, improvement areas, a
+  wave 72-87 bug/fix catalogue, and reproduction commands.
