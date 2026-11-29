@@ -269,8 +269,20 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
 /// completion branches unchanged; re-prompting it wastes a model call.
 pub fn is_completion_signal(raw: &str) -> bool {
     let upper = raw.to_ascii_uppercase();
-    upper.contains("DONE")
-        || upper.contains("TASK COMPLETE")
+    // A completion marker must be the reply's own line, not prose that merely
+    // mentions the protocol (a model echoing the DONE instruction).
+    let done_line = upper.lines().any(|line| {
+        let line = line.trim();
+        line == "DONE"
+            || line.starts_with("DONE|")
+            || line.starts_with("DONE:")
+            || line.starts_with("TASK COMPLETE")
+            || line.contains("ANSWER IS DONE")
+            || line.ends_with("IS DONE")
+            || line.ends_with("IS DONE.")
+            || line.starts_with("FINAL ANSWER")
+    });
+    done_line
         || (upper.contains("FINISHED") && crate::answer::is_substantive_summary(raw))
 }
 
@@ -498,6 +510,16 @@ mod tests {
             assert!(parse_needs(&raw).is_empty(), "{}", raw);
             assert_eq!(check_protocol(&raw).malformed.len(), 1, "{}", raw);
         }
+    }
+
+    #[test]
+    fn echoed_done_instruction_is_not_a_completion_signal() {
+        let echo = "Reply with exactly one final line: DONE|<result>";
+        assert!(!is_completion_signal(echo));
+        assert!(crate::answer::needs_repair(echo));
+        assert!(is_completion_signal("DONE|<summary>"));
+        assert!(is_completion_signal("My answer is DONE."));
+        assert!(!is_completion_signal("FINISHED"));
     }
 
     #[test]

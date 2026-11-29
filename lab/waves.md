@@ -1515,3 +1515,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   judge. Failing-first test repeated_review_does_not_merge_different_judges
   was red; the key now includes model identity. 227 lib tests, 14 evidence
   tests green; the article count drops from 82 to 80 on the committed log.
+
+- Late gap report: is_completion_signal accepted any reply containing DONE,
+  so an echo of the prompt's DONE instruction skipped repair and became a
+  fake completion. Failing-first test
+  echoed_done_instruction_is_not_a_completion_signal was red; markers must
+  now occupy the reply's own line. 228 lib tests, 14 evidence, 6 integration
+  green.
