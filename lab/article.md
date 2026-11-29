@@ -334,6 +334,9 @@ Shared across models: add
 - conversation conv-31068-1795981168605-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-7884-1795981431581-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -484,6 +487,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 5238 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 2821 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 6132 | 3 |  |
+| 1 | revise | labelled result missing | 0 | 0 | 6418 | 3 |  |
 
 ## Generated test verification
 
@@ -599,10 +603,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_143_bench.rs | true | 7297 |
 | 1 | tests/autopilot_cycle_144_bench.rs | true | 4723 |
 | 1 | tests/autopilot_cycle_145_bench.rs | true | 20162 |
+| 1 | tests/autopilot_cycle_146_bench.rs | true | 10195 |
 
 ## Wave trend
 
-144 waves: score 6 -> 5 (degrading), tokens 830 -> 0 (shrinking (-830)), 96 declarations, 12 distinct capabilities
+145 waves: score 6 -> 5 (degrading), tokens 830 -> 0 (shrinking (-830)), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -648,9 +653,9 @@ Shared across models: add
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 61 times -- reviews are template-driven, not independent evidence
+- judge repeated the same verdict/capability pair 62 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 44% of sessions -- raise max_steps or shorten the task
-- long-task turns 551: completed 92, placeholder DONE 163 (30%), answer repair 261 (47%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 84, stall_recovery 8, verifier_fallback 0, placeholder_recovered 0
+- long-task turns 552: completed 93, placeholder DONE 163 (30%), answer repair 262 (47%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 85, stall_recovery 8, verifier_fallback 0, placeholder_recovered 0
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
