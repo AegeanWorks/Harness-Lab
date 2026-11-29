@@ -131,13 +131,19 @@ pub fn build_cold_start_review(
 /// Retry prompt for a declaration that tried the protocol but truncated a
 /// field. Showing the exact broken line lets a small model fix that line.
 pub fn build_malformed_retry_prompt(task: &str, malformed: &str) -> String {
+    let sentinel_hint = if malformed.to_ascii_lowercase().contains("need_none") {
+        "\n\x20  If you need nothing, write exactly NEED_NONE on its own line."
+    } else {
+        ""
+    };
     format!(
         "Your NEED line was incomplete: {}\n\
          \x20  The protocol is NEED|name|fn(args) -> ret|body|why with all five fields.\n\
          \x20  Task: {}\n\
-         \x20  Reply with one complete NEED line.",
+         \x20  Reply with one complete NEED line.{}\n",
         malformed,
-        task
+        task,
+        sentinel_hint
     )
 }
 
@@ -302,6 +308,13 @@ mod tests {
             step: 0,
             steps_total: 0,
         }
+    }
+
+    #[test]
+    fn malformed_need_none_retry_teaches_the_exact_sentinel() {
+        let text = build_malformed_retry_prompt("add two integers", "NEED_none");
+        assert!(text.contains("NEED_NONE"));
+        assert!(text.to_ascii_lowercase().contains("if you need nothing"));
     }
 
     #[test]

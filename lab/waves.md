@@ -1302,3 +1302,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle c0ba798 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 81 -- retry teaches the exact NEED_NONE sentinel
+
+- Generalization report: held-out Qwen probes repeated lowercase NEED_none;
+  the malformed retry taught only the five-field form, never the exact
+  sentinel. Failing-first test malformed_need_none_retry_teaches_the_exact_
+  sentinel was red; the retry now adds an all-caps NEED_NONE hint when the
+  malformed line resembles the sentinel. 200 lib tests green.
