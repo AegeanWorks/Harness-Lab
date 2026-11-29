@@ -8,7 +8,7 @@ fn function_names(source: &str) -> Vec<String> {
     let mut names = Vec::new();
     for line in source.lines() {
         let line = line.trim();
-        for marker in ["pub fn ", "fn cmd_"] {
+        for marker in ["pub fn ", "pub(crate) fn ", "fn cmd_"] {
             if let Some(rest) = line.strip_prefix(marker) {
                 let name: String = rest
                     .chars()
@@ -269,6 +269,18 @@ mod tests {
         assert!(lock_available(None, &[]));
         assert!(!lock_available(Some(42), &[42, 43]));
         assert!(lock_available(Some(42), &[43]));
+    }
+
+    #[test]
+    fn untested_pub_crate_function_is_reported() {
+        let root = std::env::temp_dir().join(format!("hl-quality-crate-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("src")).unwrap();
+        std::fs::create_dir_all(root.join("tests")).unwrap();
+        std::fs::write(root.join("src/lib.rs"), "pub(crate) fn orphan_fn() {}\n").unwrap();
+        let missing = untested_functions(&root);
+        std::fs::remove_dir_all(&root).unwrap();
+        assert!(missing.contains(&"orphan_fn".to_string()), "{:?}", missing);
     }
 
     #[test]

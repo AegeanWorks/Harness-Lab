@@ -1373,3 +1373,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   completion. Failing-first test bare_finished_marker_is_not_a_completion_
   signal was red; a FINISHED signal now requires a substantive summary.
   207 lib tests, 6 integration, 13 evidence tests green.
+
+- Protocol report: valid_name and conformance_errors accepted Rust keywords
+  such as fn, producing uncompilable functions credited as capabilities.
+  Failing-first test rejects_rust_keyword_function_names was red; a shared
+  RESERVED_NAMES list now gates both paths.
+- Gap report: function_names ignored pub(crate) fn, so the coverage gate
+  certified those definitions without any reference. Failing-first test
+  untested_pub_crate_function_is_reported was red; the collector now includes
+  pub(crate) definitions. 210 lib tests, 6 integration, 13 evidence green.

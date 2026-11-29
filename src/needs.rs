@@ -12,6 +12,18 @@
 /// Reject placeholders a small model copies from the protocol example.
 /// The docked llama emitted `NEED|name|...` verbatim, which would otherwise
 /// synthesize a bogus function called `name`.
+/// Names that cannot become Rust functions or protocol placeholders.
+pub const RESERVED_NAMES: &[&str] = &[
+    "name", "signature", "body", "why", "function",
+    "as", "break", "const", "continue", "crate", "else", "enum",
+    "extern", "false", "fn", "for", "if", "impl", "in", "let",
+    "loop", "match", "mod", "move", "mut", "pub", "ref", "return",
+    "self", "static", "struct", "super", "trait", "true", "type",
+    "unsafe", "use", "where", "while", "async", "await", "dyn",
+    "abstract", "become", "box", "do", "final", "macro", "override",
+    "priv", "typeof", "unsized", "virtual", "yield", "try", "union",
+];
+
 fn valid_name(name: &str) -> bool {
     if name.is_empty() || name.len() > 64 {
         return false;
@@ -26,7 +38,7 @@ fn valid_name(name: &str) -> bool {
     if !chars.all(|ch| ch.is_ascii_alphanumeric() || ch == '_') {
         return false;
     }
-    !["name", "signature", "body", "why", "function"].contains(&name.to_ascii_lowercase().as_str())
+    !RESERVED_NAMES.contains(&name.to_ascii_lowercase().as_str())
 }
 
 /// Split a `NEED|` payload into its four fields. The body is the middle
@@ -471,6 +483,15 @@ mod tests {
         ];
         assert!((adherence(&responses) - 2.0 / 3.0).abs() < 1e-9);
         assert_eq!(adherence(&[]), 0.0);
+    }
+
+    #[test]
+    fn rejects_rust_keyword_function_names() {
+        for name in ["fn", "let", "match", "type", "self", "crate"] {
+            let raw = format!("NEED|{}|fn()|1|sum", name);
+            assert!(parse_needs(&raw).is_empty(), "{}", raw);
+            assert_eq!(check_protocol(&raw).malformed.len(), 1, "{}", raw);
+        }
     }
 
     #[test]
