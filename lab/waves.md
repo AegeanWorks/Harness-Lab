@@ -519,3 +519,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   explicitly telling the model to stop repeating and emit one DONE line.
 - The long-task loop counts repair attempts and logs the attempt number on
   task_answer_repair. No existing fixture meaning was changed.
+
+- Real-model comparison on the same task/judge (before c61b1c0 in
+  lab/real-long-observe, after 7ea55b0 in lab/real-long-escalate): both legs
+  4 turns, 4 answer repairs, early stop at step 5 and task_incomplete. The
+  after leg logs repair attempts [1,2,3,4], proving escalation was applied.
+  No measurable long-task reliability gain on this 135M model; the change is
+  observability plus a different prompt, not a claimed improvement.
