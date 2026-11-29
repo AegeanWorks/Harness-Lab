@@ -134,6 +134,14 @@ pub fn is_finished(raw: &str) -> Option<String> {
         if lower == "done" || lower.starts_with("task complete") || lower.starts_with("finished") {
             return Some(line.to_string());
         }
+        // Prose such as "My answer is DONE." is a completion claim with no
+        // result; it must reach the false-completion branch, not vanish.
+        let prose_done = lower.contains("answer is done")
+            || lower.ends_with("is done")
+            || lower.ends_with("is done.");
+        if prose_done && !line.contains('<') && !line.contains('>') {
+            return Some(line.to_string());
+        }
     }
     None
 }
@@ -510,6 +518,13 @@ mod tests {
             assert!(parse_needs(&raw).is_empty(), "{}", raw);
             assert_eq!(check_protocol(&raw).malformed.len(), 1, "{}", raw);
         }
+    }
+
+    #[test]
+    fn prose_done_claim_reaches_false_completion_branch() {
+        assert!(is_finished("My answer is DONE.").is_some());
+        assert!(false_completion("My answer is DONE."));
+        assert!(is_finished("Reply with exactly one final line: DONE|<result>").is_none());
     }
 
     #[test]

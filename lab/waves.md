@@ -1525,3 +1525,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle b342d11 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 96 -- prose DONE claims are logged
+
+- Gap report: 'My answer is DONE.' was a completion signal and a known
+  false completion, but is_finished returned None so the event was never
+  emitted, inflating cap hits and understating placeholder DONE. Failing-
+  first test prose_done_claim_reaches_false_completion_branch was red;
+  prose DONE now reaches the branch while echoed DONE|<result> remains
+  excluded. 229 lib tests, 6 integration, 14 evidence green.
+- Experiment report proposed a NeedsHeldout verdict gate; deferred because
+  a new verdict variant would invalidate byte-for-byte recompute artifacts
+  across waves 61-95 and needs a full regeneration first.
