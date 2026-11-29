@@ -1507,3 +1507,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Final committed cycle ddb8a0f; the Generated test verification table now
   has a Capability verified column (old no-op rows show false, not a green
   capability claim). Clean tree.
+
+## Wave 95 -- repeated reviews are judge-specific
+
+- Audit report: repeated_review_count merged self and bridge judges, so a
+  repeated pair by two different judges was called one template-driven
+  judge. Failing-first test repeated_review_does_not_merge_different_judges
+  was red; the key now includes model identity. 227 lib tests, 14 evidence
+  tests green; the article count drops from 82 to 80 on the committed log.

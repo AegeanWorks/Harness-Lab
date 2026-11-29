@@ -531,13 +531,14 @@ pub fn analyze(lines: &[String]) -> Analysis {
 /// A high count means the loop is re-reading a template, not independent
 /// evidence, and must be reported rather than silently trusted.
 pub fn repeated_review_count(lines: &[String]) -> usize {
-    let mut seen: BTreeSet<(String, String)> = BTreeSet::new();
+    let mut seen: BTreeSet<(String, String, String)> = BTreeSet::new();
     let mut repeats = 0;
     for line in lines {
         if !line.contains("\"kind\":\"ai_analysis\"") {
             continue;
         }
         let key = (
+            extract_str(line, "model").unwrap_or_default(),
             extract_str(line, "verdict").unwrap_or_default(),
             extract_list(line, "need_capability")
                 .first()
@@ -1317,6 +1318,20 @@ mod tests {
         ];
         assert_eq!(repeated_review_count(&lines), 2);
         assert_eq!(repeated_review_count(&[]), 0);
+    }
+
+    #[test]
+    fn repeated_review_does_not_merge_different_judges() {
+        let review = |judge: &str| {
+            format!(
+                "{{\"kind\":\"ai_analysis\",\"payload\":{{\"model\":\"{}\",\"verdict\":\"revise\",\"need_capability\":[\"formatter\"]}}}}",
+                judge
+            )
+        };
+        assert_eq!(
+            repeated_review_count(&[review("self/llama"), review("bridge/llama")]),
+            0
+        );
     }
 
     #[test]
