@@ -1169,3 +1169,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 3d041ee on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 71 -- no-op waves are stagnant regardless of prose
+
+- Autopilot report: stagnation required identical judge reasons, so a long
+  streak of added=[] cycles with new wording kept committing no-ops.
+  Failing-first test stagnation_is_reported_for_no_op_waves_with_distinct_
+  reasons was red; analyze now flags same-verdict/no-new-capability streaks
+  and repeated_wave treats two empty additions as stalled. 186 lib tests green.

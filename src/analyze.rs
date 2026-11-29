@@ -427,7 +427,6 @@ pub fn analyze(lines: &[String]) -> Analysis {
     if autopilot_cycles.len() >= 3 {
         let tail = &autopilot_cycles[autopilot_cycles.len() - 3..];
         let same_verdict = tail.iter().all(|cycle| cycle.verdict == tail[0].verdict);
-        let same_reason = tail.iter().all(|cycle| cycle.reason == tail[0].reason);
         // Re-declaring the same capability is not a gain. Compare the sets of
         // added names, not just whether the lists are empty: a judge that keeps
         // asking for `formatter` is as stuck as one that asks for nothing.
@@ -444,7 +443,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 .collect::<BTreeSet<_>>()
                 == baseline
         });
-        if same_verdict && same_reason && no_new_capability {
+        if same_verdict && no_new_capability {
             findings.push(format!(
                 "autopilot stagnant: last {} cycles all '{}' with no new capability -- change strategy or stop",
                 tail.len(),
@@ -539,6 +538,30 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 
 /// Long-task outcomes that are written to the log but not carried by
 /// `Analysis`: completed tasks, placeholder DONE lines and answer repairs.
+    #[test]
+    fn stagnation_is_reported_for_no_op_waves_with_distinct_reasons() {
+        let lines: Vec<String> = ["gap A", "gap B", "gap C"]
+            .iter()
+            .enumerate()
+            .map(|(index, reason)| {
+                format!(
+                    "{{\"round\":{},\"kind\":\"autopilot_cycle\",\"payload\":{{\"verdict\":\"revise\",\"reason\":\"{}\",\"added\":[]}}}}",
+                    index + 1,
+                    reason
+                )
+            })
+            .collect();
+        let analysis = analyze(&lines);
+        assert!(
+            analysis
+                .findings
+                .iter()
+                .any(|finding| finding.contains("autopilot stagnant")),
+            "{:?}",
+            analysis.findings
+        );
+    }
+
     #[test]
     fn incomplete_long_tasks_are_reported_as_cap_hits() {
         let lines = vec![
@@ -685,7 +708,12 @@ pub fn repeated_wave(
     reason: &str,
     added: &[String],
 ) -> bool {
-    if previous_verdict != verdict || previous_reason != reason {
+    if previous_verdict != verdict {
+        return false;
+    }
+    // Two empty waves are stalled even if the judge found a new phrase for
+    // the same missing capability.
+    if previous_reason != reason && !(previous_added.is_empty() && added.is_empty()) {
         return false;
     }
     let before: BTreeSet<&str> = previous_added.iter().map(String::as_str).collect();
