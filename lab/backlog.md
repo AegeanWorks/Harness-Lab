@@ -1,14 +1,14 @@
 # Autopilot backlog -- cycle 1 (revise)
 
-Judge reason: deliberately malformed contract
+Judge reason: answer lacks a labelled result; harness needs a result helper
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
 ## Add capability
 
-- bad_gate -- deliberately non-compiling body
+- square_value -- square a single integer
 
 ## Evidence
 
-- compile_check
+- task_step.raw
 
