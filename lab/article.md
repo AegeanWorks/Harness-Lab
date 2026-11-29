@@ -1,4 +1,4 @@
-# Autopilot cycle 3 -- revise
+# Autopilot cycle 1 -- revise
 
 ## Method
 
@@ -10,7 +10,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 | Model | Rounds | Functions added | Mean ms | Median ms | Min ms | Max ms |
 |---|---:|---:|---:|---:|---:|---:|
-|  () | 9 | 0 | 0 | 0 | 0 | 0 |
+|  () | 10 | 0 | 0 | 0 | 0 | 0 |
 | alpha (after) | 5 | 0 | 76 | 73 | 72 | 91 |
 | llama-adopt-r144 (after) | 2 | 1 | 3780 | 3780 | 2527 | 5033 |
 | strict-need-fixture (after) | 1 | 0 | 113 | 113 | 113 | 113 |
@@ -40,7 +40,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | beta | 5 | 100% | 0% | 100% | 73 |
 | llama | 5 | 80% | 0% | 100% | 3188 |
 | strict-need-fixture | 2 | 50% | 0% | 100% | 101 |
-|  | 9 | 0% | 0% | 0% | 0 |
+|  | 10 | 0% | 0% | 0% | 0 |
 | llama-adopt-r144 | 4 | 0% | 0% | 0% | 1444 |
 
 ## Harness evolution
@@ -220,6 +220,9 @@ Shared across models: add
 - conversation conv-19720-1795935279831-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
   - ADD count_chars -- count characters in a string
   - EVIDENCE task_step.raw
+- conversation conv-8016-1795959450614-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(85)
+  - ADD cap_be8aab -- generated capability cap_be8aab
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -332,6 +335,7 @@ Shared across models: add
 | 3 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 19730 | 3 |  |
 | 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 13859 | 3 | double_value |
 | 2 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 9889 | 3 | abs_value |
+| 3 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 11042 | 3 | count_chars |
 
 ## Generated test verification
 
@@ -407,10 +411,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_105_bench.rs | true | 1589 |
 | 2 | tests/autopilot_cycle_106_bench.rs | true | 2080 |
 | 3 | tests/autopilot_cycle_107_bench.rs | true | 1455 |
+| 1 | tests/autopilot_cycle_108_bench.rs | true | 2267 |
 
 ## Wave trend
 
-106 waves: score 6 -> 5 (degrading), tokens 830 -> 0 (shrinking (-830)), 89 declarations, 8 distinct capabilities
+107 waves: score 6 -> 6 (stable), tokens 830 -> 0 (shrinking (-830)), 90 declarations, 9 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / sum-pair): 1 malformed NEED line(s): NEED
@@ -462,8 +467,9 @@ Shared across models: add
 - round 496 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 498 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 500 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 502 ( / ): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - judge repeated the same verdict/capability pair 26 times -- reviews are template-driven, not independent evidence
-- long-task turns 499: completed 50, placeholder DONE 163 (33%), answer repair 199 (40%) -- tighten the DONE prompt or repair rule
+- long-task turns 501: completed 51, placeholder DONE 163 (33%), answer repair 202 (40%) -- tighten the DONE prompt or repair rule
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

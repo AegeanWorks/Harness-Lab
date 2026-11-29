@@ -1,4 +1,4 @@
-# Autopilot backlog -- cycle 3 (revise)
+# Autopilot backlog -- cycle 1 (revise)
 
 Judge reason: answer lacks a labelled result; harness needs a result helper
 
@@ -6,7 +6,7 @@ Generated from the AI review of the session. Every item cites the logged evidenc
 
 ## Add capability
 
-- count_chars -- count characters in a string
+- cap_be8aab -- generated capability cap_be8aab
 
 ## Evidence
 
