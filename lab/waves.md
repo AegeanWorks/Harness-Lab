@@ -1244,3 +1244,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Autopilot cycle 36d7f4f with Qwen as worker and me as bridge judge:
   task_completed model_done summary "The sum of 2 and 3 is 5.", verdict
   accept (score 8), autopilot satisfied 8/8. No new capability needed.
+
+## Wave 76 -- block comments and wrong-keyword declarations
+
+- Gap report: strip_noise ignored /* */ block comments, so an orphaned test
+  could still hide. Failing-first test block_comment_mention_cannot_hide_
+  an_orphaned_test was red; block comments are now stripped.
+- Multi-model report: Qwen emitted declaration-shaped lines with a wrong
+  keyword (ADD|..., NEED_none), which were invisible to check_protocol.
+  Failing-first tests wrong_keyword_declaration_is_malformed and
+  wrong_keyword_line_drives_targeted_protocol_retry were red; such lines
+  now feed the targeted retry. 196 lib tests green.

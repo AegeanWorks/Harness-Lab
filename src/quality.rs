@@ -38,8 +38,23 @@ fn strip_noise(source: &str) -> String {
     let mut out = String::new();
     let mut chars = source.chars().peekable();
     let mut in_string = false;
+    let mut in_block_comment = false;
     let mut escaped = false;
     while let Some(ch) = chars.next() {
+        if in_block_comment {
+            if ch == '*' && chars.peek() == Some(&'/') {
+                chars.next();
+                in_block_comment = false;
+            } else if ch == '\n' {
+                out.push('\n');
+            }
+            continue;
+        }
+        if ch == '/' && chars.peek() == Some(&'*') {
+            chars.next();
+            in_block_comment = true;
+            continue;
+        }
         if in_string {
             if escaped {
                 escaped = false;
@@ -195,6 +210,19 @@ mod tests {
             "}",
         ].join("\n");
         assert_eq!(orphaned_tests(&source), vec!["bad"]);
+    }
+
+    #[test]
+    fn block_comment_mention_cannot_hide_an_orphaned_test() {
+        let source = [
+            "#[test]",
+            "fn inserted() { assert!(true); }",
+            "/* keep checks_total() for later */",
+            "fn checks_total() { assert_eq!(total(), 1); }",
+        ]
+        .join("\n");
+        let wrapped = format!("mod tests {{\n{}\n}}", source);
+        assert!(orphaned_tests(&wrapped).contains(&"checks_total".to_string()));
     }
 
     #[test]

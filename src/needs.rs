@@ -184,6 +184,20 @@ fn is_truncated_declaration(rest: &str) -> bool {
     valid_name(name) && signature.starts_with("fn") && signature.contains('(') && signature.contains(')')
 }
 
+/// Lines that look like a declaration but use the wrong keyword or case.
+fn is_declaration_shaped(line: &str) -> bool {
+    let lower = line.trim().to_ascii_lowercase();
+    if lower.starts_with("need_none") && line.trim() != "NEED_NONE" {
+        return true;
+    }
+    let parts: Vec<&str> = line.trim().split('|').collect();
+    parts.len() >= 4
+        && parts.iter().all(|part| !part.trim().is_empty())
+        && parts[0].trim().chars().all(|ch| {
+            ch.is_ascii_alphanumeric() || ch == '_' || ch == '-'
+        })
+}
+
 pub fn check_protocol(raw: &str) -> ProtocolCheck {
     let needs = parse_needs(raw);
     let mut truncated = Vec::new();
@@ -194,6 +208,10 @@ pub fn check_protocol(raw: &str) -> ProtocolCheck {
     for line in raw.lines() {
         let line = line.trim();
         if line != "NEED" && !line.starts_with("NEED|") {
+            if is_declaration_shaped(line) {
+                had_need_lines = true;
+                malformed.push(line.to_string());
+            }
             continue;
         }
         had_need_lines = true;
@@ -464,6 +482,22 @@ mod tests {
         assert!(!check_protocol(&echoed).declared_none, "prompt echo must not count");
         assert!(adherence(&[echoed]).abs() < 1e-9);
         assert!(check_protocol("NEED_NONE").declared_none);
+    }
+
+    #[test]
+    fn wrong_keyword_declaration_is_malformed() {
+        let check = check_protocol("ADD|integers|2, 3|2 + 3=5|sum");
+        assert!(!check.malformed.is_empty());
+        assert!(!check_protocol("NEED_none").malformed.is_empty());
+    }
+
+    #[test]
+    fn wrong_keyword_line_drives_targeted_protocol_retry() {
+        let check = check_protocol("ADD|integers|2, 3|2 + 3=5|sum");
+        assert_eq!(
+            protocol_retry_line(&check),
+            Some("ADD|integers|2, 3|2 + 3=5|sum")
+        );
     }
 
     #[test]
