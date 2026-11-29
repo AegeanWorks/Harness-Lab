@@ -1325,3 +1325,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   with no committed raw log. Failing-first recompute tests were red; both
   event logs are now force-added under lab/reports/ with producing commands
   and both benchmarks reproduce byte-for-byte. 13 evidence tests green.
+
+## Wave 83 -- quality gains earn verdicts
+
+- Late wave-82 gap report: tool_call_delta and echo_delta were exported and
+  penalised when worse, but a positive change produced Tradeoff with the
+  reason "equal capability, quality and speed". Failing-first tests
+  tool_call_gain_is_a_verdict_signal and echo_drop_is_a_verdict_signal were
+  red; both now yield Adopt with accurate reasons. 203 lib tests, 13 evidence
+  tests, 6 integration tests green; committed verdicts still recompute.

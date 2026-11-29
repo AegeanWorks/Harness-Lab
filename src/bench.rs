@@ -238,6 +238,12 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         // More extracted results is a correctness gain, not a timer artefact,
         // so it outranks timing variance (the only signal it can affect).
         Verdict::Adopt
+    } else if tool_call_delta > 0.01 {
+        // Fewer failed tool calls is a quality gain, not a timer artefact.
+        Verdict::Adopt
+    } else if echo_delta < -0.01 {
+        // Less echoed output is a quality gain, not a timer artefact.
+        Verdict::Adopt
     } else if before.max_ms > before.min_ms.saturating_mul(3)
         || after.max_ms > after.min_ms.saturating_mul(3)
     {
@@ -284,6 +290,10 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
                 "protocol adherence improved".to_string()
             } else if answer_delta > 0.01 {
                 "answer correctness improved".to_string()
+            } else if tool_call_delta > 0.01 {
+                "tool calls improved".to_string()
+            } else if echo_delta < -0.01 {
+                "echo rate fell".to_string()
             } else if function_delta > 0 {
                 "capability gained".to_string()
             } else {
@@ -931,6 +941,30 @@ mod tests {
         after.answer_rate = 0.5;
         let comparison = compare_arms(&before, &after);
         assert!(matches!(comparison.verdict, Verdict::Reject), "{:?}", comparison.verdict);
+    }
+
+    #[test]
+    fn tool_call_gain_is_a_verdict_signal() {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 100);
+        before.tool_call_success_rate = 0.5;
+        after.tool_call_success_rate = 1.0;
+        let c = compare_arms(&before, &after);
+        assert_eq!(c.tool_call_delta, 0.5);
+        assert_eq!(c.verdict, Verdict::Adopt);
+        assert_eq!(c.reason, "tool calls improved");
+    }
+
+    #[test]
+    fn echo_drop_is_a_verdict_signal() {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 100);
+        before.echo_rate = 0.5;
+        after.echo_rate = 0.0;
+        let c = compare_arms(&before, &after);
+        assert_eq!(c.echo_delta, -0.5);
+        assert_eq!(c.verdict, Verdict::Adopt);
+        assert_eq!(c.reason, "echo rate fell");
     }
 
     #[test]
