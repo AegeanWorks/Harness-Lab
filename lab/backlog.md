@@ -6,7 +6,7 @@ Generated from the AI review of the session. Every item cites the logged evidenc
 
 ## Add capability
 
-- labelled_answer -- give a labelled answer instead of echoing the task
+- cap_22beb4 -- generated capability cap_22beb4
 
 ## Evidence
 
