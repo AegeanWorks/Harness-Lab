@@ -12,7 +12,7 @@ An evolving harness test bed. Two experimental conditions:
 
 Rust, standard library only, GNU toolchain (`rust-toolchain.toml`). No
 dependency on `anvil`. Rules for agents live in `.aikit/guidelines.md`
-(G-001..G-024). Start every agent session with `cargo run -- help`.
+(G-001..G-028). Start every agent session with `cargo run -- help`.
 
 ## The non-negotiable measurement loop (G-013, G-014)
 
@@ -117,7 +117,7 @@ seconds. `--conversation` overrides the generated conversation id.
 ## Layout
 
 ```text
-.aikit/guidelines.md  binding project rules G-001..G-017
+.aikit/guidelines.md  binding project rules G-001..G-028
 tasks.txt             built-in task briefs
 src/core.rs           pure probe/finish decisions, Failure, EventDraft
 src/state.rs          round + blind state machines

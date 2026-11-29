@@ -664,6 +664,7 @@ pub fn needs_remasure(verdict: Verdict) -> bool {
             | Verdict::InsufficientData
             | Verdict::NoChange
             | Verdict::Uncommitted
+            | Verdict::Incomparable
     )
 }
 
@@ -831,6 +832,11 @@ mod tests {
         assert!(!comparison.revision_committed);
         assert_eq!(comparison.verdict, Verdict::Uncommitted);
         assert_ne!(comparison.verdict, Verdict::Adopt);
+    }
+
+    #[test]
+    fn incomparable_verdict_schedules_remasure() {
+        assert!(needs_remasure(Verdict::Incomparable));
     }
 
     #[test]

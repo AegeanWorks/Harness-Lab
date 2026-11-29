@@ -1126,3 +1126,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 786a69b on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 68 -- remeasure inconclusive verdicts and fresh onboarding docs
+
+- Late gap report: needs_remasure omitted Verdict::Incomparable, so a
+  different-task bracket was left inconclusive with no follow-up leg.
+  Failing-first test incomparable_verdict_schedules_remasure was red; the
+  predicate now includes it. 182 lib tests green.
+- Operations report: README still advertised G-001..G-024 / G-001..G-017
+  while guidelines reach G-028 (including the cold-start judge role). Both
+  ranges are updated; a PowerShell consistency check now passes with no
+  stale ranges.
