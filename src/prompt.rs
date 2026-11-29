@@ -93,7 +93,7 @@ pub fn build_cold_start_review(
         "COLD START: you have no prior conversation or memory. Decide only from the facts below.\n\
          Review subject: model={}, task={}, phase={}, tag={}, conversation={}, step={}/{}\n\
          Harness inventory: {}\n\
-         You are the AI JUDGE, not the worker agent. Do not solve the task yourself.\n\
+         You are the AI JUDGE - the agent the operator is speaking with (hy4 flash free), not the worker agent. Do not solve the task yourself.\n\
          This role is stated here so a cold start needs no human reminder.\n\
          You are reviewing an agent's answer and the harness it used. Be concrete and evidence-backed.\n\
          Task: {}\n\
@@ -344,6 +344,7 @@ mod tests {
         assert!(text.contains("NEED|add|requested by the docked model"));
         assert!(text.contains("VERDICT|"));
         assert!(text.contains("You are the AI JUDGE"));
+        assert!(text.contains("the agent the operator is speaking with"));
         assert!(text.contains("cold start needs no human reminder"));
         assert!(text.contains("NEED|<name>|fn(<args>) -> <ret>|<rust body>|<why>"));
         assert!(text.contains("\"type\":\"review\""));

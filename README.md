@@ -168,8 +168,9 @@ executable contract.
 
 `autopilot`, `sweep`, `multi` and `blind` default to the running local model
 at `http://127.0.0.1:8250/v1/chat/completions` (`--api openai`, `--models llama`,
-`--task sum-pair`). `autopilot` defaults to the conversation bridge judge, i.e.
-the external agent (you) reviews each wave; pass `--judge-file`,
+`autopilot` defaults to the conversation bridge judge: **you, the AI agent
+speaking with the operator (hy4 flash free in this session), are the judge** on every cold start (see `AGENTS.md`).
+Do not replace yourself with a support script in a real run; pass `--judge-file`,
 `--judge-command` or `--analyzer-model` to override. So a full autonomous wave
 is simply:
 
