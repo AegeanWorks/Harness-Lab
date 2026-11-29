@@ -942,3 +942,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 9a6e77c on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 54 -- committed success-gain verdict artifact
+
+- Honesty subagent found the Wave 52 claim about tokenbudget2 verdict was
+  uncheckable: the JSON was untracked and stale (Tradeoff). Failing-first
+  test tokenbudget2_committed_benchmark_records_success_gain_verdict was red;
+  lab/tokenbudget2/benchmark.json is now regenerated and force-added with
+  success_delta 0.5, verdict Adopt, reason success improved, same_tasks true.
