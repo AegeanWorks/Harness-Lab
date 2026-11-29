@@ -462,7 +462,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
         findings.push("no function was requested by more than one model".to_string());
     }
 
-    let finished_tasks = autopilot_cycles.len() + crate::harness::count_task_completed(&lines);
+    // Autopilot cycles are judge reviews, not long-task sessions with a turn
+    // budget; including them understates the cap-hit rate.
+    let finished_tasks = crate::harness::count_task_completed(&lines);
     let total_tasks = finished_tasks + incomplete_tasks;
     if total_tasks > 0 && incomplete_tasks > 0 {
         findings.push(format!(
@@ -538,6 +540,23 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 
 /// Long-task outcomes that are written to the log but not carried by
 /// `Analysis`: completed tasks, placeholder DONE lines and answer repairs.
+    #[test]
+    fn long_task_cap_rate_excludes_autopilot_cycles() {
+        let lines: Vec<String> = vec![
+            "{\"round\":1,\"kind\":\"autopilot_cycle\"}".into(),
+            "{\"round\":2,\"kind\":\"autopilot_cycle\"}".into(),
+            "{\"round\":3,\"kind\":\"autopilot_cycle\"}".into(),
+            "{\"round\":4,\"kind\":\"task_completed\"}".into(),
+            "{\"round\":5,\"kind\":\"task_incomplete\"}".into(),
+        ];
+        let analysis = analyze(&lines);
+        assert!((analysis.cap_rate - 0.5).abs() < 1e-9, "{}", analysis.cap_rate);
+        assert!(analysis
+            .findings
+            .iter()
+            .any(|finding| finding.contains("cap hit in 50%")));
+    }
+
     #[test]
     fn stagnation_is_reported_for_no_op_waves_with_distinct_reasons() {
         let lines: Vec<String> = ["gap A", "gap B", "gap C"]

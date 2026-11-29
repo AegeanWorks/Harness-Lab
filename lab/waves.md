@@ -1177,3 +1177,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Failing-first test stagnation_is_reported_for_no_op_waves_with_distinct_
   reasons was red; analyze now flags same-verdict/no-new-capability streaks
   and repeated_wave treats two empty additions as stalled. 186 lib tests green.
+
+- Late gap report: long-task cap rate included 143 autopilot judge cycles in
+  the denominator, reporting 24% instead of 44%. Failing-first test
+  long_task_cap_rate_excludes_autopilot_cycles was red; analyze now counts
+  only task_completed/task_incomplete. analyze --dir lab reports 44%.
+  187 lib tests green.
