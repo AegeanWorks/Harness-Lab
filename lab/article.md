@@ -18,6 +18,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha (fixture) (bracket-before) | 5 | 0 | 142 (5/5) | 150 (5/5) | 87 (5/5) | 198 (5/5) |
 | alpha (fixture) (capability-check) | 5 | 0 | 96 (5/5) | 99 (5/5) | 75 (5/5) | 115 (5/5) |
 | beta (fixture) (capability-check) | 5 | 0 | 73 (5/5) | 73 (5/5) | 73 (5/5) | 76 (5/5) |
+| llama (clamp-gate-probe) | 2 | not measured | 4443 (1/2) | 8887 (1/2) | 8887 (1/2) | 8887 (1/2) |
 | colon-finish (colon-finish) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | alpha (fixture) (cycle1) | 2 | not measured | 1 (2/2) | 1 (2/2) | 0 (2/2) | 2 (2/2) |
 | llama-adopt-r144 (cycle1) | 359 | not measured | 2895 (359/359) | 500 (359/359) | 44 (359/359) | 94580 (359/359) |
@@ -244,6 +245,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha (fixture) | bracket-before | 5 | 79 | 87 | 150 | 198 |
 | alpha (fixture) | capability-check | 5 | 19 | 75 | 99 | 115 |
 | beta (fixture) | capability-check | 5 | 0 | 73 | 73 | 76 |
+| llama | clamp-gate-probe | 1 | n=1 | 8887 | 8887 | 8887 |
 | colon-finish | colon-finish | 2 | 0 | 0 | 0 | 0 |
 | alpha (fixture) | cycle1 | 2 | 1 | 0 | 1 | 2 |
 | llama-adopt-r144 | cycle1 | 359 | 1695 | 44 | 500 | 94580 |
@@ -462,7 +464,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 189; fixture/demo arms: 32
+- real-model arms: 190; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Docked models
@@ -472,7 +474,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 257 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10946 |
+| llama | 259 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1653,6 +1655,11 @@ Shared across models: add
   - SCORE REASON The held-out clamp answer is wrong.
   - DEFECT [major] reported 12 as the clamped value -> expected the clamped value is 10
   - EVIDENCE task_step.raw
+- conversation conv-23384-1796076976779-r1-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The probe trial reported 12; the clamped value is 10.
+  - SCORE REASON The answer is wrong.
+  - DEFECT [major] reported 12 as the clamped value -> expected the clamped value is 10
+  - EVIDENCE verification_failed
 
 
 ## Autonomous sessions
@@ -2895,6 +2902,8 @@ Shared across models: add
 - round 759 (llama / clamp-value): 0 malformed NEED line(s): 
 - round 760 (llama / clamp-value): 0 malformed NEED line(s): 
 - round 761 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 762 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 763 (llama / clamp-value): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
 - 19 answer(s) failed verification against the task's expected result
@@ -2903,10 +2912,10 @@ Shared across models: add
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 195 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 24% (76 of 312 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 196 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 24% (76 of 313 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 761: completed 236, placeholder DONE 279 (37%), answer repair 385 (51%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 185, stall_recovery 17, verifier_fallback 31, placeholder_recovered 3
+- long-task turns 763: completed 237, placeholder DONE 280 (37%), answer repair 388 (51%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 185, stall_recovery 17, verifier_fallback 32, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
