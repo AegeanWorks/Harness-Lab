@@ -2868,3 +2868,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   2 disagree, 12 false accepts (19 total); agreement 26%, false-accept rate
   63%. False-accept behaviour is task-dependent: is-palindrome produced
   agreements, double-list produced only false accepts.
+
+## Wave 207 -- second judge on word-count: five disagreements
+
+- Repeated run: `repeat --task word-count --repeats 5` with the Qwen-0.5B
+  second judge. The worker never reported a count; the primary rejected all
+  five and the secondary accepted all five, logged as `judge_disagreement`
+  (not false accept) because the prose yielded no extractable result, so no
+  `verification_failed` event exists. Parsed second reviews: 5 agree,
+  19 disagree (12 false accepts); agreement 21% (5/24); unparsed 4.
+- Per task: is-palindrome agrees; double-list and third-char false-accept;
+  word-count disagrees without a verifier event.
