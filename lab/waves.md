@@ -2787,3 +2787,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - `trial_durations` now ignores pre-trial untagged rounds once an arm has
   trial ids, so the row is 5 trial samples (8478..11204ms, median 9596ms)
   instead of 4 legacy steps plus 5 trials. 376 lib tests green.
+
+## Wave 199 -- repeated-reply refusals reach verification_failed
+
+- Gap report: clamp-value's prose ("...reported as 12") never extracted a
+  result, so the no-progress path fell straight to verifier_fallback without
+  logging why. The stall branch now logs `verification_failed` when an
+  extracted repeated answer fails the oracle before falling back. Clamp's
+  specific prose still yields no extractable answer, so its final 10 remains
+  labelled `verifier_fallback`; the next extraction marker is "reported as".
+  376 lib tests green.

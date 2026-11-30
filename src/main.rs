@@ -705,29 +705,43 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 .map(|(_, reply)| reply.clone())
                 .collect();
             if harness_lab::needs::no_progress(&replies, 2) {
-                if let Some(answer) = harness_lab::answer::model_stall_answer(&replies)
-                    .filter(|answer| {
-                        expected_answer
-                            .as_ref()
-                            .map_or(true, |oracle| harness_lab::verify::answers_match(answer, oracle))
-                    })
-                {
-                    log.append(
-                        round,
-                        "stall_recovery",
-                        &model,
-                        vec![
-                            ("step".into(), Value::Num(step as u128)),
-                            ("summary".into(), Value::Str(answer.clone())),
-                            ("source".into(), Value::Str("model_reply".into())),
-                            ("conversation".into(), Value::Str(conversation.clone())),
-                        ],
-                    )
-                    .map_err(|e| e.to_string())?;
-                    summary = answer;
-                    completion_source = "stall_recovery";
-                    finished = true;
-                    break;
+                if let Some(answer) = harness_lab::answer::model_stall_answer(&replies) {
+                    let verified = expected_answer.as_ref().map_or(true, |oracle| {
+                        harness_lab::verify::answers_match(&answer, oracle)
+                    });
+                    if verified {
+                        log.append(
+                            round,
+                            "stall_recovery",
+                            &model,
+                            vec![
+                                ("step".into(), Value::Num(step as u128)),
+                                ("summary".into(), Value::Str(answer.clone())),
+                                ("source".into(), Value::Str("model_reply".into())),
+                                ("conversation".into(), Value::Str(conversation.clone())),
+                            ],
+                        )
+                        .map_err(|e| e.to_string())?;
+                        summary = answer;
+                        completion_source = "stall_recovery";
+                        finished = true;
+                        break;
+                    }
+                    if let Some(oracle) = &expected_answer {
+                        let _ = log.append(
+                            round,
+                            "verification_failed",
+                            &model,
+                            vec![
+                                ("step".into(), Value::Num(step as u128)),
+                                ("observed".into(), Value::Str(answer.clone())),
+                                ("expected".into(), Value::Str(oracle.clone())),
+                                ("summary".into(), Value::Str(answer)),
+                                ("reason".into(), Value::Str("repeated reply failed verification".into())),
+                                ("conversation".into(), Value::Str(conversation.clone())),
+                            ],
+                        );
+                    }
                 }
                 if let Some(oracle) = &expected_answer {
                     log.append(
