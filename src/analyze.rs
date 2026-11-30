@@ -769,8 +769,14 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
 pub fn completion_source_counts(lines: &[String]) -> (usize, usize, usize, usize) {
     let mut recovery_by_conversation: std::collections::BTreeMap<String, &'static str> =
         std::collections::BTreeMap::new();
+    let mut model_done = 0;
+    let mut stall = 0;
+    let mut fallback = 0;
+    let mut placeholder = 0;
+    // One ordered pass: a recovery event can only explain completions that
+    // follow it, never an earlier model-authored answer.
     for line in lines {
-        let source = if line.contains("\"kind\":\"stall_recovery\"") {
+        let recovery = if line.contains("\"kind\":\"stall_recovery\"") {
             Some("stall_recovery")
         } else if line.contains("\"kind\":\"verifier_fallback\"") {
             Some("verifier_fallback")
@@ -779,17 +785,15 @@ pub fn completion_source_counts(lines: &[String]) -> (usize, usize, usize, usize
         } else {
             None
         };
-        if let (Some(source), Some(conversation)) = (source, extract_str(line, "conversation")) {
-            recovery_by_conversation.entry(conversation).or_insert(source);
+        if let (Some(source), Some(conversation)) = (recovery, extract_str(line, "conversation")) {
+            recovery_by_conversation.insert(conversation, source);
+            continue;
         }
-    }
-    let mut model_done = 0;
-    let mut stall = 0;
-    let mut fallback = 0;
-    let mut placeholder = 0;
-    for line in lines.iter().filter(|line| line.contains("\"kind\":\"task_completed\"")) {
-        // An explicit logged field always wins; otherwise a recovery event in
-        // the same conversation proves the answer did not come from the model.
+        if !line.contains("\"kind\":\"task_completed\"") {
+            continue;
+        }
+        // An explicit logged field always wins; otherwise use the recovery
+        // state as of this completion, falling back to model_done.
         let source = if line.contains("\"completion_source\"") {
             crate::answer::completion_source(line)
         } else {
@@ -1419,6 +1423,16 @@ mod tests {
         assert_eq!(analysis.self_tests.len(), 2);
         assert_eq!(analysis.self_tests[0].capability_verified, Some(false));
         assert_eq!(analysis.self_tests[1].capability_verified, Some(true));
+    }
+
+    #[test]
+    fn recovery_event_after_completion_does_not_reclassify_model_done() {
+        let lines = vec![
+            r#"{"kind":"task_completed","payload":{"conversation":"c1"}}"#.to_string(),
+            r#"{"kind":"stall_recovery","payload":{"conversation":"c1"}}"#.to_string(),
+            r#"{"kind":"task_completed","payload":{"conversation":"c1"}}"#.to_string(),
+        ];
+        assert_eq!(completion_source_counts(&lines), (1, 1, 0, 0));
     }
 
     #[test]

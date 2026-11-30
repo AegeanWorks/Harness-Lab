@@ -1789,3 +1789,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 805007d on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 112 -- recovery attribution respects event order
+
+- Gap report: completion_source_counts collected all recovery events before
+  counting completions, so a later recovery retroactively reclassified an
+  earlier model answer. Failing-first test
+  recovery_event_after_completion_does_not_reclassify_model_done was red;
+  a single ordered pass now attributes recovery only to later completions.
+  263 lib tests, 14 evidence, 6 integration green.
