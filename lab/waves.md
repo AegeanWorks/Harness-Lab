@@ -2342,3 +2342,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 15f05c6 with Qwen worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 159 -- arm additions need full coverage
+
+- Late gap report: one logged functions_added event qualified a whole arm,
+  publishing its count as if every round was measured. Failing-first test
+  partial_additions_coverage_is_not_published_as_a_full_arm_count was red;
+  functions_added_recorded now requires all rounds. Five recompute artifacts
+  regenerated. 329 lib tests, 15 evidence, 6 integration green.

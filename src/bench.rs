@@ -103,7 +103,7 @@ impl Arm {
             tasks,
             rounds: count,
             functions_added: rounds.iter().map(|r| r.added.len()).sum(),
-            functions_added_recorded: rounds.iter().any(|round| round.added_recorded),
+            functions_added_recorded: rounds.iter().all(|round| round.added_recorded),
             functions_final: rounds
                 .iter()
                 .rev()
@@ -1299,6 +1299,17 @@ mod tests {
         let report = summarize(&lines);
         assert!((report.arms[0].tool_call_success_rate - 0.0).abs() < 1e-9, "{:?}", report.arms[0].tool_call_success_rate);
         assert!(report.analysis.findings.iter().any(|f| f.contains("tool call was not available")), "{:?}", report.analysis.findings);
+    }
+
+    #[test]
+    fn partial_additions_coverage_is_not_published_as_a_full_arm_count() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"functions_added","model":"m","payload":{"added":["a","b"]}}"#.to_string(),
+            r#"{"round":2,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+        ];
+        let json = summarize(&lines).to_json();
+        assert!(json.contains("\"functions_added\":null"), "{}", json);
     }
 
     #[test]

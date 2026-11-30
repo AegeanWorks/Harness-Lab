@@ -20,7 +20,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | beta (capability-check) | 5 | 0 | 73 | 73 | 73 | 76 |
 | colon-finish (colon-finish) | 2 | not measured | not measured | not measured | not measured | not measured |
 | alpha (cycle1) | 2 | not measured | not measured | not measured | not measured | not measured |
-| llama-adopt-r144 (cycle1) | 359 | 3 | 1805 | 1602 | 1287 | 2527 |
+| llama-adopt-r144 (cycle1) | 359 | not measured | 1805 | 1602 | 1287 | 2527 |
 | qwen (cycle1-10176-1795988378132) | 1 | not measured | not measured | not measured | not measured | not measured |
 | alpha (cycle1-10264-1795875175806) | 2 | not measured | not measured | not measured | not measured | not measured |
 | qwen (cycle1-10316-1796018928097) | 1 | not measured | not measured | not measured | not measured | not measured |
