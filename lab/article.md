@@ -1,10 +1,10 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- reject
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
+Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value
 
 ## Results
 
@@ -134,6 +134,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-27440-1796024892661) | 1 | not measured | 13723 (1/1) | 13723 (1/1) | 13723 (1/1) | 13723 (1/1) |
 | llama (cycle1-27772-1795976153710) | 1 | not measured | 6966 (1/1) | 6966 (1/1) | 6966 (1/1) | 6966 (1/1) |
 | llama (cycle1-27784-1796056934745) | 1 | not measured | 6370 (1/1) | 6370 (1/1) | 6370 (1/1) | 6370 (1/1) |
+| llama (cycle1-2804-1796072412309) | 2 | not measured | 17501 (2/2) | 17501 (2/2) | 11119 (2/2) | 23884 (2/2) |
 | llama (cycle1-28164-1795979839254) | 1 | not measured | 10946 (1/1) | 10946 (1/1) | 10946 (1/1) | 10946 (1/1) |
 | qwen (cycle1-28184-1795986840588) | 1 | not measured | 16147 (1/1) | 16147 (1/1) | 16147 (1/1) | 16147 (1/1) |
 | llama (cycle1-28292-1795969470375) | 1 | not measured | 16168 (1/1) | 16168 (1/1) | 16168 (1/1) | 16168 (1/1) |
@@ -229,7 +230,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 182; fixture/demo arms: 32
+- real-model arms: 183; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Docked models
@@ -239,7 +240,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 191 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
+| llama | 193 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10946 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1261,6 +1262,17 @@ Shared across models: add
   - DEFECT [major] reported 'a' as the third character -> expected the third character is 'r'
   - STRENGTH the harness verifier refused the wrong answer (evidence: verification_failed)
   - EVIDENCE task_step.raw
+- conversation conv-23060-1796072115753-judge | subject llama | judge bridge | verdict Some("reject") | score Some(1) | confidence Some(97)
+  - VERDICT REASON The model again called 'a' the third character of harness; the third character is 'r'.
+  - SCORE REASON The held-out answer is wrong on every turn.
+  - DEFECT [major] reported 'a' as the third character -> expected the third character is 'r'
+  - EVIDENCE task_step.raw
+- conversation conv-2804-1796072412328-judge | subject llama | judge bridge | verdict Some("reject") | score Some(1) | confidence Some(97)
+  - VERDICT REASON The model called 'a' the third character on every turn; the harness only recovered 'r' through verifier_fallback.
+  - SCORE REASON The model answer is wrong; the correct value came from the verifier, not the model.
+  - DEFECT [major] reported 'a' as the third character -> expected the third character is 'r'
+  - STRENGTH verification_failed refused the wrong answer twice and the fallback was labelled (evidence: verification_failed)
+  - EVIDENCE verification_failed observed=a expected=r
 
 
 ## Autonomous sessions
@@ -1740,6 +1752,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_247_bench.rs | false | true | 3436 |
 | 1 | tests/autopilot_cycle_247_bench.rs | true | false | 8117 |
 | 1 | tests/autopilot_cycle_248_bench.rs | true | false | 8685 |
+| 1 | tests/autopilot_cycle_249_bench.rs | true | false | 2619 |
 
 ## Wave trend
 
@@ -2435,15 +2448,18 @@ Shared across models: add
 - round 693 (llama / third-char): 0 malformed NEED line(s): 
 - round 694 (llama / third-char): 0 malformed NEED line(s): 
 - round 695 (llama / third-char): 0 malformed NEED line(s): 
+- round 696 (llama / third-char): 0 malformed NEED line(s): 
+- round 697 (llama / third-char): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 2 answer(s) failed verification against the task's expected result
+- 4 answer(s) failed verification against the task's expected result
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
-- judge repeated the same verdict/capability pair 166 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 27% (76 of 280 sessions) -- raise max_steps or shorten the task
-- generated tests: 7 failed of 220 recorded, 138 did not verify their capability
-- long-task turns 695: completed 204, placeholder DONE 250 (36%), answer repair 319 (46%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 178, stall_recovery 17, verifier_fallback 7, placeholder_recovered 2
+- AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
+- judge repeated the same verdict/capability pair 168 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 27% (76 of 281 sessions) -- raise max_steps or shorten the task
+- generated tests: 7 failed of 221 recorded, 139 did not verify their capability
+- long-task turns 697: completed 205, placeholder DONE 250 (36%), answer repair 319 (46%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 178, stall_recovery 17, verifier_fallback 8, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

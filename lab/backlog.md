@@ -1,6 +1,6 @@
 # Autopilot backlog -- cycle 1 (reject)
 
-Judge reason: The held-out task answer is wrong on every turn.
+Judge reason: The model answer is wrong; the correct value came from the verifier, not the model.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
@@ -10,9 +10,9 @@ Generated from the AI review of the session. Every item cites the logged evidenc
 
 ## Strengths
 
-- the harness verifier refused the wrong answer -- verification_failed
+- verification_failed refused the wrong answer twice and the fallback was labelled -- verification_failed
 
 ## Evidence
 
-- task_step.raw
+- verification_failed observed=a expected=r
 

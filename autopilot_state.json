@@ -1,1 +1,1 @@
-{"cycle":1,"verdict":"reject","review_reason":"The held-out task answer is wrong on every turn.","keep_last":3,"max_steps":6,"score":1,"score_delta":0,"confidence":97,"prompt_tokens":0,"completion_tokens":0,"call_ms":69010,"added":[]}
+{"cycle":1,"verdict":"reject","review_reason":"The model answer is wrong; the correct value came from the verifier, not the model.","keep_last":3,"max_steps":6,"score":1,"score_delta":0,"confidence":97,"prompt_tokens":0,"completion_tokens":0,"call_ms":35003,"added":[]}
