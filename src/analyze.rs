@@ -37,8 +37,8 @@ pub struct RoundAnalysis {
     pub model_call_ms: u128,
     pub success: Option<bool>,
     pub tool_calls: Vec<String>,
-    pub tool_call_success: bool,
-    pub echo_detected: bool,
+    pub tool_call_success: Option<bool>,
+    pub echo_detected: Option<bool>,
     pub final_answer: String,
     pub answer_recorded: bool,
     pub context_pct: u128,
@@ -303,8 +303,13 @@ pub fn analyze(lines: &[String]) -> Analysis {
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));
                 entry.tool_calls.extend(extract_list(line, "tool_calls"));
-                if extract_str(line, "tool_call_success").as_deref() == Some("true") {
-                    entry.tool_call_success = true;
+                if let Some(ok) = extract_str(line, "tool_call_success").and_then(|value| match value.as_str() {
+                    "true" => Some(true),
+                    "false" => Some(false),
+                    _ => None,
+                }) {
+                    // Any logged failure fails the round, regardless of order.
+                    entry.tool_call_success = Some(entry.tool_call_success.unwrap_or(true) && ok);
                 }
             }
             "functions_added" => {
@@ -320,8 +325,13 @@ pub fn analyze(lines: &[String]) -> Analysis {
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));
                 entry.tool_calls.extend(extract_list(line, "tool_calls"));
-                if extract_str(line, "tool_call_success").as_deref() == Some("true") {
-                    entry.tool_call_success = true;
+                if let Some(ok) = extract_str(line, "tool_call_success").and_then(|value| match value.as_str() {
+                    "true" => Some(true),
+                    "false" => Some(false),
+                    _ => None,
+                }) {
+                    // Any logged failure fails the round, regardless of order.
+                    entry.tool_call_success = Some(entry.tool_call_success.unwrap_or(true) && ok);
                 }
             }
             "round_end" => {
@@ -343,7 +353,11 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 "false" => Some(false),
                 _ => None,
             });
-                entry.echo_detected = extract_str(line, "echo_detected").as_deref() == Some("true");
+            entry.echo_detected = match extract_str(line, "echo_detected").as_deref() {
+                Some("true") => Some(true),
+                Some("false") => Some(false),
+                _ => entry.echo_detected,
+            };
                 entry.answer_recorded = extract_str(line, "final_answer").is_some();
                 entry.final_answer = extract_str(line, "final_answer").unwrap_or_default();
             }
@@ -438,7 +452,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 r.duplicates.join(", ")
             ));
         }
-        if !r.tool_calls.is_empty() && !r.tool_call_success {
+        if !r.tool_calls.is_empty() && r.tool_call_success == Some(false) {
             findings.push(format!(
                 "round {} ({} / {}): a requested tool call was not available",
                 r.round, r.model, r.task_id
@@ -1194,7 +1208,7 @@ pub fn draft_review(lines: &[String]) -> Vec<String> {
     if analysis
         .rounds
         .iter()
-        .any(|r| r.echo_detected || (!r.had_need_lines && !r.declared_none))
+        .any(|r| r.echo_detected == Some(true) || (!r.had_need_lines && !r.declared_none))
     {
         items.push("DEFECT|answer echoed or ignored protocol|give a labelled result|major".to_string());
     }

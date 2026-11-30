@@ -100,12 +100,22 @@ impl Arm {
                     .count() as f64
                     / measured.len().max(1) as f64
             },
-            tool_call_success_rate: rounds
-                .iter()
-                .filter(|r| r.tool_call_success)
-                .count() as f64
-                / count.max(1) as f64,
-            echo_rate: rounds.iter().filter(|r| r.echo_detected).count() as f64 / count.max(1) as f64,
+            tool_call_success_rate: {
+                let recorded = rounds.iter().filter(|round| round.tool_call_success.is_some()).count();
+                rounds
+                    .iter()
+                    .filter(|round| round.tool_call_success == Some(true))
+                    .count() as f64
+                    / recorded.max(1) as f64
+            },
+            echo_rate: {
+                let recorded = rounds.iter().filter(|round| round.echo_detected.is_some()).count();
+                rounds
+                    .iter()
+                    .filter(|round| round.echo_detected == Some(true))
+                    .count() as f64
+                    / recorded.max(1) as f64
+            },
             answer_rate: {
                 let recorded = rounds.iter().filter(|round| round.answer_recorded).count();
                 rounds
@@ -983,6 +993,30 @@ mod tests {
         let report = summarize(&lines);
         assert_eq!(report.arms.len(), 1);
         assert!((report.arms[0].cap_rate - 0.5).abs() < 1e-9, "{:?}", report.arms[0]);
+    }
+
+    #[test]
+    fn arm_echo_rate_ignores_unrecorded_echo_status() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":1,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"echo_detected\":\"true\",\"total_ms\":100}}".to_string(),
+            "{\"round\":2,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":2,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"total_ms\":100}}".to_string(),
+        ];
+        let report = summarize(&lines);
+        assert!((report.arms[0].echo_rate - 1.0).abs() < 1e-9, "{:?}", report.arms[0].echo_rate);
+    }
+
+    #[test]
+    fn tool_call_failure_is_not_erased_by_later_success() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"tool_calls":["missing"],"tool_call_success":"false"}}"#.to_string(),
+            r#"{"round":1,"kind":"agent_response","model":"m","payload":{"tool_calls":[],"tool_call_success":"true"}}"#.to_string(),
+        ];
+        let report = summarize(&lines);
+        assert!((report.arms[0].tool_call_success_rate - 0.0).abs() < 1e-9, "{:?}", report.arms[0].tool_call_success_rate);
+        assert!(report.analysis.findings.iter().any(|f| f.contains("tool call was not available")), "{:?}", report.analysis.findings);
     }
 
     #[test]

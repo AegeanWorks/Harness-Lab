@@ -1818,3 +1818,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Failing-first test arm_median_ignores_unmeasured_round_times was red;
   timing statistics now use measured rounds only. 265 lib tests, 14
   evidence, 6 integration green.
+
+## Wave 114 -- tool failures and echo status are attributable
+
+- Late wave-113 report: a logged tool_call_success:false was erased by a
+  later :true in the same round. Failing-first test
+  tool_call_failure_is_not_erased_by_later_success was red; the field is
+  Option<bool> combined with AND and the finding is emitted again.
+- Wave-114 gap: an absent echo_detected was published as a measured 0% echo.
+  Failing-first test arm_echo_rate_ignores_unrecorded_echo_status was red;
+  echo status is now Option<bool> and rates divide by recorded rounds.
+- 267 lib tests, 14 evidence, 6 integration green; no artifact changes.
