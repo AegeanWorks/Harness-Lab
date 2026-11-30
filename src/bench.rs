@@ -313,7 +313,9 @@ fn finite_ratio(numerator: u128, denominator: u128) -> f64 {
 pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let function_delta = after.functions_final as i64 - before.functions_final as i64;
     let speed_ratio = finite_ratio(before.median_ms, after.median_ms);
-    let same_tasks = before.tasks == after.tasks;
+    let tasks_recorded = !before.tasks.is_empty()
+        && before.tasks.iter().chain(after.tasks.iter()).all(|task| !task.is_empty());
+    let same_tasks = tasks_recorded && before.tasks == after.tasks;
     let same_rev = before.rev == after.rev;
     let revision_committed =
         revision_is_committed(&before.rev) && revision_is_committed(&after.rev);
@@ -409,7 +411,13 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         || cap_rate_delta.abs() > 0.01
         || function_delta != 0;
     let reason = match verdict {
-        Verdict::Incomparable => "different task sets".to_string(),
+        Verdict::Incomparable => {
+            if !tasks_recorded {
+                "task set not recorded in a leg".to_string()
+            } else {
+                "different task sets".to_string()
+            }
+        }
         Verdict::InsufficientData => {
             if before.success_samples == 0
                 || after.success_samples == 0
@@ -1762,6 +1770,21 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert_eq!(comparison.cap_rate_delta, 0.0, "{:?}", comparison.cap_rate_delta);
         assert!(!matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
+    }
+
+    #[test]
+    fn blank_task_set_does_not_certify_a_verdict() {
+        let mut before = arm("before", 1, 100);
+        before.tag = "before".into();
+        before.tasks = vec![String::new()];
+        let mut after = arm("after", 1, 100);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        after.tasks = vec![String::new()];
+        let comparison = compare_arms(&before, &after);
+        assert!(!comparison.same_tasks);
+        assert_eq!(comparison.verdict, Verdict::Incomparable, "{:?}", comparison);
+        assert!(comparison.reason.contains("task set not recorded"), "{}", comparison.reason);
     }
 
     #[test]

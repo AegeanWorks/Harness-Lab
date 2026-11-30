@@ -2050,3 +2050,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 41ffc02 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 133 -- blank task sets cannot certify verdicts
+
+- Late audit report: two legs with blank task IDs compared equal and earned
+  a verdict. Failing-first test blank_task_set_does_not_certify_a_verdict
+  was red; compare_arms now requires a recorded, non-empty task set and
+  returns Incomparable 'task set not recorded in a leg'. 295 lib tests,
+  14 evidence, 6 integration green; committed artifacts unchanged.
