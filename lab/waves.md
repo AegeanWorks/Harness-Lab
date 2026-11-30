@@ -1973,3 +1973,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle d178fb8 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 127 -- verdicts and rate cells follow measured data
+
+- Gap report: compare_arms subtracted unmeasured rates as real failures,
+  fabricating Reject verdicts. Failing-first test unmeasured_success_rate_
+  does_not_fabricate_a_rejection was red; missing quality samples now yield
+  InsufficientData 'quality metric not measured in a leg'.
+- Audit report: rate_cell used two rounding rules, publishing 0% (1/100).
+  Failing-first test rate_cell_percentage_matches_its_fraction was red;
+  percentage now derives from the same rounded hit count.
+- 286 lib tests, 14 evidence, 6 integration green; no artifact changes.

@@ -245,7 +245,8 @@ fn rate_cell(rate: f64, samples: usize) -> String {
         "not measured".to_string()
     } else {
         let hits = (rate * samples as f64).round() as usize;
-        format!("{:.0}% ({}/{})", rate * 100.0, hits, samples)
+        let pct = hits as f64 * 100.0 / samples as f64;
+        format!("{:.0}% ({}/{})", pct, hits, samples)
     }
 }
 
@@ -312,6 +313,19 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         Verdict::Incomparable
     } else if before.rounds < 2 || after.rounds < 2 {
         Verdict::InsufficientData
+    } else if !(before.success_samples > 0
+        && after.success_samples > 0
+        && before.echo_samples > 0
+        && after.echo_samples > 0
+        && before.tool_call_samples > 0
+        && after.tool_call_samples > 0
+        && before.answer_samples > 0
+        && after.answer_samples > 0
+        && before.adherence_samples > 0
+        && after.adherence_samples > 0)
+    {
+        // Unmeasured rates are not measured failures; no quality delta may be claimed.
+        Verdict::InsufficientData
     } else if !revision_committed {
         Verdict::Uncommitted
     } else if before.median_ms == 0 || after.median_ms == 0 {
@@ -376,7 +390,19 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let reason = match verdict {
         Verdict::Incomparable => "different task sets".to_string(),
         Verdict::InsufficientData => {
-            if before.median_ms == 0 || after.median_ms == 0 {
+            if before.success_samples == 0
+                || after.success_samples == 0
+                || before.echo_samples == 0
+                || after.echo_samples == 0
+                || before.tool_call_samples == 0
+                || after.tool_call_samples == 0
+                || before.answer_samples == 0
+                || after.answer_samples == 0
+                || before.adherence_samples == 0
+                || after.adherence_samples == 0
+            {
+                "quality metric not measured in a leg".to_string()
+            } else if before.median_ms == 0 || after.median_ms == 0 {
                 "no timing data in a leg".to_string()
             } else {
                 "fewer than two rounds in a leg".to_string()
@@ -1447,6 +1473,12 @@ mod tests {
 
 
     #[test]
+    fn rate_cell_percentage_matches_its_fraction() {
+        let cell = rate_cell(0.005, 100);
+        assert!(cell.contains("1% (1/100)"), "{}", cell);
+    }
+
+    #[test]
     fn autonomous_session_table_marks_unmeasured_counts_as_not_measured() {
         let lines = vec![r#"{"round":1,"kind":"autopilot_cycle","payload":{"verdict":"revise","added":["formatter"]}}"#.to_string()];
         let report = BenchmarkReport { arms: vec![], analysis: crate::analyze::analyze(&lines) };
@@ -1660,6 +1692,18 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert!(matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
         assert_eq!(comparison.reason, "long-task cap hit rate fell");
+    }
+
+    #[test]
+    fn unmeasured_success_rate_does_not_fabricate_a_rejection() {
+        let mut before = arm("before", 1, 100);
+        before.success_rate = 1.0;
+        let mut after = arm("after", 1, 100);
+        after.success_rate = 0.0;
+        after.success_samples = 0;
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.verdict, Verdict::InsufficientData, "{:?}", comparison);
+        assert!(comparison.reason.contains("not measured"), "{}", comparison.reason);
     }
 
     #[test]
