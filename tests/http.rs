@@ -229,14 +229,24 @@ fn sweep_docks_two_models_and_benchmark_compares_before_after() {
     assert!(analysis.contains("Shared across models (1): add"));
 
     let benchmark = run(bin, &["benchmark", "--dir", &d]);
-    assert!(benchmark.contains("alpha before -> after"));
-    assert!(benchmark.contains("beta before -> after"));
-    assert!(!benchmark.contains("not comparable"), "same task sets must be comparable");
+    assert!(benchmark.contains("alpha*"));
+    assert!(benchmark.contains("beta*"));
+    assert!(benchmark.contains("data coverage: real-model arms"));
+    assert!(
+        !benchmark.contains("alpha before -> after"),
+        "fixture legs must not back a headline claim"
+    );
 
     run(bin, &["benchmark", "--dir", &d, "--json", "--write"]);
     let speed_json = fs::read_to_string(dir.join("benchmark.json")).unwrap();
-    assert!(speed_json.contains("\"before_ms\""), "baseline speed must be logged");
-    assert!(speed_json.contains("\"after_ms\""), "post-change speed must be logged");
+    assert!(
+        speed_json.contains("\"leg_kind\":\"fixture\""),
+        "fixture arms must be classified"
+    );
+    assert!(
+        speed_json.contains("\"before_after\":[]"),
+        "fixture legs must not produce a headline comparison"
+    );
 
     let raw = run(bin, &["report", "--dir", &d, "--json"]);
     assert_eq!(raw.lines().count(), 40, "2 models x 2 tasks x 2 tags x 5 events");

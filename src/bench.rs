@@ -72,6 +72,12 @@ pub struct Arm {
     pub cap_samples: usize,
 }
 
+/// Demo/fixture profiles used by hermetic tests. They can appear in the
+/// docked-model table, but they must never back a headline before/after claim.
+pub fn is_fixture_model(model: &str) -> bool {
+    matches!(model, "alpha" | "beta" | "self" | "strict-need-fixture")
+}
+
 impl Arm {
     pub fn from_rounds(model: &str, rounds: &[RoundAnalysis]) -> Self {
         let count = rounds.len();
@@ -193,8 +199,9 @@ impl Arm {
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_added_recorded\":{},\"functions_final\":{},\"functions_final_recorded\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"context_pct_recorded\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{},\"timing_samples\":{},\"answer_samples\":{},\"adherence_samples\":{},\"cap_samples\":{}}}",
+            "{{\"model\":\"{}\",\"leg_kind\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_added_recorded\":{},\"functions_final\":{},\"functions_final_recorded\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"context_pct_recorded\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{},\"timing_samples\":{},\"answer_samples\":{},\"adherence_samples\":{},\"cap_samples\":{}}}",
             escape(&self.model),
+            if is_fixture_model(&self.model) { "fixture" } else { "real" },
             escape(&self.tag),
             escape(&self.conversation),
             escape(&self.rev),
@@ -702,8 +709,9 @@ impl BenchmarkReport {
                 .filter(|arm| arm.tag == "after" && arm.model == before.model)
                 .collect();
             // Two legs for one phase make the pair ambiguous; picking one
-            // silently would publish a claim nobody can reproduce.
-            if befores == 1 && afters.len() == 1 {
+            // silently would publish a claim nobody can reproduce. Fixture
+            // profiles never back a headline verdict.
+            if befores == 1 && afters.len() == 1 && !is_fixture_model(&before.model) {
                 pairs.push((before, afters[0], compare_arms(before, afters[0])));
             }
         }
@@ -754,7 +762,11 @@ impl BenchmarkReport {
         for arm in &self.arms {
             out.push_str(&format!(
                 "{:<16} {:<8} {:<31} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}  {:<11} {:<14} {:<7} {:<7}      {:<7}        {:<7}        {:<7}        {}      {:<7}      {:<7}\n",
-                arm.model,
+                format!(
+                    "{}{}",
+                    arm.model,
+                    if is_fixture_model(&arm.model) { "*" } else { "" }
+                ),
                 arm.tag,
                 arm.conversation,
                 arm.rounds,
@@ -788,6 +800,17 @@ impl BenchmarkReport {
         if pairs.is_empty() {
             out.push_str("  no before/after pair yet -- run the same tasks with --tag before, edit, then --tag after\n");
         }
+        let real_arms = self
+            .arms
+            .iter()
+            .filter(|arm| !is_fixture_model(&arm.model))
+            .count();
+        out.push_str(&format!(
+            "  data coverage: real-model arms {}, fixture/demo arms {} (*), real pairs {}\n",
+            real_arms,
+            self.arms.len() - real_arms,
+            pairs.len()
+        ));
         for (before, _after, comparison) in pairs {
             let note = if !comparison.same_tasks {
                 " (different task sets -- not comparable)".to_string()
@@ -847,14 +870,17 @@ impl BenchmarkReport {
         out.push_str("|---|---:|---:|---:|---:|---:|---:|\n");
         for arm in &self.arms {
             out.push_str(&format!(
-                "| {} ({}) | {} | {} | {} | {} | {} | {} |\n",
-                arm.model, arm.tag, arm.rounds, if arm.functions_added_recorded { arm.functions_added.to_string() } else { "not measured".to_string() },
+                "| {}{} ({}) | {} | {} | {} | {} | {} | {} |\n",
+                arm.model,
+                if is_fixture_model(&arm.model) { " (fixture)" } else { "" },
+                arm.tag, arm.rounds, if arm.functions_added_recorded { arm.functions_added.to_string() } else { "not measured".to_string() },
                 timing_cell(arm.mean_ms, arm.timing_samples, arm.rounds),
                 timing_cell(arm.median_ms, arm.timing_samples, arm.rounds), timing_cell(arm.min_ms, arm.timing_samples, arm.rounds), timing_cell(arm.max_ms, arm.timing_samples, arm.rounds)
             ));
         }
         out.push('\n');
         let pairs = self.before_after();
+        let pair_count = pairs.len();
         if pairs.is_empty() {
             out.push_str(
                 "No before/after pair was recorded for the same model and task set, so no change claim is made.\n",
@@ -902,6 +928,21 @@ impl BenchmarkReport {
                 signed_cell(comparison.revert_function_delta, comparison.function_delta_recorded), speed_label(comparison.after_ms, comparison.before_ms), signed_rate_cell(-comparison.success_delta, comparison.success_delta_recorded)
             ));
         }
+        let real_arms = self
+            .arms
+            .iter()
+            .filter(|arm| !is_fixture_model(&arm.model))
+            .count();
+        let fixture_arms = self.arms.len() - real_arms;
+        out.push_str("\n## Data coverage\n\n");
+        out.push_str(&format!(
+            "- real-model arms: {}; fixture/demo arms: {}\n",
+            real_arms, fixture_arms
+        ));
+        out.push_str(&format!(
+            "- real before/after pairs: {}; fixture legs excluded from verdicts: {}\n",
+            pair_count, fixture_arms
+        ));
         // Per-model ranking: capability/success first, then speed.
         let mut by_model: BTreeMap<String, Vec<&Arm>> = BTreeMap::new();
         for arm in &self.arms {
@@ -947,8 +988,9 @@ impl BenchmarkReport {
             });
             for (model, rounds, success, echo, tool, median, success_total, echo_total, tool_total) in rows {
                 out.push_str(&format!(
-                    "| {} | {} | {} | {} | {} | {} |\n",
+                    "| {}{} | {} | {} | {} | {} | {} |\n",
                     model,
+                    if is_fixture_model(&model) { " (fixture)" } else { "" },
                     rounds,
                     rate_cell(success, success_total),
                     rate_cell(echo, echo_total),
@@ -2857,6 +2899,57 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert_eq!(comparison.verdict, Verdict::InsufficientData);
         assert_eq!(comparison.reason, "final inventory not measured in a leg");
+    }
+
+    fn tagged_arm(name: &str, model: &str, tag: &str, ms: u128) -> Arm {
+        let mut arm = arm(name, 1, ms);
+        arm.model = model.into();
+        arm.tag = tag.into();
+        arm
+    }
+
+    #[test]
+    fn fixture_legs_are_not_headline_pairs() {
+        for fixture in ["alpha", "beta", "self", "strict-need-fixture"] {
+            let report = BenchmarkReport {
+                arms: vec![
+                    tagged_arm("before", fixture, "before", 100),
+                    tagged_arm("after", fixture, "after", 50),
+                ],
+                analysis: Analysis::default(),
+            };
+            assert!(
+                report.before_after().is_empty(),
+                "{} must not back a headline verdict",
+                fixture
+            );
+        }
+        let real = BenchmarkReport {
+            arms: vec![
+                tagged_arm("before", "llama", "before", 100),
+                tagged_arm("after", "llama", "after", 50),
+            ],
+            analysis: Analysis::default(),
+        };
+        assert_eq!(real.before_after().len(), 1);
+    }
+
+    #[test]
+    fn data_coverage_separates_real_and_fixture_arms() {
+        let report = BenchmarkReport {
+            arms: vec![
+                tagged_arm("before", "llama", "before", 100),
+                tagged_arm("after", "llama", "after", 50),
+                tagged_arm("before", "alpha", "before", 10),
+                tagged_arm("after", "alpha", "after", 5),
+            ],
+            analysis: Analysis::default(),
+        };
+        let article = report.render_article("Coverage", &["sum-pair".into()]);
+        assert!(article.contains("## Data coverage"), "{}", article);
+        assert!(article.contains("real-model arms: 2"), "{}", article);
+        assert!(article.contains("fixture/demo arms: 2"), "{}", article);
+        assert!(article.contains("fixture legs excluded from verdicts"), "{}", article);
     }
 
     #[test]

@@ -10,38 +10,38 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 | Model | Rounds | Functions added | Mean ms | Median ms | Min ms | Max ms |
 |---|---:|---:|---:|---:|---:|---:|
-| alpha (after) | 5 | 0 | 76 (5/5) | 73 (5/5) | 72 (5/5) | 91 (5/5) |
-| strict-need-fixture (after) | 1 | 0 | 113 (1/1) | 113 (1/1) | 113 (1/1) | 113 (1/1) |
-| alpha (before) | 5 | 0 | 76 (5/5) | 73 (5/5) | 73 (5/5) | 83 (5/5) |
-| strict-need-fixture (before) | 1 | 1 | 101 (1/1) | 101 (1/1) | 101 (1/1) | 101 (1/1) |
-| alpha (bracket-after) | 5 | 0 | 74 (5/5) | 73 (5/5) | 72 (5/5) | 78 (5/5) |
-| alpha (bracket-before) | 5 | 0 | 142 (5/5) | 150 (5/5) | 87 (5/5) | 198 (5/5) |
-| alpha (capability-check) | 5 | 0 | 96 (5/5) | 99 (5/5) | 75 (5/5) | 115 (5/5) |
-| beta (capability-check) | 5 | 0 | 73 (5/5) | 73 (5/5) | 73 (5/5) | 76 (5/5) |
+| alpha (fixture) (after) | 5 | 0 | 76 (5/5) | 73 (5/5) | 72 (5/5) | 91 (5/5) |
+| strict-need-fixture (fixture) (after) | 1 | 0 | 113 (1/1) | 113 (1/1) | 113 (1/1) | 113 (1/1) |
+| alpha (fixture) (before) | 5 | 0 | 76 (5/5) | 73 (5/5) | 73 (5/5) | 83 (5/5) |
+| strict-need-fixture (fixture) (before) | 1 | 1 | 101 (1/1) | 101 (1/1) | 101 (1/1) | 101 (1/1) |
+| alpha (fixture) (bracket-after) | 5 | 0 | 74 (5/5) | 73 (5/5) | 72 (5/5) | 78 (5/5) |
+| alpha (fixture) (bracket-before) | 5 | 0 | 142 (5/5) | 150 (5/5) | 87 (5/5) | 198 (5/5) |
+| alpha (fixture) (capability-check) | 5 | 0 | 96 (5/5) | 99 (5/5) | 75 (5/5) | 115 (5/5) |
+| beta (fixture) (capability-check) | 5 | 0 | 73 (5/5) | 73 (5/5) | 73 (5/5) | 76 (5/5) |
 | colon-finish (colon-finish) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
-| alpha (cycle1) | 2 | not measured | 1 (2/2) | 1 (2/2) | 0 (2/2) | 2 (2/2) |
+| alpha (fixture) (cycle1) | 2 | not measured | 1 (2/2) | 1 (2/2) | 0 (2/2) | 2 (2/2) |
 | llama-adopt-r144 (cycle1) | 359 | not measured | 2895 (359/359) | 500 (359/359) | 44 (359/359) | 94580 (359/359) |
 | qwen (cycle1-10176-1795988378132) | 1 | not measured | 9296 (1/1) | 9296 (1/1) | 9296 (1/1) | 9296 (1/1) |
-| alpha (cycle1-10264-1795875175806) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 2 (2/2) |
+| alpha (fixture) (cycle1-10264-1795875175806) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 2 (2/2) |
 | qwen (cycle1-10316-1796018928097) | 1 | not measured | 11206 (1/1) | 11206 (1/1) | 11206 (1/1) | 11206 (1/1) |
 | llama (cycle1-10980-1796067748045) | 1 | not measured | 62853 (1/1) | 62853 (1/1) | 62853 (1/1) | 62853 (1/1) |
 | llama (cycle1-11764-1795885118688) | 1 | not measured | 2290 (1/1) | 2290 (1/1) | 2290 (1/1) | 2290 (1/1) |
 | llama-adopt-r144 (cycle1-12284-1795876703531) | 6 | not measured | 348 (6/6) | 241 (6/6) | 190 (6/6) | 793 (6/6) |
-| alpha (cycle1-12344-1795901099504) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
+| alpha (fixture) (cycle1-12344-1795901099504) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | llama (cycle1-12780-1795990635351) | 1 | not measured | 6743 (1/1) | 6743 (1/1) | 6743 (1/1) | 6743 (1/1) |
 | llama (cycle1-12936-1795973703705) | 1 | not measured | 15934 (1/1) | 15934 (1/1) | 15934 (1/1) | 15934 (1/1) |
-| alpha (cycle1-12956-1795899951916) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
+| alpha (fixture) (cycle1-12956-1795899951916) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | llama (cycle1-12956-1796041298264) | 1 | not measured | 10769 (1/1) | 10769 (1/1) | 10769 (1/1) | 10769 (1/1) |
 | llama (cycle1-12996-1795978346274) | 1 | not measured | 24601 (1/1) | 24601 (1/1) | 24601 (1/1) | 24601 (1/1) |
 | llama (cycle1-13016-1795968939349) | 1 | not measured | 13638 (1/1) | 13638 (1/1) | 13638 (1/1) | 13638 (1/1) |
 | llama (cycle1-13016-1796047604027) | 1 | not measured | 68737 (1/1) | 68737 (1/1) | 68737 (1/1) | 68737 (1/1) |
-| alpha (cycle1-13228-1795875245496) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 2 (2/2) |
+| alpha (fixture) (cycle1-13228-1795875245496) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 2 (2/2) |
 | qwen (cycle1-14140-1796038805737) | 1 | not measured | 17141 (1/1) | 17141 (1/1) | 17141 (1/1) | 17141 (1/1) |
 | llama (cycle1-14284-1796045774734) | 1 | not measured | 51775 (1/1) | 51775 (1/1) | 51775 (1/1) | 51775 (1/1) |
 | qwen (cycle1-14356-1796024435086) | 1 | not measured | 26320 (1/1) | 26320 (1/1) | 26320 (1/1) | 26320 (1/1) |
-| alpha (cycle1-14624-1795901810417) | 1 | not measured | 3 (1/1) | 3 (1/1) | 3 (1/1) | 3 (1/1) |
+| alpha (fixture) (cycle1-14624-1795901810417) | 1 | not measured | 3 (1/1) | 3 (1/1) | 3 (1/1) | 3 (1/1) |
 | qwen (cycle1-14704-1795991918824) | 1 | not measured | 15589 (1/1) | 15589 (1/1) | 15589 (1/1) | 15589 (1/1) |
-| alpha (cycle1-15380-1795899247573) | 2 | not measured | 1 (2/2) | 1 (2/2) | 0 (2/2) | 2 (2/2) |
+| alpha (fixture) (cycle1-15380-1795899247573) | 2 | not measured | 1 (2/2) | 1 (2/2) | 0 (2/2) | 2 (2/2) |
 | llama (cycle1-15396-1796019366744) | 1 | not measured | 16036 (1/1) | 16036 (1/1) | 16036 (1/1) | 16036 (1/1) |
 | llama (cycle1-16012-1796059217638) | 1 | not measured | 20283 (1/1) | 20283 (1/1) | 20283 (1/1) | 20283 (1/1) |
 | llama (cycle1-16012-1796060395355) | 1 | not measured | 44605 (1/1) | 44605 (1/1) | 44605 (1/1) | 44605 (1/1) |
@@ -63,9 +63,9 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | qwen (cycle1-19640-1796049894627) | 1 | not measured | 28701 (1/1) | 28701 (1/1) | 28701 (1/1) | 28701 (1/1) |
 | llama (cycle1-19720-1795935166818) | 2 | not measured | 12879 (2/2) | 12879 (2/2) | 11532 (2/2) | 14226 (2/2) |
 | qwen (cycle1-19884-1796040285479) | 1 | not measured | 15840 (1/1) | 15840 (1/1) | 15840 (1/1) | 15840 (1/1) |
-| alpha (cycle1-19972-1795884118192) | 2 | not measured | 1 (2/2) | 1 (2/2) | 0 (2/2) | 3 (2/2) |
+| alpha (fixture) (cycle1-19972-1795884118192) | 2 | not measured | 1 (2/2) | 1 (2/2) | 0 (2/2) | 3 (2/2) |
 | qwen (cycle1-20032-1796015916161) | 1 | not measured | 10564 (1/1) | 10564 (1/1) | 10564 (1/1) | 10564 (1/1) |
-| alpha (cycle1-20504-1795899910845) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
+| alpha (fixture) (cycle1-20504-1795899910845) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | llama (cycle1-20708-1795885461129) | 6 | not measured | 561 (6/6) | 299 (6/6) | 231 (6/6) | 1647 (6/6) |
 | llama (cycle1-20752-1795971104948) | 1 | not measured | 13618 (1/1) | 13618 (1/1) | 13618 (1/1) | 13618 (1/1) |
 | llama (cycle1-20980-1796066585017) | 2 | not measured | 23404 (2/2) | 23404 (2/2) | 18022 (2/2) | 28786 (2/2) |
@@ -74,7 +74,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-21416-1796066391777) | 1 | not measured | 30455 (1/1) | 30455 (1/1) | 30455 (1/1) | 30455 (1/1) |
 | qwen (cycle1-2152-1796029645226) | 1 | not measured | 12419 (1/1) | 12419 (1/1) | 12419 (1/1) | 12419 (1/1) |
 | llama (cycle1-21552-1795934620674) | 2 | not measured | 27653 (2/2) | 27653 (2/2) | 25524 (2/2) | 29782 (2/2) |
-| alpha (cycle1-21732-1795916911460) | 1 | not measured | 5 (1/1) | 5 (1/1) | 5 (1/1) | 5 (1/1) |
+| alpha (fixture) (cycle1-21732-1795916911460) | 1 | not measured | 5 (1/1) | 5 (1/1) | 5 (1/1) | 5 (1/1) |
 | llama (cycle1-21772-1796063697665) | 1 | not measured | 9495 (1/1) | 9495 (1/1) | 9495 (1/1) | 9495 (1/1) |
 | qwen (cycle1-21856-1795984681636) | 1 | not measured | 12026 (1/1) | 12026 (1/1) | 12026 (1/1) | 12026 (1/1) |
 | llama (cycle1-22108-1796026396776) | 1 | not measured | 23719 (1/1) | 23719 (1/1) | 23719 (1/1) | 23719 (1/1) |
@@ -87,7 +87,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-23468-1795980223558) | 1 | not measured | 37865 (1/1) | 37865 (1/1) | 37865 (1/1) | 37865 (1/1) |
 | llama (cycle1-23496-1796070093526) | 1 | not measured | 9563 (1/1) | 9563 (1/1) | 9563 (1/1) | 9563 (1/1) |
 | llama (cycle1-23512-1796069950848) | 1 | not measured | 9021 (1/1) | 9021 (1/1) | 9021 (1/1) | 9021 (1/1) |
-| alpha (cycle1-23564-1795901985767) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
+| alpha (fixture) (cycle1-23564-1795901985767) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | qwen (cycle1-23584-1796050133495) | 1 | not measured | 19504 (1/1) | 19504 (1/1) | 19504 (1/1) | 19504 (1/1) |
 | llama (cycle1-23640-1795933625193) | 3 | not measured | 60372 (3/3) | 42104 (3/3) | 29593 (3/3) | 109419 (3/3) |
 | llama-adopt-r144 (cycle1-23976-1795878497288) | 6 | not measured | 561 (6/6) | 415 (6/6) | 183 (6/6) | 1256 (6/6) |
@@ -99,7 +99,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-24516-1796029065082) | 1 | not measured | 20382 (1/1) | 20382 (1/1) | 20382 (1/1) | 20382 (1/1) |
 | llama-adopt-r144 (cycle1-24684-1795881355602) | 5 | not measured | 2669 (5/5) | 1646 (5/5) | 308 (5/5) | 6898 (5/5) |
 | qwen (cycle1-24812-1796036803497) | 1 | not measured | 10971 (1/1) | 10971 (1/1) | 10971 (1/1) | 10971 (1/1) |
-| alpha (cycle1-24844-1795900240625) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
+| alpha (fixture) (cycle1-24844-1795900240625) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | qwen (cycle1-24936-1796028391349) | 1 | not measured | 12195 (1/1) | 12195 (1/1) | 12195 (1/1) | 12195 (1/1) |
 | llama (cycle1-24948-1796030121105) | 1 | not measured | 32593 (1/1) | 32593 (1/1) | 32593 (1/1) | 32593 (1/1) |
 | llama (cycle1-25048-1795992993926) | 1 | not measured | 7543 (1/1) | 7543 (1/1) | 7543 (1/1) | 7543 (1/1) |
@@ -114,11 +114,11 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-25956-1795964378051) | 2 | not measured | 14494 (2/2) | 14494 (2/2) | 14472 (2/2) | 14517 (2/2) |
 | llama (cycle1-25988-1795993940761) | 1 | not measured | 6094 (1/1) | 6094 (1/1) | 6094 (1/1) | 6094 (1/1) |
 | llama (cycle1-26112-1796069589699) | 1 | not measured | 19698 (1/1) | 19698 (1/1) | 19698 (1/1) | 19698 (1/1) |
-| alpha (cycle1-26192-1795901647725) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
+| alpha (fixture) (cycle1-26192-1795901647725) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | qwen (cycle1-26248-1795983693541) | 1 | not measured | 12717 (1/1) | 12717 (1/1) | 12717 (1/1) | 12717 (1/1) |
 | llama (cycle1-26352-1795964493077) | 2 | not measured | 10908 (2/2) | 10908 (2/2) | 8657 (2/2) | 13159 (2/2) |
 | qwen (cycle1-26384-1795995139895) | 1 | not measured | 15183 (1/1) | 15183 (1/1) | 15183 (1/1) | 15183 (1/1) |
-| alpha (cycle1-26436-1795904083148) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
+| alpha (fixture) (cycle1-26436-1795904083148) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | llama (cycle1-26480-1795971239885) | 1 | not measured | 65437 (1/1) | 65437 (1/1) | 65437 (1/1) | 65437 (1/1) |
 | qwen (cycle1-26724-1795986584028) | 1 | not measured | 13024 (1/1) | 13024 (1/1) | 13024 (1/1) | 13024 (1/1) |
 | llama (cycle1-26792-1795988874181) | 1 | not measured | 11431 (1/1) | 11431 (1/1) | 11431 (1/1) | 11431 (1/1) |
@@ -136,8 +136,8 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-28164-1795979839254) | 1 | not measured | 10946 (1/1) | 10946 (1/1) | 10946 (1/1) | 10946 (1/1) |
 | qwen (cycle1-28184-1795986840588) | 1 | not measured | 16147 (1/1) | 16147 (1/1) | 16147 (1/1) | 16147 (1/1) |
 | llama (cycle1-28292-1795969470375) | 1 | not measured | 16168 (1/1) | 16168 (1/1) | 16168 (1/1) | 16168 (1/1) |
-| alpha (cycle1-28296-1795899045716) | 2 | not measured | 1 (2/2) | 1 (2/2) | 0 (2/2) | 2 (2/2) |
-| alpha (cycle1-28348-1795901295084) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
+| alpha (fixture) (cycle1-28296-1795899045716) | 2 | not measured | 1 (2/2) | 1 (2/2) | 0 (2/2) | 2 (2/2) |
+| alpha (fixture) (cycle1-28348-1795901295084) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | llama (cycle1-28748-1795991510061) | 1 | not measured | 11957 (1/1) | 11957 (1/1) | 11957 (1/1) | 11957 (1/1) |
 | llama (cycle1-29132-1795980549941) | 1 | not measured | 8167 (1/1) | 8167 (1/1) | 8167 (1/1) | 8167 (1/1) |
 | qwen (cycle1-29164-1795992285335) | 1 | not measured | 12557 (1/1) | 12557 (1/1) | 12557 (1/1) | 12557 (1/1) |
@@ -193,7 +193,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-6092-1795976314975) | 1 | not measured | 7069 (1/1) | 7069 (1/1) | 7069 (1/1) | 7069 (1/1) |
 | llama (cycle1-6152-1796057994378) | 1 | not measured | 9186 (1/1) | 9186 (1/1) | 9186 (1/1) | 9186 (1/1) |
 | llama (cycle1-6284-1796036432270) | 1 | not measured | 7104 (1/1) | 7104 (1/1) | 7104 (1/1) | 7104 (1/1) |
-| alpha (cycle1-7060-1795900720196) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
+| alpha (fixture) (cycle1-7060-1795900720196) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | llama (cycle1-7884-1795981431565) | 1 | not measured | 7181 (1/1) | 7181 (1/1) | 7181 (1/1) | 7181 (1/1) |
 | qwen (cycle1-7884-1795985117851) | 1 | not measured | 43307 (1/1) | 43307 (1/1) | 43307 (1/1) | 43307 (1/1) |
 | llama (cycle1-8016-1795959450599) | 2 | not measured | 17158 (2/2) | 17158 (2/2) | 10573 (2/2) | 23744 (2/2) |
@@ -202,41 +202,43 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-9264-1795981034530) | 1 | not measured | 7104 (1/1) | 7104 (1/1) | 7104 (1/1) | 7104 (1/1) |
 | llama (cycle1-9752-1796067302469) | 2 | not measured | 64677 (2/2) | 64677 (2/2) | 63401 (2/2) | 65953 (2/2) |
 | llama (cycle1-9804-1795971032686) | 1 | not measured | 16981 (1/1) | 16981 (1/1) | 16981 (1/1) | 16981 (1/1) |
-| alpha (cycle2) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 1 (2/2) |
+| alpha (fixture) (cycle2) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 1 (2/2) |
 | llama-adopt-r144 (cycle2) | 1 | 0 | 6030 (1/1) | 6030 (1/1) | 6030 (1/1) | 6030 (1/1) |
-| alpha (cycle2-10264-1795875175806) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
+| alpha (fixture) (cycle2-10264-1795875175806) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
 | llama (cycle2-11764-1795885118688) | 2 | not measured | 412 (2/2) | 412 (2/2) | 169 (2/2) | 655 (2/2) |
-| alpha (cycle2-13228-1795875245496) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
+| alpha (fixture) (cycle2-13228-1795875245496) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
 | llama (cycle2-16012-1796060395355) | 6 | not measured | 19352 (6/6) | 18937 (6/6) | 13735 (6/6) | 25488 (6/6) |
 | llama (cycle2-16024-1796068424951) | 1 | not measured | 7525 (1/1) | 7525 (1/1) | 7525 (1/1) | 7525 (1/1) |
 | llama (cycle2-19720-1795935166818) | 2 | not measured | 8006 (2/2) | 8006 (2/2) | 7084 (2/2) | 8928 (2/2) |
-| alpha (cycle2-19972-1795884118192) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
+| alpha (fixture) (cycle2-19972-1795884118192) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | llama (cycle2-21552-1795934620674) | 2 | not measured | 17904 (2/2) | 17904 (2/2) | 12065 (2/2) | 23743 (2/2) |
 | llama (cycle2-21772-1796063697665) | 6 | not measured | 21876 (6/6) | 23926 (6/6) | 10799 (6/6) | 31124 (6/6) |
 | llama (cycle2-30596-1795963940198) | 2 | not measured | 9347 (2/2) | 9347 (2/2) | 8340 (2/2) | 10355 (2/2) |
-| alpha (cycle3-10264-1795875175806) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
-| alpha (cycle3-13228-1795875245496) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
+| alpha (fixture) (cycle3-10264-1795875175806) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
+| alpha (fixture) (cycle3-13228-1795875245496) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
 | llama (cycle3-19720-1795935166818) | 2 | not measured | 8749 (2/2) | 8749 (2/2) | 7606 (2/2) | 9893 (2/2) |
-| alpha (cycle3-19972-1795884118192) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
+| alpha (fixture) (cycle3-19972-1795884118192) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
 | llama (cycle3-21552-1795934620674) | 2 | not measured | 18121 (2/2) | 18121 (2/2) | 17319 (2/2) | 18923 (2/2) |
 | placeholder-recovery (placeholder-after) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | llama (realmodel-before) | 5 | 0 | 6972 (5/5) | 3188 (5/5) | 1229 (5/5) | 17302 (5/5) |
 | prompt-check (run) | 5 | 4 | 72 (5/5) | 70 (5/5) | 69 (5/5) | 79 (5/5) |
 
-- alpha before -> after on [filter-evens, format-report, max-of-two, sum-pair, uppercase]: capability 0, speed 73ms -> 73ms x1.00, **Tradeoff** -- equal capability, quality and speed
-  - keep: capability 0, speed x1.00, success +0; revert: capability 0, speed x1.00, success -0
-- strict-need-fixture before -> after on [strict-need-fixture]: capability 0, speed 101ms -> 113ms x0.89, **InsufficientData** -- fewer than two rounds in a leg -- no claim is made
-  - keep: capability 0, speed x0.89, success -1; revert: capability 0, speed x1.12, success +1
+No before/after pair was recorded for the same model and task set, so no change claim is made.
+
+## Data coverage
+
+- real-model arms: 180; fixture/demo arms: 32
+- real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Docked models
 
 | Model | Rounds | Success | Echo | Tool OK | Median ms |
 |---|---:|---:|---:|---:|---:|
-| alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
+| alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
-| beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
+| beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
 | llama | 187 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
-| strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
+| strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
 | colon-finish | 2 | not measured | not measured | not measured | not measured |

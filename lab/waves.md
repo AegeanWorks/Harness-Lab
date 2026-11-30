@@ -2650,3 +2650,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   turns, never claimed success, and the autopilot stopped with
   `review_missing` instead of recording a wrong answer. 364 lib, 9 http and
   16 evidence tests green.
+
+## Wave 187 -- real-model and fixture legs are separated
+
+- Data report: demo arms (alpha, beta, self, strict-need-fixture) were
+  aggregated with real model runs, so a headline success rate or verdict
+  could cite a fixture. Failing-first tests
+  fixture_legs_are_not_headline_pairs and
+  data_coverage_separates_real_and_fixture_arms were red;
+  `is_fixture_model` classifies the four profiles, `before_after()` and both
+  headline tables exclude their pairs, JSON arms carry `leg_kind`, and the
+  article publishes a `## Data coverage` section. 366 lib, 9 http and 16
+  evidence tests green; all stored recompute artifacts regenerated.
