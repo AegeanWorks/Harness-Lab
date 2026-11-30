@@ -1613,6 +1613,7 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 "functions_added",
                 "autopilot",
                 vec![
+                    ("tag".into(), Value::Str(tag.clone())),
                     ("count".into(), Value::Num(added.len() as u128)),
                     ("added".into(), Value::List(added.clone())),
                     ("signature".into(), Value::List(added_specs.iter().map(|s| s.signature.clone()).collect())),
@@ -1725,7 +1726,14 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 .collect::<Vec<_>>()
                 .join("\n")
         };
-        let cycle_owned: Vec<String> = cycle_lines.iter().map(|line| (*line).clone()).collect();
+        // functions_added is logged after the cycle snapshot was taken, so
+        // re-read the log before rendering the generated test's evidence.
+        let evidence_lines = EventLog::read_lines(&path).map_err(|e| e.to_string())?;
+        let cycle_owned: Vec<String> = evidence_lines
+            .iter()
+            .filter(|line| harness_lab::analyze::fresh_cycle_line(line, &tag))
+            .cloned()
+            .collect();
         let evidence_snapshot = harness_lab::analyze::logged_capability_evidence(&cycle_owned, &verifiable)
             .iter()
             .map(|line| format!("\"{}\".to_string()", rust_string(line)))

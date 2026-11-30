@@ -1436,6 +1436,17 @@ mod tests {
     }
 
     #[test]
+    fn tagged_functions_added_line_is_fresh_capability_evidence() {
+        let line = r#"{"round":1,"kind":"functions_added","payload":{"tag":"cycle1-x","added":["count_vowels"],"available_after":[]}}"#.to_string();
+        assert!(fresh_cycle_line(&line, "cycle1-x"));
+        let evidence = logged_capability_evidence(
+            std::slice::from_ref(&line),
+            &["count_vowels".to_string()],
+        );
+        assert_eq!(evidence.len(), 1);
+    }
+
+    #[test]
     fn session_level_events_do_not_create_rounds() {
         let lines = vec![
             r#"{"round":2,"kind":"review_missing","payload":{"tag":"cycle2-x"}}"#.to_string(),

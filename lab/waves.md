@@ -2622,3 +2622,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   pairing now requires exactly one before and one after arm for the model.
   Ambiguous runs yield no pair and therefore no claim. 360 lib and 16
   evidence tests green; artifacts regenerated.
+
+## Wave 185 -- count-vowels rejected and generated-test evidence fixed
+
+- Model run: custom `count-vowels` task. Qwen2.5-0.5B-Instruct reported 4
+  vowels in "harness" (correct: 2) on both attempts. The judge revised the
+  first attempt with a `count_vowels` contract, then rejected the second
+  (commit acc3ff9, `autopilot_rejected`). A wrong model result is evidence
+  about the model, never a harness claim.
+- Audit report: the generated capability test failed with "capability not
+  logged" because `functions_added` events carried no tag and the generated
+  test's evidence snapshot was read before that event was appended.
+  `functions_added` now carries the cycle tag, and the snapshot is re-read
+  after the add. 361 lib tests green; artifacts regenerated.

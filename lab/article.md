@@ -1,10 +1,10 @@
-# Autopilot cycle 1 -- reject
+# Evolving harness: model comparison
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: count-vowels
+Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 ## Results
 
@@ -1502,6 +1502,7 @@ Shared across models: add
 | 2 | accept | Correct label and value in the requested shape. | 0 | 0 | 7525 | 3 |  |
 | 1 | accept | Correct max of 7 and 4 is 7, with a model-reported completion. | 0 | 0 | 8688 | 3 |  |
 | 1 | accept | Correct HARNESS result, model_done at step 1, no fallback. | 0 | 0 | 19698 | 3 |  |
+| 1 | reject | The requested count is factually wrong, so the session failed. | 0 | 0 | 39477 | 3 |  |
 
 ## Generated test verification
 
@@ -1729,7 +1730,7 @@ Shared across models: add
 
 ## Wave trend
 
-246 waves: score 6 -> 9 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+247 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -2415,7 +2416,6 @@ Shared across models: add
 - 75 long task(s) ended without DONE -- check the turn budget or the task prompt
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
-- autopilot stagnant: last 3 cycles all 'accept' with no new capability -- change strategy or stop
 - judge repeated the same verdict/capability pair 165 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 27% (75 of 277 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 219 recorded, 137 did not verify their capability
