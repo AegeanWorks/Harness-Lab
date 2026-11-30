@@ -2501,3 +2501,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   from that stale DEFECT). Failing-first test review_draft_uses_only_the_
   latest_round was red; the draft now reads the highest round only, keeping
   its needs and its own echo/protocol/timing evidence. 349 lib tests green.
+
+## Wave 174 -- nested writers cannot duplicate a sequence
+
+- Audit report: autopilot holds one `EventLog` for the session while
+  `cmd_multi` opens its own; the outer handle kept its stale counter, so
+  autopilot events reused sequence numbers already written by task events
+  (observed: 1387-1390 appeared twice and out of order). Failing-first test
+  two_open_handles_cannot_duplicate_a_sequence was red; `append` now refreshes
+  the sequence from a bounded tail read before writing. 350 lib tests and 16
+  evidence tests green; artifacts unchanged.

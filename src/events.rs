@@ -210,6 +210,26 @@ fn now_ms() -> u128 {
         .as_millis()
 }
 
+/// Last sequence recorded in the log, read from a bounded tail.
+fn last_seq(path: &Path) -> io::Result<u64> {
+    if !path.exists() {
+        return Ok(0);
+    }
+    let mut file = File::open(path)?;
+    let length = file.metadata()?.len();
+    if length == 0 {
+        return Ok(0);
+    }
+    file.seek(SeekFrom::Start(length.saturating_sub(8192)))?;
+    let mut tail = Vec::new();
+    file.read_to_end(&mut tail)?;
+    Ok(String::from_utf8_lossy(&tail)
+        .lines()
+        .last()
+        .and_then(|line| extract_num(line, "seq"))
+        .unwrap_or(0) as u64)
+}
+
 /// Handle to the event log, keeping a live append cursor and sequence.
 pub struct EventLog {
     pub path: PathBuf,
@@ -221,24 +241,7 @@ impl EventLog {
     /// Open (or create) a log, resuming the sequence from the last record.
     /// Reads at most a fixed tail, so reopening a large log stays O(1).
     pub fn open(path: &Path) -> io::Result<Self> {
-        let max_seq = if path.exists() {
-            let mut file = File::open(path)?;
-            let length = file.metadata()?.len();
-            if length == 0 {
-                0
-            } else {
-                file.seek(SeekFrom::Start(length.saturating_sub(8192)))?;
-                let mut tail = Vec::new();
-                file.read_to_end(&mut tail)?;
-                String::from_utf8_lossy(&tail)
-                    .lines()
-                    .last()
-                    .and_then(|line| extract_num(line, "seq"))
-                    .unwrap_or(0) as u64
-            }
-        } else {
-            0
-        };
+        let max_seq = last_seq(path)?;
         let file = OpenOptions::new().create(true).append(true).open(path)?;
         Ok(Self {
             path: path.to_path_buf(),
@@ -247,7 +250,9 @@ impl EventLog {
         })
     }
 
-    /// Append one record and make it durable before returning.
+    /// Append one record and make it durable before returning. The sequence is
+    /// re-read from disk first: autopilot keeps an outer handle while a nested
+    /// session opens its own handle, and a stale counter would duplicate seqs.
     pub fn append(
         &mut self,
         round: u64,
@@ -255,7 +260,7 @@ impl EventLog {
         model: &str,
         payload: Vec<(String, Value)>,
     ) -> io::Result<u64> {
-        self.seq += 1;
+        self.seq = last_seq(&self.path)?.max(self.seq) + 1;
         let event = Event {
             seq: self.seq,
             ts_ms: now_ms(),
@@ -332,6 +337,20 @@ mod tests {
         let line = event.to_json();
         assert_eq!(extract_num(&line, "seq"), Some(7));
         assert_eq!(extract_str(&line, "model"), Some("local-\"q\"".into()));
+    }
+
+    #[test]
+    fn two_open_handles_cannot_duplicate_a_sequence() {
+        let dir = std::env::temp_dir().join(format!("harness-log-two-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("events.jsonl");
+        let _ = std::fs::remove_file(&path);
+        let mut outer = EventLog::open(&path).unwrap();
+        let mut inner = EventLog::open(&path).unwrap();
+        outer.append(1, "autopilot_cycle", "autopilot", vec![]).unwrap();
+        let seq = inner.append(1, "task_step", "model", vec![]).unwrap();
+        assert_eq!(seq, 2, "a second handle must not reuse sequence 1");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
