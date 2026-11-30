@@ -83,6 +83,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | qwen (cycle1-26724-1795986584028) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-26792-1795988874181) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-27100-1795980745090) | 1 | 0 | 0 | 0 | 0 | 0 |
+| qwen (cycle1-27100-1796019664012) | 1 | 0 | 0 | 0 | 0 | 0 |
 | qwen (cycle1-27172-1795990279916) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-27224-1795979394238) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-27236-1795972731426) | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -167,7 +168,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama-adopt-r144 | 383 | 0% | 0% | 0% | 5033 |
 | colon-finish | 2 | 0% | 0% | 0% | not measured |
 | placeholder-recovery | 2 | 0% | 0% | 0% | not measured |
-| qwen | 20 | 0% | 0% | 0% | not measured |
+| qwen | 21 | 0% | 0% | 0% | not measured |
 
 ## Harness evolution
 
@@ -584,6 +585,9 @@ Shared across models: add
 - conversation conv-15396-1796019366769-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-27100-1796019664027-judge | subject qwen | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -773,6 +777,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 9525 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 3252 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 11206 | 3 |  |
+| 1 | revise | labelled result missing | 0 | 0 | 5361 | 3 |  |
 
 ## Generated test verification
 
@@ -929,10 +934,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_182_bench.rs | true | false | 5431 |
 | 1 | tests/autopilot_cycle_183_bench.rs | true | false | 1973 |
 | 1 | tests/autopilot_cycle_184_bench.rs | true | false | 5253 |
+| 1 | tests/autopilot_cycle_185_bench.rs | true | false | 2181 |
 
 ## Wave trend
 
-183 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
+184 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -1521,12 +1527,13 @@ Shared across models: add
 - round 590 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 591 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 592 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 593 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 100 times -- reviews are template-driven, not independent evidence
+- judge repeated the same verdict/capability pair 101 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 35% of sessions -- raise max_steps or shorten the task
-- long-task turns 592: completed 133, placeholder DONE 188 (32%), answer repair 282 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 114, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- long-task turns 593: completed 134, placeholder DONE 188 (32%), answer repair 282 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 115, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
