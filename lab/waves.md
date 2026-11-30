@@ -2674,3 +2674,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `placeholder_completion` before the verifier gate because
   `extract_result` does not read a quoted single character after
   "is" / "to be"; a wrong answer can therefore bypass verification.
+
+## Wave 189 -- quoted character results reach the verifier
+
+- Gap report: the third-char answers were classified as false completions
+  before verification because `extract_result` ignored a quoted character
+  after "is"/"to be". Failing-first test
+  extracts_a_quoted_character_after_is_or_to_be was red; the marker list now
+  reads quoted tokens after " is ", " to be " and " are ". 367 lib tests
+  green.
+- Live: the next third-char run logged `verification_failed {observed:"a",
+  expected:"r"}` twice, the model was rejected again (commit 4da0f29), and
+  the final "r" is labelled `verifier_fallback`, not model output.

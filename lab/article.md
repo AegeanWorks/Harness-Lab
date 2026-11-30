@@ -1,10 +1,10 @@
-# Autopilot cycle 1 -- reject
+# Evolving harness: model comparison
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value
+Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 ## Results
 
@@ -1527,6 +1527,7 @@ Shared across models: add
 | 1 | accept | Correct HARNESS result, model_done at step 1, no fallback. | 0 | 0 | 19698 | 3 |  |
 | 1 | reject | The requested count is factually wrong, so the session failed. | 0 | 0 | 39477 | 3 |  |
 | 1 | reject | The held-out task answer is wrong on every turn. | 0 | 0 | 69010 | 3 |  |
+| 1 | reject | The model answer is wrong; the correct value came from the verifier, not the model. | 0 | 0 | 35003 | 3 |  |
 
 ## Generated test verification
 
@@ -1756,7 +1757,7 @@ Shared across models: add
 
 ## Wave trend
 
-248 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+249 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -2456,6 +2457,7 @@ Shared across models: add
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
+- autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
 - judge repeated the same verdict/capability pair 168 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 27% (76 of 281 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
