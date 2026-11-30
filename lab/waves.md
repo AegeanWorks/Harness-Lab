@@ -1914,3 +1914,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 0dda76c on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 122 -- no fabricated speed ratio in benchmark.json
+
+- Audit report: to_json published speed_ratio 1 (or 0) from unmeasured
+  medians while the rendered prose said 'speed not measured'. Failing-first
+  test comparison_json_publishes_no_fabricated_speed_ratio was red; both
+  ratio fields now serialize as null without timing. 277 lib tests, 14
+  evidence, 6 integration green; committed artifacts unchanged.

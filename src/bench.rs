@@ -243,6 +243,14 @@ pub fn timing_is_measured(before_ms: u128, after_ms: u128) -> bool {
     before_ms > 0 && after_ms > 0
 }
 
+fn speed_json(before_ms: u128, after_ms: u128, ratio: f64) -> String {
+    if timing_is_measured(before_ms, after_ms) {
+        ratio.to_string()
+    } else {
+        "null".to_string()
+    }
+}
+
 fn speed_label(before_ms: u128, after_ms: u128) -> String {
     if timing_is_measured(before_ms, after_ms) {
         format!("x{:.2}", finite_ratio(before_ms, after_ms))
@@ -511,7 +519,7 @@ impl BenchmarkReport {
                     escape(&before.model),
                     comparison.before_ms,
                     comparison.after_ms,
-                    comparison.speed_ratio,
+                    speed_json(comparison.before_ms, comparison.after_ms, comparison.speed_ratio),
                     comparison.function_delta,
                     comparison.success_delta,
                     comparison.echo_delta,
@@ -520,7 +528,7 @@ impl BenchmarkReport {
                     comparison.adherence_delta,
                     comparison.cap_rate_delta,
                     comparison.revert_function_delta,
-                    comparison.revert_speed_ratio,
+                    speed_json(comparison.after_ms, comparison.before_ms, comparison.revert_speed_ratio),
                     comparison.same_rev,
                     comparison.revision_committed,
                     comparison.verdict,
@@ -1111,6 +1119,19 @@ mod tests {
         let docked = article.split("## Docked models").nth(1).unwrap_or("");
         let row = docked.lines().find(|line| line.starts_with("| a |")).unwrap_or("");
         assert!(row.contains("| 100% | 0% | 100% |"), "{:?}", row);
+    }
+
+    #[test]
+    fn comparison_json_publishes_no_fabricated_speed_ratio() {
+        let mut before = arm("before", 0, 0);
+        before.tag = "before".into();
+        let mut after = arm("after", 1, 0);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        let json = report.to_json();
+        assert!(json.contains("\"speed_ratio\":null"), "{}", json);
+        assert!(!json.contains("\"speed_ratio\":1"), "{}", json);
     }
 
     #[test]
