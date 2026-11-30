@@ -1599,3 +1599,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 6775a33 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+- Late gap report: a rise in long-task cap hits was not a Reject signal, so
+  a harness change could raise incomplete tasks from 0% to 50% and still
+  publish Adopt 'success improved'. Failing-first test
+  cap_hit_rise_is_rejected_despite_success_gain was red; cap_rate_delta now
+  drives Reject, quality_changed and the reason chain. 240 lib tests, 14
+  evidence, 6 integration green; committed verdicts unchanged.

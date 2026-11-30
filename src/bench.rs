@@ -206,6 +206,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let tool_call_delta = after.tool_call_success_rate - before.tool_call_success_rate;
     let answer_delta = after.answer_rate - before.answer_rate;
     let adherence_delta = after.adherence_rate - before.adherence_rate;
+    let cap_rate_delta = after.cap_rate - before.cap_rate;
     let verdict = if !same_tasks {
         // A capability delta measured on different tasks says nothing about
         // the models; an honest article must not present it as a verdict.
@@ -223,6 +224,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         || tool_call_delta < -0.01
         || answer_delta < -0.01
         || adherence_delta < -0.01
+        || cap_rate_delta > 0.01
     {
         // A drop in correctness or a rise in echoed answers outranks any
         // speed or capability gain: the harness got worse at its job (G-022).
@@ -264,7 +266,8 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         || echo_delta.abs() > 0.01
         || tool_call_delta.abs() > 0.01
         || answer_delta.abs() > 0.01
-        || adherence_delta.abs() > 0.01;
+        || adherence_delta.abs() > 0.01
+        || cap_rate_delta.abs() > 0.01;
     let reason = match verdict {
         Verdict::Incomparable => "different task sets".to_string(),
         Verdict::InsufficientData => "fewer than two rounds in a leg".to_string(),
@@ -287,6 +290,8 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
                 "answer correctness dropped".to_string()
             } else if adherence_delta < -0.01 {
                 "protocol adherence dropped".to_string()
+            } else if cap_rate_delta > 0.01 {
+                "long-task cap hit rate rose".to_string()
             } else {
                 "capability lost".to_string()
             }
@@ -1072,6 +1077,18 @@ mod tests {
         assert!(!comparison.reason.contains("caching"), "{}", comparison.reason);
     }
 
+
+    #[test]
+    fn cap_hit_rise_is_rejected_despite_success_gain() {
+        let mut before = arm("before", 1, 100);
+        before.success_rate = 0.0;
+        let mut after = arm("after", 2, 100);
+        after.success_rate = 1.0;
+        after.cap_rate = 0.5;
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.verdict, Verdict::Reject);
+        assert!(comparison.reason.contains("cap hit rate rose"), "{}", comparison.reason);
+    }
 
     #[test]
     fn tool_call_gain_is_a_verdict_signal() {
