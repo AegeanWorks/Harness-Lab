@@ -3,6 +3,18 @@
 use std::path::Path;
 
 #[test]
+fn article_timing_cells_disclose_their_sample_counts() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let article = std::fs::read_to_string(root.join("lab/article.md"))
+        .expect("committed article");
+    let row = article
+        .lines()
+        .find(|line| line.starts_with("| llama-adopt-r144 (cycle1) |"))
+        .expect("committed arm row");
+    assert!(row.contains("3/359"), "{}", row);
+}
+
+#[test]
 fn lab_headline_verdicts_are_recomputable_from_committed_raw_log() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let raw: Vec<String> = std::fs::read_to_string(root.join("lab/events.jsonl"))

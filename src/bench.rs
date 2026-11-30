@@ -366,11 +366,11 @@ fn speed_endpoint(ms: u128) -> String {
     }
 }
 
-fn ms_cell(value: u128) -> String {
-    if value == 0 {
+fn timing_cell(value: u128, timed: usize, total: usize) -> String {
+    if timed == 0 {
         "not measured".to_string()
     } else {
-        value.to_string()
+        format!("{} ({}/{})", value, timed, total)
     }
 }
 
@@ -740,10 +740,10 @@ impl BenchmarkReport {
             } else {
                 "not measured".to_string()
             },
-                ms_cell(arm.mean_ms),
-                ms_cell(arm.median_ms),
-                ms_cell(arm.min_ms),
-                ms_cell(arm.max_ms),
+                timing_cell(arm.mean_ms, arm.timing_samples, arm.rounds),
+                timing_cell(arm.median_ms, arm.timing_samples, arm.rounds),
+                timing_cell(arm.min_ms, arm.timing_samples, arm.rounds),
+                timing_cell(arm.max_ms, arm.timing_samples, arm.rounds),
                 phase_cell(arm.avg_probe_ms, arm.avg_evolve_ms, arm.avg_answer_ms, arm.probe_ms_recorded, arm.evolve_ms_recorded, arm.answer_ms_recorded),
                 recorded_cell(arm.prompt_tokens, arm.tokens_recorded),
                 recorded_cell(arm.completion_tokens, arm.tokens_recorded),
@@ -826,8 +826,8 @@ impl BenchmarkReport {
             out.push_str(&format!(
                 "| {} ({}) | {} | {} | {} | {} | {} | {} |\n",
                 arm.model, arm.tag, arm.rounds, if arm.functions_added_recorded { arm.functions_added.to_string() } else { "not measured".to_string() },
-                ms_cell(arm.mean_ms),
-                ms_cell(arm.median_ms), ms_cell(arm.min_ms), ms_cell(arm.max_ms)
+                timing_cell(arm.mean_ms, arm.timing_samples, arm.rounds),
+                timing_cell(arm.median_ms, arm.timing_samples, arm.rounds), timing_cell(arm.min_ms, arm.timing_samples, arm.rounds), timing_cell(arm.max_ms, arm.timing_samples, arm.rounds)
             ));
         }
         out.push('\n');
@@ -1249,7 +1249,7 @@ mod tests {
             success_samples: 3,
             tool_call_samples: 3,
             echo_samples: 3,
-            timing_samples: 3,
+            timing_samples: if median_ms == 0 { 0 } else { 3 },
             answer_samples: 3,
             adherence_samples: 3,
             cap_samples: 3,
@@ -2679,7 +2679,7 @@ mod tests {
         assert!(report.to_json().contains("\"before_after\":[]"));
         let article = report.render_article("Test article", &["sum-pair".into()]);
         assert!(article.contains("# Test article"));
-        assert!(article.contains("| 10 |"));
+        assert!(article.contains("10 (1/1)"), "{}", article);
         assert!(article.contains("sum-pair"));
     }
 }

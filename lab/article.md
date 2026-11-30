@@ -10,17 +10,17 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 | Model | Rounds | Functions added | Mean ms | Median ms | Min ms | Max ms |
 |---|---:|---:|---:|---:|---:|---:|
-| alpha (after) | 5 | 0 | 76 | 73 | 72 | 91 |
-| strict-need-fixture (after) | 1 | 0 | 113 | 113 | 113 | 113 |
-| alpha (before) | 5 | 0 | 76 | 73 | 73 | 83 |
-| strict-need-fixture (before) | 1 | 1 | 101 | 101 | 101 | 101 |
-| alpha (bracket-after) | 5 | 0 | 74 | 73 | 72 | 78 |
-| alpha (bracket-before) | 5 | 0 | 142 | 150 | 87 | 198 |
-| alpha (capability-check) | 5 | 0 | 96 | 99 | 75 | 115 |
-| beta (capability-check) | 5 | 0 | 73 | 73 | 73 | 76 |
+| alpha (after) | 5 | 0 | 76 (5/5) | 73 (5/5) | 72 (5/5) | 91 (5/5) |
+| strict-need-fixture (after) | 1 | 0 | 113 (1/1) | 113 (1/1) | 113 (1/1) | 113 (1/1) |
+| alpha (before) | 5 | 0 | 76 (5/5) | 73 (5/5) | 73 (5/5) | 83 (5/5) |
+| strict-need-fixture (before) | 1 | 1 | 101 (1/1) | 101 (1/1) | 101 (1/1) | 101 (1/1) |
+| alpha (bracket-after) | 5 | 0 | 74 (5/5) | 73 (5/5) | 72 (5/5) | 78 (5/5) |
+| alpha (bracket-before) | 5 | 0 | 142 (5/5) | 150 (5/5) | 87 (5/5) | 198 (5/5) |
+| alpha (capability-check) | 5 | 0 | 96 (5/5) | 99 (5/5) | 75 (5/5) | 115 (5/5) |
+| beta (capability-check) | 5 | 0 | 73 (5/5) | 73 (5/5) | 73 (5/5) | 76 (5/5) |
 | colon-finish (colon-finish) | 2 | not measured | not measured | not measured | not measured | not measured |
 | alpha (cycle1) | 2 | not measured | not measured | not measured | not measured | not measured |
-| llama-adopt-r144 (cycle1) | 359 | not measured | 1805 | 1602 | 1287 | 2527 |
+| llama-adopt-r144 (cycle1) | 359 | not measured | 1805 (3/359) | 1602 (3/359) | 1287 (3/359) | 2527 (3/359) |
 | qwen (cycle1-10176-1795988378132) | 1 | not measured | not measured | not measured | not measured | not measured |
 | alpha (cycle1-10264-1795875175806) | 2 | not measured | not measured | not measured | not measured | not measured |
 | qwen (cycle1-10316-1796018928097) | 1 | not measured | not measured | not measured | not measured | not measured |
@@ -179,7 +179,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-9264-1795981034530) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-9804-1795971032686) | 1 | not measured | not measured | not measured | not measured | not measured |
 | alpha (cycle2) | 2 | not measured | not measured | not measured | not measured | not measured |
-| llama-adopt-r144 (cycle2) | 1 | 0 | 5033 | 5033 | 5033 | 5033 |
+| llama-adopt-r144 (cycle2) | 1 | 0 | 5033 (1/1) | 5033 (1/1) | 5033 (1/1) | 5033 (1/1) |
 | alpha (cycle2-10264-1795875175806) | 2 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle2-11764-1795885118688) | 2 | not measured | not measured | not measured | not measured | not measured |
 | alpha (cycle2-13228-1795875245496) | 2 | not measured | not measured | not measured | not measured | not measured |
@@ -193,8 +193,8 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha (cycle3-19972-1795884118192) | 2 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle3-21552-1795934620674) | 2 | not measured | not measured | not measured | not measured | not measured |
 | placeholder-recovery (placeholder-after) | 2 | not measured | not measured | not measured | not measured | not measured |
-| llama (realmodel-before) | 5 | 0 | 6972 | 3188 | 1229 | 17302 |
-| prompt-check (run) | 5 | 4 | 72 | 70 | 69 | 79 |
+| llama (realmodel-before) | 5 | 0 | 6972 (5/5) | 3188 (5/5) | 1229 (5/5) | 17302 (5/5) |
+| prompt-check (run) | 5 | 4 | 72 (5/5) | 70 (5/5) | 69 (5/5) | 79 (5/5) |
 
 - alpha before -> after on [filter-evens, format-report, max-of-two, sum-pair, uppercase]: capability 0, speed 73ms -> 73ms x1.00, **Tradeoff** -- equal capability, quality and speed
   - keep: capability 0, speed x1.00, success +0; revert: capability 0, speed x1.00, success -0

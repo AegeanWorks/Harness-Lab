@@ -38,6 +38,7 @@ pub struct RoundAnalysis {
     pub answer_ms: u128,
     pub answer_ms_recorded: bool,
     pub total_ms: u128,
+    pub total_ms_recorded: bool,
     pub prompt_tokens: u128,
     pub tokens_recorded: bool,
     pub completion_tokens: u128,
@@ -372,6 +373,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
             }
             "round_end" => {
                 entry.total_ms = extract_num(line, "total_ms").unwrap_or(0);
+                entry.total_ms_recorded = extract_num(line, "total_ms").is_some();
                 entry.prompt_tokens = extract_num(line, "prompt_tokens_total")
                     .or_else(|| extract_num(line, "prompt_tokens"))
                     .unwrap_or(0);
@@ -420,7 +422,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         m.requested.extend(r.needs.iter().cloned());
         m.added.extend(r.added.iter().cloned());
         m.total_ms += r.total_ms;
-        if r.total_ms > 0 {
+        if r.total_ms_recorded {
             m.timed_rounds += 1;
         }
     }
@@ -1107,7 +1109,7 @@ pub fn render(analysis: &Analysis) -> String {
             } else {
                 "not measured".to_string()
             },
-            if r.total_ms == 0 {
+            if !r.total_ms_recorded {
                 "not measured".to_string()
             } else {
                 format!("{}ms", r.total_ms)
@@ -1619,6 +1621,17 @@ mod tests {
         let findings = analyze(&lines).findings;
         assert!(!findings.iter().any(|f| f.contains("requested but 0 added")), "{:?}", findings);
         assert!(findings.iter().any(|f| f.contains("additions not logged")), "{:?}", findings);
+    }
+
+    #[test]
+    fn recorded_zero_total_ms_is_published_as_zero_ms() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":0}}"#.to_string(),
+        ];
+        let text = render(&analyze(&lines));
+        assert!(text.contains("(0ms)"), "{}", text);
+        assert!(text.contains("avg=0ms"), "{}", text);
     }
 
     #[test]

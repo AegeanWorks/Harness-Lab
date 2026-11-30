@@ -2395,3 +2395,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 15cfe1d with Qwen worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 163 -- recorded zero durations and timing denominators
+
+- Gap report: a logged total_ms:0 was rendered 'not measured' and dropped
+  from the per-model average. Failing-first test recorded_zero_total_ms_is_
+  published_as_zero_ms was red; total_ms_recorded now gates both.
+- Audit report: article timing cells hid their sample counts. Failing-first
+  test article_timing_cells_disclose_their_sample_counts was red; timing
+  cells now render e.g. '3/359'. 337 lib tests, 16 evidence, 6 integration
+  green; article regenerated.
