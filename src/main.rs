@@ -814,7 +814,27 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             // the task. Credit it as model_done instead of burning turns and
             // relying on stall recovery.
             if let Some(result) = harness_lab::answer::self_reported_result(&response.raw) {
+                let observed = harness_lab::answer::extract_result(&result)
+                    .unwrap_or_else(|| result.clone());
+                if let Some(oracle) = &expected_answer {
+                    if !harness_lab::verify::answers_match(&observed, oracle) {
+                        let _ = log.append(
+                            round,
+                            "verification_failed",
+                            &model,
+                            vec![
+                                ("step".into(), Value::Num(step as u128)),
+                                ("observed".into(), Value::Str(observed)),
+                                ("expected".into(), Value::Str(oracle.clone())),
+                                ("summary".into(), Value::Str(result.clone())),
+                                ("conversation".into(), Value::Str(conversation.clone())),
+                            ],
+                        );
+                        continue;
+                    }
+                }
                 summary = result;
+                completion_source = "model_done";
                 finished = true;
                 break;
             }
