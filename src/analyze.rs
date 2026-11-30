@@ -444,7 +444,11 @@ pub fn analyze(lines: &[String]) -> Analysis {
             ));
         }
     }
-    if let Some(slowest) = rounds.iter().max_by_key(|r| r.total_ms) {
+    if let Some(slowest) = rounds
+        .iter()
+        .filter(|round| round.total_ms > 0)
+        .max_by_key(|round| round.total_ms)
+    {
         findings.push(format!(
             "slowest round: {} at {}ms ({} / {})",
             slowest.round, slowest.total_ms, slowest.model, slowest.task_id
@@ -1439,6 +1443,16 @@ mod tests {
         let text = render(&analyze(&lines));
         assert!(!text.contains("avg=50ms"), "{}", text);
         assert!(text.contains("avg=100ms"), "{}", text);
+    }
+
+    #[test]
+    fn slowest_round_finding_ignores_unmeasured_timing() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"task_id":"t"}}"#.to_string(),
+            r#"{"round":2,"kind":"round_start","model":"m","payload":{"task_id":"t"}}"#.to_string(),
+        ];
+        let findings = analyze(&lines).findings;
+        assert!(!findings.iter().any(|f| f.contains("0ms")), "{:?}", findings);
     }
 
     #[test]

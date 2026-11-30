@@ -2029,3 +2029,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 5accff5 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 131 -- slowest-round finding needs a measurement
+
+- Gap report: slowest_round finding used max_by_key over all rounds, so an
+  all-unmeasured log published '0ms'. Failing-first test slowest_round_
+  finding_ignores_unmeasured_timing was red; only measured rounds are now
+  considered. 293 lib tests, 14 evidence, 6 integration green.
