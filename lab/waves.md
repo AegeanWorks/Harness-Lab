@@ -2711,3 +2711,17 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   format against the OpenAI-compatible default endpoint, producing an empty
   prompt and a model runtime crash. `api_from` now defaults to the OpenAI API
   named by `defaults::LOCAL_API`; the live repeat run is the evidence.
+
+## Wave 192 -- independent second judge
+
+- Judge-independence report: one agent wrote, judged and fixed, so verdicts
+  were self-confirming. `multi` now accepts `--second-judge-model` and
+  `--second-judge-endpoint`; the same cold-start brief goes to a different
+  profile and the result is logged as `judge_agreement`,
+  `judge_disagreement` or `judge_unparsed`, classified by
+  `judge_relation`. Findings count real disagreements; an unparsed review is
+  missing evidence, not a disagreement.
+- Live: the primary bridge (reject) and a Qwen-0.5B second judge on a second
+  endpoint logged `judge_disagreement` with an unparsed secondary verdict;
+  the refinement classifies that pair as `judge_unparsed`. 374 lib tests
+  green.

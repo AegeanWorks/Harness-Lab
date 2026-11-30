@@ -226,6 +226,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | placeholder-recovery (placeholder-after) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | llama (realmodel-before) | 5 | 0 | 6972 (5/5) | 3188 (5/5) | 1229 (5/5) | 17302 (5/5) |
 | prompt-check (run) | 5 | 4 | 72 (5/5) | 70 (5/5) | 69 (5/5) | 79 (5/5) |
+| llama (second-judge) | 2 | not measured | 9161 (2/2) | 9161 (2/2) | 5756 (2/2) | 12567 (2/2) |
 
 ## Variance
 
@@ -447,12 +448,13 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | placeholder-recovery | placeholder-after | 2 | 0 | 0 | 0 | 0 |
 | llama | realmodel-before | 5 | 6781 | 1229 | 3188 | 17302 |
 | prompt-check | run | 5 | 4 | 69 | 70 | 79 |
+| llama | second-judge | 2 | 3405 | 5756 | 9161 | 12567 |
 
 No before/after pair was recorded for the same model and task set, so no change claim is made.
 
 ## Data coverage
 
-- real-model arms: 184; fixture/demo arms: 32
+- real-model arms: 185; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Docked models
@@ -462,7 +464,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 197 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
+| llama | 199 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10908 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1506,6 +1508,11 @@ Shared across models: add
   - SCORE REASON The held-out clamp answer is wrong again.
   - DEFECT [major] reported 12 as the clamped value -> expected the clamped value is 10
   - STRENGTH the verifier gate caught the wrong answer again (evidence: verification_failed)
+  - EVIDENCE task_step.raw
+- conversation conv-25216-1796074127801-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(97)
+  - VERDICT REASON The model says 1 vowel in harness; the word has 2 (a and e).
+  - SCORE REASON The held-out count is wrong.
+  - DEFECT [major] reported 1 vowel -> expected the correct count is 2
   - EVIDENCE task_step.raw
 
 
@@ -2689,17 +2696,20 @@ Shared across models: add
 - round 699 (llama / clamp-value): 0 malformed NEED line(s): 
 - round 700 (llama / clamp-value): 0 malformed NEED line(s): 
 - round 701 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 702 (llama / count-vowels): 0 malformed NEED line(s): 
+- round 703 (llama / count-vowels): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
 - 4 answer(s) failed verification against the task's expected result
+- 1 judge disagreement(s): the second judge profile reached a different verdict
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 169 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 27% (76 of 283 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 170 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 27% (76 of 284 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 701: completed 207, placeholder DONE 252 (36%), answer repair 325 (46%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 178, stall_recovery 17, verifier_fallback 10, placeholder_recovered 2
+- long-task turns 703: completed 208, placeholder DONE 253 (36%), answer repair 328 (47%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 178, stall_recovery 17, verifier_fallback 11, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

@@ -164,6 +164,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut self_tests: Vec<SelfTest> = Vec::new();
     let mut incomplete_tasks = 0usize;
     let mut verification_failures = 0usize;
+    let mut judge_disagreements = 0usize;
 
     for line in lines {
         let Some(round) = extract_num(line, "round") else {
@@ -172,6 +173,16 @@ pub fn analyze(lines: &[String]) -> Analysis {
         let kind = extract_str(line, "kind").unwrap_or_default();
         if kind == "verification_failed" {
             verification_failures += 1;
+            continue;
+        }
+        if kind == "judge_agreement" {
+            continue;
+        }
+        if kind == "judge_disagreement" {
+            judge_disagreements += 1;
+            continue;
+        }
+        if kind == "judge_unparsed" {
             continue;
         }
         if matches!(
@@ -562,6 +573,12 @@ pub fn analyze(lines: &[String]) -> Analysis {
         findings.push(format!(
             "{} answer(s) failed verification against the task's expected result",
             verification_failures
+        ));
+    }
+    if judge_disagreements > 0 {
+        findings.push(format!(
+            "{} judge disagreement(s): the second judge profile reached a different verdict",
+            judge_disagreements
         ));
     }
     for entry in &ai_entries {
@@ -1316,6 +1333,35 @@ pub fn capability_declared(lines: &[String], name: &str) -> bool {
     })
 }
 
+/// Relationship between two judges' verdicts. An unparsed second review is
+/// not a disagreement: it is missing evidence.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum JudgeRelation {
+    Agree,
+    Disagree,
+    Unparsed,
+}
+
+pub fn judge_relation(primary: &str, secondary: &str) -> JudgeRelation {
+    let secondary = secondary.trim();
+    if secondary.is_empty() || secondary.eq_ignore_ascii_case("unknown") {
+        JudgeRelation::Unparsed
+    } else if primary.trim().eq_ignore_ascii_case(secondary) {
+        JudgeRelation::Agree
+    } else {
+        JudgeRelation::Disagree
+    }
+}
+
+/// Verdict field from a raw review text: the first `VERDICT|...` line.
+pub fn verdict_from_review(review: &str) -> Option<String> {
+    review.lines().find_map(|line| {
+        let rest = line.trim().strip_prefix("VERDICT|")?;
+        let verdict = rest.split('|').next()?.trim().to_ascii_lowercase();
+        (!verdict.is_empty()).then_some(verdict)
+    })
+}
+
 /// Highest round number in the log. Repeats and nested sessions must get a
 /// fresh round, so counting only `round_start` events is not enough: long
 /// tasks never emit one and would reuse the same round.
@@ -1455,6 +1501,40 @@ mod tests {
         let draft = draft_review(&lines);
         assert!(draft.iter().any(|item| item.starts_with("NEED|add|")));
         assert!(draft.iter().any(|item| item.starts_with("EVIDENCE|")));
+    }
+
+    #[test]
+    fn verdict_from_review_reads_the_protocol_line() {
+        assert_eq!(
+            verdict_from_review("SCORE|7|ok\nVERDICT|Revise|needs work"),
+            Some("revise".to_string())
+        );
+        assert_eq!(verdict_from_review("no verdict here"), None);
+    }
+
+    #[test]
+    fn unparsed_second_judge_is_not_a_disagreement() {
+        assert_eq!(judge_relation("reject", "unknown"), JudgeRelation::Unparsed);
+        assert_eq!(judge_relation("reject", ""), JudgeRelation::Unparsed);
+        assert_eq!(judge_relation("reject", "reject"), JudgeRelation::Agree);
+        assert_eq!(judge_relation("reject", "accept"), JudgeRelation::Disagree);
+    }
+
+    #[test]
+    fn judge_disagreements_are_reported_without_rounds() {
+        let lines = vec![
+            r#"{"round":1,"kind":"judge_disagreement","payload":{"primary_verdict":"accept","secondary_verdict":"reject"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert!(analysis.rounds.is_empty(), "{:?}", analysis.rounds);
+        assert!(
+            analysis
+                .findings
+                .iter()
+                .any(|finding| finding.contains("judge disagreement")),
+            "{:?}",
+            analysis.findings
+        );
     }
 
     #[test]

@@ -1093,6 +1093,39 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             judged.raw
         };
         let review = parse_ai_analysis(&review_raw);
+        // Independent second judge: a different model/profile reviews the same
+        // brief. Disagreement is logged as evidence, never hidden.
+        if let Some(second_model) = map.get("second-judge-model") {
+            let second_endpoint = map
+                .get("second-judge-endpoint")
+                .map(String::as_str)
+                .unwrap_or(endpoint.as_str());
+            if let Ok(secondary) = HttpAdapter::new(second_model, second_endpoint, api, timeout) {
+                if let Ok(second) = secondary.respond(&review_brief) {
+                    let primary = harness_lab::analyze::verdict_from_review(&review_raw)
+                        .unwrap_or_else(|| "unknown".to_string());
+                    let other = harness_lab::analyze::verdict_from_review(&second.raw)
+                        .unwrap_or_else(|| "unknown".to_string());
+                    let kind = match harness_lab::analyze::judge_relation(&primary, &other) {
+                        harness_lab::analyze::JudgeRelation::Agree => "judge_agreement",
+                        harness_lab::analyze::JudgeRelation::Disagree => "judge_disagreement",
+                        harness_lab::analyze::JudgeRelation::Unparsed => "judge_unparsed",
+                    };
+                    let _ = log.append(
+                        round,
+                        kind,
+                        "autopilot",
+                        vec![
+                            ("primary_model".into(), Value::Str(analyzer_model.clone())),
+                            ("primary_verdict".into(), Value::Str(primary)),
+                            ("secondary_model".into(), Value::Str(second_model.clone())),
+                            ("secondary_verdict".into(), Value::Str(other)),
+                            ("conversation".into(), Value::Str(conversation.clone())),
+                        ],
+                    );
+                }
+            }
+        }
         // A judge may declare a full executable contract (5-field NEED) or
         // just a name (2-field NEED). Both are preserved verbatim in the log
         // so the autopilot can install only conforming functions.
@@ -1315,6 +1348,12 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         inner.insert("timeout".into(), defaults::forwarded_timeout(map).to_string());
         if let Some(command) = map.get("judge-command") {
             inner.insert("judge-command".into(), command.clone());
+        }
+        if let Some(model) = map.get("second-judge-model") {
+            inner.insert("second-judge-model".into(), model.clone());
+        }
+        if let Some(endpoint) = map.get("second-judge-endpoint") {
+            inner.insert("second-judge-endpoint".into(), endpoint.clone());
         }
         if map.contains_key("judge-stdio") {
             inner.insert("judge-stdio".into(), "1".into());
