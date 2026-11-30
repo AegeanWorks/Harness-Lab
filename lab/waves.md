@@ -2544,3 +2544,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   turn; the judge accepted 9/10 with confidence 92 and the harness logged
   `autopilot_satisfied` (seq 1466), commit 9d9ab1a. No capability change was
   needed. This is the baseline every later wave must beat.
+
+## Wave 178 -- the completion example is not copyable
+
+- Model run: Qwen2.5-0.5B-Instruct answered `filter-evens` with 2, 4, 6 in
+  three turns; the judge accepted 8/10 (commit 0b0cb62) and logged a minor
+  defect: later turns copied the prompt's literal DONE example
+  ("DONE|report written (one short line, no angle brackets)"). Failing-first
+  test continue_prompt_keeps_one_task_and_the_transcript was red; the prompt
+  now asks for `DONE|` followed by the agent's own one-line summary and
+  forbids copying the sentence. 352 lib tests green.

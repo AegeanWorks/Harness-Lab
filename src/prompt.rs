@@ -213,7 +213,7 @@ pub fn build_continue_prompt(
         }
     }
     out.push_str(
-        "\nContinue the work. When it is completely finished, end with a line like: DONE|report written (one short line, no angle brackets)\n",
+        "\nContinue the work. When it is completely finished, end with DONE| followed by your own one-line summary of what you completed. Do not copy this sentence.\n",
     );
     out
 }
@@ -521,7 +521,8 @@ mod tests {
         let text = build_continue_prompt("write a report", &transcript, 2, 300);
         assert!(text.contains("Task: write a report"));
         assert!(text.contains("Turn 1 Agent: still working"));
-        assert!(text.contains("DONE|report written"));
+        assert!(text.contains("DONE| followed by your own one-line summary"));
+        assert!(!text.contains("report written"), "a literal example gets copied verbatim");
         assert!(!text.contains("DONE|<short summary>"), "angle placeholders get copied verbatim");
         let mut b = brief("continue", vec![]);
         b.prompt = text.clone();
