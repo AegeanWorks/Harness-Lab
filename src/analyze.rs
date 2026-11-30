@@ -1316,6 +1316,17 @@ pub fn capability_declared(lines: &[String], name: &str) -> bool {
     })
 }
 
+/// Highest round number in the log. Repeats and nested sessions must get a
+/// fresh round, so counting only `round_start` events is not enough: long
+/// tasks never emit one and would reuse the same round.
+pub fn max_round(lines: &[String]) -> u64 {
+    lines
+        .iter()
+        .filter_map(|line| extract_num(line, "round"))
+        .max()
+        .unwrap_or(0) as u64
+}
+
 /// The review whose prompt names `tag`. A completed task logs one; an
 /// incomplete cycle has none, and a lab-wide search would silently reuse the
 /// previous cycle's verdict as fresh evidence.
@@ -1444,6 +1455,17 @@ mod tests {
         let draft = draft_review(&lines);
         assert!(draft.iter().any(|item| item.starts_with("NEED|add|")));
         assert!(draft.iter().any(|item| item.starts_with("EVIDENCE|")));
+    }
+
+    #[test]
+    fn max_round_reads_the_highest_logged_round() {
+        let lines = vec![
+            r#"{"round":3,"kind":"a"}"#.to_string(),
+            r#"{"round":7,"kind":"b"}"#.to_string(),
+            r#"{"round":5,"kind":"c"}"#.to_string(),
+        ];
+        assert_eq!(max_round(&lines), 7);
+        assert_eq!(max_round(&[]), 0);
     }
 
     #[test]

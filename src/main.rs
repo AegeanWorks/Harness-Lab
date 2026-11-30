@@ -134,13 +134,7 @@ fn event_path(map: &HashMap<String, String>) -> Result<PathBuf, String> {
 }
 
 fn count_rounds(path: &PathBuf) -> io::Result<u64> {
-    let mut count = 0u64;
-    for line in EventLog::read_lines(path)? {
-        if line.contains("\"kind\":\"round_start\"") {
-            count += 1;
-        }
-    }
-    Ok(count)
+    Ok(harness_lab::analyze::max_round(&EventLog::read_lines(path)?))
 }
 
 /// Recover the harness inventory from the log (G-006). A name without a
@@ -1157,6 +1151,32 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
 /// Fully autonomous loop (G-024): run a long task with AI answering and AI
 /// judging, apply the review's bounded changes, tune context usage, generate a
 /// benchmark test from the captured transcript, commit and repeat.
+/// Run the same long task `--repeats N` times under one tag, each in a
+/// fresh conversation. The shared tag makes the benchmark arm hold N rounds,
+/// which is what variance/IQR reporting needs (G-014 keeps conversations
+/// separate).
+fn cmd_repeat(map: &HashMap<String, String>) -> Result<(), String> {
+    let repeats = match map.get("repeats") {
+        Some(value) => value
+            .parse::<usize>()
+            .map_err(|_| "bad --repeats".to_string())?,
+        None => 2,
+    };
+    if repeats == 0 {
+        return Err("--repeats must be positive".to_string());
+    }
+    let tag = tag_for(map);
+    let base = conversation_for(map)?;
+    for rep in 1..=repeats {
+        let mut inner = map.clone();
+        inner.insert("tag".into(), tag.clone());
+        inner.insert("conversation".into(), format!("{}-r{}", base, rep));
+        cmd_multi(&inner)?;
+    }
+    println!("repeat done: {} x {}", repeats, defaults::task(map));
+    Ok(())
+}
+
 fn cmd_autopilot(map: &HashMap<String, String>) -> Result<(), String> {
     // Serialize waves: a concurrent automation previously locked the binary
     // and interleaved commits. A stale PID is taken over safely.
@@ -2109,6 +2129,7 @@ fn cmd_help(_map: &HashMap<String, String>) -> Result<(), String> {
                  --models local-a --analyzer-model judge\n\
            multi --dir lab --endpoint http://127.0.0.1:11434 \\\n\
                  --models local-a --task my-long-task --max-steps 12\n\
+           repeat --dir lab --tasks tasks.txt --task my-long-task --repeats 5\n\
            analyze --dir lab\n\
            benchmark --dir lab --write\n\
            article --dir lab --out lab/article.md\n\
@@ -2698,6 +2719,7 @@ fn main() -> ExitCode {
             "sweep" => cmd_sweep(&map),
             "blind" => cmd_blind(&map),
             "multi" => cmd_multi(&map),
+            "repeat" => cmd_repeat(&map),
             "help" | "guide" => cmd_help(&map),
             "test-new" => cmd_test_new(&map),
             "test-list" => cmd_test_list(&map),

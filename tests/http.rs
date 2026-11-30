@@ -631,6 +631,64 @@ fn multi_refuses_a_completion_that_fails_verification() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
+#[test]
+fn repeat_runs_the_task_in_fresh_conversations_under_one_tag() {
+    let dir = std::env::temp_dir().join(format!("harness-repeat-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    let answers = dir.join("answers.txt");
+    fs::write(&answers, "use the value 5\n").unwrap();
+    run(bin, &["init", "--dir", &d]);
+    let answers_arg = answers.to_string_lossy().to_string();
+    let out = run(
+        bin,
+        &[
+            "repeat",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--task",
+            "sum-pair",
+            "--repeats",
+            "2",
+            "--analyzer-model",
+            "judge",
+            "--analyzer-endpoint",
+            &endpoint,
+            "--answers",
+            &answers_arg,
+            "--max-steps",
+            "6",
+            "--tag",
+            "trial",
+        ],
+    );
+    assert!(out.contains("repeat done: 2 x sum-pair"), "{}", out);
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    let conversations: std::collections::BTreeSet<String> = raw
+        .lines()
+        .filter(|line| line.contains("\"kind\":\"task_step\""))
+        .map(|line| field(line, "conversation"))
+        .collect();
+    assert_eq!(conversations.len(), 2, "each repeat needs its own conversation");
+    let bench = run(bin, &["benchmark", "--dir", &d, "--json"]);
+    // The mock finishes the first trial in 3 turns and the second in 1, so
+    // both trials land in one tag arm with four step-level rounds.
+    assert!(bench.contains("\"rounds\":4"), "{}", bench);
+    assert!(bench.contains("\"timing_samples\":4"), "{}", bench);
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+
 
 
 

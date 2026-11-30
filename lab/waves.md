@@ -2686,3 +2686,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Live: the next third-char run logged `verification_failed {observed:"a",
   expected:"r"}` twice, the model was rejected again (commit 4da0f29), and
   the final "r" is labelled `verifier_fallback`, not model output.
+
+## Wave 190 -- repeated trials and IQR reporting
+
+- Data report: every model/task cell was n=1, so the article had no variance.
+  `Arm` now keeps the recorded round durations, `quantile`/`iqr` are pure
+  helpers, and the article publishes a `## Variance` section (IQR or `n=1`).
+  `repeat --repeats N` runs the same task N times under one tag with a fresh
+  conversation each time; `count_rounds` now returns the highest logged round
+  instead of counting `round_start`, so repeated long-task runs get distinct
+  rounds. Regression tests cover quantile/IQR, the variance section and a
+  repeat run with two conversations. 371 lib, 10 http and 16 evidence tests
+  green.

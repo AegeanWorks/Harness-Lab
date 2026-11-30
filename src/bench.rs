@@ -9,6 +9,33 @@ use crate::analyze::{analyze, Analysis, RoundAnalysis};
 use crate::core::revision_is_committed;
 use crate::events::{escape, extract_str};
 
+/// Linear-interpolated quantile over sorted values (0..=1).
+pub fn quantile(sorted: &[u128], q: f64) -> Option<u128> {
+    if sorted.is_empty() {
+        return None;
+    }
+    let q = q.clamp(0.0, 1.0);
+    let position = (sorted.len() - 1) as f64 * q;
+    let lower = position.floor() as usize;
+    let upper = position.ceil() as usize;
+    if lower == upper {
+        return Some(sorted[lower]);
+    }
+    let fraction = position - lower as f64;
+    let value = sorted[lower] as f64 * (1.0 - fraction) + sorted[upper] as f64 * fraction;
+    Some(value.round() as u128)
+}
+
+/// Interquartile range; `None` until there are at least two samples.
+pub fn iqr(values: &[u128]) -> Option<u128> {
+    if values.len() < 2 {
+        return None;
+    }
+    let mut sorted = values.to_vec();
+    sorted.sort_unstable();
+    Some(quantile(&sorted, 0.75)? - quantile(&sorted, 0.25)?)
+}
+
 /// Robust central value — a single slow run must not dominate.
 pub fn median(values: &[u128]) -> u128 {
     if values.is_empty() {
@@ -43,6 +70,8 @@ pub struct Arm {
     pub median_ms: u128,
     pub min_ms: u128,
     pub max_ms: u128,
+    /// Per-round recorded durations, the basis for spread and IQR.
+    pub durations: Vec<u128>,
     pub avg_probe_ms: u128,
     pub probe_ms_recorded: bool,
     pub avg_evolve_ms: u128,
@@ -128,6 +157,7 @@ impl Arm {
             median_ms: median(&measured),
             min_ms: measured.iter().copied().min().unwrap_or(0),
             max_ms: measured.iter().copied().max().unwrap_or(0),
+            durations: measured.clone(),
             avg_probe_ms: sum(|r| r.probe_ms, |r| r.probe_ms_recorded),
             avg_evolve_ms: sum(|r| r.evolve_ms, |r| r.evolve_ms_recorded),
             avg_answer_ms: sum(|r| r.answer_ms, |r| r.answer_ms_recorded),
@@ -879,6 +909,30 @@ impl BenchmarkReport {
             ));
         }
         out.push('\n');
+        out.push_str("## Variance\n\n");
+        out.push_str("| Model | Tag | Samples | IQR ms | Min ms | Median ms | Max ms |\n");
+        out.push_str("|---|---|---:|---:|---:|---:|---:|\n");
+        for arm in &self.arms {
+            let spread = if arm.durations.len() >= 2 {
+                iqr(&arm.durations)
+                    .map(|value| value.to_string())
+                    .unwrap_or_else(|| "not measured".to_string())
+            } else {
+                "n=1".to_string()
+            };
+            out.push_str(&format!(
+                "| {}{} | {} | {} | {} | {} | {} | {} |\n",
+                arm.model,
+                if is_fixture_model(&arm.model) { " (fixture)" } else { "" },
+                arm.tag,
+                arm.durations.len(),
+                spread,
+                arm.min_ms,
+                arm.median_ms,
+                arm.max_ms
+            ));
+        }
+        out.push('\n');
         let pairs = self.before_after();
         let pair_count = pairs.len();
         if pairs.is_empty() {
@@ -1304,6 +1358,7 @@ mod tests {
             median_ms,
             min_ms: median_ms,
             max_ms: median_ms,
+            durations: if median_ms == 0 { vec![] } else { vec![median_ms; 3] },
             avg_probe_ms: 0,
             probe_ms_recorded: false,
             evolve_ms_recorded: false,
@@ -2656,6 +2711,46 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn variance_section_reports_iqr_for_repeated_rounds() {
+        let mut repeated = arm("after", 1, 30);
+        repeated.durations = vec![10, 20, 30, 40, 50];
+        repeated.min_ms = 10;
+        repeated.max_ms = 50;
+        repeated.timing_samples = 5;
+        let report = BenchmarkReport {
+            arms: vec![repeated],
+            analysis: Analysis::default(),
+        };
+        let article = report.render_article("Variance", &["t".into()]);
+        assert!(article.contains("## Variance"), "{}", article);
+        assert!(article.contains("| 5 | 20 | 10 | 30 | 50 |"), "{}", article);
+        let mut one_shot = arm("before", 1, 10);
+        one_shot.durations = vec![10];
+        one_shot.timing_samples = 1;
+        let single = BenchmarkReport {
+            arms: vec![one_shot],
+            analysis: Analysis::default(),
+        };
+        let article = single.render_article("Variance", &["t".into()]);
+        assert!(article.contains("n=1"), "{}", article);
+    }
+
+    #[test]
+    fn iqr_reports_spread_only_with_two_samples() {
+        assert_eq!(iqr(&[10, 20, 30, 40, 50]), Some(20));
+        assert_eq!(iqr(&[42]), None);
+        assert_eq!(iqr(&[]), None);
+        assert_eq!(iqr(&[5, 5, 5, 5]), Some(0));
+    }
+
+    #[test]
+    fn quantile_interpolates_between_neighbours() {
+        assert_eq!(quantile(&[10, 20, 30, 40, 50], 0.25), Some(20));
+        assert_eq!(quantile(&[10, 20], 0.5), Some(15));
+        assert_eq!(quantile(&[], 0.5), None);
     }
 
     #[test]
