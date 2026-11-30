@@ -23,6 +23,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama-adopt-r144 (cycle1) | 359 | 3 | 15 | 0 | 0 | 2527 |
 | qwen (cycle1-10176-1795988378132) | 1 | 0 | 0 | 0 | 0 | 0 |
 | alpha (cycle1-10264-1795875175806) | 2 | 0 | 0 | 0 | 0 | 0 |
+| qwen (cycle1-10316-1796018928097) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-11764-1795885118688) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama-adopt-r144 (cycle1-12284-1795876703531) | 6 | 0 | 0 | 0 | 0 | 0 |
 | alpha (cycle1-12344-1795901099504) | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -165,7 +166,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama-adopt-r144 | 383 | 0% | 0% | 0% | 5033 |
 | colon-finish | 2 | 0% | 0% | 0% | not measured |
 | placeholder-recovery | 2 | 0% | 0% | 0% | not measured |
-| qwen | 19 | 0% | 0% | 0% | not measured |
+| qwen | 20 | 0% | 0% | 0% | not measured |
 
 ## Harness evolution
 
@@ -190,9 +191,9 @@ Shared across models: add
 - conversation conv-17140-1795843718226-judge | subject llama-adopt-r144 | judge self | verdict Some("revise") | score Some(5) | confidence Some(75)
   - ADD add -- the task requires summing two integers
   - EVIDENCE task_step.raw
-- conversation conv-12564-1795843955668-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(8) | confidence Some(0)
+- conversation conv-12564-1795843955668-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(8) | confidence None
   - ADD formatter -- report should be formatted
-- conversation conv-18324-1795844050346-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(8) | confidence Some(0)
+- conversation conv-18324-1795844050346-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(8) | confidence None
   - ADD formatter -- report should be formatted
 - conversation conv-12616-1795845767635-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
   - ADD formatter -- label the final result
@@ -304,7 +305,7 @@ Shared across models: add
   - STRENGTH bounded context (evidence: no overflow observed)
   - RISK n_ctx 1024 context pressure -- mitigation: shorten the replayed transcript
   - EVIDENCE task_step.raw
-- conversation conv-22420-1795892837601-judge | subject llama | judge bridge | verdict None | score None | confidence Some(0)
+- conversation conv-22420-1795892837601-judge | subject llama | judge bridge | verdict None | score None | confidence None
 - conversation conv-5416-1795892859838-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(80)
 - conversation conv-20504-1795899910853-judge | subject alpha | judge bridge | verdict Some("revise") | score Some(7) | confidence Some(90)
   - ADD sum_three -- sum three integers
@@ -576,6 +577,9 @@ Shared across models: add
 - conversation conv-23424-1796018814248-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-10316-1796018928113-judge | subject qwen | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -763,6 +767,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 10584 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 3536 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 9525 | 3 |  |
+| 1 | revise | labelled result missing | 0 | 0 | 3252 | 3 |  |
 
 ## Generated test verification
 
@@ -917,10 +922,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_180_bench.rs | true | false | 6400 |
 | 1 | tests/autopilot_cycle_181_bench.rs | true | false | 2091 |
 | 1 | tests/autopilot_cycle_182_bench.rs | true | false | 5431 |
+| 1 | tests/autopilot_cycle_183_bench.rs | true | false | 1973 |
 
 ## Wave trend
 
-181 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
+182 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -1507,12 +1513,13 @@ Shared across models: add
 - round 588 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 589 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 590 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 591 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 98 times -- reviews are template-driven, not independent evidence
+- judge repeated the same verdict/capability pair 99 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 35% of sessions -- raise max_steps or shorten the task
-- long-task turns 590: completed 131, placeholder DONE 188 (32%), answer repair 281 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 112, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- long-task turns 591: completed 132, placeholder DONE 188 (32%), answer repair 281 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 113, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
