@@ -292,9 +292,11 @@ pub fn apply_defect_fixes(task_prompt: &str, defects: &[String]) -> (String, boo
     if reported.contains("echo") && !prompt.contains(ANTI_ECHO.trim()) {
         prompt.push_str(ANTI_ECHO);
     }
-    if (reported.contains("label") || reported.contains("unstructured"))
-        && !prompt.contains(LABELLED_RESULT.trim())
-    {
+    let format_defect = reported.contains("label")
+        || reported.contains("unstructured")
+        || reported.contains("sentence")
+        || reported.contains("format");
+    if format_defect && !prompt.contains(LABELLED_RESULT.trim()) {
         prompt.push_str(LABELLED_RESULT);
     }
     let changed = prompt != task_prompt;
@@ -389,6 +391,14 @@ mod tests {
         assert!(changed);
         assert!(prompt.contains("labelled result line"), "{}", prompt);
         assert!(prompt.contains("sum: 5"), "{}", prompt);
+    }
+
+    #[test]
+    fn bare_sentence_defect_adds_an_output_contract() {
+        let defects = vec!["result reported as a bare sentence".to_string()];
+        let (prompt, changed) = apply_defect_fixes("add two integers", &defects);
+        assert!(changed);
+        assert!(prompt.contains("labelled result line"), "{}", prompt);
     }
 
     #[test]

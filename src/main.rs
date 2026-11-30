@@ -1329,8 +1329,13 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         // Act on judge-reported defects: strengthen the task prompt for the
         // next wave instead of leaving the defect as prose in a backlog.
         let defect_items = extract_list(&review_line, "defect_observed");
+        let defect_expected = extract_list(&review_line, "defect_expected");
+        // The expected behaviour carries the fix the judge wants ("labelled
+        // result", "do not restate"), so classify on both sides of DEFECT.
+        let mut fix_items = defect_items.clone();
+        fix_items.extend(defect_expected.iter().cloned());
         let (effective_task_prompt, prompt_changed) =
-            harness_lab::prompt::apply_defect_fixes(&task_prompt, &defect_items);
+            harness_lab::prompt::apply_defect_fixes(&task_prompt, &fix_items);
         if prompt_changed {
             log.append(
                 cycle as u64,
@@ -1338,6 +1343,7 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 "autopilot",
                 vec![
                     ("defects".into(), Value::List(defect_items.clone())),
+                    ("expected".into(), Value::List(defect_expected.clone())),
                     ("task_before".into(), Value::Str(task_prompt.clone())),
                     ("prompt".into(), Value::Str(effective_task_prompt.clone())),
                 ],
