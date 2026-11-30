@@ -1843,3 +1843,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 67983a0 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 116 -- no x1.00 from missing timing
+
+- Audit report: compare_arms refused a verdict when a median was unmeasured
+  but both renderers still printed 'speed 0ms -> 0ms (x1.00)'. Failing-first
+  test unmeasured_legs_publish_no_speed_ratio was red; verdict and keep/
+  revert lines now say 'speed not measured' when either leg has no timing.
+  269 lib tests, 14 evidence, 6 integration green; no artifact changes.

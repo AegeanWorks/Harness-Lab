@@ -211,6 +211,18 @@ pub struct Comparison {
 /// Capability first: more functions gained wins even if slower. A slower arm
 /// with the same capability is a tradeoff that must be reported, not hidden.
 /// Finite speed ratio: a missing/zero duration is never an infinite speedup.
+pub fn timing_is_measured(before_ms: u128, after_ms: u128) -> bool {
+    before_ms > 0 && after_ms > 0
+}
+
+fn speed_label(before_ms: u128, after_ms: u128) -> String {
+    if timing_is_measured(before_ms, after_ms) {
+        format!("x{:.2}", finite_ratio(before_ms, after_ms))
+    } else {
+        "speed not measured".to_string()
+    }
+}
+
 fn finite_ratio(numerator: u128, denominator: u128) -> f64 {
     if denominator == 0 {
         if numerator == 0 { 1.0 } else { 0.0 }
@@ -558,14 +570,14 @@ impl BenchmarkReport {
                 String::new()
             };
             out.push_str(&format!(
-                "  {} before -> after [{}]: functions {:+}, speed {}ms -> {}ms (x{:.2}), verdict {:?} ({}){}\n",
+                "  {} before -> after [{}]: functions {:+}, speed {}ms -> {}ms {}, verdict {:?} ({}){}\n",
                 before.model, before.tasks.join(","), comparison.function_delta,
-                comparison.before_ms, comparison.after_ms, comparison.speed_ratio, comparison.verdict, comparison.reason, note
+                comparison.before_ms, comparison.after_ms, speed_label(comparison.before_ms, comparison.after_ms), comparison.verdict, comparison.reason, note
             ));
             out.push_str(&format!(
-                "    keep: functions {:+}, speed x{:.2}, success {:+} | revert: functions {:+}, speed x{:.2}, success {:+}\n",
-                comparison.function_delta, comparison.speed_ratio, comparison.success_delta,
-                comparison.revert_function_delta, comparison.revert_speed_ratio, -comparison.success_delta
+                "    keep: functions {:+}, speed {}, success {:+} | revert: functions {:+}, speed {}, success {:+}\n",
+                comparison.function_delta, speed_label(comparison.before_ms, comparison.after_ms), comparison.success_delta,
+                comparison.revert_function_delta, speed_label(comparison.after_ms, comparison.before_ms), -comparison.success_delta
             ));
         }
         out
@@ -633,14 +645,14 @@ impl BenchmarkReport {
                 String::new()
             };
             out.push_str(&format!(
-                "- {} before -> after on [{}]: capability {:+}, speed {}ms -> {}ms (x{:.2}), **{:?}** -- {}{}\n",
+                "- {} before -> after on [{}]: capability {:+}, speed {}ms -> {}ms {}, **{:?}** -- {}{}\n",
                 before.model, before.tasks.join(", "), comparison.function_delta,
-                comparison.before_ms, comparison.after_ms, comparison.speed_ratio, comparison.verdict, comparison.reason, note
+                comparison.before_ms, comparison.after_ms, speed_label(comparison.before_ms, comparison.after_ms), comparison.verdict, comparison.reason, note
             ));
             out.push_str(&format!(
-                "  - keep: capability {:+}, speed x{:.2}, success {:+}; revert: capability {:+}, speed x{:.2}, success {:+}\n",
-                comparison.function_delta, comparison.speed_ratio, comparison.success_delta,
-                comparison.revert_function_delta, comparison.revert_speed_ratio, -comparison.success_delta
+                "  - keep: capability {:+}, speed {}, success {:+}; revert: capability {:+}, speed {}, success {:+}\n",
+                comparison.function_delta, speed_label(comparison.before_ms, comparison.after_ms), comparison.success_delta,
+                comparison.revert_function_delta, speed_label(comparison.after_ms, comparison.before_ms), -comparison.success_delta
             ));
         }
         // Per-model ranking: capability/success first, then speed.
@@ -1017,6 +1029,20 @@ mod tests {
         let report = summarize(&lines);
         assert!((report.arms[0].tool_call_success_rate - 0.0).abs() < 1e-9, "{:?}", report.arms[0].tool_call_success_rate);
         assert!(report.analysis.findings.iter().any(|f| f.contains("tool call was not available")), "{:?}", report.analysis.findings);
+    }
+
+    #[test]
+    fn unmeasured_legs_publish_no_speed_ratio() {
+        let mut before = arm("before", 0, 0);
+        before.tag = "before".into();
+        let mut after = arm("after", 1, 0);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        for text in [report.render_table(), report.render_article("t", &[])] {
+            assert!(text.contains("speed not measured"), "{}", text);
+            assert!(!text.contains("(x1.00)"), "{}", text);
+        }
     }
 
     #[test]
