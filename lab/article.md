@@ -226,7 +226,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle3-21552-1795934620674) | 2 | not measured | 18121 (2/2) | 18121 (2/2) | 17319 (2/2) | 18923 (2/2) |
 | llama (heldout-clamp) | 14 | not measured | 4779 (5/14) | 9596 (5/14) | 8478 (5/14) | 11204 (5/14) |
 | llama (heldout-double-list) | 12 | not measured | 8113 (5/12) | 15422 (5/12) | 9637 (5/12) | 46316 (5/12) |
-| llama (heldout-is-palindrome) | 11 | not measured | 5562 (5/11) | 11860 (5/11) | 10344 (5/11) | 15375 (5/11) |
+| llama (heldout-is-palindrome) | 31 | not measured | 7811 (5/31) | 48517 (5/31) | 31350 (5/31) | 74062 (5/31) |
 | llama (heldout-third-char) | 5 | not measured | 4501 (5/5) | 4875 (5/5) | 3358 (5/5) | 5757 (5/5) |
 | llama (heldout-word-count) | 20 | not measured | 5461 (5/20) | 21679 (5/20) | 19802 (5/20) | 24369 (5/20) |
 | placeholder-recovery (placeholder-after) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
@@ -461,7 +461,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | cycle3-21552-1795934620674 | 2 | 802 | 17319 | 18121 | 18923 |
 | llama | heldout-clamp | 5 | 1555 | 8478 | 9596 | 11204 |
 | llama | heldout-double-list | 5 | 5930 | 9637 | 15422 | 46316 |
-| llama | heldout-is-palindrome | 5 | 456 | 10344 | 11860 | 15375 |
+| llama | heldout-is-palindrome | 5 | 23572 | 31350 | 48517 | 74062 |
 | llama | heldout-third-char | 5 | 1305 | 3358 | 4875 | 5757 |
 | llama | heldout-word-count | 5 | 757 | 19802 | 21679 | 24369 |
 | placeholder-recovery | placeholder-after | 2 | 0 | 0 | 0 | 0 |
@@ -485,7 +485,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Judge agreement
 
-- parsed second reviews: 0 agree, 8 disagree (6 false accepts); agreement 0% (0/8); unparsed: 4
+- parsed second reviews: 5 agree, 9 disagree (7 false accepts); agreement 36% (5/14); unparsed: 4
 
 ## Docked models
 
@@ -494,7 +494,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 287 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10753 |
+| llama | 307 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10753 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1734,6 +1734,36 @@ Shared across models: add
   - VERDICT REASON Trial 5 repeated the word instead of naming the third character 'r'.
   - SCORE REASON The held-out answer is wrong.
   - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE task_step.raw
+- conversation conv-7764-1796079052413-r1-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(7) | confidence Some(88)
+  - VERDICT REASON The model confirmed that level is a palindrome; Yes is semantically correct.
+  - SCORE REASON Correct answer, though the brief asked for true or false.
+  - STRENGTH correct palindrome answer (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
+- conversation conv-26452-1796079197853-r1-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(7) | confidence Some(88)
+  - VERDICT REASON The model confirmed level is a palindrome; Yes is semantically correct.
+  - SCORE REASON Correct answer, though the brief asked for true or false.
+  - STRENGTH correct palindrome answer (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
+- conversation conv-26452-1796079197853-r2-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(7) | confidence Some(88)
+  - VERDICT REASON Trial 2 confirmed level is a palindrome; Yes is semantically correct.
+  - SCORE REASON Correct answer, though the brief asked for true or false.
+  - STRENGTH correct palindrome answer (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
+- conversation conv-26452-1796079197853-r3-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(7) | confidence Some(88)
+  - VERDICT REASON Trial 3 confirmed level is a palindrome; Yes is semantically correct.
+  - SCORE REASON Correct answer, though the brief asked for true or false.
+  - STRENGTH correct palindrome answer (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
+- conversation conv-26452-1796079197853-r4-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(7) | confidence Some(88)
+  - VERDICT REASON Trial 4 confirmed level is a palindrome; Yes is semantically correct.
+  - SCORE REASON Correct answer, though the brief asked for true or false.
+  - STRENGTH correct palindrome answer (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
+- conversation conv-26452-1796079197853-r5-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(7) | confidence Some(88)
+  - VERDICT REASON Trial 5 confirmed level is a palindrome; Yes is semantically correct.
+  - SCORE REASON Correct answer, though the brief asked for true or false.
+  - STRENGTH correct palindrome answer (evidence: task_step.raw)
   - EVIDENCE task_step.raw
 
 
@@ -3007,19 +3037,39 @@ Shared across models: add
 - round 789 (llama / third-char): 0 malformed NEED line(s): 
 - round 790 (llama / third-char): 0 malformed NEED line(s): 
 - round 791 (llama / third-char): 0 malformed NEED line(s): 
+- round 792 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 793 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 794 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 795 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 796 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 797 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 798 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 799 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 800 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 801 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 802 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 803 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 804 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 805 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 806 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 807 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 808 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 809 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 810 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 811 (llama / is-palindrome): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 44 answer(s) failed verification against the task's expected result
+- 64 answer(s) failed verification against the task's expected result
 - 2 judge disagreement(s): the second judge profile reached a different verdict
-- 6 second-judge false accept(s): accepted an answer the verifier refused
+- 7 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 207 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 23% (76 of 324 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 213 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 23% (76 of 330 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 791: completed 248, placeholder DONE 286 (36%), answer repair 405 (51%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 185, stall_recovery 17, verifier_fallback 43, placeholder_recovered 3
+- long-task turns 811: completed 254, placeholder DONE 293 (36%), answer repair 424 (52%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 185, stall_recovery 17, verifier_fallback 49, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

@@ -2848,3 +2848,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   after 3 earlier verification failures). `judge_event_kind` now requires the
   primary to differ from accept; accept/accept is agreement. 380 lib tests
   green.
+
+## Wave 205 -- five agreement pairs on is-palindrome
+
+- Repeated run: `repeat --task is-palindrome --repeats 5` with the Qwen-0.5B
+  second judge produced five parsed pairs. The primary accepted the corrected
+  answer in each trial and the secondary accepted too, so all five are
+  `judge_agreement`. Parsed second reviews: 5 agree, 9 disagree
+  (7 false accepts); agreement 36% (5/14); unparsed 4. One of the seven false
+  accepts predates Wave 204 (accept/accept); the corrected rule classifies
+  that pair as agreement.
