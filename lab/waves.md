@@ -2491,7 +2491,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   verdict, stopping as "2 repeated reviews". Failing-first test incomplete_
   cycle_does_not_reuse_the_previous_review was red; `review_for_tag` scopes a
   review to the cycle's tag, and an unreviewed cycle logs `review_missing` and
-  stops instead of fabricating a verdict.
+  stops instead of fabricating a verdict. Verified live in the next session:
+  the incomplete `cycle2-21772-1796063697665` logged `review_missing` (seq
+  1458) and stopped, leaving cycle 1's commit untouched.
 
 ## Wave 173 -- review drafts are scoped to the current round
 
@@ -2501,6 +2503,8 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   from that stale DEFECT). Failing-first test review_draft_uses_only_the_
   latest_round was red; the draft now reads the highest round only, keeping
   its needs and its own echo/protocol/timing evidence. 349 lib tests green.
+  Verified live: the next judge brief's draft contained no DEFECT and only
+  `EVIDENCE|task_step.raw`, instead of the old round's protocol defect.
 
 ## Wave 174 -- nested writers cannot duplicate a sequence
 
@@ -2510,4 +2514,5 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   (observed: 1387-1390 appeared twice and out of order). Failing-first test
   two_open_handles_cannot_duplicate_a_sequence was red; `append` now refreshes
   the sequence from a bounded tail read before writing. 350 lib tests and 16
-  evidence tests green; artifacts unchanged.
+  evidence tests green; artifacts unchanged. Verified live: the next session's
+  events were contiguous (seq 1436-1447) across the nested handles.
