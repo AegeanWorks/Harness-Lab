@@ -1339,18 +1339,22 @@ pub fn review_or_draft(review: &str, draft: &[String]) -> String {
 pub fn draft_review(lines: &[String]) -> Vec<String> {
     let analysis = analyze(lines);
     let mut items = Vec::new();
-    for name in analysis.all_functions {
-        items.push(format!("NEED|{}|requested by the docked model", name));
-    }
-    if analysis
-        .rounds
-        .iter()
-        .any(|r| r.echo_detected == Some(true) || (r.protocol_expected && !r.had_need_lines && !r.declared_none))
-    {
-        items.push("DEFECT|answer echoed or ignored protocol|give a labelled result|major".to_string());
-    }
-    if analysis.rounds.iter().any(|r| r.total_ms > 5000) {
-        items.push("RISK|slow turns|reduce transcript depth|mitigation".to_string());
+    // The brief reviews one session. Old rounds must not leak their protocol
+    // defects, slow turns or function requests into a new review.
+    if let Some(round) = analysis.rounds.iter().max_by_key(|r| r.round) {
+        for name in &round.needs {
+            items.push(format!("NEED|{}|requested by the docked model", name));
+        }
+        if round.echo_detected == Some(true)
+            || (round.protocol_expected && !round.had_need_lines && !round.declared_none)
+        {
+            items.push(
+                "DEFECT|answer echoed or ignored protocol|give a labelled result|major".to_string(),
+            );
+        }
+        if round.total_ms_recorded && round.total_ms > 5000 {
+            items.push("RISK|slow turns|reduce transcript depth|mitigation".to_string());
+        }
     }
     items.push("EVIDENCE|task_step.raw".to_string());
     items
@@ -1414,6 +1418,32 @@ mod tests {
         let draft = draft_review(&lines);
         assert!(draft.iter().any(|item| item.starts_with("NEED|add|")));
         assert!(draft.iter().any(|item| item.starts_with("EVIDENCE|")));
+    }
+
+    #[test]
+    fn review_draft_uses_only_the_latest_round() {
+        let lines = vec![
+            // An old protocol round ignored NEED and was slow.
+            r#"{"round":1,"kind":"round_start","model":"old","payload":{"task_id":"old"}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"old","payload":{"total_ms":9000}}"#.to_string(),
+            // The current long-task turn: no protocol, fast, needs nothing.
+            r#"{"round":2,"kind":"task_step","model":"new","payload":{"task_id":"sum-pair","raw":"DONE|sum: 5","total_ms":10}}"#.to_string(),
+        ];
+        let draft = draft_review(&lines);
+        assert!(!draft.iter().any(|item| item.starts_with("DEFECT|")), "{:?}", draft);
+        assert!(!draft.iter().any(|item| item.starts_with("NEED|")), "{:?}", draft);
+        assert!(!draft.iter().any(|item| item.starts_with("RISK|")), "{:?}", draft);
+        assert!(draft.iter().any(|item| item.starts_with("EVIDENCE|")), "{:?}", draft);
+    }
+
+    #[test]
+    fn review_draft_keeps_the_latest_protocol_needs() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"names":["add"],"had_need_lines":"true"}}"#.to_string(),
+        ];
+        let draft = draft_review(&lines);
+        assert!(draft.iter().any(|item| item == "NEED|add|requested by the docked model"), "{:?}", draft);
     }
 
     #[test]

@@ -2492,3 +2492,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   cycle_does_not_reuse_the_previous_review was red; `review_for_tag` scopes a
   review to the cycle's tag, and an unreviewed cycle logs `review_missing` and
   stops instead of fabricating a verdict.
+
+## Wave 173 -- review drafts are scoped to the current round
+
+- Live audit: every judge brief carried the lab-wide draft, so an old
+  protocol round's "answer echoed or ignored protocol" defect and old slow
+  turns were attached to new long-task answers (cycle 2's brief still started
+  from that stale DEFECT). Failing-first test review_draft_uses_only_the_
+  latest_round was red; the draft now reads the highest round only, keeping
+  its needs and its own echo/protocol/timing evidence. 349 lib tests green.
