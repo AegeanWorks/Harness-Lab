@@ -36,6 +36,7 @@ pub struct RoundAnalysis {
     pub answer_ms: u128,
     pub total_ms: u128,
     pub prompt_tokens: u128,
+    pub tokens_recorded: bool,
     pub completion_tokens: u128,
     pub model_call_ms: u128,
     pub success: Option<bool>,
@@ -350,6 +351,11 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.prompt_tokens = extract_num(line, "prompt_tokens_total")
                     .or_else(|| extract_num(line, "prompt_tokens"))
                     .unwrap_or(0);
+                entry.tokens_recorded = extract_num(line, "prompt_tokens_total")
+                    .or_else(|| extract_num(line, "prompt_tokens"))
+                    .or_else(|| extract_num(line, "completion_tokens_total"))
+                    .or_else(|| extract_num(line, "completion_tokens"))
+                    .is_some();
                 entry.completion_tokens = extract_num(line, "completion_tokens_total")
                     .or_else(|| extract_num(line, "completion_tokens"))
                     .unwrap_or(0);

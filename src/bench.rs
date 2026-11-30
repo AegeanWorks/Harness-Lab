@@ -47,6 +47,7 @@ pub struct Arm {
     pub avg_evolve_ms: u128,
     pub avg_answer_ms: u128,
     pub prompt_tokens: u128,
+    pub tokens_recorded: bool,
     pub completion_tokens: u128,
     pub avg_call_ms: u128,
     pub success_rate: f64,
@@ -113,6 +114,7 @@ impl Arm {
             avg_evolve_ms: sum(|r| r.evolve_ms),
             avg_answer_ms: sum(|r| r.answer_ms),
             prompt_tokens: rounds.iter().map(|r| r.prompt_tokens).sum(),
+            tokens_recorded: rounds.iter().any(|round| round.tokens_recorded),
             completion_tokens: rounds.iter().map(|r| r.completion_tokens).sum(),
             avg_call_ms: sum(|r| r.model_call_ms),
             success_rate: {
@@ -193,8 +195,8 @@ impl Arm {
             json_num(self.avg_probe_ms, self.avg_probe_ms > 0 || self.avg_evolve_ms > 0 || self.avg_answer_ms > 0),
             json_num(self.avg_evolve_ms, self.avg_probe_ms > 0 || self.avg_evolve_ms > 0 || self.avg_answer_ms > 0),
             json_num(self.avg_answer_ms, self.avg_probe_ms > 0 || self.avg_evolve_ms > 0 || self.avg_answer_ms > 0),
-            self.prompt_tokens,
-            self.completion_tokens,
+            json_num(self.prompt_tokens, self.tokens_recorded),
+            json_num(self.completion_tokens, self.tokens_recorded),
             json_num(self.avg_call_ms, self.avg_call_ms > 0),
             self.success_rate,
             self.tool_call_success_rate,
@@ -1137,6 +1139,7 @@ mod tests {
             avg_evolve_ms: 0,
             avg_answer_ms: 0,
             prompt_tokens: 0,
+            tokens_recorded: true,
             completion_tokens: 0,
             avg_call_ms: 0,
             success_samples: 3,
@@ -1221,6 +1224,19 @@ mod tests {
         let article = report.render_article("t", &[]);
         let row = article.lines().find(|line| line.starts_with("| m (before)")).unwrap_or("");
         assert!(row.contains("not measured"), "{}", row);
+    }
+
+    #[test]
+    fn arm_json_marks_unmeasured_token_counts_as_null() {
+        let bare = vec![r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string()];
+        let json = summarize(&bare).to_json();
+        assert!(json.contains("\"prompt_tokens\":null"), "{}", json);
+        assert!(json.contains("\"completion_tokens\":null"), "{}", json);
+        let mut measured = bare.clone();
+        measured.push(r#"{"round":1,"kind":"round_end","model":"m","payload":{"prompt_tokens_total":288,"completion_tokens_total":105}}"#.to_string());
+        let json = summarize(&measured).to_json();
+        assert!(json.contains("\"prompt_tokens\":288"), "{}", json);
+        assert!(json.contains("\"completion_tokens\":105"), "{}", json);
     }
 
     #[test]

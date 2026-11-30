@@ -2178,3 +2178,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   arm_json_marks_unmeasured_final_inventory_as_null was red; json_num now
   emits null. Five recompute artifacts regenerated. 308 lib tests, 15
   evidence, 6 integration green.
+
+## Wave 144 -- token counts need a recorded flag
+
+- Late audit report: benchmark.json published 0 token counts for 165 arms
+  that never logged them. Failing-first test arm_json_marks_unmeasured_
+  token_counts_as_null was red; tokens_recorded now gates both fields and
+  json_num emits null. Five recompute artifacts regenerated. 309 lib tests,
+  15 evidence, 6 integration green.
