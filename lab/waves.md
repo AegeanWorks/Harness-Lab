@@ -2143,3 +2143,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 464635f with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 141 -- recorded verdicts and JSON timing nulls
+
+- Gap report: three cycles with no verdict were published as stagnant.
+  Failing-first test unrecorded_verdict_does_not_fabricate_stagnation was
+  red; stagnation now requires recorded verdicts.
+- Audit report: benchmark.json forged zeros for unmeasured timing fields.
+  Failing-first test arm_json_marks_unmeasured_phase_averages_as_null was
+  red; timing/phase fields now emit null when unmeasured. Five recompute
+  artifacts regenerated. 305 lib tests, 15 evidence, 6 integration green.

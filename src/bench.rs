@@ -183,16 +183,16 @@ impl Arm {
             self.functions_final,
             self.functions_final_recorded,
             self.total_ms,
-            self.mean_ms,
-            self.median_ms,
-            self.min_ms,
-            self.max_ms,
-            self.avg_probe_ms,
-            self.avg_evolve_ms,
-            self.avg_answer_ms,
+            json_num(self.mean_ms, self.timing_samples > 0),
+            json_num(self.median_ms, self.timing_samples > 0),
+            json_num(self.min_ms, self.timing_samples > 0),
+            json_num(self.max_ms, self.timing_samples > 0),
+            json_num(self.avg_probe_ms, self.avg_probe_ms > 0 || self.avg_evolve_ms > 0 || self.avg_answer_ms > 0),
+            json_num(self.avg_evolve_ms, self.avg_probe_ms > 0 || self.avg_evolve_ms > 0 || self.avg_answer_ms > 0),
+            json_num(self.avg_answer_ms, self.avg_probe_ms > 0 || self.avg_evolve_ms > 0 || self.avg_answer_ms > 0),
             self.prompt_tokens,
             self.completion_tokens,
-            self.avg_call_ms,
+            json_num(self.avg_call_ms, self.avg_call_ms > 0),
             self.success_rate,
             self.tool_call_success_rate,
             self.echo_rate,
@@ -256,6 +256,14 @@ pub struct Comparison {
 /// Capability first: more functions gained wins even if slower. A slower arm
 /// with the same capability is a tradeoff that must be reported, not hidden.
 /// Finite speed ratio: a missing/zero duration is never an infinite speedup.
+fn json_num(value: u128, measured: bool) -> String {
+    if measured {
+        value.to_string()
+    } else {
+        "null".to_string()
+    }
+}
+
 fn phase_cell(probe: u128, evolve: u128, answer: u128) -> String {
     if probe == 0 && evolve == 0 && answer == 0 {
         "not measured".to_string()
@@ -1189,6 +1197,17 @@ mod tests {
         let report = summarize(&lines);
         assert!((report.arms[0].tool_call_success_rate - 0.0).abs() < 1e-9, "{:?}", report.arms[0].tool_call_success_rate);
         assert!(report.analysis.findings.iter().any(|f| f.contains("tool call was not available")), "{:?}", report.analysis.findings);
+    }
+
+    #[test]
+    fn arm_json_marks_unmeasured_phase_averages_as_null() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":100}}"#.to_string(),
+        ];
+        let json = summarize(&lines).to_json();
+        assert!(json.contains("\"avg_probe_ms\":null"), "{}", json);
+        assert!(!json.contains("\"avg_probe_ms\":0"), "{}", json);
     }
 
     #[test]

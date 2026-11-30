@@ -526,7 +526,8 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 .collect::<BTreeSet<_>>()
                 == baseline
         });
-        if same_verdict && no_new_capability {
+        let verdicts_recorded = tail.iter().all(|cycle| !cycle.verdict.is_empty());
+        if verdicts_recorded && same_verdict && no_new_capability {
             findings.push(format!(
                 "autopilot stagnant: last {} cycles all '{}' with no new capability -- change strategy or stop",
                 tail.len(),
@@ -1477,6 +1478,15 @@ mod tests {
         let text = render(&analyze(&lines));
         assert!(!text.contains("avg=50ms"), "{}", text);
         assert!(text.contains("avg=100ms"), "{}", text);
+    }
+
+    #[test]
+    fn unrecorded_verdict_does_not_fabricate_stagnation() {
+        let lines: Vec<String> = (1..=3)
+            .map(|round| format!("{{\"round\":{},\"kind\":\"autopilot_cycle\",\"payload\":{{}}}}", round))
+            .collect();
+        let findings = analyze(&lines).findings;
+        assert!(!findings.iter().any(|finding| finding.contains("autopilot stagnant")), "{:?}", findings);
     }
 
     #[test]
