@@ -508,4 +508,59 @@ fn blind_mode_reviews_the_answer_with_ai_and_the_article_reports_it() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
+#[test]
+fn multi_honours_a_prompt_override_for_a_known_task_id() {
+    let dir = std::env::temp_dir().join(format!("harness-multi-prompt-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    let answers = dir.join("answers.txt");
+    fs::write(&answers, "use the value 5\n").unwrap();
+    run(bin, &["init", "--dir", &d]);
+    let answers_arg = answers.to_string_lossy().to_string();
+    let out = run(
+        bin,
+        &[
+            "multi",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--task",
+            "sum-pair",
+            "--prompt",
+            "sum-pair\nEnd with one labelled result line: sum: 5.",
+            "--analyzer-model",
+            "judge",
+            "--analyzer-endpoint",
+            &endpoint,
+            "--answers",
+            &answers_arg,
+            "--max-steps",
+            "6",
+        ],
+    );
+    assert!(out.contains("task done"), "agent never reported DONE: {}", out);
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    let first = raw
+        .lines()
+        .find(|line| line.contains("\"kind\":\"task_step\""))
+        .expect("a task step");
+    assert!(
+        first.contains("End with one labelled result line"),
+        "prompt override did not reach the model: {}",
+        first
+    );
+    assert!(first.contains("\"task_id\":\"sum-pair\""), "{}", first);
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+
 

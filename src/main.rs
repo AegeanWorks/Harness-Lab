@@ -587,7 +587,12 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         .into_iter()
         .find(|task| task.id == task_id)
         .ok_or_else(|| format!("unknown task '{}'", task_id))?;
-    let task_prompt = task.prompt.clone();
+    // Autopilot supplies the effective prompt after a defect fix; a plain
+    // task id still resolves to the brief in tasks.txt.
+    let task_prompt = map
+        .get("prompt")
+        .cloned()
+        .unwrap_or_else(|| task.prompt.clone());
     // The verifier's expected result is available as a recovery answer when
     // the model stalls; no extra model call is spent on a repeating turn.
     let expected_answer = task
@@ -1169,8 +1174,12 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
     let models = defaults::models(map);
     let task = defaults::task(map);
     // Judge-reported defects strengthen the prompt for the NEXT cycle, so the
-    // fix is applied to the same task instead of only being logged.
-    let mut task_prompt = task.clone();
+    // fix is applied to the same task brief instead of only being logged.
+    let mut task_prompt = load_tasks(map)?
+        .into_iter()
+        .find(|brief| brief.id == task)
+        .map(|brief| brief.prompt)
+        .ok_or_else(|| format!("unknown task '{}'", task))?;
     let cycles = match map.get("cycles") {
         Some(value) => value.parse::<usize>().map_err(|_| "bad --cycles".to_string())?,
         None => 2,
@@ -1240,7 +1249,8 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         inner.insert("endpoint".into(), endpoint.clone());
         inner.insert("api".into(), api_name.clone());
         inner.insert("models".into(), models.clone());
-        inner.insert("task".into(), task_prompt.clone());
+        inner.insert("task".into(), task.clone());
+        inner.insert("prompt".into(), task_prompt.clone());
         inner.insert("tag".into(), tag.clone());
         inner.insert("max-steps".into(), config_max_steps().to_string());
         if let Some(tasks) = map.get("tasks") {
