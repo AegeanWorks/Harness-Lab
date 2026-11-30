@@ -2268,3 +2268,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 1678848 with Qwen worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 153 -- recorded declarations and scores
+
+- Audit report: trend declarations summed cycle.added without a recorded
+  flag. Failing-first test unlogged_cycle_declarations_are_not_published_as_
+  zero was red; added_recorded now gates the count and trend says
+  'declarations not measured' when absent.
+- Gap report: trend_summary filtered score>0, dropping a genuine SCORE|0.
+  Failing-first test trend_summary_keeps_a_recorded_zero_score was red;
+  score_recorded now drives the scored set. 321 lib tests, 15 evidence,
+  6 integration green.

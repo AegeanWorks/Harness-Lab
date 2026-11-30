@@ -81,12 +81,14 @@ pub struct AutopilotCycle {
     pub verdict: String,
     pub reason: String,
     pub score: u8,
+    pub score_recorded: bool,
     pub prompt_tokens: u128,
     pub completion_tokens: u128,
     pub call_ms: u128,
     pub judge: String,
     pub keep_last: u128,
     pub added: Vec<String>,
+    pub added_recorded: bool,
     pub test_file: String,
 }
 
@@ -268,11 +270,13 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 verdict: extract_str(line, "verdict").unwrap_or_default(),
                 reason: extract_str(line, "reason").unwrap_or_default(),
                 score: extract_num(line, "score").unwrap_or(0) as u8,
+                score_recorded: extract_num(line, "score").is_some(),
                 prompt_tokens: extract_num(line, "prompt_tokens").unwrap_or(0),
                 completion_tokens: extract_num(line, "completion_tokens").unwrap_or(0),
                 call_ms: extract_num(line, "call_ms").unwrap_or(0),
                 keep_last: extract_num(line, "keep_last").unwrap_or(0),
                 added: extract_list(line, "added"),
+                added_recorded: line.contains("\"added\""),
                 test_file: extract_str(line, "test_file").unwrap_or_default(),
             });
             continue;

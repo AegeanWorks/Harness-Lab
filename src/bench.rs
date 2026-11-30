@@ -1048,7 +1048,7 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
     // placeholders with real scores made the trend read "0 -> 6"; only real
     // scores describe direction.
     let scored: Vec<&crate::analyze::AutopilotCycle> =
-        cycles.iter().filter(|cycle| cycle.score > 0).collect();
+        cycles.iter().filter(|cycle| cycle.score_recorded).collect();
     let score_trend = if scored.len() >= 2 {
         let score_change = scored[scored.len() - 1].score as i64 - scored[0].score as i64;
         let judge_keys: std::collections::BTreeSet<&str> = scored
@@ -1128,6 +1128,7 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
     };
     // A wave that re-declares an existing capability is not progress; count
     // both the raw declarations and the distinct capabilities they produced.
+    let declarations_recorded = cycles.iter().any(|cycle| cycle.added_recorded);
     let declarations: usize = cycles.iter().map(|cycle| cycle.added.len()).sum();
     let distinct: BTreeSet<&str> = cycles
         .iter()
@@ -1141,12 +1142,15 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
         })
         .collect();
     format!(
-        "{} waves: {}, {}, {} declarations, {} distinct capabilities",
+        "{} waves: {}, {}, {}",
         cycles.len(),
         score_trend,
         token_trend,
-        declarations,
-        distinct.len()
+        if declarations_recorded {
+            format!("{} declarations, {} distinct capabilities", declarations, distinct.len())
+        } else {
+            "declarations not measured".to_string()
+        }
     )
 }
 
@@ -1448,6 +1452,25 @@ mod tests {
             assert!(!text.contains("speed 0ms"), "{}", text);
             assert!(text.contains("speed not measured -> not measured"), "{}", text);
         }
+    }
+
+    #[test]
+    fn trend_summary_keeps_a_recorded_zero_score() {
+        let cycles = vec![
+            crate::analyze::AutopilotCycle { round: 1, score: 0, score_recorded: true, judge: "bridge/t".into(), ..Default::default() },
+            crate::analyze::AutopilotCycle { round: 2, score: 0, score_recorded: true, judge: "bridge/t".into(), ..Default::default() },
+        ];
+        let trend = trend_summary(&cycles);
+        assert!(trend.contains("score 0 -> 0 (stable)"), "{}", trend);
+        assert!(!trend.contains("score not yet scored by a judge"), "{}", trend);
+    }
+
+    #[test]
+    fn unlogged_cycle_declarations_are_not_published_as_zero() {
+        let cycles = vec![crate::analyze::AutopilotCycle { round: 1, ..Default::default() }];
+        let trend = trend_summary(&cycles);
+        assert!(trend.contains("declarations not measured"), "{}", trend);
+        assert!(!trend.contains("0 declarations"), "{}", trend);
     }
 
     #[test]
@@ -2183,8 +2206,10 @@ mod tests {
         let base = AutopilotCycle {
             judge: "bridge/test".into(),
             score: 5,
+            score_recorded: true,
             prompt_tokens: 100,
             added: vec!["add".into()],
+            added_recorded: true,
             ..Default::default()
         };
         let mut better = base.clone();
@@ -2203,7 +2228,9 @@ mod tests {
             .iter()
             .map(|name| AutopilotCycle {
                 score: 5,
+            score_recorded: true,
                 added: vec![name.to_string()],
+            added_recorded: true,
                 ..Default::default()
             })
             .collect();
@@ -2218,6 +2245,7 @@ mod tests {
             .iter()
             .map(|name| AutopilotCycle {
                 added: vec![name.to_string()],
+            added_recorded: true,
                 ..Default::default()
             })
             .collect();
@@ -2233,6 +2261,7 @@ mod tests {
             .iter()
             .map(|score| AutopilotCycle {
                 score: *score,
+                score_recorded: *score > 0,
                 judge: "bridge/test".into(),
                 ..Default::default()
             })
@@ -2247,6 +2276,7 @@ mod tests {
         use crate::analyze::AutopilotCycle;
         let summary = trend_summary(&[AutopilotCycle {
             score: 6,
+            score_recorded: true,
             ..Default::default()
         }]);
         assert!(summary.contains("score 6 (only one scored wave)"), "{}", summary);
@@ -2256,8 +2286,8 @@ mod tests {
     fn trend_summary_reports_uncomparable_judges_when_judges_are_mixed() {
         use crate::analyze::AutopilotCycle;
         let cycles = vec![
-            AutopilotCycle { score: 5, judge: "self/llama".into(), ..Default::default() },
-            AutopilotCycle { score: 8, judge: "bridge/llama".into(), ..Default::default() },
+            AutopilotCycle { score_recorded: true, score: 5, judge: "self/llama".into(), ..Default::default() },
+            AutopilotCycle { score_recorded: true, score: 8, judge: "bridge/llama".into(), ..Default::default() },
         ];
         let summary = trend_summary(&cycles);
         assert!(summary.contains("score 5 -> 8 (uncomparable judges)"), "{}", summary);
@@ -2268,8 +2298,8 @@ mod tests {
     fn trend_summary_keeps_direction_for_one_judge() {
         use crate::analyze::AutopilotCycle;
         let cycles = vec![
-            AutopilotCycle { score: 5, judge: "bridge/llama".into(), ..Default::default() },
-            AutopilotCycle { score: 8, judge: "bridge/llama".into(), ..Default::default() },
+            AutopilotCycle { score_recorded: true, score: 5, judge: "bridge/llama".into(), ..Default::default() },
+            AutopilotCycle { score_recorded: true, score: 8, judge: "bridge/llama".into(), ..Default::default() },
         ];
         let summary = trend_summary(&cycles);
         assert!(summary.contains("score 5 -> 8 (improving)"), "{}", summary);
@@ -2279,8 +2309,8 @@ mod tests {
     fn trend_summary_does_not_claim_token_direction_when_a_judge_is_unknown() {
         use crate::analyze::AutopilotCycle;
         let cycles = vec![
-            AutopilotCycle { score: 5, judge: "bridge/llama".into(), prompt_tokens: 830, ..Default::default() },
-            AutopilotCycle { score: 8, judge: "".into(), prompt_tokens: 380, ..Default::default() },
+            AutopilotCycle { score_recorded: true, score: 5, judge: "bridge/llama".into(), prompt_tokens: 830, ..Default::default() },
+            AutopilotCycle { score_recorded: true, score: 8, judge: "".into(), prompt_tokens: 380, ..Default::default() },
         ];
         let summary = trend_summary(&cycles);
         assert!(summary.contains("tokens 830 -> 380 (uncomparable judges)"), "{}", summary);
@@ -2291,8 +2321,8 @@ mod tests {
     fn trend_summary_does_not_claim_token_direction_across_mixed_judges() {
         use crate::analyze::AutopilotCycle;
         let cycles = vec![
-            AutopilotCycle { score: 5, judge: "self/llama".into(), prompt_tokens: 830, ..Default::default() },
-            AutopilotCycle { score: 8, judge: "bridge/llama".into(), prompt_tokens: 380, ..Default::default() },
+            AutopilotCycle { score_recorded: true, score: 5, judge: "self/llama".into(), prompt_tokens: 830, ..Default::default() },
+            AutopilotCycle { score_recorded: true, score: 8, judge: "bridge/llama".into(), prompt_tokens: 380, ..Default::default() },
         ];
         let summary = trend_summary(&cycles);
         assert!(summary.contains("tokens 830 -> 380 (uncomparable judges)"), "{}", summary);
