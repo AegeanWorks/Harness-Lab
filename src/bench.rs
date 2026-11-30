@@ -187,7 +187,7 @@ impl Arm {
             self.functions_added_recorded,
             json_num(self.functions_final as u128, self.functions_final_recorded),
             self.functions_final_recorded,
-            self.total_ms,
+            json_num(self.total_ms, self.timing_samples > 0),
             json_num(self.mean_ms, self.timing_samples > 0),
             json_num(self.median_ms, self.timing_samples > 0),
             json_num(self.min_ms, self.timing_samples > 0),
@@ -1252,6 +1252,13 @@ mod tests {
         for rate in ["success_rate", "tool_call_success_rate", "echo_rate", "answer_rate", "adherence_rate", "incomplete_rate", "cap_rate"] {
             assert!(json.contains(&format!("\"{}\":null", rate)), "{}", json);
         }
+    }
+
+    #[test]
+    fn arm_json_marks_unmeasured_total_ms_as_null() {
+        let lines = vec![r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string()];
+        let json = summarize(&lines).to_json();
+        assert!(json.contains("\"total_ms\":null"), "{}", json);
     }
 
     #[test]

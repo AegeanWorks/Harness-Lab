@@ -2211,3 +2211,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   derives its percentage from the rate. The earlier midpoint test was
   updated to the honest '0.5% (0.5/100)' representation.
 - 312 lib tests, 15 evidence, 6 integration green; no artifact changes.
+
+## Wave 147 -- total duration needs a measurement
+
+- Late gap report: total_ms published 0 beside mean_ms:null. Failing-first
+  test arm_json_marks_unmeasured_total_ms_as_null was red; json_num now
+  emits null when timing_samples == 0. Five recompute artifacts regenerated.
+  313 lib tests, 15 evidence, 6 integration green.
