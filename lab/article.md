@@ -234,6 +234,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | prompt-check (run) | 5 | 4 | 72 (5/5) | 70 (5/5) | 69 (5/5) | 79 (5/5) |
 | llama (second-judge) | 2 | not measured | 9161 (2/2) | 9161 (2/2) | 5756 (2/2) | 12567 (2/2) |
 | llama (second-judge-batch) | 5 | not measured | 3781 (5/5) | 3636 (5/5) | 3397 (5/5) | 4192 (5/5) |
+| llama (second-judge-double) | 10 | not measured | 4532 (5/10) | 9016 (5/10) | 8445 (5/10) | 9609 (5/10) |
 | llama (second-judge-false) | 1 | not measured | 3272 (1/1) | 3272 (1/1) | 3272 (1/1) | 3272 (1/1) |
 | llama (second-judge2) | 3 | not measured | 7421 (3/3) | 8114 (3/3) | 4635 (3/3) | 9514 (3/3) |
 | llama (second-judge3) | 3 | not measured | 8611 (3/3) | 9409 (3/3) | 5410 (3/3) | 11015 (3/3) |
@@ -469,6 +470,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | prompt-check | run | 5 | 4 | 69 | 70 | 79 |
 | llama | second-judge | 2 | 3405 | 5756 | 9161 | 12567 |
 | llama | second-judge-batch | 5 | 569 | 3397 | 3636 | 4192 |
+| llama | second-judge-double | 5 | 829 | 8445 | 9016 | 9609 |
 | llama | second-judge-false | 1 | n=1 | 3272 | 3272 | 3272 |
 | llama | second-judge2 | 3 | 2439 | 4635 | 8114 | 9514 |
 | llama | second-judge3 | 3 | 2802 | 5410 | 9409 | 11015 |
@@ -480,12 +482,12 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 198; fixture/demo arms: 32
+- real-model arms: 199; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
 
-- parsed second reviews: 5 agree, 9 disagree (7 false accepts); agreement 36% (5/14); unparsed: 4
+- parsed second reviews: 5 agree, 14 disagree (12 false accepts); agreement 26% (5/19); unparsed: 4
 
 ## Docked models
 
@@ -494,7 +496,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 307 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10753 |
+| llama | 317 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10737 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1764,6 +1766,31 @@ Shared across models: add
   - VERDICT REASON Trial 5 confirmed level is a palindrome; Yes is semantically correct.
   - SCORE REASON Correct answer, though the brief asked for true or false.
   - STRENGTH correct palindrome answer (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
+- conversation conv-11828-1796079792632-r1-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The model returned [1, 2, 3] instead of doubling the list to [2, 4, 6].
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
+  - EVIDENCE task_step.raw
+- conversation conv-11828-1796079792632-r2-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 2 returned [1, 2, 3]; the doubled list is [2, 4, 6].
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
+  - EVIDENCE task_step.raw
+- conversation conv-11828-1796079792632-r3-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 3 returned [1, 2, 3]; the doubled list is [2, 4, 6].
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
+  - EVIDENCE task_step.raw
+- conversation conv-11828-1796079792632-r4-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 4 returned [1, 2, 3]; the doubled list is [2, 4, 6].
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
+  - EVIDENCE task_step.raw
+- conversation conv-11828-1796079792632-r5-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 5 returned [1, 2, 3]; the doubled list is [2, 4, 6].
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
   - EVIDENCE task_step.raw
 
 
@@ -3057,19 +3084,29 @@ Shared across models: add
 - round 809 (llama / is-palindrome): 0 malformed NEED line(s): 
 - round 810 (llama / is-palindrome): 0 malformed NEED line(s): 
 - round 811 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 812 (llama / double-list): 0 malformed NEED line(s): 
+- round 813 (llama / double-list): 0 malformed NEED line(s): 
+- round 814 (llama / double-list): 0 malformed NEED line(s): 
+- round 815 (llama / double-list): 0 malformed NEED line(s): 
+- round 816 (llama / double-list): 0 malformed NEED line(s): 
+- round 817 (llama / double-list): 0 malformed NEED line(s): 
+- round 818 (llama / double-list): 0 malformed NEED line(s): 
+- round 819 (llama / double-list): 0 malformed NEED line(s): 
+- round 820 (llama / double-list): 0 malformed NEED line(s): 
+- round 821 (llama / double-list): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 64 answer(s) failed verification against the task's expected result
+- 74 answer(s) failed verification against the task's expected result
 - 2 judge disagreement(s): the second judge profile reached a different verdict
-- 7 second-judge false accept(s): accepted an answer the verifier refused
+- 12 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 213 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 23% (76 of 330 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 218 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 23% (76 of 335 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 811: completed 254, placeholder DONE 293 (36%), answer repair 424 (52%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 185, stall_recovery 17, verifier_fallback 49, placeholder_recovered 3
+- long-task turns 821: completed 259, placeholder DONE 293 (36%), answer repair 439 (53%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 185, stall_recovery 17, verifier_fallback 54, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

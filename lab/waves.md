@@ -2858,3 +2858,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   (7 false accepts); agreement 36% (5/14); unparsed 4. One of the seven false
   accepts predates Wave 204 (accept/accept); the corrected rule classifies
   that pair as agreement.
+
+## Wave 206 -- second judge on double-list: five false accepts
+
+- Repeated run: `repeat --task double-list --repeats 5` with the Qwen-0.5B
+  second judge. The worker returned [1, 2, 3] every trial; the verifier
+  refused it, the primary rejected, and the secondary accepted all five --
+  five `judge_false_accept` events. Parsed second reviews now: 5 agree,
+  2 disagree, 12 false accepts (19 total); agreement 26%, false-accept rate
+  63%. False-accept behaviour is task-dependent: is-palindrome produced
+  agreements, double-list produced only false accepts.
