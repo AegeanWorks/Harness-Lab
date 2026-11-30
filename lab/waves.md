@@ -2747,3 +2747,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   completed it with `completion_source=placeholder_recovered`, bypassing the
   verifier. The recovery path now extracts the observed answer and refuses a
   mismatch with `verification_failed`. 375 lib tests green.
+
+## Wave 195 -- held-out is-palindrome, five trials
+
+- Repeated run: `repeat --task is-palindrome --repeats 5` produced five trials
+  under `heldout-is-palindrome`. Each trial first answered `DONE|` with prose
+  and then reported `True`; the recovery gate refused the prose turn and the
+  final answer was accepted 8/10 five times. The arm has 5 trial samples
+  (10344..15375ms, median 11860ms) instead of 11 step samples.
+- This is the live confirmation of Wave 194: the evasive placeholder summary
+  is refused and the correct second turn is what completes the task.
