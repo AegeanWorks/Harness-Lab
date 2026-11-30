@@ -2777,3 +2777,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   of naming a character in every trial; the verifier refused it and the final
   'r' is `verifier_fallback`. Five rejects at 1/10. The arm has 5 trial
   samples (3358..5757ms, median 4875ms).
+
+## Wave 198 -- heldout-clamp five trials and legacy samples
+
+- Repeated run: `repeat --task clamp-value --repeats 5` under
+  `heldout-clamp`. The model reported 12 as the clamped value in every
+  trial; the verifier refused it and the final 10 is `verifier_fallback`.
+  Five rejects at 1/10.
+- `trial_durations` now ignores pre-trial untagged rounds once an arm has
+  trial ids, so the row is 5 trial samples (8478..11204ms, median 9596ms)
+  instead of 4 legacy steps plus 5 trials. 376 lib tests green.

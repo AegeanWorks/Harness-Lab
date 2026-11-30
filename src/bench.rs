@@ -120,7 +120,11 @@ fn trial_durations(rounds: &[RoundAnalysis]) -> Vec<u128> {
         }
     }
     let mut durations: Vec<u128> = by_trial.into_values().collect();
-    durations.extend(ungrouped);
+    // Once an arm has trial ids, only trial sums count; earlier untagged
+    // rounds from before the trial id existed must not inflate the sample.
+    if durations.is_empty() {
+        durations.extend(ungrouped);
+    }
     durations
 }
 
@@ -2771,6 +2775,18 @@ mod tests {
         third.total_ms = 40;
         third.total_ms_recorded = true;
         assert_eq!(trial_durations(&[first, second, third]), vec![30, 40]);
+    }
+
+    #[test]
+    fn legacy_ungrouped_rounds_are_ignored_when_trials_exist() {
+        let mut legacy = RoundAnalysis::default();
+        legacy.total_ms = 10;
+        legacy.total_ms_recorded = true;
+        let mut trial = RoundAnalysis::default();
+        trial.trial = "t-1".into();
+        trial.total_ms = 40;
+        trial.total_ms_recorded = true;
+        assert_eq!(trial_durations(&[legacy, trial]), vec![40]);
     }
 
     #[test]
