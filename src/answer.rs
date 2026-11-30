@@ -144,7 +144,28 @@ pub fn completion_source(line: &str) -> &'static str {
 }
 
 pub fn is_substantive_summary(summary: &str) -> bool {
-    extract_result(summary).is_some()
+    extract_result(summary).is_some() || carries_number_list(summary)
+}
+
+/// Two or more integers after a colon, or inside brackets, are data rather
+/// than a procedural phrase such as "report written".
+fn carries_number_list(text: &str) -> bool {
+    let candidate = if let Some((_, tail)) = text.rsplit_once(':') {
+        tail
+    } else if let (Some(open), Some(close)) = (text.find('['), text.rfind(']')) {
+        if open < close {
+            &text[open + 1..close]
+        } else {
+            return false;
+        }
+    } else {
+        return false;
+    };
+    candidate
+        .split(|ch: char| !ch.is_ascii_digit())
+        .filter(|part| !part.is_empty())
+        .count()
+        >= 2
 }
 
 pub fn has_result(raw: &str) -> bool {
@@ -374,5 +395,20 @@ mod tests {
         assert_eq!(extract_result(""), None);
         assert!(!has_result("Task: uppercase the string harness"));
         assert!(has_result("sum=5"));
+    }
+
+    #[test]
+    fn numeric_list_summary_is_substantive() {
+        assert!(is_substantive_summary(
+            "I have successfully listed all the even numbers from 1 to 6: 2, 4, and 6."
+        ));
+        assert!(is_substantive_summary("The result is [2, 4, 6]"));
+        assert!(!is_substantive_summary("report written"));
+    }
+
+    #[test]
+    fn number_list_detection_requires_a_list_shape() {
+        assert!(carries_number_list("evens: 2, 4 and 6"));
+        assert!(!carries_number_list("finished in 2 turns"));
     }
 }

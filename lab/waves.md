@@ -2553,4 +2553,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   ("DONE|report written (one short line, no angle brackets)"). Failing-first
   test continue_prompt_keeps_one_task_and_the_transcript was red; the prompt
   now asks for `DONE|` followed by the agent's own one-line summary and
-  forbids copying the sentence. 352 lib tests green.
+  forbids copying the sentence. 352 lib tests green. The fixed prompt worked:
+  the model's next run wrote task-specific summaries instead of copying it.
+
+## Wave 179 -- numeric list summaries count as results
+
+- Model run: Qwen2.5-0.5B-Instruct answered `filter-evens` correctly three
+  times ("... even numbers from 1 to 6: 2, 4, and 6."), but every DONE summary
+  failed `is_substantive_summary` because `extract_result` only knew `=`,
+  single tokens and "is <value>". The loop burned turns and completed through
+  `verifier_fallback` (commit 27708ad). Failing-first tests
+  numeric_list_summary_is_substantive and number_list_detection_requires_a_
+  list_shape were red; a list of two or more integers after a colon or inside
+  brackets now counts as a substantive result. 354 lib tests green.
