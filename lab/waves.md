@@ -2570,3 +2570,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `completion_source=model_done` and summary "I have successfully listed all
   the even numbers from 1 to 6: 2, 4, and 6." (commit 670ae35), with no
   verifier fallback.
+
+## Wave 180 -- revise, prompt contract, accept on format-report
+
+- Model run: Qwen2.5-0.5B-Instruct described an assignment ("The value 5 has
+  been assigned to the variable sum") instead of producing the labelled line.
+  The judge revised 3/10 (commit 58e2bbd). The harness applied the output
+  contract to the next cycle's prompt and the model answered
+  `DONE| Sum: 5`; the judge accepted 9/10 (commit 8512e31). This is the full
+  default loop on a real model: run, judge, fix the prompt, rerun, accept.

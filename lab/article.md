@@ -1,4 +1,4 @@
-# Autopilot cycle 2 -- accept
+# Evolving harness: model comparison
 
 ## Method
 
@@ -1464,6 +1464,7 @@ Shared across models: add
 | 1 | accept | Correct result, model-reported completion, no fallback needed. | 0 | 0 | 9267 | 3 |  |
 | 1 | revise | The requested output line is absent, so the task contract is not met. | 0 | 0 | 97690 | 3 |  |
 | 1 | revise | The requested output line is absent, so the task contract is not met. | 0 | 0 | 41941 | 3 |  |
+| 2 | accept | Correct label and value in the requested shape. | 0 | 0 | 7525 | 3 |  |
 
 ## Generated test verification
 
@@ -1686,7 +1687,7 @@ Shared across models: add
 
 ## Wave trend
 
-243 waves: score 6 -> 3 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+244 waves: score 6 -> 9 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
