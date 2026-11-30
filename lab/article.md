@@ -1,4 +1,4 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- revise
 
 ## Method
 
@@ -74,6 +74,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-23424-1796018814225) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-23468-1795980223558) | 1 | not measured | not measured | not measured | not measured | not measured |
 | alpha (cycle1-23564-1795901985767) | 1 | not measured | not measured | not measured | not measured | not measured |
+| qwen (cycle1-23584-1796050133495) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-23640-1795933625193) | 3 | not measured | not measured | not measured | not measured | not measured |
 | llama-adopt-r144 (cycle1-23976-1795878497288) | 6 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-23988-1795970945837) | 1 | not measured | not measured | not measured | not measured | not measured |
@@ -215,7 +216,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 3317 |
 | colon-finish | 2 | not measured | not measured | not measured | not measured |
 | placeholder-recovery | 2 | not measured | not measured | not measured | not measured |
-| qwen | 42 | not measured | not measured | not measured | not measured |
+| qwen | 43 | not measured | not measured | not measured | not measured |
 
 ## Harness evolution
 
@@ -1112,6 +1113,11 @@ Shared across models: add
   - SCORE REASON labelled result missing
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-23584-1796050133511-judge | subject qwen | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - VERDICT REASON task understood but output is unstructured
+  - SCORE REASON labelled result missing
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -1554,6 +1560,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_230_bench.rs | true | false | 3251 |
 | 1 | tests/autopilot_cycle_231_bench.rs | true | false | 5167 |
 | 1 | tests/autopilot_cycle_232_bench.rs | true | false | 6930 |
+| 1 | tests/autopilot_cycle_233_bench.rs | true | false | 1571 |
 
 ## Wave trend
 
@@ -2194,13 +2201,14 @@ Shared across models: add
 - round 638 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 639 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 640 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 641 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 148 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 28% (72 of 253 sessions) -- raise max_steps or shorten the task
-- generated tests: 4 failed of 199 recorded, 119 did not verify their capability
-- long-task turns 640: completed 181, placeholder DONE 188 (29%), answer repair 308 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 162, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- judge repeated the same verdict/capability pair 149 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 28% (72 of 254 sessions) -- raise max_steps or shorten the task
+- generated tests: 4 failed of 200 recorded, 120 did not verify their capability
+- long-task turns 641: completed 182, placeholder DONE 188 (29%), answer repair 308 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 163, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
