@@ -1,4 +1,4 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- revise
 
 ## Method
 
@@ -68,6 +68,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | qwen (cycle1-2152-1796029645226) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-21552-1795934620674) | 2 | not measured | not measured | not measured | not measured | not measured |
 | alpha (cycle1-21732-1795916911460) | 1 | not measured | not measured | not measured | not measured | not measured |
+| llama (cycle1-21772-1796063697665) | 1 | not measured | not measured | not measured | not measured | not measured |
 | qwen (cycle1-21856-1795984681636) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-22108-1796026396776) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-22420-1795892837590) | 2 | not measured | not measured | not measured | not measured | not measured |
@@ -218,7 +219,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 73 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 149 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 3188 |
+| llama | 150 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 3188 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 3317 |
 | colon-finish | 2 | not measured | not measured | not measured | not measured |
@@ -1155,6 +1156,12 @@ Shared across models: add
   - DEFECT [major] result reported as a bare sentence -> expected end with one labelled result line such as sum: 5
   - STRENGTH correct sum of 2 and 3 (evidence: task_step.raw)
   - EVIDENCE task_step.raw
+- conversation conv-21772-1796063697682-judge | subject llama | judge bridge | verdict Some("revise") | score Some(7) | confidence Some(88)
+  - VERDICT REASON The arithmetic is correct, but the answer is an unlabelled sentence while the task brief expects a labelled result.
+  - SCORE REASON Correct value; the output format is not the labelled result the brief models.
+  - DEFECT [major] result reported as a bare sentence -> expected end with one labelled result line such as sum: 5
+  - STRENGTH correct sum of 2 and 3 (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -1607,6 +1614,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_234_bench.rs | true | false | 13053 |
 | 1 | tests/autopilot_cycle_235_bench.rs | true | false | 9612 |
 | 2 | tests/autopilot_cycle_236_bench.rs | true | false | 2007 |
+| 1 | tests/autopilot_cycle_237_bench.rs | true | false | 2330 |
 
 ## Wave trend
 
@@ -2260,13 +2268,14 @@ Shared across models: add
 - round 651 (llama / sum-pair): 0 malformed NEED line(s): 
 - round 652 (llama / sum-pair): 0 malformed NEED line(s): 
 - round 653 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 654 (llama / sum-pair): 0 malformed NEED line(s): 
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 73 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 154 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 28% (73 of 261 sessions) -- raise max_steps or shorten the task
-- generated tests: 4 failed of 205 recorded, 125 did not verify their capability
-- long-task turns 653: completed 188, placeholder DONE 194 (30%), answer repair 316 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 169, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- judge repeated the same verdict/capability pair 155 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 28% (73 of 262 sessions) -- raise max_steps or shorten the task
+- generated tests: 4 failed of 206 recorded, 126 did not verify their capability
+- long-task turns 654: completed 189, placeholder DONE 194 (30%), answer repair 317 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 170, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
