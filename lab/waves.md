@@ -2566,3 +2566,7 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   numeric_list_summary_is_substantive and number_list_detection_requires_a_
   list_shape were red; a list of two or more integers after a colon or inside
   brackets now counts as a substantive result. 354 lib tests green.
+  Verified live: the next run completed in one step with
+  `completion_source=model_done` and summary "I have successfully listed all
+  the even numbers from 1 to 6: 2, 4, and 6." (commit 670ae35), with no
+  verifier fallback.

@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- accept
+# Evolving harness: model comparison
 
 ## Method
 
@@ -1441,6 +1441,7 @@ Shared across models: add
 | 1 | accept | Correct arithmetic, finished with DONE, and needs no new harness capability. | 0 | 0 | 30455 | 3 |  |
 | 1 | accept | Correct result; later turns copied the DONE example instead of summarising. | 0 | 0 | 46807 | 3 |  |
 | 1 | accept | Correct result; the harness needed a verifier fallback because the list summary was not treated as substantive. | 0 | 0 | 62853 | 3 |  |
+| 1 | accept | Correct result, model-reported completion, no fallback needed. | 0 | 0 | 9267 | 3 |  |
 
 ## Generated test verification
 
@@ -1660,7 +1661,7 @@ Shared across models: add
 
 ## Wave trend
 
-240 waves: score 6 -> 8 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+241 waves: score 6 -> 9 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
