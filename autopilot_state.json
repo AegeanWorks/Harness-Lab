@@ -1,1 +1,1 @@
-{"cycle":1,"verdict":"accept","review_reason":"Correct result; the harness needed a verifier fallback because the list summary was not treated as substantive.","keep_last":3,"max_steps":6,"score":8,"score_delta":0,"confidence":90,"prompt_tokens":0,"completion_tokens":0,"call_ms":62853,"added":[]}
+{"cycle":1,"verdict":"accept","review_reason":"Correct result, model-reported completion, no fallback needed.","keep_last":3,"max_steps":6,"score":9,"score_delta":0,"confidence":93,"prompt_tokens":0,"completion_tokens":0,"call_ms":9267,"added":[]}
