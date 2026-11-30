@@ -32,13 +32,17 @@ pub struct RoundAnalysis {
     pub added: Vec<String>,
     pub added_recorded: bool,
     pub probe_ms: u128,
+    pub probe_ms_recorded: bool,
     pub evolve_ms: u128,
+    pub evolve_ms_recorded: bool,
     pub answer_ms: u128,
+    pub answer_ms_recorded: bool,
     pub total_ms: u128,
     pub prompt_tokens: u128,
     pub tokens_recorded: bool,
     pub completion_tokens: u128,
     pub model_call_ms: u128,
+    pub model_call_ms_recorded: bool,
     pub success: Option<bool>,
     pub tool_calls: Vec<String>,
     pub tool_call_success: Option<bool>,
@@ -87,8 +91,10 @@ pub struct AutopilotCycle {
     pub completion_tokens: u128,
     pub completion_tokens_recorded: bool,
     pub call_ms: u128,
+    pub call_ms_recorded: bool,
     pub judge: String,
     pub keep_last: u128,
+    pub keep_last_recorded: bool,
     pub added: Vec<String>,
     pub added_recorded: bool,
     pub test_file: String,
@@ -278,7 +284,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 completion_tokens: extract_num(line, "completion_tokens").unwrap_or(0),
                 completion_tokens_recorded: extract_num(line, "completion_tokens").is_some(),
                 call_ms: extract_num(line, "call_ms").unwrap_or(0),
+                call_ms_recorded: extract_num(line, "call_ms").is_some(),
                 keep_last: extract_num(line, "keep_last").unwrap_or(0),
+                keep_last_recorded: extract_num(line, "keep_last").is_some(),
                 added: extract_list(line, "added"),
                 added_recorded: line.contains("\"added\""),
                 test_file: extract_str(line, "test_file").unwrap_or_default(),
@@ -318,7 +326,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.raw_probe = extract_str(line, "raw_probe").unwrap_or_default();
             entry.probe_recorded = line.contains("\"raw_probe\"");
                 entry.probe_ms = extract_num(line, "probe_ms").unwrap_or(0);
+            entry.probe_ms_recorded |= extract_num(line, "probe_ms").is_some();
                 entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
+            entry.model_call_ms_recorded |= extract_num(line, "model_call_ms").is_some();
                 entry.context_pct = entry
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));
@@ -338,11 +348,14 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.added = extract_list(line, "added");
                 entry.after = extract_list(line, "available_after");
                 entry.evolve_ms = extract_num(line, "evolve_ms").unwrap_or(0);
+            entry.evolve_ms_recorded |= extract_num(line, "evolve_ms").is_some();
             }
             "agent_response" => {
                 entry.final_response = extract_str(line, "raw").unwrap_or_default();
                 entry.answer_ms = extract_num(line, "answer_ms").unwrap_or(0);
+            entry.answer_ms_recorded |= extract_num(line, "answer_ms").is_some();
                 entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
+            entry.model_call_ms_recorded |= extract_num(line, "model_call_ms").is_some();
                 entry.context_pct = entry
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));
@@ -371,6 +384,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                     .or_else(|| extract_num(line, "completion_tokens"))
                     .unwrap_or(0);
                 entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
+            entry.model_call_ms_recorded |= extract_num(line, "model_call_ms").is_some();
                 entry.context_pct = entry
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));

@@ -2317,3 +2317,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle c5a31f8 with Qwen worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 157 -- recorded zero phases and session cells
+
+- Gap report: a recorded phase_ms:0 was dropped from averages and rendered
+  as null/not measured. Failing-first test recorded_zero_phase_ms_is_
+  published_not_null was red; four phase recorded flags now gate the
+  averages, JSON and phase cell.
+- Audit report: session rows hid recorded call_ms:0 and keep_last:0.
+  Failing-first test recorded_zero_call_ms_and_keep_last_are_shown_in_
+  session_table was red; both are now flag-gated. Five recompute artifacts
+  regenerated. 327 lib tests, 15 evidence, 6 integration green.

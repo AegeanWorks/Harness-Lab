@@ -1147,24 +1147,24 @@ Shared across models: add
 | 1 | revise | capability exists but response is unstructured | 75640 | 54489 | 1044292 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 75640 | 54489 | 1044292 | 3 | formatter |
 | 2 | revise | capability exists but response is unstructured | 100 | 35 | 997 | 3 | formatter |
-| 1 | revise | capability exists but response is unstructured | 0 | 0 | not measured | 3 | formatter |
-| 2 | revise | capability exists but response is unstructured | 0 | 0 | not measured | 3 | formatter |
-| 3 | revise | capability exists but response is unstructured | 0 | 0 | not measured | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
+| 2 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
+| 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 0 | 0 | 1 | 3 | formatter |
-| 2 | revise | capability exists but response is unstructured | 0 | 0 | not measured | 3 | formatter |
-| 3 | revise | capability exists but response is unstructured | 0 | 0 | not measured | 3 | formatter |
+| 2 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
+| 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 510 | 72 | 642 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 510 | 54 | 567 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 646 | 194 | 5890 | 3 | formatter |
-| 1 | revise | capability exists but response is unstructured | 0 | 0 | not measured | 3 | formatter |
-| 2 | revise | capability exists but response is unstructured | 0 | 0 | not measured | 3 |  |
-| 3 | revise | capability exists but response is unstructured | 0 | 0 | not measured | 3 |  |
+| 1 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
+| 2 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 |  |
+| 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 |  |
 | 1 | revise | protocol followed in 4 of 5 rounds but the final answers are unreliable | 91 | 110 | 2290 | 3 |  |
 | 2 | revise | one labelled answer appeared but arithmetic is still unstable | 197 | 71 | 890 | 3 |  |
 | 1 | revise | one labelled answer appeared but arithmetic is still unstable | 408 | 63 | 506 | 3 |  |
 | 1 |  |  | 197 | 80 | 786 | 3 |  |
 | 1 | revise | prompt carried all context | 380 | 920 | 5320 | 3 |  |
-| 1 | revise | prompt carried all context | 0 | 0 | not measured | 3 |  |
+| 1 | revise | prompt carried all context | 0 | 0 | 0 | 3 |  |
 | 1 | revise | answer is brief but correct | 0 | 0 | 2 | 3 | sum_three |
 | 1 | revise |  | 0 | 0 | 1 | 3 | triple_value |
 | 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 2 | 3 | sum_pair |

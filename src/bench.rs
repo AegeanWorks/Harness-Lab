@@ -44,12 +44,16 @@ pub struct Arm {
     pub min_ms: u128,
     pub max_ms: u128,
     pub avg_probe_ms: u128,
+    pub probe_ms_recorded: bool,
     pub avg_evolve_ms: u128,
+    pub evolve_ms_recorded: bool,
     pub avg_answer_ms: u128,
+    pub answer_ms_recorded: bool,
     pub prompt_tokens: u128,
     pub tokens_recorded: bool,
     pub completion_tokens: u128,
     pub avg_call_ms: u128,
+    pub call_ms_recorded: bool,
     pub success_rate: f64,
     pub tool_call_success_rate: f64,
     pub echo_rate: f64,
@@ -77,12 +81,16 @@ impl Arm {
         let tool_call_samples = rounds.iter().filter(|round| round.tool_call_success.is_some()).count();
         let echo_samples = rounds.iter().filter(|round| round.echo_detected.is_some()).count();
         let timing_samples = measured.len();
+        let probe_ms_recorded = rounds.iter().any(|round| round.probe_ms_recorded);
+        let evolve_ms_recorded = rounds.iter().any(|round| round.evolve_ms_recorded);
+        let answer_ms_recorded = rounds.iter().any(|round| round.answer_ms_recorded);
+        let call_ms_recorded = rounds.iter().any(|round| round.model_call_ms_recorded);
         let answer_samples = rounds.iter().filter(|round| round.answer_recorded).count();
         let adherence_samples = rounds.iter().filter(|round| round.probe_recorded).count();
         let total_ms: u128 = times.iter().sum();
-        let sum = |pick: fn(&RoundAnalysis) -> u128| -> u128 {
-            let measured_phases: Vec<u128> = rounds.iter().map(pick).filter(|value| *value > 0).collect();
-            measured_phases.iter().sum::<u128>() / measured_phases.len().max(1) as u128
+        let sum = |pick: fn(&RoundAnalysis) -> u128, recorded: fn(&RoundAnalysis) -> bool| -> u128 {
+            let measured: Vec<u128> = rounds.iter().filter(|round| recorded(round)).map(pick).collect();
+            measured.iter().sum::<u128>() / measured.len().max(1) as u128
         };
         let mut tasks: Vec<String> = rounds.iter().map(|r| r.task_id.clone()).collect();
         tasks.sort();
@@ -110,13 +118,13 @@ impl Arm {
             median_ms: median(&measured),
             min_ms: measured.iter().copied().min().unwrap_or(0),
             max_ms: measured.iter().copied().max().unwrap_or(0),
-            avg_probe_ms: sum(|r| r.probe_ms),
-            avg_evolve_ms: sum(|r| r.evolve_ms),
-            avg_answer_ms: sum(|r| r.answer_ms),
+            avg_probe_ms: sum(|r| r.probe_ms, |r| r.probe_ms_recorded),
+            avg_evolve_ms: sum(|r| r.evolve_ms, |r| r.evolve_ms_recorded),
+            avg_answer_ms: sum(|r| r.answer_ms, |r| r.answer_ms_recorded),
             prompt_tokens: rounds.iter().map(|r| r.prompt_tokens).sum(),
             tokens_recorded: rounds.iter().any(|round| round.tokens_recorded),
             completion_tokens: rounds.iter().map(|r| r.completion_tokens).sum(),
-            avg_call_ms: sum(|r| r.model_call_ms),
+            avg_call_ms: sum(|r| r.model_call_ms, |r| r.model_call_ms_recorded),
             success_rate: {
                 let measured: Vec<&crate::analyze::RoundAnalysis> = rounds
                     .iter()
@@ -167,6 +175,10 @@ impl Arm {
             tool_call_samples,
             echo_samples,
             timing_samples,
+            probe_ms_recorded,
+            evolve_ms_recorded,
+            answer_ms_recorded,
+            call_ms_recorded,
             answer_samples,
             adherence_samples,
             cap_samples: 0,
@@ -192,12 +204,12 @@ impl Arm {
             json_num(self.median_ms, self.timing_samples > 0),
             json_num(self.min_ms, self.timing_samples > 0),
             json_num(self.max_ms, self.timing_samples > 0),
-            json_num(self.avg_probe_ms, self.avg_probe_ms > 0),
-            json_num(self.avg_evolve_ms, self.avg_evolve_ms > 0),
-            json_num(self.avg_answer_ms, self.avg_answer_ms > 0),
+            json_num(self.avg_probe_ms, self.probe_ms_recorded),
+            json_num(self.avg_evolve_ms, self.evolve_ms_recorded),
+            json_num(self.avg_answer_ms, self.answer_ms_recorded),
             json_num(self.prompt_tokens, self.tokens_recorded),
             json_num(self.completion_tokens, self.tokens_recorded),
-            json_num(self.avg_call_ms, self.avg_call_ms > 0),
+            json_num(self.avg_call_ms, self.call_ms_recorded),
             json_rate(self.success_rate, self.success_samples),
             json_rate(self.tool_call_success_rate, self.tool_call_samples),
             json_rate(self.echo_rate, self.echo_samples),
@@ -311,11 +323,10 @@ fn json_num(value: u128, measured: bool) -> String {
     }
 }
 
-fn phase_cell(probe: u128, evolve: u128, answer: u128) -> String {
-    let cell = |value: u128| if value == 0 { "not measured".to_string() } else { value.to_string() };
-    format!("{}/{}/{} ms", cell(probe), cell(evolve), cell(answer))
+fn phase_cell(probe: u128, evolve: u128, answer: u128, pr: bool, er: bool, ar: bool) -> String {
+    let cell = |value: u128, recorded: bool| if recorded { value.to_string() } else { "not measured".to_string() };
+    format!("{}/{}/{} ms", cell(probe, pr), cell(evolve, er), cell(answer, ar))
 }
-
 
 fn rate_cell(rate: f64, samples: usize) -> String {
     if samples == 0 {
@@ -724,7 +735,7 @@ impl BenchmarkReport {
                 ms_cell(arm.median_ms),
                 ms_cell(arm.min_ms),
                 ms_cell(arm.max_ms),
-                phase_cell(arm.avg_probe_ms, arm.avg_evolve_ms, arm.avg_answer_ms),
+                phase_cell(arm.avg_probe_ms, arm.avg_evolve_ms, arm.avg_answer_ms, arm.probe_ms_recorded, arm.evolve_ms_recorded, arm.answer_ms_recorded),
                 ms_cell(arm.prompt_tokens),
                 ms_cell(arm.completion_tokens),
                 ms_cell(arm.avg_call_ms),
@@ -979,8 +990,8 @@ impl BenchmarkReport {
                     cycle.reason,
                     if cycle.prompt_tokens_recorded { cycle.prompt_tokens.to_string() } else { "not measured".to_string() },
                     if cycle.completion_tokens_recorded { cycle.completion_tokens.to_string() } else { "not measured".to_string() },
-                    ms_cell(cycle.call_ms),
-                    ms_cell(cycle.keep_last),
+                    if cycle.call_ms_recorded { cycle.call_ms.to_string() } else { "not measured".to_string() },
+                    if cycle.keep_last_recorded { cycle.keep_last.to_string() } else { "not measured".to_string() },
                     cycle.added.join(",")
                 ));
             }
@@ -1207,6 +1218,10 @@ mod tests {
             min_ms: median_ms,
             max_ms: median_ms,
             avg_probe_ms: 0,
+            probe_ms_recorded: false,
+            evolve_ms_recorded: false,
+            answer_ms_recorded: false,
+            call_ms_recorded: false,
             avg_evolve_ms: 0,
             avg_answer_ms: 0,
             prompt_tokens: 0,
@@ -1347,9 +1362,22 @@ mod tests {
     }
 
     #[test]
+    fn recorded_zero_phase_ms_is_published_not_null() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"probe_ms":0,"model_call_ms":0}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":100}}"#.to_string(),
+        ];
+        let json = summarize(&lines).to_json();
+        assert!(json.contains("\"avg_probe_ms\":0"), "{}", json);
+        assert!(json.contains("\"avg_call_ms\":0"), "{}", json);
+    }
+
+    #[test]
     fn partial_phase_measurement_does_not_publish_unmeasured_phases_as_zero() {
         let mut a = arm("a", 1, 100);
         a.avg_probe_ms = 1;
+        a.probe_ms_recorded = true;
         let json = BenchmarkReport { arms: vec![a.clone()], analysis: crate::analyze::analyze(&[]) }.to_json();
         assert!(json.contains("\"avg_probe_ms\":1"), "{}", json);
         assert!(json.contains("\"avg_evolve_ms\":null"), "{}", json);
@@ -1823,11 +1851,19 @@ mod tests {
     }
 
     #[test]
+    fn recorded_zero_call_ms_and_keep_last_are_shown_in_session_table() {
+        let lines = vec![r#"{"round":1,"kind":"autopilot_cycle","payload":{"verdict":"revise","call_ms":0,"keep_last":0,"added":["formatter"]}}"#.to_string()];
+        let report = BenchmarkReport { arms: vec![], analysis: crate::analyze::analyze(&lines) };
+        let row = report.render_article("t", &[]).lines().find(|line| line.starts_with("| 1 | revise")).unwrap_or("").to_string();
+        assert!(row.contains("| 0 | 0 | formatter |"), "{}", row);
+    }
+
+    #[test]
     fn recorded_zero_prompt_tokens_are_shown_in_session_table() {
         let lines = vec![r#"{"round":1,"kind":"autopilot_cycle","payload":{"verdict":"revise","prompt_tokens":0,"completion_tokens":0,"call_ms":0,"keep_last":3,"added":["formatter"]}}"#.to_string()];
         let report = BenchmarkReport { arms: vec![], analysis: crate::analyze::analyze(&lines) };
         let row = report.render_article("t", &[]).lines().find(|line| line.starts_with("| 1 | revise")).unwrap_or("").to_string();
-        assert!(row.contains("| 0 | not measured |"), "{}", row);
+        assert!(row.contains("| 0 | 0 | 0 | 3 |"), "{}", row);
     }
 
     #[test]
@@ -1939,6 +1975,10 @@ mod tests {
         let mut a = arm("m", 1, 100);
         a.tag = "before".into();
         a.context_pct_recorded = false;
+        a.probe_ms_recorded = true;
+        a.evolve_ms_recorded = true;
+        a.answer_ms_recorded = true;
+        a.call_ms_recorded = true;
         a.prompt_tokens = 10;
         a.completion_tokens = 5;
         a.avg_probe_ms = 1;
