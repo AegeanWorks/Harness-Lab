@@ -40,6 +40,7 @@ pub struct RoundAnalysis {
     pub tool_call_success: bool,
     pub echo_detected: bool,
     pub final_answer: String,
+    pub answer_recorded: bool,
     pub context_pct: u128,
     pub raw_probe: String,
     pub final_response: String,
@@ -343,6 +344,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 _ => None,
             });
                 entry.echo_detected = extract_str(line, "echo_detected").as_deref() == Some("true");
+                entry.answer_recorded = extract_str(line, "final_answer").is_some();
                 entry.final_answer = extract_str(line, "final_answer").unwrap_or_default();
             }
             _ => {}

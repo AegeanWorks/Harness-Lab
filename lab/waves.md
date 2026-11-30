@@ -1801,3 +1801,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle d6c712f with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 113 -- unrecorded answers are not measured failures
+
+- Late wave-112 report: a round_end without final_answer was counted as a
+  measured answer failure, and answer_rate drives verdict deltas. Failing-
+  first test arm_answer_rate_ignores_unrecorded_round_results was red;
+  answer_rate now divides by rounds that actually recorded an answer.
+  264 lib tests, 14 evidence, 6 integration green.

@@ -105,11 +105,14 @@ impl Arm {
                 .count() as f64
                 / count.max(1) as f64,
             echo_rate: rounds.iter().filter(|r| r.echo_detected).count() as f64 / count.max(1) as f64,
-            answer_rate: rounds
-                .iter()
-                .filter(|r| crate::answer::has_result(&r.final_answer))
-                .count() as f64
-                / count.max(1) as f64,
+            answer_rate: {
+                let recorded = rounds.iter().filter(|round| round.answer_recorded).count();
+                rounds
+                    .iter()
+                    .filter(|round| round.answer_recorded && crate::answer::has_result(&round.final_answer))
+                    .count() as f64
+                    / recorded.max(1) as f64
+            },
             context_pct: rounds.iter().map(|r| r.context_pct).max().unwrap_or(0),
             adherence_rate: crate::needs::adherence(
                 &rounds.iter().map(|r| r.raw_probe.clone()).collect::<Vec<_>>(),
@@ -979,6 +982,18 @@ mod tests {
         let report = summarize(&lines);
         assert_eq!(report.arms.len(), 1);
         assert!((report.arms[0].cap_rate - 0.5).abs() < 1e-9, "{:?}", report.arms[0]);
+    }
+
+    #[test]
+    fn arm_answer_rate_ignores_unrecorded_round_results() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":1,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"final_answer\":\"5\",\"total_ms\":100}}".to_string(),
+            "{\"round\":2,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":2,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"total_ms\":100}}".to_string(),
+        ];
+        let report = summarize(&lines);
+        assert!((report.arms[0].answer_rate - 1.0).abs() < 1e-9, "{:?}", report.arms[0].answer_rate);
     }
 
     #[test]
