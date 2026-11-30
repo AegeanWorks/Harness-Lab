@@ -198,15 +198,15 @@ impl Arm {
             json_num(self.prompt_tokens, self.tokens_recorded),
             json_num(self.completion_tokens, self.tokens_recorded),
             json_num(self.avg_call_ms, self.avg_call_ms > 0),
-            self.success_rate,
-            self.tool_call_success_rate,
-            self.echo_rate,
-            self.answer_rate,
+            json_rate(self.success_rate, self.success_samples),
+            json_rate(self.tool_call_success_rate, self.tool_call_samples),
+            json_rate(self.echo_rate, self.echo_samples),
+            json_rate(self.answer_rate, self.answer_samples),
             json_num(self.context_pct, self.context_pct_recorded),
             self.context_pct_recorded,
-            self.adherence_rate,
-            self.incomplete_rate,
-            self.cap_rate,
+            json_rate(self.adherence_rate, self.adherence_samples),
+            json_rate(self.incomplete_rate, self.cap_samples),
+            json_rate(self.cap_rate, self.cap_samples),
             self.success_samples,
             self.echo_samples,
             self.tool_call_samples,
@@ -261,6 +261,14 @@ pub struct Comparison {
 /// Capability first: more functions gained wins even if slower. A slower arm
 /// with the same capability is a tradeoff that must be reported, not hidden.
 /// Finite speed ratio: a missing/zero duration is never an infinite speedup.
+fn json_rate(rate: f64, samples: usize) -> String {
+    if samples == 0 {
+        "null".to_string()
+    } else {
+        rate.to_string()
+    }
+}
+
 fn json_num(value: u128, measured: bool) -> String {
     if measured {
         value.to_string()
@@ -624,8 +632,8 @@ impl BenchmarkReport {
                 format!(
                     "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"function_delta\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"answer_delta\":{},\"adherence_delta\":{},\"cap_rate_delta\":{},\"revert_capability_delta\":{},\"revert_speed_ratio\":{},\"same_rev\":{},\"revision_committed\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
                     escape(&before.model),
-                    comparison.before_ms,
-                    comparison.after_ms,
+                    json_num(comparison.before_ms, timing_is_measured(comparison.before_ms, comparison.after_ms)),
+                    json_num(comparison.after_ms, timing_is_measured(comparison.before_ms, comparison.after_ms)),
                     speed_json(comparison.before_ms, comparison.after_ms, comparison.speed_ratio),
                     comparison.function_delta,
                     comparison.success_delta,
@@ -1227,6 +1235,15 @@ mod tests {
     }
 
     #[test]
+    fn arm_json_marks_unmeasured_rates_as_null() {
+        let lines = vec![r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string()];
+        let json = summarize(&lines).to_json();
+        for rate in ["success_rate", "tool_call_success_rate", "echo_rate", "answer_rate", "adherence_rate", "incomplete_rate", "cap_rate"] {
+            assert!(json.contains(&format!("\"{}\":null", rate)), "{}", json);
+        }
+    }
+
+    #[test]
     fn arm_json_marks_unmeasured_token_counts_as_null() {
         let bare = vec![r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string()];
         let json = summarize(&bare).to_json();
@@ -1368,6 +1385,20 @@ mod tests {
             assert!(text.contains("speed not measured -> not measured"), "{}", text);
         }
     }
+
+    #[test]
+    fn comparison_json_marks_unmeasured_timing_endpoints_as_null() {
+        let mut before = arm("before", 0, 0);
+        before.tag = "before".into();
+        let mut after = arm("after", 0, 0);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        let json = report.to_json();
+        assert!(json.contains("\"before_ms\":null"), "{}", json);
+        assert!(json.contains("\"after_ms\":null"), "{}", json);
+    }
+
 
     #[test]
     fn comparison_json_publishes_no_fabricated_speed_ratio() {

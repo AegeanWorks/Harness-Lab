@@ -2189,3 +2189,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle a6c0f6f with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 145 -- rates and comparison endpoints in JSON
+
+- Gap report: unmeasured rates published 0 in benchmark.json. Failing-first
+  test arm_json_marks_unmeasured_rates_as_null was red; json_rate now emits
+  null when the matching sample count is zero.
+- Audit report: before_ms/after_ms published 0 beside speed_ratio:null.
+  Failing-first test comparison_json_marks_unmeasured_timing_endpoints_as_
+  null was red; json_num now gates both endpoints. Five recompute artifacts
+  regenerated. 311 lib tests, 15 evidence, 6 integration green.
