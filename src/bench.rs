@@ -183,7 +183,7 @@ impl Arm {
             self.rounds,
             json_num(self.functions_added as u128, self.functions_added_recorded),
             self.functions_added_recorded,
-            self.functions_final,
+            json_num(self.functions_final as u128, self.functions_final_recorded),
             self.functions_final_recorded,
             self.total_ms,
             json_num(self.mean_ms, self.timing_samples > 0),
@@ -1221,6 +1221,14 @@ mod tests {
         let article = report.render_article("t", &[]);
         let row = article.lines().find(|line| line.starts_with("| m (before)")).unwrap_or("");
         assert!(row.contains("not measured"), "{}", row);
+    }
+
+    #[test]
+    fn arm_json_marks_unmeasured_final_inventory_as_null() {
+        let lines = vec![r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string()];
+        let json = summarize(&lines).to_json();
+        assert!(json.contains("\"functions_final\":null"), "{}", json);
+        assert!(json.contains("\"functions_final_recorded\":false"), "{}", json);
     }
 
     #[test]

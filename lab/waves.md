@@ -2170,3 +2170,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 13272ed with Qwen worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 143 -- final inventory JSON needs its recorded flag
+
+- Gap report: functions_final published 0 when no inventory was logged,
+  although functions_final_recorded was false. Failing-first test
+  arm_json_marks_unmeasured_final_inventory_as_null was red; json_num now
+  emits null. Five recompute artifacts regenerated. 308 lib tests, 15
+  evidence, 6 integration green.
