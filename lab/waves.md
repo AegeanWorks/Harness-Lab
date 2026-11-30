@@ -2128,3 +2128,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 3c4f5f3 with Qwen worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 140 -- judge reasons and sticky context
+
+- Audit report: article and CLI published verdict/score without the judge's
+  recorded reasons. Failing-first test article_publishes_judge_verdict_and_
+  score_reasons was red; both renderers now emit VERDICT REASON / SCORE
+  REASON when present.
+- Gap report: context_pct_recorded was last-event-wins, so a later unmeasured
+  event hid a real measurement. Failing-first test context_pct_recorded_
+  survives_a_later_unmeasured_event was red; the flag is now sticky (OR) at
+  all three parse sites. Five recompute artifacts regenerated.
+- 303 lib tests, 15 evidence, 6 integration green.

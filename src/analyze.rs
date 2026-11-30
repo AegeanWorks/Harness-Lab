@@ -310,7 +310,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.context_pct = entry
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));
-            entry.context_pct_recorded = extract_num(line, "context_pct").is_some();
+            entry.context_pct_recorded |= extract_num(line, "context_pct").is_some();
                 entry.tool_calls.extend(extract_list(line, "tool_calls"));
                 if let Some(ok) = extract_str(line, "tool_call_success").and_then(|value| match value.as_str() {
                     "true" => Some(true),
@@ -334,7 +334,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.context_pct = entry
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));
-            entry.context_pct_recorded = extract_num(line, "context_pct").is_some();
+            entry.context_pct_recorded |= extract_num(line, "context_pct").is_some();
                 entry.tool_calls.extend(extract_list(line, "tool_calls"));
                 if let Some(ok) = extract_str(line, "tool_call_success").and_then(|value| match value.as_str() {
                     "true" => Some(true),
@@ -357,7 +357,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.context_pct = entry
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));
-            entry.context_pct_recorded = extract_num(line, "context_pct").is_some();
+            entry.context_pct_recorded |= extract_num(line, "context_pct").is_some();
                 entry.before_count_recorded = extract_num(line, "functions_before").is_some();
                 entry.before_count = extract_num(line, "functions_before").unwrap_or(0);
                 entry.after_count_recorded = extract_num(line, "functions_after").is_some();
@@ -1114,6 +1114,12 @@ pub fn render(analysis: &Analysis) -> String {
                 "  round {} conversation={} subject={} judge={} verdict={:?} score={:?} confidence={:?}\n",
                 entry.round, entry.conversation, entry.subject, entry.judge, review.verdict, review.score, review.confidence
             ));
+            if !review.verdict_reason.is_empty() {
+                out.push_str(&format!("    VERDICT REASON {}\n", review.verdict_reason));
+            }
+            if !review.score_reason.is_empty() {
+                out.push_str(&format!("    SCORE REASON {}\n", review.score_reason));
+            }
             for (capability, why) in &review.needs {
                 out.push_str(&format!("    ADD {} -- {}\n", capability, why));
             }
@@ -1471,6 +1477,18 @@ mod tests {
         let text = render(&analyze(&lines));
         assert!(!text.contains("avg=50ms"), "{}", text);
         assert!(text.contains("avg=100ms"), "{}", text);
+    }
+
+    #[test]
+    fn context_pct_recorded_survives_a_later_unmeasured_event() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"context_pct":42}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":100}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.rounds[0].context_pct, 42);
+        assert!(analysis.rounds[0].context_pct_recorded, "{:?}", analysis.rounds[0].context_pct_recorded);
     }
 
     #[test]

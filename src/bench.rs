@@ -865,6 +865,12 @@ impl BenchmarkReport {
                     review.score,
                     review.confidence
                 ));
+                if !review.verdict_reason.is_empty() {
+                    out.push_str(&format!("  - VERDICT REASON {}\n", review.verdict_reason));
+                }
+                if !review.score_reason.is_empty() {
+                    out.push_str(&format!("  - SCORE REASON {}\n", review.score_reason));
+                }
                 for (capability, why) in &review.needs {
                     out.push_str(&format!("  - ADD {} -- {}\n", capability, why));
                 }
@@ -1619,6 +1625,15 @@ mod tests {
         ];
         let report = summarize(&lines);
         assert_eq!(report.arms[0].functions_final, 2, "{:?}", report.arms[0].functions_final);
+    }
+
+    #[test]
+    fn article_publishes_judge_verdict_and_score_reasons() {
+        let lines = vec![r#"{"round":1,"kind":"ai_analysis","payload":{"verdict":"revise","verdict_reason":"answer echoed the task","score":5,"reason":"arithmetic wrong","evidence":["task_step.raw"]}}"#.to_string()];
+        let report = BenchmarkReport { arms: vec![], analysis: crate::analyze::analyze(&lines) };
+        let article = report.render_article("t", &[]);
+        assert!(article.contains("answer echoed the task"), "{}", article);
+        assert!(article.contains("arithmetic wrong"), "{}", article);
     }
 
     #[test]
