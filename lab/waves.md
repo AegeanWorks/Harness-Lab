@@ -1763,3 +1763,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Failing-first test docked_models_with_no_timing_are_not_published_as_zero_
   ms was red; the column is now Option<u128>, unmeasured renders 'not
   measured' and sorts last. 258 lib tests, 14 evidence, 6 integration green.
+
+- Audit report: missing judge CONFIDENCE was logged as 0 and published as
+  Some(0), a fake measurement. Failing-first test
+  zero_confidence_is_not_a_reported_measurement was red; zero now parses as
+  None, consistent with the score and capability-verification guards.
+  259 lib tests, 14 evidence, 6 integration green.

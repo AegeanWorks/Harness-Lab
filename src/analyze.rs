@@ -205,7 +205,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
                     verdict_reason: extract_str(line, "verdict_reason").unwrap_or_default(),
                     score: extract_num(line, "score").and_then(|n| u8::try_from(n).ok()).filter(|_| !reason.is_empty()),
                     score_reason: reason,
-                    confidence: extract_num(line, "confidence").and_then(|n| u8::try_from(n).ok()),
+                    confidence: extract_num(line, "confidence")
+                .and_then(|n| u8::try_from(n).ok())
+                .filter(|value| *value > 0),
                     needs: zip_pairs(extract_list(line, "need_capability"), extract_list(line, "need_why")),
                     drops: zip_pairs(extract_list(line, "drop_element"), extract_list(line, "drop_why")),
                     edits: zip_triples(
@@ -1368,6 +1370,14 @@ mod tests {
             repeated_review_count(&[review("self/llama"), review("bridge/llama")]),
             0
         );
+    }
+
+    #[test]
+    fn zero_confidence_is_not_a_reported_measurement() {
+        let zero = vec![r#"{"round":1,"kind":"ai_analysis","payload":{"model":"m","confidence":0}}"#.to_string()];
+        let real = vec![r#"{"round":1,"kind":"ai_analysis","payload":{"model":"m","confidence":80}}"#.to_string()];
+        assert_eq!(analyze(&zero).ai[0].review.confidence, None);
+        assert_eq!(analyze(&real).ai[0].review.confidence, Some(80));
     }
 
     #[test]
