@@ -1773,3 +1773,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Final committed cycle 0936792 with Qwen worker: no-op cycle with honest
   generated test and clean git status. Article now has 0 'confidence Some(0)'
   placeholder rows.
+
+## Wave 111 -- missing outcomes are not measured failures
+
+- Audit report: SelfTest.passed parsed an absent field as false and the
+  article published a negative test result. Failing-first test
+  self_test_without_passed_field_is_unknown was red; passed is now
+  Option<bool> and the article renders 'not measured' (guarded by
+  article_marks_unrecorded_test_pass_as_not_measured).
+- Gap report: a round_end with no success field counted as a real failure
+  in success_rate and verdicts. Failing-first test
+  arm_success_rate_ignores_unrecorded_round_results was red; success is now
+  Option<bool> and rates divide by recorded results only.
+- 262 lib tests, 14 evidence, 6 integration green; no artifact changes.

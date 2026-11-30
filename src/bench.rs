@@ -88,7 +88,17 @@ impl Arm {
             prompt_tokens: rounds.iter().map(|r| r.prompt_tokens).sum(),
             completion_tokens: rounds.iter().map(|r| r.completion_tokens).sum(),
             avg_call_ms: sum(|r| r.model_call_ms),
-            success_rate: rounds.iter().filter(|r| r.success).count() as f64 / count.max(1) as f64,
+            success_rate: {
+                let measured: Vec<&crate::analyze::RoundAnalysis> = rounds
+                    .iter()
+                    .filter(|round| round.success.is_some())
+                    .collect();
+                measured
+                    .iter()
+                    .filter(|round| round.success == Some(true))
+                    .count() as f64
+                    / measured.len().max(1) as f64
+            },
             tool_call_success_rate: rounds
                 .iter()
                 .filter(|r| r.tool_call_success)
@@ -739,7 +749,10 @@ impl BenchmarkReport {
                     "| {} | {} | {} | {} | {} |\n",
                     test.round,
                     test.test_file,
-                    test.passed,
+                    match test.passed {
+                        Some(value) => value.to_string(),
+                        None => "not measured".to_string(),
+                    },
                     match test.capability_verified {
                         Some(value) => value.to_string(),
                         None => "not measured".to_string(),
@@ -969,6 +982,18 @@ mod tests {
     }
 
     #[test]
+    fn arm_success_rate_ignores_unrecorded_round_results() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":1,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"success\":\"true\",\"total_ms\":100}}".to_string(),
+            "{\"round\":2,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":2,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"total_ms\":100}}".to_string(),
+        ];
+        let report = summarize(&lines);
+        assert!((report.arms[0].success_rate - 1.0).abs() < 1e-9, "{:?}", report.arms[0].success_rate);
+    }
+
+    #[test]
     fn summarize_cap_rate_counts_every_conversation_in_an_arm() {
         let lines = vec![
             "{\"round\":1,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"A\",\"task_id\":\"t\"}}".to_string(),
@@ -1126,6 +1151,15 @@ mod tests {
         assert!(!comparison.reason.contains("caching"), "{}", comparison.reason);
     }
 
+
+    #[test]
+    fn article_marks_unrecorded_test_pass_as_not_measured() {
+        let lines = vec![r#"{"round":1,"kind":"autopilot_test","payload":{}}"#.to_string()];
+        let analysis = crate::analyze::analyze(&lines);
+        let report = BenchmarkReport { arms: vec![], analysis };
+        let article = report.render_article("t", &[]);
+        assert!(article.contains("not measured"), "{}", article);
+    }
 
     #[test]
     fn article_marks_unrecorded_capability_verification_as_not_measured() {

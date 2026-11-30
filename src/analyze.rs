@@ -35,7 +35,7 @@ pub struct RoundAnalysis {
     pub prompt_tokens: u128,
     pub completion_tokens: u128,
     pub model_call_ms: u128,
-    pub success: bool,
+    pub success: Option<bool>,
     pub tool_calls: Vec<String>,
     pub tool_call_success: bool,
     pub echo_detected: bool,
@@ -87,7 +87,7 @@ pub struct AutopilotCycle {
 pub struct SelfTest {
     pub round: u64,
     pub test_file: String,
-    pub passed: bool,
+    pub passed: Option<bool>,
     pub capability_verified: Option<bool>,
     pub test_ms: u128,
 }
@@ -241,7 +241,11 @@ pub fn analyze(lines: &[String]) -> Analysis {
                         "false" => Some(false),
                         _ => None,
                     }),
-                passed: extract_str(line, "passed").as_deref() == Some("true"),
+                passed: extract_str(line, "passed").and_then(|value| match value.as_str() {
+                    "true" => Some(true),
+                    "false" => Some(false),
+                    _ => None,
+                }),
                 test_ms: extract_num(line, "test_ms").unwrap_or(0),
             });
             continue;
@@ -333,7 +337,11 @@ pub fn analyze(lines: &[String]) -> Analysis {
                     .max(extract_num(line, "context_pct").unwrap_or(0));
                 entry.before_count = extract_num(line, "functions_before").unwrap_or(0);
                 entry.after_count = extract_num(line, "functions_after").unwrap_or(0);
-                entry.success = extract_str(line, "success").as_deref() == Some("true");
+            entry.success = extract_str(line, "success").and_then(|value| match value.as_str() {
+                "true" => Some(true),
+                "false" => Some(false),
+                _ => None,
+            });
                 entry.echo_detected = extract_str(line, "echo_detected").as_deref() == Some("true");
                 entry.final_answer = extract_str(line, "final_answer").unwrap_or_default();
             }
@@ -1378,6 +1386,19 @@ mod tests {
         let real = vec![r#"{"round":1,"kind":"ai_analysis","payload":{"model":"m","confidence":80}}"#.to_string()];
         assert_eq!(analyze(&zero).ai[0].review.confidence, None);
         assert_eq!(analyze(&real).ai[0].review.confidence, Some(80));
+    }
+
+    #[test]
+    fn self_test_without_passed_field_is_unknown() {
+        let lines = vec![
+            r#"{"round":1,"kind":"autopilot_test","payload":{}}"#.to_string(),
+            r#"{"round":1,"kind":"autopilot_test","payload":{"passed":"true"}}"#.to_string(),
+            r#"{"round":1,"kind":"autopilot_test","payload":{"passed":"false"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.self_tests[0].passed, None);
+        assert_eq!(analysis.self_tests[1].passed, Some(true));
+        assert_eq!(analysis.self_tests[2].passed, Some(false));
     }
 
     #[test]
