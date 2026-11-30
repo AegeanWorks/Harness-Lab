@@ -2172,6 +2172,7 @@ Shared across models: add
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
 - judge repeated the same verdict/capability pair 145 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 29% (72 of 250 sessions) -- raise max_steps or shorten the task
+- generated tests: 4 failed of 196 recorded, 116 did not verify their capability
 - long-task turns 637: completed 178, placeholder DONE 188 (30%), answer repair 307 (48%) -- tighten the DONE prompt or repair rule
 - completion sources: model_done 159, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 

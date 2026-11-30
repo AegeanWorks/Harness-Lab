@@ -122,7 +122,8 @@ impl Arm {
             avg_evolve_ms: sum(|r| r.evolve_ms, |r| r.evolve_ms_recorded),
             avg_answer_ms: sum(|r| r.answer_ms, |r| r.answer_ms_recorded),
             prompt_tokens: rounds.iter().map(|r| r.prompt_tokens).sum(),
-            tokens_recorded: rounds.iter().any(|round| round.tokens_recorded),
+            tokens_recorded: !rounds.is_empty()
+                && rounds.iter().all(|round| round.tokens_recorded),
             completion_tokens: rounds.iter().map(|r| r.completion_tokens).sum(),
             avg_call_ms: sum(|r| r.model_call_ms, |r| r.model_call_ms_recorded),
             success_rate: {
@@ -1312,6 +1313,19 @@ mod tests {
         let report = summarize(&lines);
         assert!((report.arms[0].tool_call_success_rate - 0.0).abs() < 1e-9, "{:?}", report.arms[0].tool_call_success_rate);
         assert!(report.analysis.findings.iter().any(|f| f.contains("tool call was not available")), "{:?}", report.analysis.findings);
+    }
+
+    #[test]
+    fn partial_token_coverage_is_not_published_as_an_arm_total() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":10,"prompt_tokens_total":100}}"#.to_string(),
+            r#"{"round":2,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":2,"kind":"round_end","model":"m","payload":{"total_ms":10}}"#.to_string(),
+        ];
+        let arm = &summarize(&lines).arms[0];
+        assert!(!arm.tokens_recorded);
+        assert!(arm.to_json().contains("\"prompt_tokens\":null"));
     }
 
     #[test]

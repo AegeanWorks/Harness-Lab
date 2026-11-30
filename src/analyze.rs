@@ -595,6 +595,24 @@ pub fn analyze(lines: &[String]) -> Analysis {
         .iter()
         .filter(|line| line.contains("\"kind\":\"task_step\""))
         .count();
+    let failed_generated = self_tests
+        .iter()
+        .filter(|test| test.passed == Some(false))
+        .count();
+    let recorded_generated = self_tests
+        .iter()
+        .filter(|test| test.passed.is_some())
+        .count();
+    let unverified_generated = self_tests
+        .iter()
+        .filter(|test| test.capability_verified == Some(false))
+        .count();
+    if recorded_generated > 0 {
+        findings.push(format!(
+            "generated tests: {} failed of {} recorded, {} did not verify their capability",
+            failed_generated, recorded_generated, unverified_generated
+        ));
+    }
     let (completed, placeholders, repairs) = completion_metrics(&lines);
     let (model_done, stall, fallback, recovered) = completion_source_counts(&lines);
     if steps > 0 {
@@ -1519,6 +1537,24 @@ mod tests {
         let text = render(&analyze(&lines));
         assert!(!text.contains("avg=50ms"), "{}", text);
         assert!(text.contains("avg=100ms"), "{}", text);
+    }
+
+    #[test]
+    fn generated_test_failures_are_published_as_a_finding() {
+        let lines = vec![
+            r#"{"round":1,"kind":"autopilot_test","payload":{"passed":"false","capability_verified":"false"}}"#.to_string(),
+            r#"{"round":2,"kind":"autopilot_test","payload":{"passed":"false","capability_verified":"true"}}"#.to_string(),
+            r#"{"round":3,"kind":"autopilot_test","payload":{"passed":"true","capability_verified":"false"}}"#.to_string(),
+        ];
+        let findings = analyze(&lines).findings;
+        assert!(findings.iter().any(|finding| finding.contains("generated tests: 2 failed of 3 recorded, 2 did not verify their capability")), "{:?}", findings);
+    }
+
+    #[test]
+    fn unrecorded_generated_tests_are_not_counted_as_failures() {
+        let lines = vec![r#"{"round":1,"kind":"autopilot_test","payload":{}}"#.to_string()];
+        let findings = analyze(&lines).findings;
+        assert!(!findings.iter().any(|finding| finding.contains("generated tests")), "{:?}", findings);
     }
 
     #[test]

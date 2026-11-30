@@ -2380,3 +2380,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle e9e3e82 with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 162 -- generated tests and token coverage
+
+- Audit report: generated-test failures were published as rows but never
+  aggregated into Findings. Failing-first tests generated_test_failures_are_
+  published_as_a_finding and unrecorded_generated_tests_are_not_counted_as_
+  failures were red; recorded failures/unverified capabilities now get one
+  log-derived finding.
+- Gap report: one logged token round qualified a whole arm. Failing-first
+  test partial_token_coverage_is_not_published_as_an_arm_total was red;
+  tokens_recorded now requires all rounds. Five recompute artifacts
+  regenerated. 336 lib tests, 15 evidence, 6 integration green.
