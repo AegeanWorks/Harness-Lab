@@ -53,6 +53,7 @@ pub struct Arm {
     pub echo_rate: f64,
     pub answer_rate: f64,
     pub context_pct: u128,
+    pub context_pct_recorded: bool,
     pub adherence_rate: f64,
     pub incomplete_rate: f64,
     pub cap_rate: f64,
@@ -148,6 +149,7 @@ impl Arm {
                     / recorded.max(1) as f64
             },
             context_pct: rounds.iter().map(|r| r.context_pct).max().unwrap_or(0),
+            context_pct_recorded: rounds.iter().any(|round| round.context_pct_recorded),
             adherence_rate: crate::needs::adherence(
                 &rounds
                     .iter()
@@ -170,7 +172,7 @@ impl Arm {
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"functions_final_recorded\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{},\"timing_samples\":{},\"answer_samples\":{},\"adherence_samples\":{},\"cap_samples\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"functions_final_recorded\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"context_pct_recorded\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{},\"timing_samples\":{},\"answer_samples\":{},\"adherence_samples\":{},\"cap_samples\":{}}}",
             escape(&self.model),
             escape(&self.tag),
             escape(&self.conversation),
@@ -196,6 +198,7 @@ impl Arm {
             self.echo_rate,
             self.answer_rate,
             self.context_pct,
+            self.context_pct_recorded,
             self.adherence_rate,
             self.incomplete_rate,
             self.cap_rate,
@@ -659,7 +662,11 @@ impl BenchmarkReport {
                 rate_cell(arm.tool_call_success_rate, arm.tool_call_samples),
                 rate_cell(arm.echo_rate, arm.echo_samples),
                 rate_cell(arm.answer_rate, arm.answer_samples),
-                arm.context_pct,
+            if arm.context_pct_recorded {
+                arm.context_pct.to_string()
+            } else {
+                "not measured".to_string()
+            },
                 rate_cell(arm.adherence_rate, arm.adherence_samples),
                 rate_cell(arm.incomplete_rate, arm.cap_samples)
             ));
@@ -1121,6 +1128,7 @@ mod tests {
             echo_rate: 0.0,
             answer_rate: 0.0,
             context_pct: 0,
+            context_pct_recorded: true,
             adherence_rate: 1.0,
             incomplete_rate: 0.0,
             cap_rate: 0.0,
@@ -1612,6 +1620,24 @@ mod tests {
         let report = summarize(&lines);
         assert_eq!(report.arms[0].functions_final, 2, "{:?}", report.arms[0].functions_final);
     }
+
+    #[test]
+    fn unrecorded_context_pct_is_not_published_as_zero() {
+        let mut a = arm("m", 1, 100);
+        a.tag = "before".into();
+        a.context_pct_recorded = false;
+        a.prompt_tokens = 10;
+        a.completion_tokens = 5;
+        a.avg_probe_ms = 1;
+        a.avg_evolve_ms = 1;
+        a.avg_answer_ms = 1;
+        a.avg_call_ms = 1;
+        let report = BenchmarkReport { arms: vec![a], analysis: crate::analyze::analyze(&[]) };
+        let row = report.render_table().lines().find(|line| line.starts_with("m ")).unwrap_or("").to_string();
+        assert_eq!(row.matches("not measured").count(), 1, "{}", row);
+    }
+
+
 
     #[test]
     fn benchmark_table_marks_unrecorded_token_counts_as_not_measured() {

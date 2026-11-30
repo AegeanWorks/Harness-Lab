@@ -2117,3 +2117,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Final committed cycle 11e1da9 with llama worker: no-op cycle with honest
   generated test. Headline benchmark.json and article.md regenerated from the
   appended log so recomputation stays green.
+
+## Wave 139 -- context percentage needs a recorded flag
+
+- Two reports: an unlogged context_pct published 0% in the CLI table and
+  benchmark.json. Failing-first test unrecorded_context_pct_is_not_published_
+  as_zero was red after narrowing it to the ctx cell; context_pct_recorded
+  now gates the cell and is exported, with five artifacts regenerated from
+  unchanged raw logs. 301 lib tests, 15 evidence, 6 integration green.

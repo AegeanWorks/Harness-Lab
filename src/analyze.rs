@@ -45,6 +45,7 @@ pub struct RoundAnalysis {
     pub final_answer: String,
     pub answer_recorded: bool,
     pub context_pct: u128,
+    pub context_pct_recorded: bool,
     pub raw_probe: String,
     pub probe_recorded: bool,
     pub final_response: String,
@@ -309,6 +310,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.context_pct = entry
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));
+            entry.context_pct_recorded = extract_num(line, "context_pct").is_some();
                 entry.tool_calls.extend(extract_list(line, "tool_calls"));
                 if let Some(ok) = extract_str(line, "tool_call_success").and_then(|value| match value.as_str() {
                     "true" => Some(true),
@@ -332,6 +334,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.context_pct = entry
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));
+            entry.context_pct_recorded = extract_num(line, "context_pct").is_some();
                 entry.tool_calls.extend(extract_list(line, "tool_calls"));
                 if let Some(ok) = extract_str(line, "tool_call_success").and_then(|value| match value.as_str() {
                     "true" => Some(true),
@@ -354,6 +357,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.context_pct = entry
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));
+            entry.context_pct_recorded = extract_num(line, "context_pct").is_some();
                 entry.before_count_recorded = extract_num(line, "functions_before").is_some();
                 entry.before_count = extract_num(line, "functions_before").unwrap_or(0);
                 entry.after_count_recorded = extract_num(line, "functions_after").is_some();
