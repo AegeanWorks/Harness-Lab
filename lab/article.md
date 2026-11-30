@@ -109,6 +109,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | qwen (cycle1-31520-1795996333010) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-31604-1795967843030) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-31752-1796015379012) | 1 | 0 | 0 | 0 | 0 | 0 |
+| qwen (cycle1-31924-1796016882374) | 1 | 0 | 0 | 0 | 0 | 0 |
 | qwen (cycle1-32912-1795987836341) | 1 | 0 | 0 | 0 | 0 | 0 |
 | qwen (cycle1-34476-1795991074782) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-3460-1795903907057) | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -152,13 +153,13 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 |---|---:|---:|---:|---:|---:|
 | prompt-check | 5 | 100% | 0% | 100% | 70 |
 | beta | 5 | 100% | 0% | 100% | 73 |
-| strict-need-fixture | 2 | 50% | 0% | 100% | 101 |
+| strict-need-fixture | 2 | 50% | 0% | 100% | 107 |
 | alpha | 62 | 40% | 0% | 40% | 0 |
 | llama | 107 | 4% | 0% | 5% | 0 |
 | colon-finish | 2 | 0% | 0% | 0% | 0 |
 | llama-adopt-r144 | 383 | 0% | 0% | 0% | 0 |
 | placeholder-recovery | 2 | 0% | 0% | 0% | 0 |
-| qwen | 15 | 0% | 0% | 0% | 0 |
+| qwen | 16 | 0% | 0% | 0% | 0 |
 
 ## Harness evolution
 
@@ -548,6 +549,9 @@ Shared across models: add
 - conversation conv-832-1796016428741-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-31924-1796016882397-judge | subject qwen | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -728,6 +732,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 10663 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 11069 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 3813 | 3 |  |
+| 1 | revise | labelled result missing | 0 | 0 | 3839 | 3 |  |
 
 ## Generated test verification
 
@@ -875,10 +880,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_174_bench.rs | true | false | 19681 |
 | 1 | tests/autopilot_cycle_175_bench.rs | true | false | 14383 |
 | 1 | tests/autopilot_cycle_175_bench.rs | true | false | 4137 |
+| 1 | tests/autopilot_cycle_176_bench.rs | true | false | 3652 |
 
 ## Wave trend
 
-174 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
+175 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -1458,14 +1464,15 @@ Shared across models: add
 - round 581 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 582 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 583 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 584 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - AI review cites unverifiable evidence 'compile_check' -- not present in the log
 - AI review cites unverifiable evidence 'compile_check' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 91 times -- reviews are template-driven, not independent evidence
+- judge repeated the same verdict/capability pair 92 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 37% of sessions -- raise max_steps or shorten the task
-- long-task turns 583: completed 124, placeholder DONE 188 (32%), answer repair 278 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 105, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- long-task turns 584: completed 125, placeholder DONE 188 (32%), answer repair 278 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 106, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
