@@ -159,6 +159,20 @@ pub fn count_task_completed(lines: &[String]) -> usize {
         .count()
 }
 
+/// A key with an empty value is not evidence: it names a field that carries
+/// no observation. Numeric zero and non-empty values remain real evidence.
+fn field_has_value(line: &str, key: &str) -> bool {
+    let marker = format!("\"{}\":", key);
+    let Some(position) = line.find(&marker) else {
+        return false;
+    };
+    let value = line[position + marker.len()..].trim_start();
+    !(value.starts_with("\"\"")
+        || value.starts_with("[]")
+        || value.starts_with("{}")
+        || value.starts_with("null"))
+}
+
 pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
     let field = citation.trim();
     if field.is_empty() {
@@ -174,12 +188,12 @@ pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
     if let Some((kind, name)) = field.split_once('.') {
         return observations.iter().any(|line| {
             crate::events::extract_str(line, "kind").as_deref() == Some(kind)
-                && line.contains(&format!("\"{}\":", name))
+                && field_has_value(line, name)
         });
     }
     observations.iter().any(|line| {
         crate::events::extract_str(line, "kind").as_deref() == Some(field)
-            || line.contains(&format!("\"{}\":", field))
+            || field_has_value(line, field)
     })
 }
 
@@ -703,6 +717,16 @@ mod tests {
         };
         let errors = conformance_errors(&spec);
         assert!(errors.iter().any(|e| e.contains("reserved Rust keyword")), "{:?}", errors);
+    }
+
+    #[test]
+    fn evidence_supported_rejects_empty_field_values() {
+        let empty = vec![r#"{"kind":"task_step","payload":{"raw":""}}"#.into()];
+        assert!(!evidence_supported(&empty, "task_step.raw"));
+        assert!(!evidence_supported(&empty, "raw"));
+        let real = vec![r#"{"kind":"task_step","payload":{"raw":"5"}}"#.into()];
+        assert!(evidence_supported(&real, "task_step.raw"));
+        assert!(evidence_supported(&real, "raw"));
     }
 
     #[test]

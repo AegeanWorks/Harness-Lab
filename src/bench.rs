@@ -504,6 +504,7 @@ impl BenchmarkReport {
                     || comparison.tool_call_delta.abs() > 0.01
                     || comparison.answer_delta.abs() > 0.01
                     || comparison.adherence_delta.abs() > 0.01
+                    || comparison.cap_rate_delta.abs() > 0.01
                 {
                     " (same harness revision -- quality difference not attributable to the harness)"
                         .to_string()
@@ -577,6 +578,7 @@ impl BenchmarkReport {
                     || comparison.tool_call_delta.abs() > 0.01
                     || comparison.answer_delta.abs() > 0.01
                     || comparison.adherence_delta.abs() > 0.01
+                    || comparison.cap_rate_delta.abs() > 0.01
                 {
                     " -- same harness revision, so the quality difference is not attributable"
                         .to_string()
@@ -1107,6 +1109,8 @@ mod tests {
         let article = report.render_article("test", &["t".to_string()]);
         assert!(table.contains("quality difference not attributable"), "{}", table);
         assert!(article.contains("quality difference not attributable"), "{}", article);
+        assert!(!table.contains("caching"), "{}", table);
+        assert!(!article.contains("caching"), "{}", article);
     }
 
     #[test]

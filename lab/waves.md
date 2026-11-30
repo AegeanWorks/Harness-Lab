@@ -1622,3 +1622,17 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 8601fee with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 102 -- empty citations and honest same-rev notes
+
+- Gap report: evidence_supported certified a citation when the named field
+  existed with an empty value (raw:"", final_answer:""). Failing-first test
+  evidence_supported_rejects_empty_field_values was red; field_has_value
+  now rejects empty strings, arrays, objects and null while keeping 0 and
+  real values valid.
+- Audit report: same-revision render notes still called a cap-rate rise
+  'caching/warmup' although the reason said quality was not attributable.
+  The existing test only read the reason; it was strengthened to assert no
+  'caching' text in table or article, then both note branches gained the
+  cap_rate_delta check. 243 lib tests, 14 evidence, 6 integration green.
+- Architecture report refreshed through wave 102 (commit fe28bd6).
