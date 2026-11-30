@@ -1,4 +1,4 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- accept
 
 ## Method
 
@@ -53,6 +53,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-17288-1795973347276) | 1 | not measured | 21762 (1/1) | 21762 (1/1) | 21762 (1/1) | 21762 (1/1) |
 | qwen (cycle1-17548-1796021020400) | 1 | not measured | 8269 (1/1) | 8269 (1/1) | 8269 (1/1) | 8269 (1/1) |
 | llama (cycle1-17816-1795979478527) | 1 | not measured | 5905 (1/1) | 5905 (1/1) | 5905 (1/1) | 5905 (1/1) |
+| llama (cycle1-18036-1796069181859) | 1 | not measured | 8688 (1/1) | 8688 (1/1) | 8688 (1/1) | 8688 (1/1) |
 | llama (cycle1-18260-1796028235244) | 1 | not measured | 9045 (1/1) | 9045 (1/1) | 9045 (1/1) | 9045 (1/1) |
 | llama (cycle1-18448-1795988134841) | 1 | not measured | 9992 (1/1) | 9992 (1/1) | 9992 (1/1) | 9992 (1/1) |
 | llama (cycle1-18592-1796067989088) | 1 | not measured | 9267 (1/1) | 9267 (1/1) | 9267 (1/1) | 9267 (1/1) |
@@ -228,7 +229,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 170 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10908 |
+| llama | 171 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10907 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1215,6 +1216,11 @@ Shared across models: add
   - SCORE REASON Correct label and value in the requested shape.
   - STRENGTH labelled result Sum: 5 (evidence: task_step.raw)
   - EVIDENCE task_step.raw
+- conversation conv-18036-1796069181881-judge | subject llama | judge bridge | verdict Some("accept") | score Some(9) | confidence Some(93)
+  - VERDICT REASON The model reported the larger value correctly in one turn.
+  - SCORE REASON Correct max of 7 and 4 is 7, with a model-reported completion.
+  - STRENGTH correct larger value 7 (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -1684,6 +1690,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_242_bench.rs | true | false | 13861 |
 | 1 | tests/autopilot_cycle_243_bench.rs | true | false | 2202 |
 | 2 | tests/autopilot_cycle_244_bench.rs | true | false | 9317 |
+| 1 | tests/autopilot_cycle_245_bench.rs | true | false | 10285 |
 
 ## Wave trend
 
@@ -2358,13 +2365,14 @@ Shared across models: add
 - round 672 (llama / format-report): 0 malformed NEED line(s): 
 - round 673 (llama / format-report): 0 malformed NEED line(s): 
 - round 674 (llama / format-report): 0 malformed NEED line(s): 
+- round 675 (llama / max-of-two): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 74 long task(s) ended without DONE -- check the turn budget or the task prompt
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
-- judge repeated the same verdict/capability pair 163 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 27% (74 of 271 sessions) -- raise max_steps or shorten the task
-- generated tests: 5 failed of 214 recorded, 134 did not verify their capability
-- long-task turns 674: completed 197, placeholder DONE 222 (33%), answer repair 319 (47%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 173, stall_recovery 17, verifier_fallback 5, placeholder_recovered 2
+- judge repeated the same verdict/capability pair 164 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 27% (74 of 272 sessions) -- raise max_steps or shorten the task
+- generated tests: 5 failed of 215 recorded, 135 did not verify their capability
+- long-task turns 675: completed 198, placeholder DONE 222 (33%), answer repair 319 (47%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 174, stall_recovery 17, verifier_fallback 5, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
