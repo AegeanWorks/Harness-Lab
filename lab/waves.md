@@ -2314,3 +2314,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Failing-first test recorded_zero_prompt_tokens_are_shown_in_session_table
   was red; prompt_tokens_recorded/completion_tokens_recorded now gate those
   cells. 325 lib tests, 15 evidence, 6 integration green; article regenerated.
+
+- Final committed cycle c5a31f8 with Qwen worker: no-op cycle with honest
+  generated test. Headline artifacts regenerated from the appended log.
