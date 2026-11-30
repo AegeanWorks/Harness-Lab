@@ -1864,3 +1864,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle c15b846 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 118 -- docked rates use recorded samples
+
+- Late gap report: Docked models re-divided per-arm rates by all rounds,
+  reintroducing unmeasured rounds as 0% after waves 111/114 fixed the arms.
+  Failing-first test docked_models_rates_ignore_unrecorded_rounds was red;
+  Arm now carries sample counts and the ranking weights by recorded samples.
+  271 lib tests, 14 evidence, 6 integration green; no artifact changes.

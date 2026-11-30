@@ -55,6 +55,9 @@ pub struct Arm {
     pub adherence_rate: f64,
     pub incomplete_rate: f64,
     pub cap_rate: f64,
+    pub success_samples: usize,
+    pub tool_call_samples: usize,
+    pub echo_samples: usize,
 }
 
 impl Arm {
@@ -62,6 +65,9 @@ impl Arm {
         let count = rounds.len();
         let times: Vec<u128> = rounds.iter().map(|r| r.total_ms).collect();
         let measured: Vec<u128> = times.iter().copied().filter(|ms| *ms > 0).collect();
+        let success_samples = rounds.iter().filter(|round| round.success.is_some()).count();
+        let tool_call_samples = rounds.iter().filter(|round| round.tool_call_success.is_some()).count();
+        let echo_samples = rounds.iter().filter(|round| round.echo_detected.is_some()).count();
         let total_ms: u128 = times.iter().sum();
         let sum = |pick: fn(&RoundAnalysis) -> u128| -> u128 {
             rounds.iter().map(pick).sum::<u128>() / count.max(1) as u128
@@ -130,6 +136,9 @@ impl Arm {
             ),
             incomplete_rate: 0.0,
             cap_rate: 0.0,
+            success_samples,
+            tool_call_samples,
+            echo_samples,
         }
     }
 
@@ -667,10 +676,19 @@ impl BenchmarkReport {
             let mut rows: Vec<(String, usize, f64, f64, f64, Option<u128>)> = Vec::new();
             for (model, arms) in by_model {
                 let rounds: usize = arms.iter().map(|arm| arm.rounds).sum();
-                let total = rounds.max(1) as f64;
-                let success = arms.iter().map(|arm| arm.success_rate * arm.rounds as f64).sum::<f64>() / total;
-                let echo = arms.iter().map(|arm| arm.echo_rate * arm.rounds as f64).sum::<f64>() / total;
-                let tool = arms.iter().map(|arm| arm.tool_call_success_rate * arm.rounds as f64).sum::<f64>() / total;
+                let success_total: usize = arms.iter().map(|arm| arm.success_samples).sum();
+                let tool_total: usize = arms.iter().map(|arm| arm.tool_call_samples).sum();
+                let echo_total: usize = arms.iter().map(|arm| arm.echo_samples).sum();
+                let weighted = |rate: fn(&Arm) -> f64, samples: fn(&Arm) -> usize, total: usize| -> f64 {
+                    if total == 0 {
+                        0.0
+                    } else {
+                        arms.iter().map(|arm| rate(arm) * samples(arm) as f64).sum::<f64>() / total as f64
+                    }
+                };
+                let success = weighted(|arm| arm.success_rate, |arm| arm.success_samples, success_total);
+                let tool = weighted(|arm| arm.tool_call_success_rate, |arm| arm.tool_call_samples, tool_total);
+                let echo = weighted(|arm| arm.echo_rate, |arm| arm.echo_samples, echo_total);
                 let durations: Vec<u128> = arms
                     .iter()
                     .map(|arm| arm.median_ms)
@@ -970,6 +988,9 @@ mod tests {
             prompt_tokens: 0,
             completion_tokens: 0,
             avg_call_ms: 0,
+            success_samples: 3,
+            tool_call_samples: 3,
+            echo_samples: 3,
             success_rate: 1.0,
             tool_call_success_rate: 1.0,
             echo_rate: 0.0,
@@ -1029,6 +1050,30 @@ mod tests {
         let report = summarize(&lines);
         assert!((report.arms[0].tool_call_success_rate - 0.0).abs() < 1e-9, "{:?}", report.arms[0].tool_call_success_rate);
         assert!(report.analysis.findings.iter().any(|f| f.contains("tool call was not available")), "{:?}", report.analysis.findings);
+    }
+
+    #[test]
+    fn docked_models_rates_ignore_unrecorded_rounds() {
+        let mut first = arm("a", 1, 100);
+        first.success_rate = 1.0;
+        first.tool_call_success_rate = 1.0;
+        first.echo_rate = 0.0;
+        first.success_samples = 2;
+        first.echo_samples = 2;
+        first.tool_call_samples = 2;
+        let mut second = arm("a", 1, 100);
+        second.success_rate = 0.0;
+        second.echo_rate = 0.0;
+        second.tool_call_success_rate = 0.0;
+        second.success_samples = 0;
+        second.echo_samples = 0;
+        second.tool_call_samples = 0;
+        let other = arm("b", 1, 100);
+        let report = BenchmarkReport { arms: vec![first, second, other], analysis: crate::analyze::analyze(&[]) };
+        let article = report.render_article("t", &[]);
+        let docked = article.split("## Docked models").nth(1).unwrap_or("");
+        let row = docked.lines().find(|line| line.starts_with("| a |")).unwrap_or("");
+        assert!(row.contains("| 100% | 0% | 100% |"), "{:?}", row);
     }
 
     #[test]
