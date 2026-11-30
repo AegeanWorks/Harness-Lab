@@ -616,9 +616,13 @@ pub fn repeated_review_count(lines: &[String]) -> usize {
         if !line.contains("\"kind\":\"ai_analysis\"") {
             continue;
         }
+        let verdict = extract_str(line, "verdict").unwrap_or_default();
+        if verdict.is_empty() {
+            continue;
+        }
         let key = (
             extract_str(line, "model").unwrap_or_default(),
-            extract_str(line, "verdict").unwrap_or_default(),
+            verdict,
             extract_list(line, "need_capability")
                 .first()
                 .cloned()
@@ -1484,6 +1488,15 @@ mod tests {
         let text = render(&analyze(&lines));
         assert!(!text.contains("avg=50ms"), "{}", text);
         assert!(text.contains("avg=100ms"), "{}", text);
+    }
+
+    #[test]
+    fn unrecorded_verdicts_do_not_fabricate_template_repeat_claim() {
+        let lines: Vec<String> = (1..=4)
+            .map(|round| format!(r#"{{"round":{},"kind":"ai_analysis","payload":{{"model":"bridge","verdict":"","need_capability":[]}}}}"#, round))
+            .collect();
+        assert_eq!(repeated_review_count(&lines), 0);
+        assert!(!analyze(&lines).findings.iter().any(|finding| finding.contains("template-driven")));
     }
 
     #[test]

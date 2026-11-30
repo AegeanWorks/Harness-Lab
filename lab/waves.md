@@ -2243,3 +2243,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   test unmeasured_success_delta_is_not_published_in_prose was red;
   success_delta_recorded now gates the four keep/revert cells.
 - 316 lib tests, 15 evidence, 6 integration green; no artifact changes.
+
+## Wave 151 -- verdict-less reviews are not template repeats
+
+- Late audit report: ai_analysis lines with empty verdict collapsed onto one
+  key and fabricated template-repetition findings. Failing-first test
+  unrecorded_verdicts_do_not_fabricate_template_repeat_claim was red;
+  repeated_review_count now skips verdict-less lines. 317 lib tests, 15
+  evidence, 6 integration green.
