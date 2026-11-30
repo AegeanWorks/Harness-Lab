@@ -206,6 +206,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 | "capability_withheld"
                 | "inventory_compile_check"
                 | "autopilot_stagnant"
+                | "review_missing"
         ) {
             continue;
         }
@@ -1432,6 +1433,15 @@ mod tests {
         let draft = draft_review(&lines);
         assert!(draft.iter().any(|item| item.starts_with("NEED|add|")));
         assert!(draft.iter().any(|item| item.starts_with("EVIDENCE|")));
+    }
+
+    #[test]
+    fn session_level_events_do_not_create_rounds() {
+        let lines = vec![
+            r#"{"round":2,"kind":"review_missing","payload":{"tag":"cycle2-x"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert!(analysis.rounds.is_empty(), "{:?}", analysis.rounds);
     }
 
     #[test]

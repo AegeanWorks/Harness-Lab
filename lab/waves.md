@@ -2527,3 +2527,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   round. Timing coverage rose from 3/359 to 359/359 samples, and the committed
   arm assertion follows that evidence. 351 lib tests and 16 evidence tests
   green; headline artifacts regenerated.
+
+## Wave 176 -- session-level events do not create rounds
+
+- Audit report: the new `review_missing` event was not in analyze's skip
+  list, so a stopped cycle (round 2) created an empty round and could merge
+  into an unrelated session's round 2. Failing-first test session_level_
+  events_do_not_create_rounds was red; `review_missing` is now session-level
+  metadata like `autopilot_stagnant`. 352 lib tests and 16 evidence tests
+  green; headline artifacts regenerated.
