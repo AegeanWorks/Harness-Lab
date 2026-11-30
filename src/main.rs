@@ -744,6 +744,29 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                     }
                 }
                 if let Some(oracle) = &expected_answer {
+                    // No extractable result at all: the verification failed
+                    // before the fallback supplies the task's expected value.
+                    if harness_lab::answer::model_stall_answer(&replies).is_none() {
+                        let _ = log.append(
+                            round,
+                            "verification_failed",
+                            &model,
+                            vec![
+                                ("step".into(), Value::Num(step as u128)),
+                                ("observed".into(), Value::Str("no result".into())),
+                                ("expected".into(), Value::Str(oracle.clone())),
+                                (
+                                    "summary".into(),
+                                    Value::Str("repeated replies carried no verifiable result".into()),
+                                ),
+                                (
+                                    "reason".into(),
+                                    Value::Str("no verifiable result in repeated replies".into()),
+                                ),
+                                ("conversation".into(), Value::Str(conversation.clone())),
+                            ],
+                        );
+                    }
                     log.append(
                         round,
                         "verifier_fallback",

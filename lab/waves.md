@@ -2879,3 +2879,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   19 disagree (12 false accepts); agreement 21% (5/24); unparsed 4.
 - Per task: is-palindrome agrees; double-list and third-char false-accept;
   word-count disagrees without a verifier event.
+
+## Wave 208 -- unextractable fallbacks count as verification failures
+
+- Gap report: word-count's no-result prose fell straight to
+  `verifier_fallback`, so the secondary accept was a generic disagreement.
+  The fallback now logs `verification_failed {observed:"no result"}` before
+  supplying the expected value, so the pair is a false accept. 380 lib tests
+  green.
+- Rerun: `repeat --task word-count --repeats 5` under `second-judge-word2`
+  logged five `judge_false_accept` pairs with verification failures. Parsed
+  second reviews: 5 agree, 7 disagree, 17 false accepts (29); agreement 17%,
+  false-accept rate 59%.
