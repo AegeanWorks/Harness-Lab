@@ -262,6 +262,8 @@ pub struct Comparison {
     pub after_ms: u128,
     pub speed_ratio: f64,
     pub same_tasks: bool,
+    /// Before and after must never share a conversation (G-014).
+    pub same_conversation: bool,
     pub same_rev: bool,
     pub revision_committed: bool,
     /// What reverting to `before` would do to capability and speed.
@@ -412,6 +414,8 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let tasks_recorded = !before.tasks.is_empty()
         && before.tasks.iter().chain(after.tasks.iter()).all(|task| !task.is_empty());
     let same_tasks = tasks_recorded && before.tasks == after.tasks;
+    let same_conversation = !before.conversation.is_empty()
+        && before.conversation == after.conversation;
     let same_rev = before.rev == after.rev;
     let revision_committed =
         revision_is_committed(&before.rev) && revision_is_committed(&after.rev);
@@ -429,6 +433,9 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let verdict = if !same_tasks {
         // A capability delta measured on different tasks says nothing about
         // the models; an honest article must not present it as a verdict.
+        Verdict::Incomparable
+    } else if same_conversation {
+        // Mixed-phase conversations contaminate the comparison (G-014).
         Verdict::Incomparable
     } else if before.rounds < 2 || after.rounds < 2 {
         Verdict::InsufficientData
@@ -512,8 +519,10 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         Verdict::Incomparable => {
             if !tasks_recorded {
                 "task set not recorded in a leg".to_string()
-            } else {
+            } else if !same_tasks {
                 "different task sets".to_string()
+            } else {
+                "before and after share a conversation".to_string()
             }
         }
         Verdict::InsufficientData => {
@@ -603,6 +612,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         revision_committed,
         revert_function_delta: -function_delta,
         revert_speed_ratio,
+        same_conversation,
         success_delta,
         echo_delta,
         tool_call_delta,
@@ -699,7 +709,7 @@ impl BenchmarkReport {
             .iter()
             .map(|(before, after, comparison)| {
                 format!(
-                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"function_delta\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"answer_delta\":{},\"adherence_delta\":{},\"cap_rate_delta\":{},\"revert_capability_delta\":{},\"revert_speed_ratio\":{},\"same_rev\":{},\"revision_committed\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
+                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"function_delta\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"answer_delta\":{},\"adherence_delta\":{},\"cap_rate_delta\":{},\"revert_capability_delta\":{},\"revert_speed_ratio\":{},\"same_rev\":{},\"revision_committed\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{},\"same_conversation\":{}}}",
                     escape(&before.model),
                     json_num(comparison.before_ms, timing_is_measured(comparison.before_ms, comparison.after_ms)),
                     json_num(comparison.after_ms, timing_is_measured(comparison.before_ms, comparison.after_ms)),
@@ -717,7 +727,8 @@ impl BenchmarkReport {
                     comparison.revision_committed,
                     comparison.verdict,
                     crate::events::escape(&comparison.reason),
-                    comparison.same_tasks
+                    comparison.same_tasks,
+                    comparison.same_conversation
                 )
             })
             .collect();
@@ -2713,5 +2724,145 @@ mod tests {
         assert!(article.contains("# Test article"));
         assert!(article.contains("10 (1/1)"), "{}", article);
         assert!(article.contains("sum-pair"));
+    }
+
+    fn assert_category(
+        label: &str,
+        mutate: fn(&mut Arm, &mut Arm),
+        expected: Verdict,
+        reason: &str,
+    ) {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 50);
+        mutate(&mut before, &mut after);
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(
+            comparison.verdict, expected,
+            "{}: got {:?} ({})",
+            label, comparison.verdict, comparison.reason
+        );
+        assert_eq!(comparison.reason, reason, "{}", label);
+    }
+
+    #[test]
+    fn benchmark_verdict_category_matrix() {
+        assert_category("success drop", |_b, a| a.success_rate = 0.0, Verdict::Reject, "success rate dropped");
+        assert_category("echo rise", |_b, a| a.echo_rate = 1.0, Verdict::Reject, "echo rate rose");
+        assert_category("tool drop", |_b, a| a.tool_call_success_rate = 0.0, Verdict::Reject, "tool calls regressed");
+        assert_category("answer drop", |b, _a| b.answer_rate = 1.0, Verdict::Reject, "answer correctness dropped");
+        assert_category("adherence drop", |_b, a| a.adherence_rate = 0.0, Verdict::Reject, "protocol adherence dropped");
+        assert_category("cap rise", |_b, a| a.cap_rate = 1.0, Verdict::Reject, "long-task cap hit rate rose");
+        assert_category("function drop", |_b, a| a.functions_final = 0, Verdict::Reject, "capability lost");
+
+        assert_category("success gain", |b, _a| b.success_rate = 0.5, Verdict::Adopt, "success improved");
+        assert_category("adherence gain", |b, _a| b.adherence_rate = 0.5, Verdict::Adopt, "protocol adherence improved");
+        assert_category("answer gain", |_b, a| a.answer_rate = 1.0, Verdict::Adopt, "answer correctness improved");
+        assert_category("tool gain", |b, _a| b.tool_call_success_rate = 0.5, Verdict::Adopt, "tool calls improved");
+        assert_category("echo drop", |b, _a| b.echo_rate = 1.0, Verdict::Adopt, "echo rate fell");
+        assert_category("cap drop", |b, _a| b.cap_rate = 1.0, Verdict::Adopt, "long-task cap hit rate fell");
+        assert_category("function gain", |_b, a| a.functions_final = 2, Verdict::Adopt, "capability gained");
+        assert_category("speed gain", |_b, _a| {}, Verdict::Adopt, "committed internal speed gain");
+        assert_category("speed loss", |_b, a| a.median_ms = 200, Verdict::Tradeoff, "equal capability and quality, slower leg");
+        assert_category("tie", |_b, a| a.median_ms = 100, Verdict::Tradeoff, "equal capability, quality and speed");
+
+        assert_category("same revision", |b, a| a.rev = b.rev.clone(), Verdict::NoChange, "same harness revision; speed difference is caching");
+        assert_category(
+            "dirty revision",
+            |_b, a| a.rev = "0123456789abcdef:ccccccc:dirty".into(),
+            Verdict::Uncommitted,
+            "revision is not a clean git commit",
+        );
+        assert_category("different tasks", |_b, a| a.tasks = vec!["u".into()], Verdict::Incomparable, "different task sets");
+        assert_category("one round", |_b, a| a.rounds = 1, Verdict::InsufficientData, "fewer than two rounds in a leg");
+        assert_category("zero timing", |_b, a| a.median_ms = 0, Verdict::InsufficientData, "no timing data in a leg");
+        assert_category(
+            "unstable timing",
+            |_b, a| {
+                a.median_ms = 500;
+                a.min_ms = 10;
+                a.max_ms = 1000;
+            },
+            Verdict::Unstable,
+            "timing spread above 3x",
+        );
+    }
+
+    #[test]
+    fn benchmark_precedence_matrix() {
+        assert_category(
+            "success drop outranks capability gain",
+            |_b, a| {
+                a.functions_final = 2;
+                a.success_rate = 0.0;
+            },
+            Verdict::Reject,
+            "success rate dropped",
+        );
+        assert_category(
+            "echo rise outranks speed gain",
+            |_b, a| a.echo_rate = 1.0,
+            Verdict::Reject,
+            "echo rate rose",
+        );
+        assert_category(
+            "capability gain outranks speed",
+            |_b, a| a.functions_final = 2,
+            Verdict::Adopt,
+            "capability gained",
+        );
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 50);
+        after.rev = before.rev.clone();
+        after.success_rate = 1.0;
+        before.success_rate = 0.5;
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.verdict, Verdict::NoChange);
+        assert_eq!(
+            comparison.reason,
+            "same harness revision; quality difference not attributable to the harness"
+        );
+    }
+
+    #[test]
+    fn each_missing_quality_category_is_insufficient_data() {
+        let cases: Vec<(&str, fn(&mut Arm))> = vec![
+            ("success", |a| a.success_samples = 0),
+            ("echo", |a| a.echo_samples = 0),
+            ("tool", |a| a.tool_call_samples = 0),
+            ("answer", |a| a.answer_samples = 0),
+            ("adherence", |a| a.adherence_samples = 0),
+        ];
+        for (label, zero) in cases {
+            let before = arm("before", 1, 100);
+            let mut after = arm("after", 1, 50);
+            zero(&mut after);
+            let comparison = compare_arms(&before, &after);
+            assert_eq!(comparison.verdict, Verdict::InsufficientData, "{}", label);
+            assert_eq!(
+                comparison.reason, "quality metric not measured in a leg",
+                "{}", label
+            );
+        }
+        let before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 50);
+        after.functions_final_recorded = false;
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.verdict, Verdict::InsufficientData);
+        assert_eq!(comparison.reason, "final inventory not measured in a leg");
+    }
+
+    #[test]
+    fn shared_conversation_between_phases_is_not_a_verdict() {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 50);
+        after.conversation = before.conversation.clone();
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.verdict, Verdict::Incomparable);
+        assert!(
+            comparison.reason.contains("conversation"),
+            "{}",
+            comparison.reason
+        );
+        assert!(comparison.same_conversation);
     }
 }

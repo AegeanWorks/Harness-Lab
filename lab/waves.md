@@ -2579,3 +2579,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   contract to the next cycle's prompt and the model answered
   `DONE| Sum: 5`; the judge accepted 9/10 (commit 8512e31). This is the full
   default loop on a real model: run, judge, fix the prompt, rerun, accept.
+
+## Wave 181 -- benchmark category matrices and conversation separation
+
+- Coverage report: verdict rules were tested one signal at a time; nothing
+  pinned the full category matrix or the G-014 separation rule. Added a
+  verdict/precedence matrix covering all eight categories (Reject/Adopt
+  signals, NoChange, Uncommitted, Incomparable, InsufficientData, Unstable,
+  Tradeoff), a per-metric missing-sample matrix, and a failing-first G-014
+  test: before and after sharing one conversation was still Adopt on speed.
+  `compare_arms` now returns Incomparable ("before and after share a
+  conversation") and publishes `same_conversation`. 358 lib tests and 16
+  evidence tests green; headline and stored recompute artifacts regenerated.
