@@ -81,7 +81,15 @@ pub fn extract_result(raw: &str) -> Option<String> {
         // A small model states the result after a prose marker and quotes it:
         // the string "harness" to uppercase, resulting in "HARNESS".
         let lower = line.to_ascii_lowercase();
-        for marker in ["resulting in ", "result is ", "answer is ", "output is "] {
+        for marker in [
+            "resulting in ",
+            "result is ",
+            "answer is ",
+            "output is ",
+            " to be ",
+            " are ",
+            " is ",
+        ] {
             let Some(position) = lower.find(marker) else {
                 continue;
             };
@@ -422,6 +430,21 @@ mod tests {
         assert_eq!(extract_result(""), None);
         assert!(!has_result("Task: uppercase the string harness"));
         assert!(has_result("sum=5"));
+    }
+
+    #[test]
+    fn extracts_a_quoted_character_after_is_or_to_be() {
+        assert_eq!(
+            extract_result(
+                "I have reported the third character of the word \"harness\" to be 'a'."
+            ),
+            Some("a".to_string())
+        );
+        assert_eq!(
+            extract_result("The third character of the word \"harness\" is 'r'."),
+            Some("r".to_string())
+        );
+        assert_eq!(extract_result("The answer is done"), None);
     }
 
     #[test]
