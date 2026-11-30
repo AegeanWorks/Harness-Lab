@@ -3,7 +3,7 @@ use harness_lab::needs::check_protocol;
 
 #[test]
 fn autopilot_cycle_175_bench() {
-let responses: Vec<&str> = vec!["DONE|The sum of 2 and 3 is 5."];
+let responses: Vec<&str> = vec!["The sum of 2 and 3 is 5"];
 let started = Instant::now();
 for raw in &responses {
 let _ = check_protocol(raw);
