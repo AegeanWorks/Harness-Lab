@@ -2888,7 +2888,7 @@ mod tests {
 
     #[test]
     fn shared_conversation_between_phases_is_not_a_verdict() {
-        let mut before = arm("before", 1, 100);
+        let before = arm("before", 1, 100);
         let mut after = arm("after", 1, 50);
         after.conversation = before.conversation.clone();
         let comparison = compare_arms(&before, &after);

@@ -104,6 +104,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-24948-1796030121105) | 1 | not measured | 32593 (1/1) | 32593 (1/1) | 32593 (1/1) | 32593 (1/1) |
 | llama (cycle1-25048-1795992993926) | 1 | not measured | 7543 (1/1) | 7543 (1/1) | 7543 (1/1) | 7543 (1/1) |
 | llama (cycle1-25448-1796039572686) | 1 | not measured | 10737 (1/1) | 10737 (1/1) | 10737 (1/1) | 10737 (1/1) |
+| llama (cycle1-25576-1796070898353) | 6 | not measured | 26936 (6/6) | 21269 (6/6) | 11529 (6/6) | 60804 (6/6) |
 | llama (cycle1-25692-1795934020337) | 1 | not measured | 48559 (1/1) | 48559 (1/1) | 48559 (1/1) | 48559 (1/1) |
 | llama (cycle1-25692-1795986363853) | 1 | not measured | 9350 (1/1) | 9350 (1/1) | 9350 (1/1) | 9350 (1/1) |
 | qwen (cycle1-25720-1796025512029) | 1 | not measured | 35248 (1/1) | 35248 (1/1) | 35248 (1/1) | 35248 (1/1) |
@@ -234,7 +235,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 181 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10908 |
+| llama | 187 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2412,14 +2413,21 @@ Shared across models: add
 - round 683 (llama / count-vowels): 0 malformed NEED line(s): 
 - round 684 (llama / count-vowels): 0 malformed NEED line(s): 
 - round 685 (llama / count-vowels): 0 malformed NEED line(s): 
+- round 686 (llama / count-vowels): 0 malformed NEED line(s): 
+- round 687 (llama / count-vowels): 0 malformed NEED line(s): 
+- round 688 (llama / count-vowels): 0 malformed NEED line(s): 
+- round 689 (llama / count-vowels): 0 malformed NEED line(s): 
+- round 690 (llama / count-vowels): 0 malformed NEED line(s): 
+- round 691 (llama / count-vowels): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
-- 75 long task(s) ended without DONE -- check the turn budget or the task prompt
+- 76 long task(s) ended without DONE -- check the turn budget or the task prompt
+- 2 answer(s) failed verification against the task's expected result
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - judge repeated the same verdict/capability pair 165 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 27% (75 of 277 sessions) -- raise max_steps or shorten the task
+- long-task cap hit in 27% (76 of 278 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 219 recorded, 137 did not verify their capability
-- long-task turns 685: completed 202, placeholder DONE 234 (34%), answer repair 319 (47%) -- tighten the DONE prompt or repair rule
+- long-task turns 691: completed 202, placeholder DONE 242 (35%), answer repair 319 (46%) -- tighten the DONE prompt or repair rule
 - completion sources: model_done 178, stall_recovery 17, verifier_fallback 5, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

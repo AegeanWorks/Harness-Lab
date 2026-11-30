@@ -708,7 +708,13 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 .map(|(_, reply)| reply.clone())
                 .collect();
             if harness_lab::needs::no_progress(&replies, 2) {
-                if let Some(answer) = harness_lab::answer::model_stall_answer(&replies) {
+                if let Some(answer) = harness_lab::answer::model_stall_answer(&replies)
+                    .filter(|answer| {
+                        expected_answer
+                            .as_ref()
+                            .map_or(true, |oracle| harness_lab::verify::answers_match(answer, oracle))
+                    })
+                {
                     log.append(
                         round,
                         "stall_recovery",
@@ -895,6 +901,28 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                         ],
                     );
                 } else {
+                    // Ground truth: a reported DONE is only a completion when
+                    // the task brief says what the answer should be and the
+                    // extracted answer matches it.
+                    let observed = harness_lab::answer::extract_result(&reported)
+                        .unwrap_or_else(|| reported.clone());
+                    if let Some(oracle) = &expected_answer {
+                        if !harness_lab::verify::answers_match(&observed, oracle) {
+                            let _ = log.append(
+                                round,
+                                "verification_failed",
+                                &model,
+                                vec![
+                                    ("step".into(), Value::Num(step as u128)),
+                                    ("observed".into(), Value::Str(observed)),
+                                    ("expected".into(), Value::Str(oracle.clone())),
+                                    ("summary".into(), Value::Str(reported.clone())),
+                                    ("conversation".into(), Value::Str(conversation.clone())),
+                                ],
+                            );
+                            continue;
+                        }
+                    }
                     if !harness_lab::answer::is_substantive_summary(&reported) {
                         // A result-less DONE is a quality defect worth logging;
                         // the task still finishes so existing fixtures keep

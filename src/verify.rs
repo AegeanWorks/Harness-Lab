@@ -83,6 +83,54 @@ pub fn render_runner(checks: &[CallCheck], specs: &[FunctionSpec]) -> String {
     source
 }
 
+/// Normalize an answer for comparison: trim surrounding quotes and
+/// punctuation, lowercase, and compare number sequences when both sides are
+/// purely numeric (with list punctuation).
+fn normalize_answer(text: &str) -> &str {
+    text.trim()
+        .trim_matches(|ch: char| {
+            ch.is_whitespace()
+                || ch == '\u{22}'
+                || ch == '\u{27}'
+                || ch == '`'
+                || ch == '.'
+                || ch == ';'
+                || ch == ':'
+        })
+        .trim()
+}
+
+pub fn answers_match(observed: &str, expected: &str) -> bool {
+    let observed = normalize_answer(observed);
+    let expected = normalize_answer(expected);
+    if observed == expected {
+        return true;
+    }
+    let numeric = |text: &str| {
+        !text.is_empty()
+            && text.chars().all(|ch| {
+                ch.is_ascii_digit()
+                    || ch.is_whitespace()
+                    || ch == '['
+                    || ch == ']'
+                    || ch == '('
+                    || ch == ')'
+                    || ch == ','
+                    || ch == '-'
+            })
+    };
+    if numeric(&observed) && numeric(&expected) {
+        let numbers = |text: &str| -> Vec<String> {
+            text.split(|ch: char| !ch.is_ascii_digit() && ch != '-')
+                .filter(|part| !part.is_empty() && *part != "-")
+                .map(String::from)
+                .collect()
+        };
+        return !numbers(&expected).is_empty() && numbers(&observed) == numbers(&expected);
+    }
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -111,6 +159,23 @@ mod tests {
                 expected: "5".into(),
             })
         );
+    }
+
+    #[test]
+    fn normalize_answer_trims_quotes_punctuation_and_space() {
+        assert_eq!(normalize_answer("  \"2.\" "), "2");
+        assert_eq!(normalize_answer("[2, 4, 6]"), "[2, 4, 6]");
+    }
+
+    #[test]
+    fn answers_match_normalizes_numbers_and_lists() {
+        assert!(answers_match("2.", "2"));
+        assert!(answers_match(" 2 ", "2"));
+        assert!(answers_match("[2, 4, 6]", "2, 4, 6"));
+        assert!(answers_match("sum=5", "sum=5"));
+        assert!(!answers_match("4", "2"));
+        assert!(!answers_match("HARNESS", "harness"));
+        assert!(!answers_match("The value 4", "2"));
     }
 
     #[test]

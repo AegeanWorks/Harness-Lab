@@ -2635,3 +2635,18 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   test's evidence snapshot was read before that event was appended.
   `functions_added` now carries the cycle tag, and the snapshot is re-read
   after the add. 361 lib tests green; artifacts regenerated.
+
+## Wave 186 -- verifier-gated completion
+
+- Gap report: a model's DONE was trusted even when the task brief states the
+  expected answer. The custom `count-vowels` run reported 4 vowels (correct
+  2) and was only caught by the judge. `cmd_multi` now compares the extracted
+  answer with the task's sample answer, logs
+  `verification_failed {observed, expected}` and refuses to finish; stall
+  recovery is filtered the same way, so a wrong model answer can only be
+  replaced by the explicit `verifier_fallback`. New http test
+  multi_refuses_a_completion_that_fails_verification pins the gate.
+- Live: the next count-vowels run logged `verification_failed` for all six
+  turns, never claimed success, and the autopilot stopped with
+  `review_missing` instead of recording a wrong answer. 364 lib, 9 http and
+  16 evidence tests green.

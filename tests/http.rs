@@ -562,5 +562,65 @@ fn multi_honours_a_prompt_override_for_a_known_task_id() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
+#[test]
+fn multi_refuses_a_completion_that_fails_verification() {
+    let dir = std::env::temp_dir().join(format!("harness-verify-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    let tasks = dir.join("tasks.txt");
+    fs::write(
+        &tasks,
+        "count-vowels\tcount the vowels in the word \"harness\" and report the count\tNEED|count_vowels|fn(s: &str) -> usize|s.chars().filter(|c| \"aeiou\".contains(*c)).count()|count vowels\tanswer: count_vowels(\"harness\") = 2\n",
+    )
+    .unwrap();
+    let answers = dir.join("answers.txt");
+    fs::write(&answers, "use the value 5\n").unwrap();
+    run(bin, &["init", "--dir", &d]);
+    let tasks_arg = tasks.to_string_lossy().to_string();
+    let answers_arg = answers.to_string_lossy().to_string();
+    let out = run(
+        bin,
+        &[
+            "multi",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--tasks",
+            &tasks_arg,
+            "--task",
+            "count-vowels",
+            "--analyzer-model",
+            "judge",
+            "--analyzer-endpoint",
+            &endpoint,
+            "--answers",
+            &answers_arg,
+            "--max-steps",
+            "6",
+        ],
+    );
+    assert!(out.contains("task done"), "task never finished: {}", out);
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    assert!(raw.contains("\"kind\":\"verification_failed\""), "{}", raw);
+    assert!(
+        raw.contains("\"observed\":\"all parts finished = 5\""),
+        "{}",
+        raw
+    );
+    assert!(raw.contains("\"expected\":\"2\""), "{}", raw);
+    assert!(raw.contains("\"completion_source\":\"verifier_fallback\""), "{}", raw);
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+
 
 

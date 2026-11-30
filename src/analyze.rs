@@ -163,12 +163,17 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut last_judge = String::new();
     let mut self_tests: Vec<SelfTest> = Vec::new();
     let mut incomplete_tasks = 0usize;
+    let mut verification_failures = 0usize;
 
     for line in lines {
         let Some(round) = extract_num(line, "round") else {
             continue;
         };
         let kind = extract_str(line, "kind").unwrap_or_default();
+        if kind == "verification_failed" {
+            verification_failures += 1;
+            continue;
+        }
         if matches!(
             kind.as_str(),
             "blind_start"
@@ -551,6 +556,12 @@ pub fn analyze(lines: &[String]) -> Analysis {
         findings.push(format!(
             "{} long task(s) ended without DONE -- check the turn budget or the task prompt",
             incomplete_tasks
+        ));
+    }
+    if verification_failures > 0 {
+        findings.push(format!(
+            "{} answer(s) failed verification against the task's expected result",
+            verification_failures
         ));
     }
     for entry in &ai_entries {
@@ -1433,6 +1444,23 @@ mod tests {
         let draft = draft_review(&lines);
         assert!(draft.iter().any(|item| item.starts_with("NEED|add|")));
         assert!(draft.iter().any(|item| item.starts_with("EVIDENCE|")));
+    }
+
+    #[test]
+    fn verification_failures_are_reported_without_creating_rounds() {
+        let lines = vec![
+            r#"{"round":1,"kind":"verification_failed","payload":{"observed":"4","expected":"2"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert!(analysis.rounds.is_empty(), "{:?}", analysis.rounds);
+        assert!(
+            analysis
+                .findings
+                .iter()
+                .any(|finding| finding.contains("failed verification")),
+            "{:?}",
+            analysis.findings
+        );
     }
 
     #[test]
