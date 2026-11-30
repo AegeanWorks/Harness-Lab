@@ -2598,3 +2598,18 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   ("... the larger of 7 and 4, which is 7."); `task_completed` fired at step 1
   and the judge accepted 9/10 (commit 48623b3). No harness change was needed;
   this is the current baseline for the numeric-prose category.
+
+## Wave 183 -- quoted results after a prose marker
+
+- Model run: Qwen2.5-0.5B-Instruct answered `uppercase` six times with
+  `DONE| ... resulting in "HARNESS".`, but every summary failed
+  `extract_result` (no `=`, no "is <value>", no list), so all six were
+  rejected as false completions and the cycle stopped unreviewed with
+  `review_missing`. Failing-first test extracts_a_quoted_result_after_a_prose_
+  marker was red; a quoted token after "resulting in", "result is",
+  "answer is" or "output is" is now the result, while unquoted claims such as
+  "the answer is done" still reach the false-completion branch. 359 lib tests
+  green.
+- Verified live: the next uppercase run completed at step 1 with
+  `completion_source=model_done` and a summary containing `"HARNESS"`
+  (commit 9807691).

@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- accept
+# Evolving harness: model comparison
 
 ## Method
 
@@ -1479,6 +1479,7 @@ Shared across models: add
 | 1 | revise | The requested output line is absent, so the task contract is not met. | 0 | 0 | 41941 | 3 |  |
 | 2 | accept | Correct label and value in the requested shape. | 0 | 0 | 7525 | 3 |  |
 | 1 | accept | Correct max of 7 and 4 is 7, with a model-reported completion. | 0 | 0 | 8688 | 3 |  |
+| 1 | accept | Correct HARNESS result, model_done at step 1, no fallback. | 0 | 0 | 19698 | 3 |  |
 
 ## Generated test verification
 
@@ -1703,7 +1704,7 @@ Shared across models: add
 
 ## Wave trend
 
-245 waves: score 6 -> 9 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+246 waves: score 6 -> 9 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -2386,6 +2387,7 @@ Shared across models: add
 - 75 long task(s) ended without DONE -- check the turn budget or the task prompt
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
+- autopilot stagnant: last 3 cycles all 'accept' with no new capability -- change strategy or stop
 - judge repeated the same verdict/capability pair 165 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 27% (75 of 274 sessions) -- raise max_steps or shorten the task
 - generated tests: 5 failed of 216 recorded, 136 did not verify their capability

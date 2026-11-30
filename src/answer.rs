@@ -78,6 +78,33 @@ pub fn extract_result(raw: &str) -> Option<String> {
         {
             return Some(line.to_string());
         }
+        // A small model states the result after a prose marker and quotes it:
+        // the string "harness" to uppercase, resulting in "HARNESS".
+        let lower = line.to_ascii_lowercase();
+        for marker in ["resulting in ", "result is ", "answer is ", "output is "] {
+            let Some(position) = lower.find(marker) else {
+                continue;
+            };
+            let tail = line[position + marker.len()..].trim_start();
+            // Only a quoted token is a stated result; "the answer is done"
+            // must still reach the false-completion branch.
+            if !tail.starts_with(['"', '\'', '`']) {
+                continue;
+            }
+            let token = tail
+                .trim_start_matches(['"', '\'', '`'])
+                .split(|ch: char| {
+                    ch.is_whitespace() || ch == '"' || ch == '\'' || ch == '`' || ch == '.' || ch == ',' || ch == ';'
+                })
+                .next()
+                .unwrap_or("");
+            if !token.is_empty()
+                && token.chars().count() <= 40
+                && token.chars().any(|ch| ch.is_ascii_alphanumeric())
+            {
+                return Some(token.to_string());
+            }
+        }
         let words: Vec<&str> = line.split_whitespace().collect();
         if let Some(position) = words.iter().position(|word| *word == "is" || *word == "=") {
             if let Some(value) = words.get(position + 1) {
@@ -395,6 +422,19 @@ mod tests {
         assert_eq!(extract_result(""), None);
         assert!(!has_result("Task: uppercase the string harness"));
         assert!(has_result("sum=5"));
+    }
+
+    #[test]
+    fn extracts_a_quoted_result_after_a_prose_marker() {
+        assert_eq!(
+            extract_result(
+                "I have converted the string \"harness\" to uppercase, resulting in \"HARNESS\"."
+            ),
+            Some("HARNESS".to_string())
+        );
+        assert!(is_substantive_summary(
+            "Successfully converted \"harness\" to uppercase, resulting in \"HARNESS\"."
+        ));
     }
 
     #[test]
