@@ -2405,3 +2405,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   test article_timing_cells_disclose_their_sample_counts was red; timing
   cells now render e.g. '3/359'. 337 lib tests, 16 evidence, 6 integration
   green; article regenerated.
+
+- Final committed cycle 17a86f5 with llama worker: no-op cycle with honest
+  generated test. Headline artifacts regenerated from the appended log.
