@@ -21,6 +21,7 @@ pub struct RoundAnalysis {
     pub before: Vec<String>,
     pub after: Vec<String>,
     pub before_count: u128,
+    pub before_count_recorded: bool,
     pub after_count: u128,
     pub after_count_recorded: bool,
     pub needs: Vec<String>,
@@ -350,6 +351,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.context_pct = entry
                     .context_pct
                     .max(extract_num(line, "context_pct").unwrap_or(0));
+                entry.before_count_recorded = extract_num(line, "functions_before").is_some();
                 entry.before_count = extract_num(line, "functions_before").unwrap_or(0);
                 entry.after_count_recorded = extract_num(line, "functions_after").is_some();
         entry.after_count = extract_num(line, "functions_after").unwrap_or(0);
@@ -1017,8 +1019,16 @@ pub fn render(analysis: &Analysis) -> String {
             r.steps_total,
             r.needs.join(","),
             r.added.join(","),
-            r.before_count,
-            r.after_count,
+            if r.before_count_recorded {
+                r.before_count.to_string()
+            } else {
+                "not measured".to_string()
+            },
+            if r.after_count_recorded {
+                r.after_count.to_string()
+            } else {
+                "not measured".to_string()
+            },
             if r.total_ms == 0 {
                 "not measured".to_string()
             } else {
@@ -1443,6 +1453,17 @@ mod tests {
         let text = render(&analyze(&lines));
         assert!(!text.contains("avg=50ms"), "{}", text);
         assert!(text.contains("avg=100ms"), "{}", text);
+    }
+
+    #[test]
+    fn render_round_row_marks_unmeasured_inventory_as_not_measured() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":100}}"#.to_string(),
+        ];
+        let text = render(&analyze(&lines));
+        assert!(text.contains("not measured -> not measured"), "{}", text);
+        assert!(!text.contains("0 -> 0"), "{}", text);
     }
 
     #[test]

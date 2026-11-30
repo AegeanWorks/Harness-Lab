@@ -2039,3 +2039,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 8270d25 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 132 -- inventory rows need recorded fields
+
+- Late audit report: render() printed 0 -> 0 for round_end events without
+  function-count fields. Failing-first test render_round_row_marks_
+  unmeasured_inventory_as_not_measured was red; before_count_recorded and
+  after_count_recorded now gate those cells. 294 lib tests, 14 evidence,
+  6 integration green.
