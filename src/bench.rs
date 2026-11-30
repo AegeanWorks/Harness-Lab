@@ -906,7 +906,12 @@ impl BenchmarkReport {
             rows.sort_by(|a, b| {
                 b.2.partial_cmp(&a.2)
                     .unwrap_or(std::cmp::Ordering::Equal)
-                    .then_with(|| b.5.cmp(&a.5))
+                    .then_with(|| match (a.5, b.5) {
+                        (Some(x), Some(y)) => x.cmp(&y),
+                        (Some(_), None) => std::cmp::Ordering::Less,
+                        (None, Some(_)) => std::cmp::Ordering::Greater,
+                        (None, None) => std::cmp::Ordering::Equal,
+                    })
             });
             for (model, rounds, success, echo, tool, median, success_total, echo_total, tool_total) in rows {
                 out.push_str(&format!(
@@ -1429,6 +1434,23 @@ mod tests {
         assert!(json.contains("\"answer_samples\":3"), "{}", json);
         assert!(json.contains("\"adherence_samples\":3"), "{}", json);
         assert!(json.contains("\"cap_samples\":3"), "{}", json);
+    }
+
+    #[test]
+    fn docked_models_rank_faster_models_before_slower_ones() {
+        let mut fast = arm("fast", 1, 50);
+        fast.tag = "after".into();
+        let mut slow = arm("slow", 1, 100);
+        slow.tag = "after".into();
+        let mut unmeasured = arm("unknown", 1, 0);
+        unmeasured.tag = "after".into();
+        let report = BenchmarkReport { arms: vec![slow, fast, unmeasured], analysis: crate::analyze::analyze(&[]) };
+        let article = report.render_article("t", &[]);
+        let docked = article.split("## Docked models").nth(1).unwrap_or("");
+        let fast_row = docked.lines().position(|line| line.starts_with("| fast |")).unwrap_or(usize::MAX);
+        let slow_row = docked.lines().position(|line| line.starts_with("| slow |")).unwrap_or(usize::MAX);
+        let unknown_row = docked.lines().position(|line| line.starts_with("| unknown |")).unwrap_or(usize::MAX);
+        assert!(fast_row < slow_row && slow_row < unknown_row, "{}", docked);
     }
 
     #[test]

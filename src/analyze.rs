@@ -1074,7 +1074,11 @@ pub fn render(analysis: &Analysis) -> String {
             r.step,
             r.steps_total,
             r.needs.join(","),
-            r.added.join(","),
+            if r.added_recorded {
+                r.added.join(",")
+            } else {
+                "not measured".to_string()
+            },
             if r.before_count_recorded {
                 r.before_count.to_string()
             } else {
@@ -1579,6 +1583,14 @@ mod tests {
         let findings = analyze(&lines).findings;
         assert!(!findings.iter().any(|f| f.contains("requested but 0 added")), "{:?}", findings);
         assert!(findings.iter().any(|f| f.contains("additions not logged")), "{:?}", findings);
+    }
+
+    #[test]
+    fn render_does_not_claim_zero_additions_when_they_were_not_logged() {
+        let lines = vec![r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"task_id":"t","names":["add"],"had_need_lines":"true"}}"#.to_string()];
+        let text = render(&analyze(&lines));
+        assert!(text.contains("+[not measured]"), "{}", text);
+        assert!(!text.contains("+[]"), "{}", text);
     }
 
     #[test]

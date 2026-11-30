@@ -2353,3 +2353,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 32701d7 with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 160 -- honest rankings and round additions
+
+- Audit report: Docked models speed tie-break ranked the slowest first.
+  Failing-first test docked_models_rank_faster_models_before_slower_ones
+  was red; measured models now sort by ascending median, unmeasured last.
+- Gap report: analyze round rows printed +[] when additions were never
+  logged. Failing-first test render_does_not_claim_zero_additions_when_
+  they_were_not_logged was red; the cell now says +[not measured].
+- 331 lib tests, 15 evidence, 6 integration green.
