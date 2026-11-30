@@ -72,7 +72,8 @@ impl Arm {
         let timing_samples = measured.len();
         let total_ms: u128 = times.iter().sum();
         let sum = |pick: fn(&RoundAnalysis) -> u128| -> u128 {
-            rounds.iter().map(pick).sum::<u128>() / count.max(1) as u128
+            let measured_phases: Vec<u128> = rounds.iter().map(pick).filter(|value| *value > 0).collect();
+            measured_phases.iter().sum::<u128>() / measured_phases.len().max(1) as u128
         };
         let mut tasks: Vec<String> = rounds.iter().map(|r| r.task_id.clone()).collect();
         tasks.sort();
@@ -1119,6 +1120,24 @@ mod tests {
         let docked = article.split("## Docked models").nth(1).unwrap_or("");
         let row = docked.lines().find(|line| line.starts_with("| a |")).unwrap_or("");
         assert!(row.contains("| 100% | 0% | 100% |"), "{:?}", row);
+    }
+
+    #[test]
+    fn arm_phase_averages_ignore_unmeasured_rounds() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"probe_ms":100,"model_call_ms":80}}"#.to_string(),
+            r#"{"round":1,"kind":"functions_added","model":"m","payload":{"evolve_ms":20}}"#.to_string(),
+            r#"{"round":1,"kind":"agent_response","model":"m","payload":{"answer_ms":50,"model_call_ms":20}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":170}}"#.to_string(),
+            r#"{"round":2,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":2,"kind":"round_end","model":"m","payload":{"total_ms":100}}"#.to_string(),
+        ];
+        let arm = &summarize(&lines).arms[0];
+        assert_eq!(arm.avg_probe_ms, 100, "{:?}", arm.avg_probe_ms);
+        assert_eq!(arm.avg_evolve_ms, 20, "{:?}", arm.avg_evolve_ms);
+        assert_eq!(arm.avg_answer_ms, 50, "{:?}", arm.avg_answer_ms);
+        assert_eq!(arm.avg_call_ms, 100, "{:?}", arm.avg_call_ms);
     }
 
     #[test]

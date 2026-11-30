@@ -1925,3 +1925,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle d256851 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 123 -- phase averages ignore unmeasured rounds
+
+- Late gap report: avg_probe/evolve/answer/call divided by all rounds, so
+  one measured phase in two rounds published half the real average.
+  Failing-first test arm_phase_averages_ignore_unmeasured_rounds was red;
+  the sum closure now divides by measured phase values only. 278 lib tests,
+  14 evidence, 6 integration green; no artifact changes.
