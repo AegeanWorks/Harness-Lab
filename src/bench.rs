@@ -76,7 +76,11 @@ impl Arm {
     pub fn from_rounds(model: &str, rounds: &[RoundAnalysis]) -> Self {
         let count = rounds.len();
         let times: Vec<u128> = rounds.iter().map(|r| r.total_ms).collect();
-        let measured: Vec<u128> = times.iter().copied().filter(|ms| *ms > 0).collect();
+        let measured: Vec<u128> = rounds
+            .iter()
+            .filter(|round| round.total_ms_recorded)
+            .map(|round| round.total_ms)
+            .collect();
         let success_samples = rounds.iter().filter(|round| round.success.is_some()).count();
         let tool_call_samples = rounds.iter().filter(|round| round.tool_call_success.is_some()).count();
         let echo_samples = rounds.iter().filter(|round| round.echo_detected.is_some()).count();
@@ -1401,6 +1405,18 @@ mod tests {
         measured.push(r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"context_pct":42}}"#.to_string());
         let json = summarize(&measured).to_json();
         assert!(json.contains("\"context_pct\":42"), "{}", json);
+    }
+
+    #[test]
+    fn recorded_zero_round_duration_is_a_timing_sample() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":0}}"#.to_string(),
+        ];
+        let arm = &summarize(&lines).arms[0];
+        assert_eq!(arm.timing_samples, 1, "{:?}", arm.timing_samples);
+        assert_eq!(arm.median_ms, 0, "{:?}", arm.median_ms);
+        assert!(arm.to_json().contains("\"median_ms\":0"));
     }
 
     #[test]

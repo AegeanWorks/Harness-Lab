@@ -2408,3 +2408,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 17a86f5 with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 164 -- benchmark arms keep recorded zero durations
+
+- Audit report: Arm::from_rounds still filtered timing samples by value>0,
+  so a logged total_ms:0 vanished from benchmark.json. Failing-first test
+  recorded_zero_round_duration_is_a_timing_sample was red; samples now use
+  total_ms_recorded. 338 lib tests, 16 evidence, 6 integration green; no
+  artifact changes.
