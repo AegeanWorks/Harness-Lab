@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- revise
+# Autopilot cycle 2 -- revise
 
 ## Method
 
@@ -192,6 +192,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha (cycle2-10264-1795875175806) | 2 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle2-11764-1795885118688) | 2 | not measured | not measured | not measured | not measured | not measured |
 | alpha (cycle2-13228-1795875245496) | 2 | not measured | not measured | not measured | not measured | not measured |
+| llama (cycle2-16012-1796060395355) | 6 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle2-19720-1795935166818) | 2 | not measured | not measured | not measured | not measured | not measured |
 | alpha (cycle2-19972-1795884118192) | 2 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle2-21552-1795934620674) | 2 | not measured | not measured | not measured | not measured | not measured |
@@ -217,7 +218,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 73 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 143 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 3188 |
+| llama | 149 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 3188 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 3317 |
 | colon-finish | 2 | not measured | not measured | not measured | not measured |
@@ -1394,6 +1395,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 28701 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 19504 | 3 |  |
 | 1 | revise | Correct value; the output format is not the labelled result the brief models. | 0 | 0 | 5489 | 3 |  |
+| 1 | revise | Correct value; the output format is not the labelled result the brief models. | 0 | 0 | 18652 | 3 |  |
 
 ## Generated test verification
 
@@ -1603,10 +1605,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_234_bench.rs | true | false | 56264 |
 | 1 | tests/autopilot_cycle_234_bench.rs | true | false | 13053 |
 | 1 | tests/autopilot_cycle_235_bench.rs | true | false | 9612 |
+| 2 | tests/autopilot_cycle_236_bench.rs | true | false | 2007 |
 
 ## Wave trend
 
-234 waves: score 6 -> 7 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+235 waves: score 6 -> 7 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -2250,13 +2253,19 @@ Shared across models: add
 - round 645 (llama / sum-pair): 0 malformed NEED line(s): 
 - round 646 (llama / sum-pair): 0 malformed NEED line(s): 
 - round 647 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 648 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 649 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 650 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 651 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 652 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 653 (llama / sum-pair): 0 malformed NEED line(s): 
 - slowest round: 46 at 17302ms (llama / max-of-two)
-- 72 long task(s) ended without DONE -- check the turn budget or the task prompt
+- 73 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
 - judge repeated the same verdict/capability pair 154 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 28% (72 of 260 sessions) -- raise max_steps or shorten the task
-- generated tests: 4 failed of 204 recorded, 124 did not verify their capability
-- long-task turns 647: completed 188, placeholder DONE 188 (29%), answer repair 314 (49%) -- tighten the DONE prompt or repair rule
+- long-task cap hit in 28% (73 of 261 sessions) -- raise max_steps or shorten the task
+- generated tests: 4 failed of 205 recorded, 125 did not verify their capability
+- long-task turns 653: completed 188, placeholder DONE 194 (30%), answer repair 316 (48%) -- tighten the DONE prompt or repair rule
 - completion sources: model_done 169, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
