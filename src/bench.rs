@@ -34,6 +34,7 @@ pub struct Arm {
     pub tasks: Vec<String>,
     pub rounds: usize,
     pub functions_added: usize,
+    pub functions_added_recorded: bool,
     /// Inventory at the end of the leg, used for fair before/after deltas.
     pub functions_final: usize,
     pub functions_final_recorded: bool,
@@ -93,6 +94,7 @@ impl Arm {
             tasks,
             rounds: count,
             functions_added: rounds.iter().map(|r| r.added.len()).sum(),
+            functions_added_recorded: rounds.iter().any(|round| round.added_recorded),
             functions_final: rounds
                 .iter()
                 .rev()
@@ -172,14 +174,15 @@ impl Arm {
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"functions_final_recorded\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"context_pct_recorded\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{},\"timing_samples\":{},\"answer_samples\":{},\"adherence_samples\":{},\"cap_samples\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_added_recorded\":{},\"functions_final\":{},\"functions_final_recorded\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"context_pct_recorded\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{},\"timing_samples\":{},\"answer_samples\":{},\"adherence_samples\":{},\"cap_samples\":{}}}",
             escape(&self.model),
             escape(&self.tag),
             escape(&self.conversation),
             escape(&self.rev),
             self.tasks.iter().map(|t| format!("\"{}\"", escape(t))).collect::<Vec<_>>().join(","),
             self.rounds,
-            self.functions_added,
+            json_num(self.functions_added as u128, self.functions_added_recorded),
+            self.functions_added_recorded,
             self.functions_final,
             self.functions_final_recorded,
             self.total_ms,
@@ -197,7 +200,7 @@ impl Arm {
             self.tool_call_success_rate,
             self.echo_rate,
             self.answer_rate,
-            self.context_pct,
+            json_num(self.context_pct, self.context_pct_recorded),
             self.context_pct_recorded,
             self.adherence_rate,
             self.incomplete_rate,
@@ -657,7 +660,11 @@ impl BenchmarkReport {
                 arm.tag,
                 arm.conversation,
                 arm.rounds,
-                arm.functions_added,
+            if arm.functions_added_recorded {
+                arm.functions_added.to_string()
+            } else {
+                "not measured".to_string()
+            },
                 ms_cell(arm.mean_ms),
                 ms_cell(arm.median_ms),
                 ms_cell(arm.min_ms),
@@ -743,7 +750,8 @@ impl BenchmarkReport {
         for arm in &self.arms {
             out.push_str(&format!(
                 "| {} ({}) | {} | {} | {} | {} | {} | {} |\n",
-                arm.model, arm.tag, arm.rounds, arm.functions_added, ms_cell(arm.mean_ms),
+                arm.model, arm.tag, arm.rounds, if arm.functions_added_recorded { arm.functions_added.to_string() } else { "not measured".to_string() },
+                ms_cell(arm.mean_ms),
                 ms_cell(arm.median_ms), ms_cell(arm.min_ms), ms_cell(arm.max_ms)
             ));
         }
@@ -1117,6 +1125,7 @@ mod tests {
             tasks: vec!["t".into()],
             rounds: 3,
             functions_added: added,
+            functions_added_recorded: true,
             functions_final: added,
             functions_final_recorded: true,
             total_ms: median_ms * 3,
@@ -1197,6 +1206,33 @@ mod tests {
         let report = summarize(&lines);
         assert!((report.arms[0].tool_call_success_rate - 0.0).abs() < 1e-9, "{:?}", report.arms[0].tool_call_success_rate);
         assert!(report.analysis.findings.iter().any(|f| f.contains("tool call was not available")), "{:?}", report.analysis.findings);
+    }
+
+    #[test]
+    fn unlogged_additions_are_not_published_as_zero_added() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"names":["add"]}}"#.to_string(),
+        ];
+        let report = summarize(&lines);
+        let json = report.to_json();
+        assert!(json.contains("\"functions_added\":null"), "{}", json);
+        assert!(json.contains("\"functions_added_recorded\":false"), "{}", json);
+        let article = report.render_article("t", &[]);
+        let row = article.lines().find(|line| line.starts_with("| m (before)")).unwrap_or("");
+        assert!(row.contains("not measured"), "{}", row);
+    }
+
+    #[test]
+    fn arm_json_marks_unmeasured_context_pct_as_null() {
+        let lines = vec![r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string()];
+        let json = summarize(&lines).to_json();
+        assert!(json.contains("\"context_pct\":null"), "{}", json);
+        assert!(!json.contains("\"context_pct\":0"), "{}", json);
+        let mut measured = lines.clone();
+        measured.push(r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"context_pct":42}}"#.to_string());
+        let json = summarize(&measured).to_json();
+        assert!(json.contains("\"context_pct\":42"), "{}", json);
     }
 
     #[test]

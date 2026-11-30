@@ -2156,3 +2156,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 6b945ae with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 142 -- recorded flags for context and additions
+
+- Gap report: benchmark.json emitted context_pct:0 when unmeasured.
+  Failing-first test arm_json_marks_unmeasured_context_pct_as_null was red;
+  json_num now emits null without a recorded context measurement.
+- Audit report: functions_added published 0 when no functions_added event
+  existed. Failing-first test unlogged_additions_are_not_published_as_zero_
+  added was red; functions_added_recorded now gates JSON and both tables.
+  Five recompute artifacts regenerated; 307 lib tests, 15 evidence, 6
+  integration green.
