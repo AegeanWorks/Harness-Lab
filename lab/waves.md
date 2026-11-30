@@ -2516,3 +2516,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   the sequence from a bounded tail read before writing. 350 lib tests and 16
   evidence tests green; artifacts unchanged. Verified live: the next session's
   events were contiguous (seq 1436-1447) across the nested handles.
+
+## Wave 175 -- long-task steps keep their timing and tokens
+
+- Gap report: `task_step` logs `step_ms` and token counts, but analyze only
+  recorded the task identity, so every long-task arm rendered "not measured"
+  timing and the slowest-round finding could not see those turns. Failing-first
+  test long_task_step_duration_and_tokens_are_measured was red; steps now sum
+  `step_ms`, `model_call_ms`, prompt/completion tokens and context into the
+  round. Timing coverage rose from 3/359 to 359/359 samples, and the committed
+  arm assertion follows that evidence. 351 lib tests and 16 evidence tests
+  green; headline artifacts regenerated.

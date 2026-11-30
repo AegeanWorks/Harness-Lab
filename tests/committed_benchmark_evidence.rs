@@ -11,7 +11,8 @@ fn article_timing_cells_disclose_their_sample_counts() {
         .lines()
         .find(|line| line.starts_with("| llama-adopt-r144 (cycle1) |"))
         .expect("committed arm row");
-    assert!(row.contains("3/359"), "{}", row);
+    // Long-task steps are now timed, so the arm covers every round.
+    assert!(row.contains("359/359"), "{}", row);
 }
 
 #[test]

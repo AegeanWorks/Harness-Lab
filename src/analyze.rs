@@ -310,6 +310,20 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.tag = extract_str(line, "tag").unwrap_or_default();
                 entry.conversation = extract_str(line, "conversation").unwrap_or_default();
                 entry.task_id = extract_str(line, "task_id").unwrap_or_default();
+                // Each step logs its own duration and tokens; the round total
+                // is their sum, so long-task arms keep real timing samples.
+                entry.total_ms += extract_num(line, "step_ms").unwrap_or(0);
+                entry.total_ms_recorded |= extract_num(line, "step_ms").is_some();
+                entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
+                entry.model_call_ms_recorded |= extract_num(line, "model_call_ms").is_some();
+                entry.prompt_tokens += extract_num(line, "prompt_tokens").unwrap_or(0);
+                entry.completion_tokens += extract_num(line, "completion_tokens").unwrap_or(0);
+                entry.tokens_recorded |= extract_num(line, "prompt_tokens").is_some()
+                    || extract_num(line, "completion_tokens").is_some();
+                entry.context_pct = entry
+                    .context_pct
+                    .max(extract_num(line, "context_pct").unwrap_or(0));
+                entry.context_pct_recorded |= extract_num(line, "context_pct").is_some();
             }
             "round_start" => {
                 entry.protocol_expected = true;
@@ -1418,6 +1432,21 @@ mod tests {
         let draft = draft_review(&lines);
         assert!(draft.iter().any(|item| item.starts_with("NEED|add|")));
         assert!(draft.iter().any(|item| item.starts_with("EVIDENCE|")));
+    }
+
+    #[test]
+    fn long_task_step_duration_and_tokens_are_measured() {
+        let lines = vec![
+            r#"{"round":1,"kind":"task_step","model":"m","payload":{"task_id":"t","step":1,"step_ms":42,"prompt_tokens":10,"completion_tokens":5}}"#.to_string(),
+            r#"{"round":1,"kind":"task_step","model":"m","payload":{"task_id":"t","step":2,"step_ms":8,"prompt_tokens":2,"completion_tokens":1}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        let round = &analysis.rounds[0];
+        assert_eq!(round.total_ms, 50, "{:?}", round);
+        assert!(round.total_ms_recorded);
+        assert_eq!(round.prompt_tokens, 12);
+        assert_eq!(round.completion_tokens, 6);
+        assert!(round.tokens_recorded);
     }
 
     #[test]
