@@ -1,12 +1,16 @@
 # Autopilot backlog -- cycle 1 (revise)
 
-Judge reason: labelled result missing
+Judge reason: Correct value; the output format is not the labelled result the brief models.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
-## Add capability
+## Fix defect
 
-- add -- already requested but answer is unlabelled
+- result reported as a bare sentence -- end with one labelled result line such as sum: 5
+
+## Strengths
+
+- correct sum of 2 and 3 -- task_step.raw
 
 ## Evidence
 

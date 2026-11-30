@@ -1,4 +1,4 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- revise
 
 ## Method
 
@@ -44,6 +44,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-15396-1796019366744) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-16852-1796036999138) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-16944-1795961172356) | 2 | not measured | not measured | not measured | not measured | not measured |
+| llama (cycle1-17032-1796057629009) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-17288-1795973347276) | 1 | not measured | not measured | not measured | not measured | not measured |
 | qwen (cycle1-17548-1796021020400) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-17816-1795979478527) | 1 | not measured | not measured | not measured | not measured | not measured |
@@ -115,6 +116,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-27236-1795972731426) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-27440-1796024892661) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-27772-1795976153710) | 1 | not measured | not measured | not measured | not measured | not measured |
+| llama (cycle1-27784-1796056934745) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-28164-1795979839254) | 1 | not measured | not measured | not measured | not measured | not measured |
 | qwen (cycle1-28184-1795986840588) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-28292-1795969470375) | 1 | not measured | not measured | not measured | not measured | not measured |
@@ -173,6 +175,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | qwen (cycle1-5144-1796013680732) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-5416-1795892859833) | 3 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-6092-1795976314975) | 1 | not measured | not measured | not measured | not measured | not measured |
+| llama (cycle1-6152-1796057994378) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-6284-1796036432270) | 1 | not measured | not measured | not measured | not measured | not measured |
 | alpha (cycle1-7060-1795900720196) | 1 | not measured | not measured | not measured | not measured | not measured |
 | llama (cycle1-7884-1795981431565) | 1 | not measured | not measured | not measured | not measured | not measured |
@@ -211,7 +214,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 73 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 137 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 3188 |
+| llama | 140 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 3188 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 3317 |
 | colon-finish | 2 | not measured | not measured | not measured | not measured |
@@ -1118,6 +1121,24 @@ Shared across models: add
   - SCORE REASON labelled result missing
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-27784-1796056934760-judge | subject llama | judge bridge | verdict Some("revise") | score Some(7) | confidence Some(88)
+  - VERDICT REASON The arithmetic is correct, but the answer is an unlabelled sentence while the task brief expects a labelled result.
+  - SCORE REASON Correct value; the output format is not the labelled result the brief models.
+  - DEFECT [major] result reported as a bare sentence -> expected end with one labelled result line such as sum: 5
+  - STRENGTH correct sum of 2 and 3 (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
+- conversation conv-17032-1796057629027-judge | subject llama | judge bridge | verdict Some("revise") | score Some(7) | confidence Some(88)
+  - VERDICT REASON The arithmetic is correct, but the answer is an unlabelled sentence while the task brief expects a labelled result.
+  - SCORE REASON Correct value; the output format is not the labelled result the brief models.
+  - DEFECT [major] result reported as a bare sentence -> expected end with one labelled result line such as sum: 5
+  - STRENGTH correct sum of 2 and 3 (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
+- conversation conv-6152-1796057994895-judge | subject llama | judge bridge | verdict Some("revise") | score Some(7) | confidence Some(88)
+  - VERDICT REASON The arithmetic is correct, but the answer is an unlabelled sentence while the task brief expects a labelled result.
+  - SCORE REASON Correct value; the output format is not the labelled result the brief models.
+  - DEFECT [major] result reported as a bare sentence -> expected end with one labelled result line such as sum: 5
+  - STRENGTH correct sum of 2 and 3 (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -1562,6 +1583,8 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_231_bench.rs | true | false | 5167 |
 | 1 | tests/autopilot_cycle_232_bench.rs | true | false | 6930 |
 | 1 | tests/autopilot_cycle_233_bench.rs | true | false | 1571 |
+| 1 | tests/autopilot_cycle_234_bench.rs | true | false | 6131 |
+| 1 | tests/autopilot_cycle_234_bench.rs | true | false | 56264 |
 
 ## Wave trend
 
@@ -2203,13 +2226,16 @@ Shared across models: add
 - round 639 (llama / sum-pair): 0 malformed NEED line(s): 
 - round 640 (qwen / sum-pair): 0 malformed NEED line(s): 
 - round 641 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 642 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 643 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 644 (llama / sum-pair): 0 malformed NEED line(s): 
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 149 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 28% (72 of 254 sessions) -- raise max_steps or shorten the task
-- generated tests: 4 failed of 200 recorded, 120 did not verify their capability
-- long-task turns 641: completed 182, placeholder DONE 188 (29%), answer repair 308 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 163, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- judge repeated the same verdict/capability pair 152 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 28% (72 of 257 sessions) -- raise max_steps or shorten the task
+- generated tests: 4 failed of 202 recorded, 122 did not verify their capability
+- long-task turns 644: completed 185, placeholder DONE 188 (29%), answer repair 311 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 166, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
