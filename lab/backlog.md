@@ -1,12 +1,16 @@
 # Autopilot backlog -- cycle 1 (reject)
 
-Judge reason: The requested count is factually wrong, so the session failed.
+Judge reason: The held-out task answer is wrong on every turn.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
 ## Fix defect
 
-- reported 4 vowels in harness -- the correct count is 2 (a and e)
+- reported 'a' as the third character -- the third character is 'r'
+
+## Strengths
+
+- the harness verifier refused the wrong answer -- verification_failed
 
 ## Evidence
 

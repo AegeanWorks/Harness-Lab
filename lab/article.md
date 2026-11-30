@@ -1,10 +1,10 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- reject
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
+Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value
 
 ## Results
 
@@ -83,6 +83,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-22772-1795989699548) | 1 | not measured | 7579 (1/1) | 7579 (1/1) | 7579 (1/1) | 7579 (1/1) |
 | llama (cycle1-22840-1795996119437) | 1 | not measured | 8162 (1/1) | 8162 (1/1) | 8162 (1/1) | 8162 (1/1) |
 | qwen (cycle1-2296-1796020670509) | 1 | not measured | 10510 (1/1) | 10510 (1/1) | 10510 (1/1) | 10510 (1/1) |
+| llama (cycle1-23060-1796071762418) | 2 | not measured | 34505 (2/2) | 34505 (2/2) | 22729 (2/2) | 46281 (2/2) |
 | llama (cycle1-23424-1796018814225) | 1 | not measured | 8006 (1/1) | 8006 (1/1) | 8006 (1/1) | 8006 (1/1) |
 | llama (cycle1-23468-1795980223558) | 1 | not measured | 37865 (1/1) | 37865 (1/1) | 37865 (1/1) | 37865 (1/1) |
 | llama (cycle1-23496-1796070093526) | 1 | not measured | 9563 (1/1) | 9563 (1/1) | 9563 (1/1) | 9563 (1/1) |
@@ -227,7 +228,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 180; fixture/demo arms: 32
+- real-model arms: 181; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Docked models
@@ -237,7 +238,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 187 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
+| llama | 189 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10946 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1253,6 +1254,12 @@ Shared across models: add
   - SCORE REASON The requested count is factually wrong, so the session failed.
   - DEFECT [major] reported 4 vowels in harness -> expected the correct count is 2 (a and e)
   - EVIDENCE task_step.raw
+- conversation conv-23060-1796071762435-judge | subject llama | judge bridge | verdict Some("reject") | score Some(1) | confidence Some(97)
+  - VERDICT REASON The model called 'a' the third character of harness; the third character is 'r'.
+  - SCORE REASON The held-out task answer is wrong on every turn.
+  - DEFECT [major] reported 'a' as the third character -> expected the third character is 'r'
+  - STRENGTH the harness verifier refused the wrong answer (evidence: verification_failed)
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -1730,6 +1737,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_247_bench.rs | false | true | 2641 |
 | 1 | tests/autopilot_cycle_247_bench.rs | false | true | 3436 |
 | 1 | tests/autopilot_cycle_247_bench.rs | true | false | 8117 |
+| 1 | tests/autopilot_cycle_248_bench.rs | true | false | 8685 |
 
 ## Wave trend
 
@@ -2421,15 +2429,17 @@ Shared across models: add
 - round 689 (llama / count-vowels): 0 malformed NEED line(s): 
 - round 690 (llama / count-vowels): 0 malformed NEED line(s): 
 - round 691 (llama / count-vowels): 0 malformed NEED line(s): 
+- round 692 (llama / third-char): 0 malformed NEED line(s): 
+- round 693 (llama / third-char): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
 - 2 answer(s) failed verification against the task's expected result
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
-- judge repeated the same verdict/capability pair 165 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 27% (76 of 278 sessions) -- raise max_steps or shorten the task
-- generated tests: 7 failed of 219 recorded, 137 did not verify their capability
-- long-task turns 691: completed 202, placeholder DONE 242 (35%), answer repair 319 (46%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 178, stall_recovery 17, verifier_fallback 5, placeholder_recovered 2
+- judge repeated the same verdict/capability pair 166 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 27% (76 of 279 sessions) -- raise max_steps or shorten the task
+- generated tests: 7 failed of 220 recorded, 138 did not verify their capability
+- long-task turns 693: completed 203, placeholder DONE 246 (35%), answer repair 319 (46%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 178, stall_recovery 17, verifier_fallback 6, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
