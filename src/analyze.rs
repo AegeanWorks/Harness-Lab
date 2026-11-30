@@ -30,6 +30,7 @@ pub struct RoundAnalysis {
     pub malformed: Vec<String>,
     pub duplicates: Vec<String>,
     pub added: Vec<String>,
+    pub added_recorded: bool,
     pub probe_ms: u128,
     pub evolve_ms: u128,
     pub answer_ms: u128,
@@ -318,6 +319,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 }
             }
             "functions_added" => {
+                entry.added_recorded = true;
                 entry.added = extract_list(line, "added");
                 entry.after = extract_list(line, "available_after");
                 entry.evolve_ms = extract_num(line, "evolve_ms").unwrap_or(0);
@@ -437,13 +439,23 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 ));
             }
         } else if r.added.is_empty() {
-            findings.push(format!(
-                "round {} ({} / {}): {} requested but 0 added (already present or duplicate)",
-                r.round,
-                r.model,
-                r.task_id,
-                r.needs.len()
-            ));
+            if r.added_recorded {
+                findings.push(format!(
+                    "round {} ({} / {}): {} requested but 0 added (already present or duplicate)",
+                    r.round,
+                    r.model,
+                    r.task_id,
+                    r.needs.len()
+                ));
+            } else {
+                findings.push(format!(
+                    "round {} ({} / {}): {} requested but function additions not logged",
+                    r.round,
+                    r.model,
+                    r.task_id,
+                    r.needs.len()
+                ));
+            }
         }
     }
     if let Some(slowest) = rounds
@@ -1453,6 +1465,14 @@ mod tests {
         let text = render(&analyze(&lines));
         assert!(!text.contains("avg=50ms"), "{}", text);
         assert!(text.contains("avg=100ms"), "{}", text);
+    }
+
+    #[test]
+    fn unlogged_additions_are_not_reported_as_zero_added() {
+        let lines = vec![r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"task_id":"t","names":["add"],"had_need_lines":"true"}}"#.to_string()];
+        let findings = analyze(&lines).findings;
+        assert!(!findings.iter().any(|f| f.contains("requested but 0 added")), "{:?}", findings);
+        assert!(findings.iter().any(|f| f.contains("additions not logged")), "{:?}", findings);
     }
 
     #[test]

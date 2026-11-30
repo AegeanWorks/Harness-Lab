@@ -2058,3 +2058,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   was red; compare_arms now requires a recorded, non-empty task set and
   returns Incomparable 'task set not recorded in a leg'. 295 lib tests,
   14 evidence, 6 integration green; committed artifacts unchanged.
+
+- Final committed cycle 2ba7d2b with llama worker: no-op cycle with honest
+  generated test and clean git status.
+
+
+## Wave 134 -- unlogged additions are not zero additions
+
+- Late wave-132 report: an interrupted round with needs but no functions_added
+  published '0 added (already present or duplicate)'. Failing-first test
+  unlogged_additions_are_not_reported_as_zero_added was red; added_recorded
+  now splits the finding into a measured zero and 'additions not logged'.
+  296 lib tests, 14 evidence, 6 integration green.
