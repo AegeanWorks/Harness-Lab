@@ -213,3 +213,37 @@ answers; `pub(super)`, `pub(in crate::x)`, `pub async`, `pub const` and
 `async fn` definitions are now named and checked; and `_` is rejected as a
 function name. Current gate state: 220 lib tests, 14 committed-evidence
 tests, 6 integration tests, all green at commit `8ede08e`.
+
+## Post-report updates (waves 89-102)
+
+Recurring theme: predicates that check a token anywhere in a line, or a
+corpus that contains its own subject, keep producing false certifications.
+Each item below was caught by a red pure test before the fix:
+
+- **Raw strings** in `strip_noise` (89) and comment/string coverage in
+  `untested_functions` (98) can no longer fake call sites or test references.
+- **Judge identity** now qualifies both score and token trends (89/91/97)
+  and repeated-review counts (95). The article no longer calls mixed raters
+  'degrading', 'shrinking', or one template-driven judge.
+- **Completion honesty**: substantive DONE results (77), bare FINISHED (84/85),
+  echoed DONE instructions (95), prose DONE claims (96), and false completions
+  (92) are classified correctly; completion sources use logged recovery
+  events (93) and the article exposes `capability_verified` (94).
+- **Capability evidence**: real cycle logs (78), removal and rejection
+  tombstones (79/99), hash stubs and withheld specs (73/75), keyword and
+  wildcard names (86/91), the `fn` keyword boundary (97/99), and signature
+  name matching (98) all gate synthesis and generated benchmark tests.
+- **Verdict honesty**: quality gains earn Adopt (83), NoChange never calls
+  a quality delta caching (92/101), cap-hit rises Reject (100/101),
+  and `cap_rate_delta` is published in `benchmark.json` (101).
+- **Answer honesty**: protocol markers (90), bare numerics (93), and
+  placeholder final answers (94) no longer inflate `answer_rate`.
+- **Auditability**: older verdicts have committed raw logs (82), held-out
+  verdicts recompute (87), and self-citations or empty field values (87/102)
+  cannot certify a judge's own evidence claim.
+
+Current gate state after wave 101: 242 lib tests, 14 committed-evidence
+tests, 6 integration tests, `check-tests`, and the compile gate all green.
+The headline self-improvement claim is still narrow: the only clean real-
+model Adopt is a two-task llama bracket, and the held-out Qwen bracket
+rejected the evolved capabilities (50% -> 0%). No generalization claim is made.
