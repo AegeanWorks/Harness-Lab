@@ -1883,3 +1883,6 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Failing-first test arm_json_publishes_rate_sample_counts was red; the three
   counts are now exported and four committed artifacts regenerated from
   unchanged raw logs. 272 lib tests, 14 evidence, 6 integration green.
+
+- Final committed cycle 31bb8ac on the clean tree: no-op cycle with honest
+  generated test and clean git status.
