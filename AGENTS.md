@@ -29,6 +29,20 @@ manual runs, not to replace the speaking agent as the judge in a real session.
 A real autonomous run must use the conversation bridge
 (`--judge-stdio` / the default), with you answering each `review_request`.
 
+## Default working mode: model-driven autopilot
+
+A wave is a **real model run**, not harness maintenance by itself. The default
+way of working on this project is:
+
+    cargo run -- autopilot --dir lab --cycles 2
+
+with the speaking agent as the bridge judge, answering every
+`review_request` and letting the harness act on the review. Harness-only
+evidence fixes (drafts, timings, sequence numbers, logs) are maintenance
+between waves; they do not replace a wave. Every wave must leave at least one
+`task_step` / `task_completed` event with a real model's raw answer in
+`lab/events.jsonl` and an `autopilot_cycle` commit that cites it.
+
 ## Other rules
 
 - Read `.aikit/guidelines.md` (G-001..G-028) before editing.

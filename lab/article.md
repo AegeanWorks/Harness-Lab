@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- accept
+# Evolving harness: model comparison
 
 ## Method
 
@@ -1411,6 +1411,7 @@ Shared across models: add
 | 1 | revise | Correct value; the output format is not the labelled result the brief models. | 0 | 0 | 18652 | 3 |  |
 | 2 | revise | Correct value; the output format is not the labelled result the brief models. | 0 | 0 | 93187 | 3 |  |
 | 1 | revise | Correct value; the output format is not the labelled result the brief models. | 0 | 0 | 4165 | 3 |  |
+| 1 | accept | Correct arithmetic, finished with DONE, and needs no new harness capability. | 0 | 0 | 30455 | 3 |  |
 
 ## Generated test verification
 
@@ -1626,7 +1627,7 @@ Shared across models: add
 
 ## Wave trend
 
-237 waves: score 6 -> 7 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+238 waves: score 6 -> 9 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -2286,7 +2287,6 @@ Shared across models: add
 - round 661 (llama / sum-pair): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 74 long task(s) ended without DONE -- check the turn budget or the task prompt
-- autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
 - judge repeated the same verdict/capability pair 156 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 28% (74 of 264 sessions) -- raise max_steps or shorten the task
 - generated tests: 4 failed of 207 recorded, 127 did not verify their capability

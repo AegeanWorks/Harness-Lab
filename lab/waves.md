@@ -2536,3 +2536,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   events_do_not_create_rounds was red; `review_missing` is now session-level
   metadata like `autopilot_stagnant`. 352 lib tests and 16 evidence tests
   green; headline artifacts regenerated.
+
+## Wave 177 -- model-driven accept on Qwen 2.5 0.5B
+
+- Default-mode run: `autopilot` against Qwen2.5-0.5B-Instruct served at the
+  local endpoint. The worker answered `DONE|The sum of 2 and 3 is 5.` in one
+  turn; the judge accepted 9/10 with confidence 92 and the harness logged
+  `autopilot_satisfied` (seq 1466), commit 9d9ab1a. No capability change was
+  needed. This is the baseline every later wave must beat.
