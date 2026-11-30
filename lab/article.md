@@ -103,6 +103,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-30556-1795992184939) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-30596-1795963940198) | 2 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-30908-1795963077041) | 2 | 0 | 0 | 0 | 0 | 0 |
+| llama (cycle1-31040-1796017814244) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-31068-1795981168547) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-31184-1795978071445) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-31420-1795959717395) | 2 | 0 | 0 | 0 | 0 | 0 |
@@ -145,7 +146,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 - alpha before -> after on [filter-evens, format-report, max-of-two, sum-pair, uppercase]: capability +0, speed 73ms -> 73ms (x1.00), **Tradeoff** -- equal capability, quality and speed
   - keep: capability +0, speed x1.00, success +0; revert: capability +0, speed x1.00, success -0
-- strict-need-fixture before -> after on [strict-need-fixture]: capability +0, speed 101ms -> 113ms (x0.89), **InsufficientData** -- fewer than two rounds in a leg -- fewer than 2 rounds in a leg, so no claim is made
+- strict-need-fixture before -> after on [strict-need-fixture]: capability +0, speed 101ms -> 113ms (x0.89), **InsufficientData** -- fewer than two rounds in a leg -- fewer than two rounds in a leg, so no claim is made
   - keep: capability +0, speed x0.89, success -1; revert: capability +0, speed x1.12, success +1
 
 ## Docked models
@@ -156,7 +157,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | beta | 5 | 100% | 0% | 100% | 73 |
 | strict-need-fixture | 2 | 50% | 0% | 100% | 107 |
 | alpha | 62 | 40% | 0% | 40% | 0 |
-| llama | 107 | 4% | 0% | 5% | 0 |
+| llama | 108 | 4% | 0% | 5% | 0 |
 | colon-finish | 2 | 0% | 0% | 0% | 0 |
 | llama-adopt-r144 | 383 | 0% | 0% | 0% | 0 |
 | placeholder-recovery | 2 | 0% | 0% | 0% | 0 |
@@ -556,6 +557,9 @@ Shared across models: add
 - conversation conv-456-1796017483754-judge | subject qwen | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-31040-1796017814258-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -738,6 +742,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 3813 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 3839 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 13332 | 3 |  |
+| 1 | revise | labelled result missing | 0 | 0 | 10806 | 3 |  |
 
 ## Generated test verification
 
@@ -887,10 +892,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_175_bench.rs | true | false | 4137 |
 | 1 | tests/autopilot_cycle_176_bench.rs | true | false | 3652 |
 | 1 | tests/autopilot_cycle_177_bench.rs | true | false | 5046 |
+| 1 | tests/autopilot_cycle_178_bench.rs | true | false | 3965 |
 
 ## Wave trend
 
-176 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
+177 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -1472,12 +1478,13 @@ Shared across models: add
 - round 583 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 584 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 585 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 586 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 93 times -- reviews are template-driven, not independent evidence
+- judge repeated the same verdict/capability pair 94 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 36% of sessions -- raise max_steps or shorten the task
-- long-task turns 585: completed 126, placeholder DONE 188 (32%), answer repair 278 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 107, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- long-task turns 586: completed 127, placeholder DONE 188 (32%), answer repair 279 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 108, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
