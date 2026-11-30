@@ -1,14 +1,14 @@
 # Autopilot backlog -- cycle 1 (accept)
 
-Judge reason: Correct max of 7 and 4 is 7, with a model-reported completion.
+Judge reason: Correct HARNESS result, model_done at step 1, no fallback.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
 ## Strengths
 
-- correct larger value 7 -- task_step.raw
+- quoted result HARNESS accepted as substantive -- task_completed.source=model_done
 
 ## Evidence
 
-- task_step.raw
+- task_completed.source
 

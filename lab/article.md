@@ -1,4 +1,4 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- accept
 
 ## Method
 
@@ -109,6 +109,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-25856-1796020842262) | 1 | not measured | 7271 (1/1) | 7271 (1/1) | 7271 (1/1) | 7271 (1/1) |
 | llama (cycle1-25956-1795964378051) | 2 | not measured | 14494 (2/2) | 14494 (2/2) | 14472 (2/2) | 14517 (2/2) |
 | llama (cycle1-25988-1795993940761) | 1 | not measured | 6094 (1/1) | 6094 (1/1) | 6094 (1/1) | 6094 (1/1) |
+| llama (cycle1-26112-1796069589699) | 1 | not measured | 19698 (1/1) | 19698 (1/1) | 19698 (1/1) | 19698 (1/1) |
 | alpha (cycle1-26192-1795901647725) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | qwen (cycle1-26248-1795983693541) | 1 | not measured | 12717 (1/1) | 12717 (1/1) | 12717 (1/1) | 12717 (1/1) |
 | llama (cycle1-26352-1795964493077) | 2 | not measured | 10908 (2/2) | 10908 (2/2) | 8657 (2/2) | 13159 (2/2) |
@@ -193,6 +194,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | qwen (cycle1-7884-1795985117851) | 1 | not measured | 43307 (1/1) | 43307 (1/1) | 43307 (1/1) | 43307 (1/1) |
 | llama (cycle1-8016-1795959450599) | 2 | not measured | 17158 (2/2) | 17158 (2/2) | 10573 (2/2) | 23744 (2/2) |
 | llama (cycle1-832-1796016428718) | 1 | not measured | 9429 (1/1) | 9429 (1/1) | 9429 (1/1) | 9429 (1/1) |
+| llama (cycle1-9044-1796069368753) | 6 | not measured | 22220 (6/6) | 20984 (6/6) | 11471 (6/6) | 37753 (6/6) |
 | llama (cycle1-9264-1795981034530) | 1 | not measured | 7104 (1/1) | 7104 (1/1) | 7104 (1/1) | 7104 (1/1) |
 | llama (cycle1-9752-1796067302469) | 2 | not measured | 64677 (2/2) | 64677 (2/2) | 63401 (2/2) | 65953 (2/2) |
 | llama (cycle1-9804-1795971032686) | 1 | not measured | 16981 (1/1) | 16981 (1/1) | 16981 (1/1) | 16981 (1/1) |
@@ -229,7 +231,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 171 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10907 |
+| llama | 178 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1221,6 +1223,11 @@ Shared across models: add
   - SCORE REASON Correct max of 7 and 4 is 7, with a model-reported completion.
   - STRENGTH correct larger value 7 (evidence: task_step.raw)
   - EVIDENCE task_step.raw
+- conversation conv-26112-1796069589714-judge | subject llama | judge bridge | verdict Some("accept") | score Some(9) | confidence Some(93)
+  - VERDICT REASON The model completed uppercase in one turn and reported the quoted result.
+  - SCORE REASON Correct HARNESS result, model_done at step 1, no fallback.
+  - STRENGTH quoted result HARNESS accepted as substantive (evidence: task_completed.source=model_done)
+  - EVIDENCE task_completed.source
 
 
 ## Autonomous sessions
@@ -1692,6 +1699,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_243_bench.rs | true | false | 2202 |
 | 2 | tests/autopilot_cycle_244_bench.rs | true | false | 9317 |
 | 1 | tests/autopilot_cycle_245_bench.rs | true | false | 10285 |
+| 1 | tests/autopilot_cycle_246_bench.rs | true | false | 2008 |
 
 ## Wave trend
 
@@ -2367,13 +2375,21 @@ Shared across models: add
 - round 673 (llama / format-report): 0 malformed NEED line(s): 
 - round 674 (llama / format-report): 0 malformed NEED line(s): 
 - round 675 (llama / max-of-two): 0 malformed NEED line(s): 
+- round 676 (llama / uppercase): 0 malformed NEED line(s): 
+- round 677 (llama / uppercase): 0 malformed NEED line(s): 
+- round 678 (llama / uppercase): 0 malformed NEED line(s): 
+- round 679 (llama / uppercase): 0 malformed NEED line(s): 
+- round 680 (llama / uppercase): 0 malformed NEED line(s): 
+- round 681 (llama / uppercase): 0 malformed NEED line(s): 
+- round 682 (llama / uppercase): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
-- 74 long task(s) ended without DONE -- check the turn budget or the task prompt
+- 75 long task(s) ended without DONE -- check the turn budget or the task prompt
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
-- judge repeated the same verdict/capability pair 164 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 27% (74 of 272 sessions) -- raise max_steps or shorten the task
-- generated tests: 5 failed of 215 recorded, 135 did not verify their capability
-- long-task turns 675: completed 198, placeholder DONE 222 (33%), answer repair 319 (47%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 174, stall_recovery 17, verifier_fallback 5, placeholder_recovered 2
+- AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
+- judge repeated the same verdict/capability pair 165 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 27% (75 of 274 sessions) -- raise max_steps or shorten the task
+- generated tests: 5 failed of 216 recorded, 136 did not verify their capability
+- long-task turns 682: completed 199, placeholder DONE 234 (34%), answer repair 319 (47%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 175, stall_recovery 17, verifier_fallback 5, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
