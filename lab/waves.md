@@ -1886,3 +1886,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 31bb8ac on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 120 -- timing denominators and honest Results cells
+
+- Audit report: benchmark.json published timing statistics without a count
+  of measured rounds. Failing-first test arm_json_publishes_timing_sample_
+  count was red; timing_samples is now exported and four committed
+  artifacts regenerated from unchanged raw logs.
+- Gap report: the article Results table printed 0 ms for unmeasured arms.
+  Failing-first test results_table_does_not_publish_unmeasured_timing_as_
+  zero_ms was red (after correcting its row lookup); timing cells now say
+  'not measured'. 274 lib tests, 14 evidence, 6 integration green.

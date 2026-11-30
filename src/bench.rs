@@ -58,6 +58,7 @@ pub struct Arm {
     pub success_samples: usize,
     pub tool_call_samples: usize,
     pub echo_samples: usize,
+    pub timing_samples: usize,
 }
 
 impl Arm {
@@ -68,6 +69,7 @@ impl Arm {
         let success_samples = rounds.iter().filter(|round| round.success.is_some()).count();
         let tool_call_samples = rounds.iter().filter(|round| round.tool_call_success.is_some()).count();
         let echo_samples = rounds.iter().filter(|round| round.echo_detected.is_some()).count();
+        let timing_samples = measured.len();
         let total_ms: u128 = times.iter().sum();
         let sum = |pick: fn(&RoundAnalysis) -> u128| -> u128 {
             rounds.iter().map(pick).sum::<u128>() / count.max(1) as u128
@@ -139,13 +141,14 @@ impl Arm {
             success_samples,
             tool_call_samples,
             echo_samples,
+            timing_samples,
         }
     }
 
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{},\"timing_samples\":{}}}",
             escape(&self.model),
             escape(&self.tag),
             escape(&self.conversation),
@@ -175,7 +178,8 @@ impl Arm {
             self.cap_rate,
             self.success_samples,
             self.echo_samples,
-            self.tool_call_samples
+            self.tool_call_samples,
+            self.timing_samples
         )
     }
 }
@@ -223,6 +227,14 @@ pub struct Comparison {
 /// Capability first: more functions gained wins even if slower. A slower arm
 /// with the same capability is a tradeoff that must be reported, not hidden.
 /// Finite speed ratio: a missing/zero duration is never an infinite speedup.
+fn ms_cell(value: u128) -> String {
+    if value == 0 {
+        "not measured".to_string()
+    } else {
+        value.to_string()
+    }
+}
+
 pub fn timing_is_measured(before_ms: u128, after_ms: u128) -> bool {
     before_ms > 0 && after_ms > 0
 }
@@ -615,7 +627,8 @@ impl BenchmarkReport {
         for arm in &self.arms {
             out.push_str(&format!(
                 "| {} ({}) | {} | {} | {} | {} | {} | {} |\n",
-                arm.model, arm.tag, arm.rounds, arm.functions_added, arm.mean_ms, arm.median_ms, arm.min_ms, arm.max_ms
+                arm.model, arm.tag, arm.rounds, arm.functions_added, ms_cell(arm.mean_ms),
+                ms_cell(arm.median_ms), ms_cell(arm.min_ms), ms_cell(arm.max_ms)
             ));
         }
         out.push('\n');
@@ -994,6 +1007,7 @@ mod tests {
             success_samples: 3,
             tool_call_samples: 3,
             echo_samples: 3,
+            timing_samples: 3,
             success_rate: 1.0,
             tool_call_success_rate: 1.0,
             echo_rate: 0.0,
@@ -1053,6 +1067,13 @@ mod tests {
         let report = summarize(&lines);
         assert!((report.arms[0].tool_call_success_rate - 0.0).abs() < 1e-9, "{:?}", report.arms[0].tool_call_success_rate);
         assert!(report.analysis.findings.iter().any(|f| f.contains("tool call was not available")), "{:?}", report.analysis.findings);
+    }
+
+    #[test]
+    fn arm_json_publishes_timing_sample_count() {
+        let report = BenchmarkReport { arms: vec![arm("before", 1, 100)], analysis: crate::analyze::analyze(&[]) };
+        let json = report.to_json();
+        assert!(json.contains("\"timing_samples\":3"), "{}", json);
     }
 
     #[test]
@@ -1351,6 +1372,15 @@ mod tests {
         assert!(needs_remasure(comparison.verdict));
         let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
         assert!(report.render_article("t", &[]).contains("no timing data"));
+    }
+
+    #[test]
+    fn results_table_does_not_publish_unmeasured_timing_as_zero_ms() {
+        let report = BenchmarkReport { arms: vec![arm("a", 1, 0)], analysis: crate::analyze::analyze(&[]) };
+        let article = report.render_article("t", &[]);
+        let row = article.lines().find(|line| line.starts_with("| a (")).unwrap_or("");
+        assert!(row.contains("not measured"), "{:?}", row);
+        assert!(!row.contains("| 0 | 0 | 0 | 0 |"), "{:?}", row);
     }
 
     #[test]
