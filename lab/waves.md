@@ -1988,3 +1988,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Final committed cycle 656a212 on the clean tree: no-op cycle with honest
   generated test and clean git status. A stale .autopilot.lock (dead PID 9168)
   was removed before the successful cycle.
+
+## Wave 128 -- cap-rate denominators and honest CLI rate cells
+
+- Two reports: cap_rate was the only verdict-driving rate without samples,
+  and render_table printed 0% for unmeasured rates. Failing-first tests
+  benchmark_table_marks_unmeasured_rates_as_not_measured and
+  unmeasured_cap_rate_does_not_fabricate_an_adoption were red; cap_samples
+  is published, the CLI uses rate_cell, and an unmeasured leg contributes
+  zero cap delta (not a global verdict gate, which would void committed
+  Adopts). Four committed artifacts regenerated; 288 lib tests, 14 evidence,
+  6 integration green.

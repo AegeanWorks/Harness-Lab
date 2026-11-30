@@ -61,6 +61,7 @@ pub struct Arm {
     pub timing_samples: usize,
     pub answer_samples: usize,
     pub adherence_samples: usize,
+    pub cap_samples: usize,
 }
 
 impl Arm {
@@ -153,13 +154,14 @@ impl Arm {
             timing_samples,
             answer_samples,
             adherence_samples,
+            cap_samples: 0,
         }
     }
 
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{},\"timing_samples\":{},\"answer_samples\":{},\"adherence_samples\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{},\"timing_samples\":{},\"answer_samples\":{},\"adherence_samples\":{},\"cap_samples\":{}}}",
             escape(&self.model),
             escape(&self.tag),
             escape(&self.conversation),
@@ -192,7 +194,8 @@ impl Arm {
             self.tool_call_samples,
             self.timing_samples,
             self.answer_samples,
-            self.adherence_samples
+            self.adherence_samples,
+            self.cap_samples
         )
     }
 }
@@ -306,7 +309,12 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let tool_call_delta = after.tool_call_success_rate - before.tool_call_success_rate;
     let answer_delta = after.answer_rate - before.answer_rate;
     let adherence_delta = after.adherence_rate - before.adherence_rate;
-    let cap_rate_delta = after.cap_rate - before.cap_rate;
+    // A leg with no long-task events contributes no cap-rate evidence.
+    let cap_rate_delta = if before.cap_samples > 0 && after.cap_samples > 0 {
+        after.cap_rate - before.cap_rate
+    } else {
+        0.0
+    };
     let verdict = if !same_tasks {
         // A capability delta measured on different tasks says nothing about
         // the models; an honest article must not present it as a verdict.
@@ -534,6 +542,7 @@ pub fn summarize(lines: &[String]) -> BenchmarkReport {
             .filter(in_arm)
             .count();
         let total = completed + incomplete;
+        arm.cap_samples = total;
         if total > 0 {
             let rate = incomplete as f64 / total as f64;
             arm.incomplete_rate = rate;
@@ -602,7 +611,7 @@ impl BenchmarkReport {
         );
         for arm in &self.arms {
             out.push_str(&format!(
-                "{:<16} {:<8} {:<31} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {:<7} {:.0}%    {:.0}%      {:.0}%      {:.0}%      {}      {:.0}%      {:.0}%\n",
+                "{:<16} {:<8} {:<31} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {:<7} {:<7}      {:<7}        {:<7}        {:<7}        {}      {:<7}      {:<7}\n",
                 arm.model,
                 arm.tag,
                 arm.conversation,
@@ -618,13 +627,13 @@ impl BenchmarkReport {
                 arm.prompt_tokens,
                 arm.completion_tokens,
                 arm.avg_call_ms,
-                arm.success_rate * 100.0,
-                arm.tool_call_success_rate * 100.0,
-                arm.echo_rate * 100.0,
-                arm.answer_rate * 100.0,
+                rate_cell(arm.success_rate, arm.success_samples),
+                rate_cell(arm.tool_call_success_rate, arm.tool_call_samples),
+                rate_cell(arm.echo_rate, arm.echo_samples),
+                rate_cell(arm.answer_rate, arm.answer_samples),
                 arm.context_pct,
-                arm.adherence_rate * 100.0,
-                arm.incomplete_rate * 100.0
+                rate_cell(arm.adherence_rate, arm.adherence_samples),
+                rate_cell(arm.incomplete_rate, arm.cap_samples)
             ));
         }
         let pairs = self.before_after();
@@ -1077,6 +1086,7 @@ mod tests {
             timing_samples: 3,
             answer_samples: 3,
             adherence_samples: 3,
+            cap_samples: 3,
             success_rate: 1.0,
             tool_call_success_rate: 1.0,
             echo_rate: 0.0,
@@ -1154,6 +1164,7 @@ mod tests {
         assert!(json.contains("\"tool_call_samples\":3"), "{}", json);
         assert!(json.contains("\"answer_samples\":3"), "{}", json);
         assert!(json.contains("\"adherence_samples\":3"), "{}", json);
+        assert!(json.contains("\"cap_samples\":3"), "{}", json);
     }
 
     #[test]
@@ -1554,6 +1565,22 @@ mod tests {
     }
 
     #[test]
+    fn benchmark_table_marks_unmeasured_rates_as_not_measured() {
+        let mut a = arm("a", 1, 100);
+        a.success_samples = 0;
+        a.echo_samples = 0;
+        a.tool_call_samples = 0;
+        a.answer_samples = 0;
+        a.adherence_samples = 0;
+        a.cap_samples = 0;
+        let report = BenchmarkReport { arms: vec![a], analysis: crate::analyze::analyze(&[]) };
+        let table = report.render_table();
+        let row = table.lines().find(|line| line.trim_start().starts_with("a ")).unwrap_or("");
+        assert!(row.contains("not measured"), "{:?}", row);
+        assert!(!row.contains("0%"), "{:?}", row);
+    }
+
+    #[test]
     fn benchmark_table_does_not_publish_unmeasured_timing_as_zero_ms() {
         let report = BenchmarkReport { arms: vec![arm("a", 1, 0)], analysis: crate::analyze::analyze(&[]) };
         let table = report.render_table();
@@ -1692,6 +1719,18 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert!(matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
         assert_eq!(comparison.reason, "long-task cap hit rate fell");
+    }
+
+    #[test]
+    fn unmeasured_cap_rate_does_not_fabricate_an_adoption() {
+        let mut before = arm("before", 1, 100);
+        before.cap_rate = 0.5;
+        let mut after = arm("after", 1, 100);
+        after.cap_rate = 0.0;
+        after.cap_samples = 0;
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.cap_rate_delta, 0.0, "{:?}", comparison.cap_rate_delta);
+        assert!(!matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
     }
 
     #[test]
