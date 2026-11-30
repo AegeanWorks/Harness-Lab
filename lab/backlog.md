@@ -1,14 +1,14 @@
-# Autopilot backlog -- cycle 1 (accept)
+# Autopilot backlog -- cycle 1 (reject)
 
-Judge reason: Correct HARNESS result, model_done at step 1, no fallback.
+Judge reason: The requested count is factually wrong, so the session failed.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
-## Strengths
+## Fix defect
 
-- quoted result HARNESS accepted as substantive -- task_completed.source=model_done
+- reported 4 vowels in harness -- the correct count is 2 (a and e)
 
 ## Evidence
 
-- task_completed.source
+- task_step.raw
 

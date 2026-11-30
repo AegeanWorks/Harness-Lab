@@ -1,10 +1,10 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- reject
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
+Tasks used: count-vowels
 
 ## Results
 
@@ -85,6 +85,8 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | qwen (cycle1-2296-1796020670509) | 1 | not measured | 10510 (1/1) | 10510 (1/1) | 10510 (1/1) | 10510 (1/1) |
 | llama (cycle1-23424-1796018814225) | 1 | not measured | 8006 (1/1) | 8006 (1/1) | 8006 (1/1) | 8006 (1/1) |
 | llama (cycle1-23468-1795980223558) | 1 | not measured | 37865 (1/1) | 37865 (1/1) | 37865 (1/1) | 37865 (1/1) |
+| llama (cycle1-23496-1796070093526) | 1 | not measured | 9563 (1/1) | 9563 (1/1) | 9563 (1/1) | 9563 (1/1) |
+| llama (cycle1-23512-1796069950848) | 1 | not measured | 9021 (1/1) | 9021 (1/1) | 9021 (1/1) | 9021 (1/1) |
 | alpha (cycle1-23564-1795901985767) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | qwen (cycle1-23584-1796050133495) | 1 | not measured | 19504 (1/1) | 19504 (1/1) | 19504 (1/1) | 19504 (1/1) |
 | llama (cycle1-23640-1795933625193) | 3 | not measured | 60372 (3/3) | 42104 (3/3) | 29593 (3/3) | 109419 (3/3) |
@@ -105,6 +107,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-25692-1795934020337) | 1 | not measured | 48559 (1/1) | 48559 (1/1) | 48559 (1/1) | 48559 (1/1) |
 | llama (cycle1-25692-1795986363853) | 1 | not measured | 9350 (1/1) | 9350 (1/1) | 9350 (1/1) | 9350 (1/1) |
 | qwen (cycle1-25720-1796025512029) | 1 | not measured | 35248 (1/1) | 35248 (1/1) | 35248 (1/1) | 35248 (1/1) |
+| llama (cycle1-25748-1796070291931) | 1 | not measured | 39477 (1/1) | 39477 (1/1) | 39477 (1/1) | 39477 (1/1) |
 | llama (cycle1-25764-1795977729738) | 1 | not measured | 6584 (1/1) | 6584 (1/1) | 6584 (1/1) | 6584 (1/1) |
 | llama (cycle1-25856-1796020842262) | 1 | not measured | 7271 (1/1) | 7271 (1/1) | 7271 (1/1) | 7271 (1/1) |
 | llama (cycle1-25956-1795964378051) | 2 | not measured | 14494 (2/2) | 14494 (2/2) | 14472 (2/2) | 14517 (2/2) |
@@ -231,7 +234,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 178 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
+| llama | 181 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10908 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1228,6 +1231,25 @@ Shared across models: add
   - SCORE REASON Correct HARNESS result, model_done at step 1, no fallback.
   - STRENGTH quoted result HARNESS accepted as substantive (evidence: task_completed.source=model_done)
   - EVIDENCE task_completed.source
+- conversation conv-23512-1796069950866-judge | subject llama | judge bridge | verdict Some("revise") | score Some(2) | confidence Some(95)
+  - VERDICT REASON The model reported 4 vowels in harness, but the word has only 2 (a, e).
+  - SCORE REASON The requested count is factually wrong.
+  - ADD count_vowels -- verify vowel counts instead of trusting prose
+  - DEFECT [major] reported 4 vowels in harness -> expected the correct count is 2 (a and e)
+  - STRENGTH the task and the word are identified correctly (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
+- conversation conv-23496-1796070093544-judge | subject llama | judge bridge | verdict Some("revise") | score Some(2) | confidence Some(95)
+  - VERDICT REASON The model still reports 4 vowels in harness, which has 2 (a, e).
+  - SCORE REASON The requested count is factually wrong for a second time.
+  - ADD count_consonants -- pair with count_vowels so character counts can be checked
+  - DEFECT [major] reported 4 vowels in harness -> expected the correct count is 2 (a and e)
+  - STRENGTH the task and the word are identified correctly (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
+- conversation conv-25748-1796070291979-judge | subject llama | judge bridge | verdict Some("reject") | score Some(1) | confidence Some(97)
+  - VERDICT REASON The model reports 4 vowels in harness; the word has 2 (a and e).
+  - SCORE REASON The requested count is factually wrong, so the session failed.
+  - DEFECT [major] reported 4 vowels in harness -> expected the correct count is 2 (a and e)
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -1701,6 +1723,9 @@ Shared across models: add
 | 2 | tests/autopilot_cycle_244_bench.rs | true | false | 9317 |
 | 1 | tests/autopilot_cycle_245_bench.rs | true | false | 10285 |
 | 1 | tests/autopilot_cycle_246_bench.rs | true | false | 2008 |
+| 1 | tests/autopilot_cycle_247_bench.rs | false | true | 2641 |
+| 1 | tests/autopilot_cycle_247_bench.rs | false | true | 3436 |
+| 1 | tests/autopilot_cycle_247_bench.rs | true | false | 8117 |
 
 ## Wave trend
 
@@ -2383,15 +2408,18 @@ Shared across models: add
 - round 680 (llama / uppercase): 0 malformed NEED line(s): 
 - round 681 (llama / uppercase): 0 malformed NEED line(s): 
 - round 682 (llama / uppercase): 0 malformed NEED line(s): 
+- round 683 (llama / count-vowels): 0 malformed NEED line(s): 
+- round 684 (llama / count-vowels): 0 malformed NEED line(s): 
+- round 685 (llama / count-vowels): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 75 long task(s) ended without DONE -- check the turn budget or the task prompt
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'accept' with no new capability -- change strategy or stop
 - judge repeated the same verdict/capability pair 165 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 27% (75 of 274 sessions) -- raise max_steps or shorten the task
-- generated tests: 5 failed of 216 recorded, 136 did not verify their capability
-- long-task turns 682: completed 199, placeholder DONE 234 (34%), answer repair 319 (47%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 175, stall_recovery 17, verifier_fallback 5, placeholder_recovered 2
+- long-task cap hit in 27% (75 of 277 sessions) -- raise max_steps or shorten the task
+- generated tests: 7 failed of 219 recorded, 137 did not verify their capability
+- long-task turns 685: completed 202, placeholder DONE 234 (34%), answer repair 319 (47%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 178, stall_recovery 17, verifier_fallback 5, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
