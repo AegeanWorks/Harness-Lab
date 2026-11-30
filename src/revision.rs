@@ -12,6 +12,12 @@ use std::time::{Duration, Instant};
 /// Single source of truth for bounded git calls in the autopilot shell.
 pub const GIT_TIMEOUT_SECS: u64 = 10;
 
+/// A commit stages evidence files and can wait on a concurrent index lock, so
+/// it gets a larger budget than a read. A commit that completes just after a
+/// short timeout would otherwise be reported as a failure even though HEAD
+/// moved (observed with a 10s kill racing a successful commit).
+pub const COMMIT_TIMEOUT_SECS: u64 = 30;
+
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
 }
@@ -57,7 +63,7 @@ pub fn retryable_git_error(stderr: &str) -> bool {
 }
 
 /// Like `git`, but capture stderr so a caller can classify the failure.
-fn git_with_stderr(args: &[&str]) -> Result<String, String> {
+fn git_with_stderr(args: &[&str], timeout_secs: u64) -> Result<String, String> {
     let mut child = Command::new("git")
         .args(args)
         .current_dir(root())
@@ -65,7 +71,7 @@ fn git_with_stderr(args: &[&str]) -> Result<String, String> {
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|error| error.to_string())?;
-    let deadline = Instant::now() + Duration::from_secs(GIT_TIMEOUT_SECS);
+    let deadline = Instant::now() + Duration::from_secs(timeout_secs);
     let status = loop {
         match child.try_wait() {
             Ok(Some(status)) => break status,
@@ -101,9 +107,9 @@ pub fn retry_delay_ms(attempt: usize) -> u64 {
     DELAYS_MS.get(attempt).copied().unwrap_or(1_500)
 }
 
-fn git_with_retry(args: &[&str], label: &str) -> Result<String, String> {
+fn git_with_retry(args: &[&str], label: &str, timeout_secs: u64) -> Result<String, String> {
     for attempt in 0..4 {
-        match git_with_stderr(args) {
+        match git_with_stderr(args, timeout_secs) {
             Ok(output) => return Ok(output),
             Err(error) if attempt + 1 < 4 && retryable_git_error(&error) => {
                 thread::sleep(Duration::from_millis(retry_delay_ms(attempt)));
@@ -145,12 +151,12 @@ pub fn commit(paths: &[&str], message: &str) -> Result<String, String> {
     // are still committed so every revision is reproducible.
     let mut args: Vec<&str> = vec!["add", "-f", "--"];
     args.extend_from_slice(paths);
-    git_with_retry(&args, "git add")?;
+    git_with_retry(&args, "git add", COMMIT_TIMEOUT_SECS)?;
     let add = git(&["diff", "--cached", "--quiet"]);
     if add.is_some() {
         return Ok("nothing to commit".to_string());
     }
-    git_with_retry(&["commit", "-m", message], "git commit")
+    git_with_retry(&["commit", "-m", message], "git commit", COMMIT_TIMEOUT_SECS)
 }
 
 /// Format: `<source fingerprint>:<git HEAD>:<clean|dirty>`.
@@ -191,6 +197,12 @@ mod tests {
         assert!(retryable_git_error(lock));
         assert!(retryable_git_error(&lock.to_ascii_uppercase()));
         assert!(!retryable_git_error("fatal: pathspec 'x' did not match"));
+    }
+
+    #[test]
+    fn commit_timeout_is_longer_than_a_read_but_still_bounded() {
+        assert!(COMMIT_TIMEOUT_SECS > GIT_TIMEOUT_SECS);
+        assert!(COMMIT_TIMEOUT_SECS <= 60);
     }
 
     #[test]
