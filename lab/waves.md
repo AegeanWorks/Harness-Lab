@@ -2202,3 +2202,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle ec36183 with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 146 -- partial adherence credit stays partial
+
+- Audit report: rate_cell rounded 0.75 credit over 2 samples to '100% (2/2)'.
+  Failing-first test rate_cell_does_not_round_partial_credit_into_full_hits
+  was red; the cell now shows the decimal credit (e.g. '75% (1.5/2)') and
+  derives its percentage from the rate. The earlier midpoint test was
+  updated to the honest '0.5% (0.5/100)' representation.
+- 312 lib tests, 15 evidence, 6 integration green; no artifact changes.

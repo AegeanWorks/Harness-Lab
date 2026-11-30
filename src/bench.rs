@@ -289,9 +289,20 @@ fn rate_cell(rate: f64, samples: usize) -> String {
     if samples == 0 {
         "not measured".to_string()
     } else {
-        let hits = (rate * samples as f64).round() as usize;
-        let pct = hits as f64 * 100.0 / samples as f64;
-        format!("{:.0}% ({}/{})", pct, hits, samples)
+        let credit = rate * samples as f64;
+        let pct = rate * 100.0;
+        let pct_text = if (pct - pct.round()).abs() < 1e-9 {
+            format!("{:.0}", pct)
+        } else {
+            format!("{:.1}", pct)
+        };
+        // Partial protocol credit (e.g. 0.5 for a truncated declaration)
+        // must stay visible; rounding it to a full hit would forge evidence.
+        if (credit - credit.round()).abs() < 1e-9 {
+            format!("{}% ({}/{})", pct_text, credit.round() as usize, samples)
+        } else {
+            format!("{}% ({:.1}/{})", pct_text, credit, samples)
+        }
     }
 }
 
@@ -1637,9 +1648,16 @@ mod tests {
 
 
     #[test]
+    fn rate_cell_does_not_round_partial_credit_into_full_hits() {
+        let cell = rate_cell(0.75, 2);
+        assert!(cell.contains("75%"), "{}", cell);
+        assert!(!cell.contains("(2/2)"), "{}", cell);
+    }
+
+    #[test]
     fn rate_cell_percentage_matches_its_fraction() {
         let cell = rate_cell(0.005, 100);
-        assert!(cell.contains("1% (1/100)"), "{}", cell);
+        assert!(cell.contains("0.5% (0.5/100)"), "{}", cell);
     }
 
     #[test]
