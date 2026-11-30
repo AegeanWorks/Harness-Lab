@@ -91,7 +91,12 @@ impl Arm {
             tasks,
             rounds: count,
             functions_added: rounds.iter().map(|r| r.added.len()).sum(),
-            functions_final: rounds.last().map(|r| r.after_count as usize).unwrap_or(0),
+            functions_final: rounds
+                .iter()
+                .rev()
+                .find(|round| round.after_count_recorded)
+                .map(|round| round.after_count as usize)
+                .unwrap_or(0),
             total_ms,
             mean_ms: measured.iter().sum::<u128>() / measured.len().max(1) as u128,
             median_ms: median(&measured),
@@ -1568,6 +1573,17 @@ mod tests {
         ];
         let report = summarize(&lines);
         assert!((report.arms[0].adherence_rate - 1.0).abs() < 1e-9, "{:?}", report.arms[0].adherence_rate);
+    }
+
+    #[test]
+    fn functions_final_ignores_trailing_unmeasured_round() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t","harness_rev":"0123456789abcdef:aaaaaaa:clean"}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"functions_after":2,"total_ms":100}}"#.to_string(),
+            r#"{"round":2,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t","harness_rev":"0123456789abcdef:aaaaaaa:clean"}}"#.to_string(),
+        ];
+        let report = summarize(&lines);
+        assert_eq!(report.arms[0].functions_final, 2, "{:?}", report.arms[0].functions_final);
     }
 
     #[test]

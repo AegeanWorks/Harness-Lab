@@ -2015,3 +2015,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 7298a81 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 130 -- round durations and capability inventory
+
+- Gap report: analyze CLI round rows printed 0ms for unmeasured duration.
+  Failing-first test render_round_row_marks_unmeasured_duration_as_not_
+  measured was red; round rows now say 'not measured'.
+- Audit report: functions_final used the last grouped round even when it
+  had no round_end, forging capability deltas. Failing-first test
+  functions_final_ignores_trailing_unmeasured_round was red; inventory now
+  comes from the last recorded round. 292 lib tests, 14 evidence, 6
+  integration green.
