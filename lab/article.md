@@ -1,4 +1,4 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- accept
 
 ## Method
 
@@ -24,6 +24,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | qwen (cycle1-10176-1795988378132) | 1 | not measured | 9296 (1/1) | 9296 (1/1) | 9296 (1/1) | 9296 (1/1) |
 | alpha (cycle1-10264-1795875175806) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 2 (2/2) |
 | qwen (cycle1-10316-1796018928097) | 1 | not measured | 11206 (1/1) | 11206 (1/1) | 11206 (1/1) | 11206 (1/1) |
+| llama (cycle1-10980-1796067748045) | 1 | not measured | 62853 (1/1) | 62853 (1/1) | 62853 (1/1) | 62853 (1/1) |
 | llama (cycle1-11764-1795885118688) | 1 | not measured | 2290 (1/1) | 2290 (1/1) | 2290 (1/1) | 2290 (1/1) |
 | llama-adopt-r144 (cycle1-12284-1795876703531) | 6 | not measured | 348 (6/6) | 241 (6/6) | 190 (6/6) | 793 (6/6) |
 | alpha (cycle1-12344-1795901099504) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
@@ -189,6 +190,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-8016-1795959450599) | 2 | not measured | 17158 (2/2) | 17158 (2/2) | 10573 (2/2) | 23744 (2/2) |
 | llama (cycle1-832-1796016428718) | 1 | not measured | 9429 (1/1) | 9429 (1/1) | 9429 (1/1) | 9429 (1/1) |
 | llama (cycle1-9264-1795981034530) | 1 | not measured | 7104 (1/1) | 7104 (1/1) | 7104 (1/1) | 7104 (1/1) |
+| llama (cycle1-9752-1796067302469) | 2 | not measured | 64677 (2/2) | 64677 (2/2) | 63401 (2/2) | 65953 (2/2) |
 | llama (cycle1-9804-1795971032686) | 1 | not measured | 16981 (1/1) | 16981 (1/1) | 16981 (1/1) | 16981 (1/1) |
 | alpha (cycle2) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 1 (2/2) |
 | llama-adopt-r144 (cycle2) | 1 | 0 | 6030 (1/1) | 6030 (1/1) | 6030 (1/1) | 6030 (1/1) |
@@ -222,7 +224,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 159 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10906 |
+| llama | 162 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10908 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1175,6 +1177,18 @@ Shared across models: add
   - DEFECT [minor] the agent copied the DONE example verbatim in later turns -> expected use a task-specific one-line summary or no example
   - STRENGTH correct evens 2, 4 and 6 (evidence: task_step.raw)
   - EVIDENCE task_step.raw
+- conversation conv-9752-1796067302504-judge | subject llama | judge bridge | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON The model reported the correct even numbers in every turn.
+  - SCORE REASON Correct result; the harness needed a verifier fallback because the list summary was not treated as substantive.
+  - DEFECT [major] a correct comma-separated list summary was rejected as non-substantive -> expected treat a numeric list after a colon or in brackets as a result
+  - STRENGTH correct evens 2, 4 and 6 in all turns (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
+- conversation conv-10980-1796067748233-judge | subject llama | judge bridge | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON The model reported the correct even numbers in every turn.
+  - SCORE REASON Correct result; the harness needed a verifier fallback because the list summary was not treated as substantive.
+  - DEFECT [major] a correct comma-separated list summary was rejected as non-substantive -> expected treat a numeric list after a colon or in brackets as a result
+  - STRENGTH correct evens 2, 4 and 6 in all turns (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -1633,6 +1647,8 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_237_bench.rs | true | false | 2330 |
 | 1 | tests/autopilot_cycle_238_bench.rs | true | false | 20396 |
 | 1 | tests/autopilot_cycle_239_bench.rs | true | false | 37832 |
+| 1 | tests/autopilot_cycle_240_bench.rs | false | false | 33375 |
+| 1 | tests/autopilot_cycle_240_bench.rs | true | false | 12967 |
 
 ## Wave trend
 
@@ -2296,12 +2312,15 @@ Shared across models: add
 - round 661 (llama / sum-pair): 0 malformed NEED line(s): 
 - round 662 (llama / filter-evens): 0 malformed NEED line(s): 
 - round 663 (llama / filter-evens): 0 malformed NEED line(s): 
+- round 664 (llama / filter-evens): 0 malformed NEED line(s): 
+- round 665 (llama / filter-evens): 0 malformed NEED line(s): 
+- round 666 (llama / filter-evens): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 74 long task(s) ended without DONE -- check the turn budget or the task prompt
-- judge repeated the same verdict/capability pair 157 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 28% (74 of 265 sessions) -- raise max_steps or shorten the task
-- generated tests: 4 failed of 208 recorded, 128 did not verify their capability
-- long-task turns 663: completed 191, placeholder DONE 204 (31%), answer repair 319 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 171, stall_recovery 17, verifier_fallback 1, placeholder_recovered 2
+- judge repeated the same verdict/capability pair 159 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 28% (74 of 267 sessions) -- raise max_steps or shorten the task
+- generated tests: 5 failed of 210 recorded, 130 did not verify their capability
+- long-task turns 666: completed 193, placeholder DONE 208 (31%), answer repair 319 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 172, stall_recovery 17, verifier_fallback 2, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
