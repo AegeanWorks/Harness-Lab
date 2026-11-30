@@ -2113,3 +2113,7 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Failing-first test benchmark_table_marks_unrecorded_token_counts_as_not_
   measured was red; both cells now use ms_cell. 300 lib tests, 15 evidence,
   6 integration green.
+
+- Final committed cycle 11e1da9 with llama worker: no-op cycle with honest
+  generated test. Headline benchmark.json and article.md regenerated from the
+  appended log so recomputation stays green.
