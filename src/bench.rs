@@ -1025,13 +1025,14 @@ impl BenchmarkReport {
             out.push_str("No parsed second-judge reviews yet, so no agreement rate is claimed.\n");
         } else {
             out.push_str(&format!(
-                "- parsed second reviews: {} agree, {} disagree; agreement {:.0}% ({}/{}); unparsed: {}\n",
+                "- parsed second reviews: {} agree, {} disagree; agreement {:.0}% ({}/{}); unparsed: {}; false accepts: {}\n",
                 self.analysis.judge_agreements,
                 self.analysis.judge_disagreements,
                 self.analysis.judge_agreements as f64 * 100.0 / parsed as f64,
                 self.analysis.judge_agreements,
                 parsed,
-                self.analysis.judge_unparsed
+                self.analysis.judge_unparsed,
+                self.analysis.judge_false_accepts
             ));
         }
         // Per-model ranking: capability/success first, then speed.

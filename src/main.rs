@@ -1172,11 +1172,19 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                         .unwrap_or_else(|| "unknown".to_string());
                     let other = harness_lab::analyze::verdict_from_review(&second.raw)
                         .unwrap_or_else(|| "unknown".to_string());
-                    let kind = match harness_lab::analyze::judge_relation(&primary, &other) {
-                        harness_lab::analyze::JudgeRelation::Agree => "judge_agreement",
-                        harness_lab::analyze::JudgeRelation::Disagree => "judge_disagreement",
-                        harness_lab::analyze::JudgeRelation::Unparsed => "judge_unparsed",
-                    };
+                    let verification_failures = EventLog::read_lines(&path)
+                        .unwrap_or_default()
+                        .iter()
+                        .filter(|line| {
+                            line.contains("\"kind\":\"verification_failed\"")
+                                && line.contains(&conversation)
+                        })
+                        .count();
+                    let kind = harness_lab::analyze::judge_event_kind(
+                        &primary,
+                        &other,
+                        verification_failures,
+                    );
                     let _ = log.append(
                         round,
                         kind,
@@ -1185,7 +1193,11 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                             ("primary_model".into(), Value::Str(analyzer_model.clone())),
                             ("primary_verdict".into(), Value::Str(primary)),
                             ("secondary_model".into(), Value::Str(second_model.clone())),
-                            ("secondary_verdict".into(), Value::Str(other)),
+                            ("secondary_verdict".into(), Value::Str(other.clone())),
+                            (
+                                "verification_failures".into(),
+                                Value::Num(verification_failures as u128),
+                            ),
                             (
                                 "secondary_raw".into(),
                                 Value::Str(second.raw.chars().take(200).collect()),

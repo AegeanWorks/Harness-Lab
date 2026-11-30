@@ -140,6 +140,7 @@ pub struct Analysis {
     pub judge_agreements: usize,
     pub judge_disagreements: usize,
     pub judge_unparsed: usize,
+    pub judge_false_accepts: usize,
     pub cap_rate: f64,
 }
 
@@ -172,6 +173,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut judge_agreements = 0usize;
     let mut judge_disagreements = 0usize;
     let mut judge_unparsed = 0usize;
+    let mut judge_false_accepts = 0usize;
 
     for line in lines {
         let Some(round) = extract_num(line, "round") else {
@@ -192,6 +194,10 @@ pub fn analyze(lines: &[String]) -> Analysis {
         }
         if kind == "judge_unparsed" {
             judge_unparsed += 1;
+            continue;
+        }
+        if kind == "judge_false_accept" {
+            judge_false_accepts += 1;
             continue;
         }
         if matches!(
@@ -591,6 +597,12 @@ pub fn analyze(lines: &[String]) -> Analysis {
             judge_disagreements
         ));
     }
+    if judge_false_accepts > 0 {
+        findings.push(format!(
+            "{} second-judge false accept(s): accepted an answer the verifier refused",
+            judge_false_accepts
+        ));
+    }
     for entry in &ai_entries {
         for citation in &entry.review.evidence {
             if !crate::harness::evidence_supported(&lines, citation) {
@@ -713,6 +725,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         judge_agreements,
         judge_disagreements,
         judge_unparsed,
+        judge_false_accepts,
         cap_rate,
     }
 }
@@ -1355,6 +1368,23 @@ pub enum JudgeRelation {
     Unparsed,
 }
 
+/// Event kind for a second-judge pair. A second judge that accepts an answer
+/// the verifier already refused is a false accept, independent of agreement.
+pub fn judge_event_kind(
+    primary: &str,
+    secondary: &str,
+    verification_failures: usize,
+) -> &'static str {
+    match judge_relation(primary, secondary) {
+        JudgeRelation::Unparsed => "judge_unparsed",
+        _ if secondary.trim().eq_ignore_ascii_case("accept") && verification_failures > 0 => {
+            "judge_false_accept"
+        }
+        JudgeRelation::Agree => "judge_agreement",
+        JudgeRelation::Disagree => "judge_disagreement",
+    }
+}
+
 pub fn judge_relation(primary: &str, secondary: &str) -> JudgeRelation {
     let secondary = secondary.trim();
     if secondary.is_empty() || secondary.eq_ignore_ascii_case("unknown") {
@@ -1537,6 +1567,14 @@ mod tests {
             Some("reject".to_string())
         );
         assert_eq!(verdict_from_review("accept or reject, hard to say"), None);
+    }
+
+    #[test]
+    fn second_judge_false_accept_is_its_own_event() {
+        assert_eq!(judge_event_kind("reject", "accept", 1), "judge_false_accept");
+        assert_eq!(judge_event_kind("reject", "accept", 0), "judge_disagreement");
+        assert_eq!(judge_event_kind("reject", "reject", 1), "judge_agreement");
+        assert_eq!(judge_event_kind("reject", "", 1), "judge_unparsed");
     }
 
     #[test]

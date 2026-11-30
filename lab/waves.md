@@ -2819,3 +2819,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Live: primary reject vs secondary ACCEPT from Qwen-0.5B logged
   `judge_disagreement` with parsed verdicts; unparsed reviews are counted
   separately. 379 lib tests green.
+
+## Wave 202 -- second-judge false accepts are distinct evidence
+
+- Judge report: the second judge accepted an answer the verifier had already
+  refused, but the event was only a disagreement. `judge_event_kind` now logs
+  `judge_false_accept` when the secondary says accept and the conversation has
+  verification failures; the article counts them separately. Failing-first
+  test second_judge_false_accept_is_its_own_event was red (helper absent).
+  380 lib tests green.
+- Live: third-char multi with a Qwen-0.5B secondary logged
+  `judge_false_accept {primary:reject, secondary:accept,
+  verification_failures:2}`.
