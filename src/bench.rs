@@ -652,8 +652,8 @@ impl BenchmarkReport {
                 ms_cell(arm.min_ms),
                 ms_cell(arm.max_ms),
                 phase_cell(arm.avg_probe_ms, arm.avg_evolve_ms, arm.avg_answer_ms),
-                arm.prompt_tokens,
-                arm.completion_tokens,
+                ms_cell(arm.prompt_tokens),
+                ms_cell(arm.completion_tokens),
                 ms_cell(arm.avg_call_ms),
                 rate_cell(arm.success_rate, arm.success_samples),
                 rate_cell(arm.tool_call_success_rate, arm.tool_call_samples),
@@ -1611,6 +1611,19 @@ mod tests {
         ];
         let report = summarize(&lines);
         assert_eq!(report.arms[0].functions_final, 2, "{:?}", report.arms[0].functions_final);
+    }
+
+    #[test]
+    fn benchmark_table_marks_unrecorded_token_counts_as_not_measured() {
+        let mut a = arm("a", 1, 100);
+        let empty = BenchmarkReport { arms: vec![a.clone()], analysis: crate::analyze::analyze(&[]) };
+        let empty_row = empty.render_table().lines().find(|line| line.trim_start().starts_with("a ")).unwrap_or("").to_string();
+        a.prompt_tokens = 12;
+        a.completion_tokens = 34;
+        let measured = BenchmarkReport { arms: vec![a], analysis: crate::analyze::analyze(&[]) };
+        let measured_row = measured.render_table().lines().find(|line| line.trim_start().starts_with("a ")).unwrap_or("").to_string();
+        assert!(measured_row.contains("12") && measured_row.contains("34"), "{}", measured_row);
+        assert_eq!(empty_row.matches("not measured").count(), measured_row.matches("not measured").count() + 2, "{}", empty_row);
     }
 
     #[test]

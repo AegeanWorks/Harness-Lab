@@ -2102,3 +2102,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   generated test. Because lab/events.jsonl is now tracked, the headline
   benchmark.json and article.md were regenerated from the appended log so the
   recompute test stays green.
+
+## Wave 138 -- stub counts and token cells
+
+- Audit report: stub cap_dee2dc inflated 'Functions ever requested' and was
+  re-proposed to judges. Failing-first test stub_capabilities_do_not_inflate_
+  published_request_counts was red; needs are now filtered by
+  verifiable_capabilities at parse time and in request_count.
+- Gap report: benchmark table printed 0 token counts when none were logged.
+  Failing-first test benchmark_table_marks_unrecorded_token_counts_as_not_
+  measured was red; both cells now use ms_cell. 300 lib tests, 15 evidence,
+  6 integration green.

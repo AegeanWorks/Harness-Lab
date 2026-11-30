@@ -296,7 +296,8 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.before = extract_list(line, "available_before");
             }
             "needs_declared" => {
-                entry.needs = extract_list(line, "names");
+                entry.needs =
+                    crate::harness::verifiable_capabilities(&extract_list(line, "names"));
                 entry.had_need_lines = extract_str(line, "had_need_lines").as_deref() == Some("true");
                 entry.declared_none = extract_str(line, "declared_none").as_deref() == Some("true");
                 entry.malformed = extract_list(line, "malformed");
@@ -391,8 +392,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
 
     let mut request_count: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for m in model_map.values() {
-        for name in &m.requested {
-            request_count.entry(name.clone()).or_default().insert(m.model.clone());
+        let requested: Vec<String> = m.requested.iter().cloned().collect();
+        for name in crate::harness::verifiable_capabilities(&requested) {
+            request_count.entry(name).or_default().insert(m.model.clone());
         }
     }
     let shared: BTreeSet<String> = request_count
@@ -1465,6 +1467,15 @@ mod tests {
         let text = render(&analyze(&lines));
         assert!(!text.contains("avg=50ms"), "{}", text);
         assert!(text.contains("avg=100ms"), "{}", text);
+    }
+
+    #[test]
+    fn stub_capabilities_do_not_inflate_published_request_counts() {
+        let lines = vec![r#"{"round":1,"kind":"needs_declared","payload":{"names":["cap_dee2dc","sum_pair"]}}"#.to_string()];
+        let analysis = analyze(&lines);
+        assert!(!analysis.all_functions.contains("cap_dee2dc"));
+        assert!(analysis.all_functions.contains("sum_pair"));
+        assert!(!render(&analysis).contains("cap_dee2dc"));
     }
 
     #[test]
