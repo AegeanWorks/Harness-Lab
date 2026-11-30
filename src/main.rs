@@ -1168,6 +1168,9 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
     let api_name = map.get("api").cloned().unwrap_or_else(|| "openai".to_string());
     let models = defaults::models(map);
     let task = defaults::task(map);
+    // Judge-reported defects strengthen the prompt for the NEXT cycle, so the
+    // fix is applied to the same task instead of only being logged.
+    let mut task_prompt = task.clone();
     let cycles = match map.get("cycles") {
         Some(value) => value.parse::<usize>().map_err(|_| "bad --cycles".to_string())?,
         None => 2,
@@ -1237,7 +1240,7 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         inner.insert("endpoint".into(), endpoint.clone());
         inner.insert("api".into(), api_name.clone());
         inner.insert("models".into(), models.clone());
-        inner.insert("task".into(), task.clone());
+        inner.insert("task".into(), task_prompt.clone());
         inner.insert("tag".into(), tag.clone());
         inner.insert("max-steps".into(), config_max_steps().to_string());
         if let Some(tasks) = map.get("tasks") {
@@ -1327,7 +1330,7 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         // next wave instead of leaving the defect as prose in a backlog.
         let defect_items = extract_list(&review_line, "defect_observed");
         let (effective_task_prompt, prompt_changed) =
-            harness_lab::prompt::apply_defect_fixes(&task, &defect_items);
+            harness_lab::prompt::apply_defect_fixes(&task_prompt, &defect_items);
         if prompt_changed {
             log.append(
                 cycle as u64,
@@ -1335,10 +1338,12 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 "autopilot",
                 vec![
                     ("defects".into(), Value::List(defect_items.clone())),
+                    ("task_before".into(), Value::Str(task_prompt.clone())),
                     ("prompt".into(), Value::Str(effective_task_prompt.clone())),
                 ],
             )
             .map_err(|e| e.to_string())?;
+            task_prompt = effective_task_prompt;
         }
         let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
         let judge_reason = extract_str(&review_line, "reason").unwrap_or_default();

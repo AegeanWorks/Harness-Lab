@@ -276,21 +276,29 @@ pub fn adapt_budget(
     )
 }
 
-/// Add an anti-echo instruction when the judge reported that defect.
+/// Instructions appended once per reported defect class. A repeated review
+/// must not grow the task prompt without bound (G-023).
+const ANTI_ECHO: &str =
+    "\nDo not restate the task. Reply with only the final result, one line.";
+const LABELLED_RESULT: &str =
+    "\nEnd with one labelled result line: <label>: <value> (for example sum: 5).";
+
+/// Add prompt-level fixes for defects the judge actually reported: an echoed
+/// task and an unlabelled or unstructured result. Each instruction is appended
+/// at most once, so applying the same review again changes nothing.
 pub fn apply_defect_fixes(task_prompt: &str, defects: &[String]) -> (String, bool) {
-    let echo_defect = defects
-        .iter()
-        .any(|item| item.to_ascii_lowercase().contains("echo"));
-    if !echo_defect {
-        return (task_prompt.to_string(), false);
+    let reported = defects.join(" ").to_ascii_lowercase();
+    let mut prompt = task_prompt.to_string();
+    if reported.contains("echo") && !prompt.contains(ANTI_ECHO.trim()) {
+        prompt.push_str(ANTI_ECHO);
     }
-    (
-        format!(
-            "{}\nDo not restate the task. Reply with only the final result, one line.",
-            task_prompt
-        ),
-        true,
-    )
+    if (reported.contains("label") || reported.contains("unstructured"))
+        && !prompt.contains(LABELLED_RESULT.trim())
+    {
+        prompt.push_str(LABELLED_RESULT);
+    }
+    let changed = prompt != task_prompt;
+    (prompt, changed)
 }
 
 #[cfg(test)]
@@ -372,6 +380,28 @@ mod tests {
         let (prompt, changed) = apply_defect_fixes("add two integers", &[]);
         assert!(!changed);
         assert_eq!(prompt, "add two integers");
+    }
+
+    #[test]
+    fn unlabelled_result_defect_adds_an_output_contract() {
+        let defects = vec!["result is not labelled|end with one labelled result line|major".to_string()];
+        let (prompt, changed) = apply_defect_fixes("add two integers", &defects);
+        assert!(changed);
+        assert!(prompt.contains("labelled result line"), "{}", prompt);
+        assert!(prompt.contains("sum: 5"), "{}", prompt);
+    }
+
+    #[test]
+    fn repeated_defect_fixes_do_not_grow_the_task_prompt() {
+        let defects = vec![
+            "unlabelled result|label it|major".to_string(),
+            "echoed task|do not restate|major".to_string(),
+        ];
+        let (once, changed) = apply_defect_fixes("add two integers", &defects);
+        assert!(changed);
+        let (twice, changed_again) = apply_defect_fixes(&once, &defects);
+        assert!(!changed_again, "{}", twice);
+        assert_eq!(once, twice);
     }
 
     #[test]
