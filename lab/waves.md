@@ -2293,3 +2293,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 2516cb6 with Qwen worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 155 -- recorded zero tokens and stagnation evidence
+
+- Audit report: trend_summary dropped a genuine prompt_tokens:0. Failing-
+  first test trend_summary_keeps_a_recorded_zero_token_count was red;
+  prompt_tokens_recorded now drives the measured set.
+- Gap report: stagnation findings used empty added lists from cycles that
+  never logged additions. Failing-first test unrecorded_additions_do_not_
+  fabricate_stagnation was red; verdict and additions must both be recorded.
+  324 lib tests, 15 evidence, 6 integration green.

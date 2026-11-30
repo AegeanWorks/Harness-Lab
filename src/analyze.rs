@@ -83,6 +83,7 @@ pub struct AutopilotCycle {
     pub score: u8,
     pub score_recorded: bool,
     pub prompt_tokens: u128,
+    pub prompt_tokens_recorded: bool,
     pub completion_tokens: u128,
     pub call_ms: u128,
     pub judge: String,
@@ -272,6 +273,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 score: extract_num(line, "score").unwrap_or(0) as u8,
                 score_recorded: extract_num(line, "score").is_some(),
                 prompt_tokens: extract_num(line, "prompt_tokens").unwrap_or(0),
+                prompt_tokens_recorded: extract_num(line, "prompt_tokens").is_some(),
                 completion_tokens: extract_num(line, "completion_tokens").unwrap_or(0),
                 call_ms: extract_num(line, "call_ms").unwrap_or(0),
                 keep_last: extract_num(line, "keep_last").unwrap_or(0),
@@ -539,8 +541,10 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 .collect::<BTreeSet<_>>()
                 == baseline
         });
-        let verdicts_recorded = tail.iter().all(|cycle| !cycle.verdict.is_empty());
-        if verdicts_recorded && same_verdict && no_new_capability {
+        let evidence_recorded = tail
+            .iter()
+            .all(|cycle| !cycle.verdict.is_empty() && cycle.added_recorded);
+        if evidence_recorded && same_verdict && no_new_capability {
             findings.push(format!(
                 "autopilot stagnant: last {} cycles all '{}' with no new capability -- change strategy or stop",
                 tail.len(),
@@ -1512,6 +1516,15 @@ mod tests {
             .collect();
         assert_eq!(repeated_review_count(&lines), 0);
         assert!(!analyze(&lines).findings.iter().any(|finding| finding.contains("template-driven")));
+    }
+
+    #[test]
+    fn unrecorded_additions_do_not_fabricate_stagnation() {
+        let lines: Vec<String> = (1..=3)
+            .map(|round| format!(r#"{{"round":{},"kind":"autopilot_cycle","payload":{{"verdict":"revise","reason":"same reason"}}}}"#, round))
+            .collect();
+        let findings = analyze(&lines).findings;
+        assert!(!findings.iter().any(|finding| finding.contains("autopilot stagnant")), "{:?}", findings);
     }
 
     #[test]

@@ -1082,7 +1082,7 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
     // stored as 0 and must not create a direction claim.
     let measured: Vec<&crate::analyze::AutopilotCycle> = cycles
         .iter()
-        .filter(|cycle| cycle.prompt_tokens > 0)
+        .filter(|cycle| cycle.prompt_tokens_recorded)
         .collect();
     // Unknown judges are not comparable: a direction would be a claim about
     // raters we cannot identify, exactly like the score trend.
@@ -1466,6 +1466,16 @@ mod tests {
             assert!(!text.contains("speed 0ms"), "{}", text);
             assert!(text.contains("speed not measured -> not measured"), "{}", text);
         }
+    }
+
+    #[test]
+    fn trend_summary_keeps_a_recorded_zero_token_count() {
+        let cycles = vec![
+            crate::analyze::AutopilotCycle { round: 1, judge: "bridge/t".into(), prompt_tokens: 0, prompt_tokens_recorded: true, ..Default::default() },
+            crate::analyze::AutopilotCycle { round: 2, judge: "bridge/t".into(), prompt_tokens: 50, prompt_tokens_recorded: true, ..Default::default() },
+        ];
+        let trend = trend_summary(&cycles);
+        assert!(trend.contains("tokens 0 -> 50 (growing (+50))"), "{}", trend);
     }
 
     #[test]
@@ -2234,6 +2244,7 @@ mod tests {
             score: 5,
             score_recorded: true,
             prompt_tokens: 100,
+            prompt_tokens_recorded: true,
             added: vec!["add".into()],
             added_recorded: true,
             ..Default::default()
@@ -2335,8 +2346,8 @@ mod tests {
     fn trend_summary_does_not_claim_token_direction_when_a_judge_is_unknown() {
         use crate::analyze::AutopilotCycle;
         let cycles = vec![
-            AutopilotCycle { score_recorded: true, score: 5, judge: "bridge/llama".into(), prompt_tokens: 830, ..Default::default() },
-            AutopilotCycle { score_recorded: true, score: 8, judge: "".into(), prompt_tokens: 380, ..Default::default() },
+            AutopilotCycle { prompt_tokens_recorded: true, score_recorded: true, score: 5, judge: "bridge/llama".into(), prompt_tokens: 830, ..Default::default() },
+            AutopilotCycle { prompt_tokens_recorded: true, score_recorded: true, score: 8, judge: "".into(), prompt_tokens: 380, ..Default::default() },
         ];
         let summary = trend_summary(&cycles);
         assert!(summary.contains("tokens 830 -> 380 (uncomparable judges)"), "{}", summary);
@@ -2347,8 +2358,8 @@ mod tests {
     fn trend_summary_does_not_claim_token_direction_across_mixed_judges() {
         use crate::analyze::AutopilotCycle;
         let cycles = vec![
-            AutopilotCycle { score_recorded: true, score: 5, judge: "self/llama".into(), prompt_tokens: 830, ..Default::default() },
-            AutopilotCycle { score_recorded: true, score: 8, judge: "bridge/llama".into(), prompt_tokens: 380, ..Default::default() },
+            AutopilotCycle { prompt_tokens_recorded: true, score_recorded: true, score: 5, judge: "self/llama".into(), prompt_tokens: 830, ..Default::default() },
+            AutopilotCycle { prompt_tokens_recorded: true, score_recorded: true, score: 8, judge: "bridge/llama".into(), prompt_tokens: 380, ..Default::default() },
         ];
         let summary = trend_summary(&cycles);
         assert!(summary.contains("tokens 830 -> 380 (uncomparable judges)"), "{}", summary);
@@ -2363,6 +2374,7 @@ mod tests {
             .map(|&prompt_tokens| AutopilotCycle {
                 judge: "bridge/test".into(),
                 prompt_tokens,
+                prompt_tokens_recorded: prompt_tokens > 0,
                 ..Default::default()
             })
             .collect();
@@ -2379,11 +2391,13 @@ mod tests {
             AutopilotCycle {
             judge: "bridge/test".into(),
                 prompt_tokens: 100,
+            prompt_tokens_recorded: true,
                 ..Default::default()
             },
             AutopilotCycle {
             judge: "bridge/test".into(),
                 prompt_tokens: 250,
+            prompt_tokens_recorded: true,
                 ..Default::default()
             },
         ];
