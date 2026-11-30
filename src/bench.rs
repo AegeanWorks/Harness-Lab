@@ -1005,7 +1005,11 @@ impl BenchmarkReport {
                     "| {} | {} | {} | {} | {} | {} | {} | {} |\n",
                     cycle.round,
                     cycle.verdict,
-                    cycle.reason,
+                    if cycle.reason_recorded {
+                        cycle.reason.clone()
+                    } else {
+                        "not measured".to_string()
+                    },
                     if cycle.prompt_tokens_recorded { cycle.prompt_tokens.to_string() } else { "not measured".to_string() },
                     if cycle.completion_tokens_recorded { cycle.completion_tokens.to_string() } else { "not measured".to_string() },
                     if cycle.call_ms_recorded { cycle.call_ms.to_string() } else { "not measured".to_string() },
@@ -1923,6 +1927,18 @@ mod tests {
     fn rate_cell_percentage_matches_its_fraction() {
         let cell = rate_cell(0.005, 100);
         assert!(cell.contains("0.5% (0.5/100)"), "{}", cell);
+    }
+
+    #[test]
+    fn autonomous_session_table_marks_unrecorded_reason_as_not_measured() {
+        let lines = vec![r#"{"round":1,"kind":"autopilot_cycle","payload":{"verdict":"revise","prompt_tokens":0,"added":[]}}"#.to_string()];
+        let report = BenchmarkReport { arms: vec![], analysis: crate::analyze::analyze(&lines) };
+        let row = report.render_article("t", &[]).lines().find(|line| line.starts_with("| 1 | revise")).unwrap_or("").to_string();
+        assert_eq!(row.split('|').nth(3).unwrap_or("").trim(), "not measured", "{}", row);
+        let recorded = vec![r#"{"round":1,"kind":"autopilot_cycle","payload":{"verdict":"revise","reason":"labelled result missing"}}"#.to_string()];
+        let report = BenchmarkReport { arms: vec![], analysis: crate::analyze::analyze(&recorded) };
+        let row = report.render_article("t", &[]).lines().find(|line| line.starts_with("| 1 | revise")).unwrap_or("").to_string();
+        assert!(row.contains("labelled result missing"), "{}", row);
     }
 
     #[test]

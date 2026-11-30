@@ -2416,3 +2416,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   recorded_zero_round_duration_is_a_timing_sample was red; samples now use
   total_ms_recorded. 338 lib tests, 16 evidence, 6 integration green; no
   artifact changes.
+
+## Wave 165 -- unrecorded judge reasons are not blank
+
+- Late gap report: autopilot_cycle events without a reason rendered a blank
+  Reason cell. Failing-first test autonomous_session_table_marks_unrecorded_
+  reason_as_not_measured was red; reason_recorded now gates that cell.
+  339 lib tests, 16 evidence, 6 integration green; headline artifacts
+  regenerated.
