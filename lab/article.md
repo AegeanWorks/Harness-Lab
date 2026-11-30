@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- revise
+# Autopilot cycle 2 -- accept
 
 ## Method
 
@@ -201,6 +201,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle2-11764-1795885118688) | 2 | not measured | 412 (2/2) | 412 (2/2) | 169 (2/2) | 655 (2/2) |
 | alpha (cycle2-13228-1795875245496) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
 | llama (cycle2-16012-1796060395355) | 6 | not measured | 19352 (6/6) | 18937 (6/6) | 13735 (6/6) | 25488 (6/6) |
+| llama (cycle2-16024-1796068424951) | 1 | not measured | 7525 (1/1) | 7525 (1/1) | 7525 (1/1) | 7525 (1/1) |
 | llama (cycle2-19720-1795935166818) | 2 | not measured | 8006 (2/2) | 8006 (2/2) | 7084 (2/2) | 8928 (2/2) |
 | alpha (cycle2-19972-1795884118192) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | llama (cycle2-21552-1795934620674) | 2 | not measured | 17904 (2/2) | 17904 (2/2) | 12065 (2/2) | 23743 (2/2) |
@@ -227,7 +228,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 169 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
+| llama | 170 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10908 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1209,6 +1210,11 @@ Shared across models: add
   - DEFECT [major] no labelled report line, only prose about assignment -> expected end with one labelled result line such as sum=5
   - STRENGTH the label sum and value 5 are mentioned (evidence: task_step.raw)
   - EVIDENCE task_step.raw
+- conversation conv-16024-1796068541179-judge | subject llama | judge bridge | verdict Some("accept") | score Some(9) | confidence Some(93)
+  - VERDICT REASON The model produced the labelled result line Sum: 5 after the prompt carried the output contract.
+  - SCORE REASON Correct label and value in the requested shape.
+  - STRENGTH labelled result Sum: 5 (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -1457,6 +1463,7 @@ Shared across models: add
 | 1 | accept | Correct result; the harness needed a verifier fallback because the list summary was not treated as substantive. | 0 | 0 | 62853 | 3 |  |
 | 1 | accept | Correct result, model-reported completion, no fallback needed. | 0 | 0 | 9267 | 3 |  |
 | 1 | revise | The requested output line is absent, so the task contract is not met. | 0 | 0 | 97690 | 3 |  |
+| 1 | revise | The requested output line is absent, so the task contract is not met. | 0 | 0 | 41941 | 3 |  |
 
 ## Generated test verification
 
@@ -1675,10 +1682,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_241_bench.rs | true | false | 9895 |
 | 1 | tests/autopilot_cycle_242_bench.rs | true | false | 13861 |
 | 1 | tests/autopilot_cycle_243_bench.rs | true | false | 2202 |
+| 2 | tests/autopilot_cycle_244_bench.rs | true | false | 9317 |
 
 ## Wave trend
 
-242 waves: score 6 -> 3 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+243 waves: score 6 -> 3 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -2348,13 +2356,14 @@ Shared across models: add
 - round 671 (llama / format-report): 0 malformed NEED line(s): 
 - round 672 (llama / format-report): 0 malformed NEED line(s): 
 - round 673 (llama / format-report): 0 malformed NEED line(s): 
+- round 674 (llama / format-report): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 74 long task(s) ended without DONE -- check the turn budget or the task prompt
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
-- judge repeated the same verdict/capability pair 162 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 27% (74 of 270 sessions) -- raise max_steps or shorten the task
-- generated tests: 5 failed of 213 recorded, 133 did not verify their capability
-- long-task turns 673: completed 196, placeholder DONE 220 (33%), answer repair 319 (47%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 173, stall_recovery 17, verifier_fallback 4, placeholder_recovered 2
+- judge repeated the same verdict/capability pair 163 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 27% (74 of 271 sessions) -- raise max_steps or shorten the task
+- generated tests: 5 failed of 214 recorded, 134 did not verify their capability
+- long-task turns 674: completed 197, placeholder DONE 222 (33%), answer repair 319 (47%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 173, stall_recovery 17, verifier_fallback 5, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
