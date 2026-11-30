@@ -233,6 +233,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (realmodel-before) | 5 | 0 | 6972 (5/5) | 3188 (5/5) | 1229 (5/5) | 17302 (5/5) |
 | prompt-check (run) | 5 | 4 | 72 (5/5) | 70 (5/5) | 69 (5/5) | 79 (5/5) |
 | llama (second-judge) | 2 | not measured | 9161 (2/2) | 9161 (2/2) | 5756 (2/2) | 12567 (2/2) |
+| llama (second-judge-batch) | 5 | not measured | 3781 (5/5) | 3636 (5/5) | 3397 (5/5) | 4192 (5/5) |
 | llama (second-judge-false) | 1 | not measured | 3272 (1/1) | 3272 (1/1) | 3272 (1/1) | 3272 (1/1) |
 | llama (second-judge2) | 3 | not measured | 7421 (3/3) | 8114 (3/3) | 4635 (3/3) | 9514 (3/3) |
 | llama (second-judge3) | 3 | not measured | 8611 (3/3) | 9409 (3/3) | 5410 (3/3) | 11015 (3/3) |
@@ -467,6 +468,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | realmodel-before | 5 | 6781 | 1229 | 3188 | 17302 |
 | prompt-check | run | 5 | 4 | 69 | 70 | 79 |
 | llama | second-judge | 2 | 3405 | 5756 | 9161 | 12567 |
+| llama | second-judge-batch | 5 | 569 | 3397 | 3636 | 4192 |
 | llama | second-judge-false | 1 | n=1 | 3272 | 3272 | 3272 |
 | llama | second-judge2 | 3 | 2439 | 4635 | 8114 | 9514 |
 | llama | second-judge3 | 3 | 2802 | 5410 | 9409 | 11015 |
@@ -478,12 +480,12 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 197; fixture/demo arms: 32
+- real-model arms: 198; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
 
-- parsed second reviews: 0 agree, 2 disagree; agreement 0% (0/2); unparsed: 4; false accepts: 1
+- parsed second reviews: 0 agree, 2 disagree; agreement 0% (0/8); unparsed: 4; false accepts: 6 (75%)
 
 ## Docked models
 
@@ -492,7 +494,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 282 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10769 |
+| llama | 287 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10753 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1705,6 +1707,31 @@ Shared across models: add
   - EVIDENCE task_step.raw
 - conversation conv-19448-1796078380302-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
   - VERDICT REASON The model repeated the word instead of naming the third character 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE task_step.raw
+- conversation conv-23808-1796078609697-r1-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The model repeated the word instead of naming the third character 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE task_step.raw
+- conversation conv-23808-1796078609697-r2-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 2 repeated the word instead of naming the third character 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE task_step.raw
+- conversation conv-23808-1796078609697-r3-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 3 repeated the word instead of naming the third character 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE task_step.raw
+- conversation conv-23808-1796078609697-r4-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 4 repeated the word instead of naming the third character 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE task_step.raw
+- conversation conv-23808-1796078609697-r5-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 5 repeated the word instead of naming the third character 'r'.
   - SCORE REASON The held-out answer is wrong.
   - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
   - EVIDENCE task_step.raw
@@ -2975,19 +3002,24 @@ Shared across models: add
 - round 784 (llama / max-of-two): 0 malformed NEED line(s): 
 - round 785 (llama / max-of-two): 0 malformed NEED line(s): 
 - round 786 (llama / third-char): 0 malformed NEED line(s): 
+- round 787 (llama / third-char): 0 malformed NEED line(s): 
+- round 788 (llama / third-char): 0 malformed NEED line(s): 
+- round 789 (llama / third-char): 0 malformed NEED line(s): 
+- round 790 (llama / third-char): 0 malformed NEED line(s): 
+- round 791 (llama / third-char): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 34 answer(s) failed verification against the task's expected result
+- 44 answer(s) failed verification against the task's expected result
 - 2 judge disagreement(s): the second judge profile reached a different verdict
-- 1 second-judge false accept(s): accepted an answer the verifier refused
+- 6 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 202 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 24% (76 of 319 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 207 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 23% (76 of 324 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 786: completed 243, placeholder DONE 286 (36%), answer repair 405 (52%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 185, stall_recovery 17, verifier_fallback 38, placeholder_recovered 3
+- long-task turns 791: completed 248, placeholder DONE 286 (36%), answer repair 405 (51%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 185, stall_recovery 17, verifier_fallback 43, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

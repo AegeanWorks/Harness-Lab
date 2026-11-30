@@ -1019,20 +1019,25 @@ impl BenchmarkReport {
             "- real before/after pairs: {}; fixture legs excluded from verdicts: {}\n",
             pair_count, fixture_arms
         ));
-        let parsed = self.analysis.judge_agreements + self.analysis.judge_disagreements;
+        // A false accept is a parsed pair and a disagreement: it belongs in
+        // the agreement denominator, not outside it.
+        let parsed = self.analysis.judge_agreements
+            + self.analysis.judge_disagreements
+            + self.analysis.judge_false_accepts;
         out.push_str("\n## Judge agreement\n\n");
         if parsed == 0 {
             out.push_str("No parsed second-judge reviews yet, so no agreement rate is claimed.\n");
         } else {
             out.push_str(&format!(
-                "- parsed second reviews: {} agree, {} disagree; agreement {:.0}% ({}/{}); unparsed: {}; false accepts: {}\n",
+                "- parsed second reviews: {} agree, {} disagree; agreement {:.0}% ({}/{}); unparsed: {}; false accepts: {} ({:.0}%)\n",
                 self.analysis.judge_agreements,
                 self.analysis.judge_disagreements,
                 self.analysis.judge_agreements as f64 * 100.0 / parsed as f64,
                 self.analysis.judge_agreements,
                 parsed,
                 self.analysis.judge_unparsed,
-                self.analysis.judge_false_accepts
+                self.analysis.judge_false_accepts,
+                self.analysis.judge_false_accepts as f64 * 100.0 / parsed as f64
             ));
         }
         // Per-model ranking: capability/success first, then speed.
@@ -2757,6 +2762,7 @@ mod tests {
         analysis.judge_agreements = 3;
         analysis.judge_disagreements = 1;
         analysis.judge_unparsed = 2;
+        analysis.judge_false_accepts = 1;
         let report = BenchmarkReport {
             arms: vec![],
             analysis,
@@ -2764,8 +2770,9 @@ mod tests {
         let article = report.render_article("Judges", &[]);
         assert!(article.contains("## Judge agreement"), "{}", article);
         assert!(article.contains("3 agree, 1 disagree"), "{}", article);
-        assert!(article.contains("75% (3/4)"), "{}", article);
+        assert!(article.contains("60% (3/5)"), "{}", article);
         assert!(article.contains("unparsed: 2"), "{}", article);
+        assert!(article.contains("false accepts: 1 (20%)"), "{}", article);
     }
 
     #[test]

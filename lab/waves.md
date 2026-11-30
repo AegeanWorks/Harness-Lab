@@ -2831,3 +2831,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Live: third-char multi with a Qwen-0.5B secondary logged
   `judge_false_accept {primary:reject, secondary:accept,
   verification_failures:2}`.
+
+## Wave 203 -- five parsed second-judge pairs on held-out third-char
+
+- Repeated run: `repeat --task third-char --repeats 5` with the Qwen-0.5B
+  second judge produced five parsed pairs. The primary rejected every wrong
+  answer; the secondary accepted all five, so each is a `judge_false_accept`
+  with verification failures. Parsed second reviews now total 8: 0 agree,
+  2 disagree, 6 false accepts; agreement 0%, false-accept rate 75%. The
+  agreement denominator now includes false accepts as disagreements.
