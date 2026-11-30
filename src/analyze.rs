@@ -43,6 +43,7 @@ pub struct RoundAnalysis {
     pub answer_recorded: bool,
     pub context_pct: u128,
     pub raw_probe: String,
+    pub probe_recorded: bool,
     pub final_response: String,
 }
 
@@ -297,6 +298,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.malformed = extract_list(line, "malformed");
                 entry.duplicates = extract_list(line, "duplicates");
                 entry.raw_probe = extract_str(line, "raw_probe").unwrap_or_default();
+            entry.probe_recorded = line.contains("\"raw_probe\"");
                 entry.probe_ms = extract_num(line, "probe_ms").unwrap_or(0);
                 entry.model_call_ms += extract_num(line, "model_call_ms").unwrap_or(0);
                 entry.context_pct = entry

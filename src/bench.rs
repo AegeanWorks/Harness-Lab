@@ -134,7 +134,11 @@ impl Arm {
             },
             context_pct: rounds.iter().map(|r| r.context_pct).max().unwrap_or(0),
             adherence_rate: crate::needs::adherence(
-                &rounds.iter().map(|r| r.raw_probe.clone()).collect::<Vec<_>>(),
+                &rounds
+                    .iter()
+                    .filter(|round| round.probe_recorded)
+                    .map(|round| round.raw_probe.clone())
+                    .collect::<Vec<_>>(),
             ),
             incomplete_rate: 0.0,
             cap_rate: 0.0,
@@ -544,10 +548,10 @@ impl BenchmarkReport {
                 arm.conversation,
                 arm.rounds,
                 arm.functions_added,
-                arm.mean_ms,
-                arm.median_ms,
-                arm.min_ms,
-                arm.max_ms,
+                ms_cell(arm.mean_ms),
+                ms_cell(arm.median_ms),
+                ms_cell(arm.min_ms),
+                ms_cell(arm.max_ms),
                 arm.avg_probe_ms,
                 arm.avg_evolve_ms,
                 arm.avg_answer_ms,
@@ -1372,6 +1376,27 @@ mod tests {
         assert!(needs_remasure(comparison.verdict));
         let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
         assert!(report.render_article("t", &[]).contains("no timing data"));
+    }
+
+    #[test]
+    fn arm_adherence_ignores_rounds_without_a_logged_probe() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"raw_probe":"NEED|add|fn()|1|sum","names":["add"]}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":100}}"#.to_string(),
+            r#"{"round":2,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":2,"kind":"round_end","model":"m","payload":{"total_ms":100}}"#.to_string(),
+        ];
+        let report = summarize(&lines);
+        assert!((report.arms[0].adherence_rate - 1.0).abs() < 1e-9, "{:?}", report.arms[0].adherence_rate);
+    }
+
+    #[test]
+    fn benchmark_table_does_not_publish_unmeasured_timing_as_zero_ms() {
+        let report = BenchmarkReport { arms: vec![arm("a", 1, 0)], analysis: crate::analyze::analyze(&[]) };
+        let table = report.render_table();
+        assert!(table.contains("not measured"), "{}", table);
+        assert!(!table.contains("0       0       0       0"), "{}", table);
     }
 
     #[test]

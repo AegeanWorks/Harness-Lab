@@ -1900,3 +1900,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 3f97dea with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 121 -- table cells and adherence denominators
+
+- Audit report: render_table still printed 0 ms for unmeasured arms while
+  render_article said 'not measured'. Failing-first test
+  benchmark_table_does_not_publish_unmeasured_timing_as_zero_ms was red;
+  the CLI table now uses the same ms_cell helper.
+- Gap report: rounds with no logged probe were scored as 0 adherence.
+  Failing-first test arm_adherence_ignores_rounds_without_a_logged_probe was
+  red; probe_recorded now gates the adherence input.
+- 276 lib tests, 14 evidence, 6 integration green; no artifact changes.
