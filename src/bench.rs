@@ -226,6 +226,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         || answer_delta < -0.01
         || adherence_delta < -0.01
         || cap_rate_delta > 0.01
+        || function_delta < 0
     {
         // A drop in correctness or a rise in echoed answers outranks any
         // speed or capability gain: the harness got worse at its job (G-022).
@@ -256,8 +257,6 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         Verdict::Unstable
     } else if function_delta > 0 {
         Verdict::Adopt
-    } else if function_delta < 0 {
-        Verdict::Reject
     } else if speed_ratio > 1.0 {
         // A committed internal speed change with no capability delta is real.
         Verdict::Adopt
@@ -624,7 +623,8 @@ impl BenchmarkReport {
                 let success = arms.iter().map(|arm| arm.success_rate * arm.rounds as f64).sum::<f64>() / total;
                 let echo = arms.iter().map(|arm| arm.echo_rate * arm.rounds as f64).sum::<f64>() / total;
                 let tool = arms.iter().map(|arm| arm.tool_call_success_rate * arm.rounds as f64).sum::<f64>() / total;
-                let median = arms.iter().map(|arm| arm.median_ms).min().unwrap_or(0);
+                let durations: Vec<u128> = arms.iter().map(|arm| arm.median_ms).collect();
+                let median = median(&durations);
                 rows.push((model, rounds, success, echo, tool, median));
             }
             rows.sort_by(|a, b| {
@@ -1106,6 +1106,17 @@ mod tests {
 
 
     #[test]
+    fn docked_models_median_column_is_a_median() {
+        let first = arm("a", 1, 100);
+        let mut second = arm("a", 1, 200);
+        second.tag = "after".into();
+        let other = arm("b", 1, 100);
+        let report = BenchmarkReport { arms: vec![first, second, other], analysis: crate::analyze::analyze(&[]) };
+        let article = report.render_article("t", &[]);
+        assert!(article.contains("| 150 |"), "{}", article);
+    }
+
+    #[test]
     fn comparison_json_names_inventory_delta_honestly() {
         let mut before = arm("before", 2, 100);
         before.tag = "before".into();
@@ -1172,6 +1183,18 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert!(matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
         assert_eq!(comparison.reason, "long-task cap hit rate fell");
+    }
+
+    #[test]
+    fn capability_loss_is_rejected_despite_success_gain() {
+        let mut before = arm("before", 2, 100);
+        before.success_rate = 0.5;
+        let mut after = arm("after", 1, 100);
+        after.success_rate = 1.0;
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.function_delta, -1);
+        assert_eq!(comparison.verdict, Verdict::Reject, "{:?}", comparison);
+        assert_eq!(comparison.reason, "capability lost");
     }
 
     #[test]

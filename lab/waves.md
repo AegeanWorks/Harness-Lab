@@ -1676,3 +1676,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle da64607 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 105 -- capability loss and honest model medians
+
+- Gap report: function_delta < 0 sat after all Adopt branches, so removing a
+  capability while raising success published Adopt 'success improved'.
+  Failing-first test capability_loss_is_rejected_despite_success_gain was
+  red; inventory loss now outranks quality gains in Reject.
+- Audit report: the Docked-models column labeled 'Median ms' actually used
+  min() across arms. Failing-first test docked_models_median_column_is_a_
+  median was red; it now uses the same median() as arm results and sorting.
+- 249 lib tests, 14 evidence, 6 integration green; no artifact changes.
