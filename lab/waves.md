@@ -2367,3 +2367,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Final committed cycle 59a5dc6 with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log
   after the server restart.
+
+## Wave 161 -- recorded table tokens and single reasons
+
+- Gap report: benchmark table rendered recorded zero token counts as
+  'not measured'. Failing-first test recorded_zero_token_counts_are_shown_
+  in_benchmark_table was red; recorded_cell now gates token/call cells.
+- Audit report: rendered verdict lines repeated comparison.reason in the
+  note. Failing-first test rendered_verdict_reason_is_not_duplicated was
+  red; InsufficientData notes now carry only 'no claim is made'.
+- 333 lib tests, 15 evidence, 6 integration green; article regenerated.

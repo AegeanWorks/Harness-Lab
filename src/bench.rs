@@ -323,6 +323,14 @@ fn json_num(value: u128, measured: bool) -> String {
     }
 }
 
+fn recorded_cell(value: u128, recorded: bool) -> String {
+    if recorded {
+        value.to_string()
+    } else {
+        "not measured".to_string()
+    }
+}
+
 fn phase_cell(probe: u128, evolve: u128, answer: u128, pr: bool, er: bool, ar: bool) -> String {
     let cell = |value: u128, recorded: bool| if recorded { value.to_string() } else { "not measured".to_string() };
     format!("{}/{}/{} ms", cell(probe, pr), cell(evolve, er), cell(answer, ar))
@@ -736,9 +744,9 @@ impl BenchmarkReport {
                 ms_cell(arm.min_ms),
                 ms_cell(arm.max_ms),
                 phase_cell(arm.avg_probe_ms, arm.avg_evolve_ms, arm.avg_answer_ms, arm.probe_ms_recorded, arm.evolve_ms_recorded, arm.answer_ms_recorded),
-                ms_cell(arm.prompt_tokens),
-                ms_cell(arm.completion_tokens),
-                ms_cell(arm.avg_call_ms),
+                recorded_cell(arm.prompt_tokens, arm.tokens_recorded),
+                recorded_cell(arm.completion_tokens, arm.tokens_recorded),
+                recorded_cell(arm.avg_call_ms, arm.call_ms_recorded),
                 rate_cell(arm.success_rate, arm.success_samples),
                 rate_cell(arm.tool_call_success_rate, arm.tool_call_samples),
                 rate_cell(arm.echo_rate, arm.echo_samples),
@@ -762,7 +770,7 @@ impl BenchmarkReport {
             } else if !comparison.revision_committed {
                 " (revision not a clean git commit -- no verdict)".to_string()
             } else if comparison.verdict == Verdict::InsufficientData {
-                format!(" ({})", comparison.reason)
+                " (no claim is made)".to_string()
             } else if comparison.verdict == Verdict::Unstable {
                 " (timing spread above 3x -- rerun for a stable comparison)".to_string()
             } else if comparison.same_rev {
@@ -837,7 +845,7 @@ impl BenchmarkReport {
                     after.tasks.join(", ")
                 )
             } else if comparison.verdict == Verdict::InsufficientData {
-                format!(" -- {}, so no claim is made", comparison.reason)
+                " -- no claim is made".to_string()
             } else if comparison.verdict == Verdict::Unstable {
                 " -- timing spread above 3x, so no claim is made".to_string()
             } else if !comparison.revision_committed {
@@ -2041,14 +2049,47 @@ mod tests {
     #[test]
     fn benchmark_table_marks_unrecorded_token_counts_as_not_measured() {
         let mut a = arm("a", 1, 100);
+        a.tokens_recorded = false;
         let empty = BenchmarkReport { arms: vec![a.clone()], analysis: crate::analyze::analyze(&[]) };
         let empty_row = empty.render_table().lines().find(|line| line.trim_start().starts_with("a ")).unwrap_or("").to_string();
         a.prompt_tokens = 12;
         a.completion_tokens = 34;
+        a.tokens_recorded = true;
         let measured = BenchmarkReport { arms: vec![a], analysis: crate::analyze::analyze(&[]) };
         let measured_row = measured.render_table().lines().find(|line| line.trim_start().starts_with("a ")).unwrap_or("").to_string();
         assert!(measured_row.contains("12") && measured_row.contains("34"), "{}", measured_row);
         assert_eq!(empty_row.matches("not measured").count(), measured_row.matches("not measured").count() + 2, "{}", empty_row);
+    }
+
+    #[test]
+    fn rendered_verdict_reason_is_not_duplicated() {
+        let mut before = arm("before", 1, 100);
+        before.rounds = 1;
+        before.tag = "before".into();
+        let mut after = arm("after", 1, 100);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        after.rounds = 1;
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        let article = report.render_article("t", &[]);
+        assert_eq!(article.matches("fewer than two rounds in a leg").count(), 1, "{}", article);
+    }
+
+    #[test]
+    fn recorded_zero_token_counts_are_shown_in_benchmark_table() {
+        let mut a = arm("a", 1, 100);
+        a.tokens_recorded = true;
+        a.probe_ms_recorded = true;
+        a.evolve_ms_recorded = true;
+        a.answer_ms_recorded = true;
+        a.call_ms_recorded = true;
+        a.avg_probe_ms = 1;
+        a.avg_evolve_ms = 1;
+        a.avg_answer_ms = 1;
+        a.avg_call_ms = 1;
+        let report = BenchmarkReport { arms: vec![a], analysis: crate::analyze::analyze(&[]) };
+        let row = report.render_table().lines().find(|line| line.trim_start().starts_with("a ")).unwrap_or("").to_string();
+        assert!(!row.contains("not measured"), "{}", row);
     }
 
     #[test]
