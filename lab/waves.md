@@ -1769,3 +1769,7 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   zero_confidence_is_not_a_reported_measurement was red; zero now parses as
   None, consistent with the score and capability-verification guards.
   259 lib tests, 14 evidence, 6 integration green.
+
+- Final committed cycle 0936792 with Qwen worker: no-op cycle with honest
+  generated test and clean git status. Article now has 0 'confidence Some(0)'
+  placeholder rows.
