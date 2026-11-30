@@ -1724,3 +1724,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle ff54eab on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 108 -- one missing timing leg is insufficient data
+
+- Two reports: wave 107 only refused verdicts when both medians were zero;
+  a single unmeasured leg still published Tradeoff with x0.00 and a speed
+  claim. Failing-first test missing_timing_in_one_leg_is_insufficient_data
+  was red; both the verdict guard and reason now use OR, so any zero median
+  yields InsufficientData 'no timing data in a leg'. 254 lib tests, 14
+  evidence, 6 integration green; no artifact changes.

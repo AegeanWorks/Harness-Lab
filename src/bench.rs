@@ -216,7 +216,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         Verdict::InsufficientData
     } else if !revision_committed {
         Verdict::Uncommitted
-    } else if before.median_ms == 0 && after.median_ms == 0 {
+    } else if before.median_ms == 0 || after.median_ms == 0 {
         // Two zero medians mean no timing was logged, not a real speed tie.
         Verdict::InsufficientData
     } else if same_rev {
@@ -278,7 +278,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     let reason = match verdict {
         Verdict::Incomparable => "different task sets".to_string(),
         Verdict::InsufficientData => {
-            if before.median_ms == 0 && after.median_ms == 0 {
+            if before.median_ms == 0 || after.median_ms == 0 {
                 "no timing data in a leg".to_string()
             } else {
                 "fewer than two rounds in a leg".to_string()
@@ -1116,6 +1116,15 @@ mod tests {
         assert!(!comparison.reason.contains("caching"), "{}", comparison.reason);
     }
 
+
+    #[test]
+    fn missing_timing_in_one_leg_is_insufficient_data() {
+        let before = arm("before", 0, 0);
+        let after = arm("after", 0, 50);
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.verdict, Verdict::InsufficientData, "{:?}", comparison);
+        assert!(comparison.reason.contains("no timing data"), "{}", comparison.reason);
+    }
 
     #[test]
     fn missing_timing_in_both_legs_is_insufficient_data() {
