@@ -2282,3 +2282,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 080b962 with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 154 -- declaration coverage is qualified
+
+- Audit report: trend declarations counted all cycles after one recorded
+  additions field, hiding partial coverage. Failing-first test
+  trend_declarations_show_partial_coverage was red; the count now uses
+  recorded cycles and renders 'across N of M waves'. 322 lib tests, 15
+  evidence, 6 integration green; no artifact changes.

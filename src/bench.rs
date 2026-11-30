@@ -1128,9 +1128,13 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
     };
     // A wave that re-declares an existing capability is not progress; count
     // both the raw declarations and the distinct capabilities they produced.
-    let declarations_recorded = cycles.iter().any(|cycle| cycle.added_recorded);
-    let declarations: usize = cycles.iter().map(|cycle| cycle.added.len()).sum();
-    let distinct: BTreeSet<&str> = cycles
+    let measured_cycles: Vec<&crate::analyze::AutopilotCycle> = cycles
+        .iter()
+        .filter(|cycle| cycle.added_recorded)
+        .collect();
+    let declarations_recorded = !measured_cycles.is_empty();
+    let declarations: usize = measured_cycles.iter().map(|cycle| cycle.added.len()).sum();
+    let distinct: BTreeSet<&str> = measured_cycles
         .iter()
         .flat_map(|cycle| cycle.added.iter().map(String::as_str))
         // Hash-named x + 1 fills are rejected by the conformance gate; they
@@ -1147,7 +1151,17 @@ pub fn trend_summary(cycles: &[crate::analyze::AutopilotCycle]) -> String {
         score_trend,
         token_trend,
         if declarations_recorded {
-            format!("{} declarations, {} distinct capabilities", declarations, distinct.len())
+            if measured_cycles.len() < cycles.len() {
+                format!(
+                    "{} declarations across {} of {} waves, {} distinct capabilities",
+                    declarations,
+                    measured_cycles.len(),
+                    cycles.len(),
+                    distinct.len()
+                )
+            } else {
+                format!("{} declarations, {} distinct capabilities", declarations, distinct.len())
+            }
         } else {
             "declarations not measured".to_string()
         }
@@ -1463,6 +1477,18 @@ mod tests {
         let trend = trend_summary(&cycles);
         assert!(trend.contains("score 0 -> 0 (stable)"), "{}", trend);
         assert!(!trend.contains("score not yet scored by a judge"), "{}", trend);
+    }
+
+    #[test]
+    fn trend_declarations_show_partial_coverage() {
+        let cycles = vec![
+            crate::analyze::AutopilotCycle { round: 1, added: vec!["add".to_string()], added_recorded: true, ..Default::default() },
+            crate::analyze::AutopilotCycle { round: 2, ..Default::default() },
+        ];
+        let trend = trend_summary(&cycles);
+        assert!(trend.contains("2 waves"), "{}", trend);
+        assert!(trend.contains("1 of 2 waves"), "{}", trend);
+        assert!(!trend.contains("1 declarations, 1 distinct capabilities"), "{}", trend);
     }
 
     #[test]
