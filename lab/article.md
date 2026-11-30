@@ -112,6 +112,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-31752-1796015379012) | 1 | 0 | 0 | 0 | 0 | 0 |
 | qwen (cycle1-31924-1796016882374) | 1 | 0 | 0 | 0 | 0 | 0 |
 | qwen (cycle1-32912-1795987836341) | 1 | 0 | 0 | 0 | 0 | 0 |
+| qwen (cycle1-34228-1796018015143) | 1 | 0 | 0 | 0 | 0 | 0 |
 | qwen (cycle1-34476-1795991074782) | 1 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-3460-1795903907057) | 3 | 0 | 0 | 0 | 0 | 0 |
 | llama (cycle1-3500-1795987539134) | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -161,7 +162,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | colon-finish | 2 | 0% | 0% | 0% | 0 |
 | llama-adopt-r144 | 383 | 0% | 0% | 0% | 0 |
 | placeholder-recovery | 2 | 0% | 0% | 0% | 0 |
-| qwen | 17 | 0% | 0% | 0% | 0 |
+| qwen | 18 | 0% | 0% | 0% | 0 |
 
 ## Harness evolution
 
@@ -560,6 +561,9 @@ Shared across models: add
 - conversation conv-31040-1796017814258-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-34228-1796018015165-judge | subject qwen | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -743,6 +747,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 3839 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 13332 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 10806 | 3 |  |
+| 1 | revise | labelled result missing | 0 | 0 | 2573 | 3 |  |
 
 ## Generated test verification
 
@@ -893,10 +898,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_176_bench.rs | true | false | 3652 |
 | 1 | tests/autopilot_cycle_177_bench.rs | true | false | 5046 |
 | 1 | tests/autopilot_cycle_178_bench.rs | true | false | 3965 |
+| 1 | tests/autopilot_cycle_179_bench.rs | true | false | 2098 |
 
 ## Wave trend
 
-177 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
+178 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -1479,12 +1485,13 @@ Shared across models: add
 - round 584 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 585 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 586 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 587 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 94 times -- reviews are template-driven, not independent evidence
+- judge repeated the same verdict/capability pair 95 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 36% of sessions -- raise max_steps or shorten the task
-- long-task turns 586: completed 127, placeholder DONE 188 (32%), answer repair 279 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 108, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- long-task turns 587: completed 128, placeholder DONE 188 (32%), answer repair 279 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 109, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
