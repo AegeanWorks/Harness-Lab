@@ -2331,3 +2331,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 5717b36 with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 158 -- session Added cells need a recorded flag
+
+- Audit report: autopilot_cycle events without an added key rendered a blank
+  Added cell, indistinguishable from a measured empty list. Failing-first
+  test session_table_marks_unrecorded_added_as_not_measured was red; the
+  cell now uses added_recorded. 328 lib tests, 15 evidence, 6 integration
+  green; article regenerated.

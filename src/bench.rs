@@ -992,7 +992,11 @@ impl BenchmarkReport {
                     if cycle.completion_tokens_recorded { cycle.completion_tokens.to_string() } else { "not measured".to_string() },
                     if cycle.call_ms_recorded { cycle.call_ms.to_string() } else { "not measured".to_string() },
                     if cycle.keep_last_recorded { cycle.keep_last.to_string() } else { "not measured".to_string() },
-                    cycle.added.join(",")
+                    if cycle.added_recorded {
+                        cycle.added.join(",")
+                    } else {
+                        "not measured".to_string()
+                    }
                 ));
             }
         }
@@ -1848,6 +1852,15 @@ mod tests {
     fn rate_cell_percentage_matches_its_fraction() {
         let cell = rate_cell(0.005, 100);
         assert!(cell.contains("0.5% (0.5/100)"), "{}", cell);
+    }
+
+    #[test]
+    fn session_table_marks_unrecorded_added_as_not_measured() {
+        let lines = vec![r#"{"round":1,"kind":"autopilot_cycle","payload":{"verdict":"revise"}}"#.to_string()];
+        let report = BenchmarkReport { arms: vec![], analysis: crate::analyze::analyze(&lines) };
+        let row = report.render_article("t", &[]).lines().find(|line| line.starts_with("| 1 | revise")).unwrap_or("").to_string();
+        assert!(row.contains("not measured"), "{}", row);
+        assert!(row.trim_end().ends_with("not measured |"), "{}", row);
     }
 
     #[test]
