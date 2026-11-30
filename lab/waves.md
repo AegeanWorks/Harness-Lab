@@ -2306,3 +2306,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle f0cca08 with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 156 -- recorded zero tokens in session rows
+
+- Gap report: autopilot rows with prompt_tokens:0 recorded were rendered
+  'not measured' although the trend already treated them as measured.
+  Failing-first test recorded_zero_prompt_tokens_are_shown_in_session_table
+  was red; prompt_tokens_recorded/completion_tokens_recorded now gate those
+  cells. 325 lib tests, 15 evidence, 6 integration green; article regenerated.

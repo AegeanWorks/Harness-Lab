@@ -977,8 +977,8 @@ impl BenchmarkReport {
                     cycle.round,
                     cycle.verdict,
                     cycle.reason,
-                    ms_cell(cycle.prompt_tokens),
-                    ms_cell(cycle.completion_tokens),
+                    if cycle.prompt_tokens_recorded { cycle.prompt_tokens.to_string() } else { "not measured".to_string() },
+                    if cycle.completion_tokens_recorded { cycle.completion_tokens.to_string() } else { "not measured".to_string() },
                     ms_cell(cycle.call_ms),
                     ms_cell(cycle.keep_last),
                     cycle.added.join(",")
@@ -1820,6 +1820,14 @@ mod tests {
     fn rate_cell_percentage_matches_its_fraction() {
         let cell = rate_cell(0.005, 100);
         assert!(cell.contains("0.5% (0.5/100)"), "{}", cell);
+    }
+
+    #[test]
+    fn recorded_zero_prompt_tokens_are_shown_in_session_table() {
+        let lines = vec![r#"{"round":1,"kind":"autopilot_cycle","payload":{"verdict":"revise","prompt_tokens":0,"completion_tokens":0,"call_ms":0,"keep_last":3,"added":["formatter"]}}"#.to_string()];
+        let report = BenchmarkReport { arms: vec![], analysis: crate::analyze::analyze(&lines) };
+        let row = report.render_article("t", &[]).lines().find(|line| line.starts_with("| 1 | revise")).unwrap_or("").to_string();
+        assert!(row.contains("| 0 | not measured |"), "{}", row);
     }
 
     #[test]
