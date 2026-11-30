@@ -1854,3 +1854,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 55ac012 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+- Late gap report: parse_ai_analysis still turned CONFIDENCE|0 into Some(0),
+  and the autopilot path logged unlogged confidence as 0, causing false
+  low-confidence rejections. Failing-first test
+  parsed_zero_confidence_is_unmeasured was red; zero now parses as None,
+  absent confidence is not logged as a number, and low-confidence checks
+  require a reported value. 270 lib tests, 14 evidence, 6 integration green.

@@ -951,7 +951,10 @@ pub fn parse_ai_analysis(raw: &str) -> AiAnalysis {
                 }
             }
         } else if let Some(parts) = fields(line, "CONFIDENCE|", 1) {
-            result.confidence = parts[0].parse::<u8>().ok().filter(|value| *value <= 100);
+            result.confidence = parts[0]
+                .parse::<u8>()
+                .ok()
+                .filter(|value| *value > 0 && *value <= 100);
         } else if line.starts_with("NEED|") {
             // A full 5-field declaration carries its executable contract;
             // the 2-field form is just a named request. Both are capabilities
@@ -1398,6 +1401,14 @@ mod tests {
             repeated_review_count(&[review("self/llama"), review("bridge/llama")]),
             0
         );
+    }
+
+    #[test]
+    fn parsed_zero_confidence_is_unmeasured() {
+        let review = parse_ai_analysis("VERDICT|revise|thin answer\nCONFIDENCE|0");
+        assert_eq!(review.confidence, None);
+        let real = parse_ai_analysis("VERDICT|accept|ok\nCONFIDENCE|80");
+        assert_eq!(real.confidence, Some(80));
     }
 
     #[test]

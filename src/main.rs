@@ -1080,7 +1080,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 ("verdict_reason".into(), Value::Str(review.verdict_reason.clone())),
                 ("reason".into(), Value::Str(review.score_reason.clone())),
                 ("score".into(), Value::Num(review.score.unwrap_or(0) as u128)),
-                ("confidence".into(), Value::Num(review.confidence.unwrap_or(0) as u128)),
+                ("confidence".into(), review.confidence.map(|v| Value::Num(v as u128)).unwrap_or_else(|| Value::Str(String::new()))),
                 ("need_capability".into(), Value::List(review.needs.iter().map(|n| n.0.clone()).collect())),
                 ("need_why".into(), Value::List(review.needs.iter().map(|n| n.1.clone()).collect())),
                 ("contract_name".into(), Value::List(judge_contracts.iter().map(|n| n.name.clone()).collect())),
@@ -1343,7 +1343,9 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
         let judge_reason = extract_str(&review_line, "reason").unwrap_or_default();
         let judge_score = extract_num(&review_line, "score").unwrap_or(0) as u8;
-        let judge_confidence = extract_num(&review_line, "confidence").unwrap_or(0) as u8;
+        let judge_confidence = extract_num(&review_line, "confidence")
+            .and_then(|value| u8::try_from(value).ok())
+            .filter(|value| *value > 0);
         let score_delta = lines
             .iter()
             .rev()
@@ -1451,14 +1453,14 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
         let mut added = Vec::new();
         let mut added_specs: Vec<FunctionSpec> = Vec::new();
-        let low_confidence = judge_confidence < config_min_confidence();
+        let low_confidence = judge_confidence.is_some_and(|value| value < config_min_confidence());
         if low_confidence {
             log.append(
                 cycle as u64,
                 "autopilot_low_confidence",
                 "autopilot",
                 vec![
-                    ("confidence".into(), Value::Num(judge_confidence as u128)),
+                    ("confidence".into(), Value::Num(judge_confidence.unwrap_or(0) as u128)),
                     ("minimum".into(), Value::Num(config_min_confidence() as u128)),
                 ],
             )
@@ -1771,7 +1773,7 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 config_max_steps(),
                 judge_score,
                 score_delta,
-                judge_confidence,
+                judge_confidence.unwrap_or(0),
                 prompt_tokens,
                 completion_tokens,
                 call_ms,
@@ -1882,7 +1884,7 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
                 ("verdict".into(), Value::Str(verdict.clone())),
                 ("reason".into(), Value::Str(judge_reason.clone())),
                 ("score".into(), Value::Num(judge_score as u128)),
-                ("confidence".into(), Value::Num(judge_confidence as u128)),
+                ("confidence".into(), Value::Num(judge_confidence.unwrap_or(0) as u128)),
                 ("prompt_tokens".into(), Value::Num(prompt_tokens)),
                 ("completion_tokens".into(), Value::Num(completion_tokens)),
                 ("call_ms".into(), Value::Num(call_ms)),
@@ -2542,7 +2544,7 @@ fn cmd_blind(map: &HashMap<String, String>) -> Result<(), String> {
                 ("verdict_reason".into(), Value::Str(review.verdict_reason.clone())),
                 ("score".into(), Value::Num(review.score.unwrap_or(0) as u128)),
                 ("reason".into(), Value::Str(review.score_reason.clone())),
-                ("confidence".into(), Value::Num(review.confidence.unwrap_or(0) as u128)),
+                ("confidence".into(), review.confidence.map(|v| Value::Num(v as u128)).unwrap_or_else(|| Value::Str(String::new()))),
                 ("need_capability".into(), Value::List(need_capability)),
                 ("need_why".into(), Value::List(need_why)),
                 ("drop_element".into(), Value::List(drop_element)),
