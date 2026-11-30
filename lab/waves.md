@@ -1746,3 +1746,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Option<bool> and the article renders 'not measured' when absent, guarded
   by article_marks_unrecorded_capability_verification_as_not_measured.
 - 256 lib tests, 14 evidence, 6 integration green; no artifact changes.
+
+- Late gap report: the Docked models median still folded a zero (unmeasured)
+  arm into the per-model median, so 0 and 100 published 50. Failing-first
+  test docked_models_median_ignores_unmeasured_arms was red after narrowing
+  it to the model row; medians now filter unmeasured arms. 257 lib tests,
+  14 evidence, 6 integration green.

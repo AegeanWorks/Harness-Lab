@@ -635,7 +635,11 @@ impl BenchmarkReport {
                 let success = arms.iter().map(|arm| arm.success_rate * arm.rounds as f64).sum::<f64>() / total;
                 let echo = arms.iter().map(|arm| arm.echo_rate * arm.rounds as f64).sum::<f64>() / total;
                 let tool = arms.iter().map(|arm| arm.tool_call_success_rate * arm.rounds as f64).sum::<f64>() / total;
-                let durations: Vec<u128> = arms.iter().map(|arm| arm.median_ms).collect();
+                let durations: Vec<u128> = arms
+                    .iter()
+                    .map(|arm| arm.median_ms)
+                    .filter(|ms| *ms > 0)
+                    .collect();
                 let median = median(&durations);
                 rows.push((model, rounds, success, echo, tool, median));
             }
@@ -1151,6 +1155,20 @@ mod tests {
         assert!(needs_remasure(comparison.verdict));
         let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
         assert!(report.render_article("t", &[]).contains("no timing data"));
+    }
+
+    #[test]
+    fn docked_models_median_ignores_unmeasured_arms() {
+        let unmeasured = arm("a", 1, 0);
+        let mut measured = arm("a", 1, 100);
+        measured.tag = "after".into();
+        let other = arm("b", 1, 50);
+        let report = BenchmarkReport { arms: vec![unmeasured, measured, other], analysis: crate::analyze::analyze(&[]) };
+        let article = report.render_article("t", &[]);
+        let docked = article.split("## Docked models").nth(1).unwrap_or("");
+        let row = docked.lines().find(|line| line.starts_with("| a |")).unwrap_or("");
+        assert!(row.contains("| 100 |"), "{:?}", row);
+        assert!(!row.contains("| 50 |"), "{:?}", row);
     }
 
     #[test]
