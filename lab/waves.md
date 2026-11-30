@@ -1705,3 +1705,7 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   test compile_check_alias_is_supported_by_a_logged_inventory_check was red;
   the alias now resolves to that kind with a non-empty field. 251 lib tests,
   14 evidence, 6 integration green.
+
+- Final committed cycle a6e93a7 with Qwen worker: no-op cycle with honest
+  generated test and clean git status. Article now reports 0 false
+  'compile_check' unverifiable-evidence findings (was 2).
