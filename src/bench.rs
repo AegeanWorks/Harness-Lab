@@ -247,6 +247,9 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     } else if echo_delta < -0.01 {
         // Less echoed output is a quality gain, not a timer artefact.
         Verdict::Adopt
+    } else if cap_rate_delta < -0.01 {
+        // Fewer long tasks hit the cap: a real quality gain, not a timer artefact.
+        Verdict::Adopt
     } else if before.max_ms > before.min_ms.saturating_mul(3)
         || after.max_ms > after.min_ms.saturating_mul(3)
     {
@@ -310,6 +313,8 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
                 "tool calls improved".to_string()
             } else if echo_delta < -0.01 {
                 "echo rate fell".to_string()
+            } else if cap_rate_delta < -0.01 {
+                "long-task cap hit rate fell".to_string()
             } else if function_delta > 0 {
                 "capability gained".to_string()
             } else {
@@ -429,7 +434,7 @@ impl BenchmarkReport {
             .iter()
             .map(|(before, _after, comparison)| {
                 format!(
-                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"answer_delta\":{},\"adherence_delta\":{},\"cap_rate_delta\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
+                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"answer_delta\":{},\"adherence_delta\":{},\"cap_rate_delta\":{},\"revert_capability_delta\":{},\"revert_speed_ratio\":{},\"same_rev\":{},\"revision_committed\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
                     escape(&before.model),
                     comparison.before_ms,
                     comparison.after_ms,
@@ -441,6 +446,10 @@ impl BenchmarkReport {
                     comparison.answer_delta,
                     comparison.adherence_delta,
                     comparison.cap_rate_delta,
+                    comparison.revert_function_delta,
+                    comparison.revert_speed_ratio,
+                    comparison.same_rev,
+                    comparison.revision_committed,
                     comparison.verdict,
                     crate::events::escape(&comparison.reason),
                     comparison.same_tasks
@@ -1084,6 +1093,21 @@ mod tests {
 
 
     #[test]
+    fn comparison_json_publishes_revert_and_gate_fields() {
+        let mut before = arm("before", 1, 100);
+        before.tag = "before".into();
+        let mut after = arm("after", 2, 200);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        let json = report.to_json();
+        assert!(json.contains("\"same_rev\":false"), "{}", json);
+        assert!(json.contains("\"revision_committed\":true"), "{}", json);
+        assert!(json.contains("\"revert_capability_delta\":"), "{}", json);
+        assert!(json.contains("\"revert_speed_ratio\":"), "{}", json);
+    }
+
+    #[test]
     fn cap_rate_delta_is_published_in_comparison_json() {
         let mut before = arm("before", 1, 100);
         before.tag = "before".into();
@@ -1111,6 +1135,17 @@ mod tests {
         assert!(article.contains("quality difference not attributable"), "{}", article);
         assert!(!table.contains("caching"), "{}", table);
         assert!(!article.contains("caching"), "{}", article);
+    }
+
+    #[test]
+    fn cap_rate_drop_is_a_verdict_signal() {
+        let mut before = arm("before", 1, 100);
+        let mut after = arm("after", 1, 100);
+        before.cap_rate = 0.5;
+        after.cap_rate = 0.0;
+        let comparison = compare_arms(&before, &after);
+        assert!(matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
+        assert_eq!(comparison.reason, "long-task cap hit rate fell");
     }
 
     #[test]

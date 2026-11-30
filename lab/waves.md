@@ -1639,3 +1639,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 4e0af4e on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 103 -- cap-rate drops and complete verdict JSON
+
+- Gap report: cap_rate_delta only had a Reject branch, so halving cap hits
+  from 50% to 0% left the verdict Tradeoff with reason 'equal quality'.
+  Failing-first test cap_rate_drop_is_a_verdict_signal was red; a drop now
+  yields Adopt 'long-task cap hit rate fell'.
+- Audit report: benchmark.json omitted revert_capability_delta,
+  revert_speed_ratio, same_rev and revision_committed even though they
+  decide published verdicts and revert claims. Failing-first test
+  comparison_json_publishes_revert_and_gate_fields was red; all four are
+  now exported and the four committed benchmark.json artifacts regenerated
+  byte-for-byte from raw logs. 245 lib tests, 14 evidence, 6 integration.
