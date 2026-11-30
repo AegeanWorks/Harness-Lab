@@ -691,12 +691,20 @@ impl BenchmarkReport {
     pub fn before_after(&self) -> Vec<(&Arm, &Arm, Comparison)> {
         let mut pairs = Vec::new();
         for before in self.arms.iter().filter(|arm| arm.tag == "before") {
-            if let Some(after) = self
+            let befores = self
                 .arms
                 .iter()
-                .find(|arm| arm.tag == "after" && arm.model == before.model)
-            {
-                pairs.push((before, after, compare_arms(before, after)));
+                .filter(|arm| arm.tag == "before" && arm.model == before.model)
+                .count();
+            let afters: Vec<&Arm> = self
+                .arms
+                .iter()
+                .filter(|arm| arm.tag == "after" && arm.model == before.model)
+                .collect();
+            // Two legs for one phase make the pair ambiguous; picking one
+            // silently would publish a claim nobody can reproduce.
+            if befores == 1 && afters.len() == 1 {
+                pairs.push((before, afters[0], compare_arms(before, afters[0])));
             }
         }
         pairs
@@ -2849,6 +2857,33 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert_eq!(comparison.verdict, Verdict::InsufficientData);
         assert_eq!(comparison.reason, "final inventory not measured in a leg");
+    }
+
+    #[test]
+    fn duplicate_legs_do_not_produce_a_pair() {
+        let mut before = arm("before", 1, 100);
+        before.model = "llama".into();
+        before.tag = "before".into();
+        let mut after_one = arm("after", 1, 50);
+        after_one.model = "llama".into();
+        after_one.tag = "after".into();
+        let mut after_two = arm("after", 1, 40);
+        after_two.model = "llama".into();
+        after_two.tag = "after".into();
+        after_two.conversation = "conv-after-two".into();
+        let report = BenchmarkReport {
+            arms: vec![before.clone(), after_one.clone(), after_two],
+            analysis: Analysis::default(),
+        };
+        assert!(
+            report.before_after().is_empty(),
+            "two after legs must not silently pick one"
+        );
+        let single = BenchmarkReport {
+            arms: vec![before, after_one],
+            analysis: Analysis::default(),
+        };
+        assert_eq!(single.before_after().len(), 1);
     }
 
     #[test]

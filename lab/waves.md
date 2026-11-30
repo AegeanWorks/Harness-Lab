@@ -2613,3 +2613,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Verified live: the next uppercase run completed at step 1 with
   `completion_source=model_done` and a summary containing `"HARNESS"`
   (commit 9807691).
+
+## Wave 184 -- ambiguous benchmark legs are not paired
+
+- Coverage report: `before_after()` paired the first matching after arm, so
+  two legs for one phase silently produced a verdict from whichever came
+  first. Failing-first test duplicate_legs_do_not_produce_a_pair was red;
+  pairing now requires exactly one before and one after arm for the model.
+  Ambiguous runs yield no pair and therefore no claim. 360 lib and 16
+  evidence tests green; artifacts regenerated.
