@@ -887,7 +887,7 @@ impl BenchmarkReport {
                     ms_cell(cycle.prompt_tokens),
                     ms_cell(cycle.completion_tokens),
                     ms_cell(cycle.call_ms),
-                    cycle.keep_last,
+                    ms_cell(cycle.keep_last),
                     cycle.added.join(",")
                 ));
             }
@@ -1506,6 +1506,15 @@ mod tests {
     fn rate_cell_percentage_matches_its_fraction() {
         let cell = rate_cell(0.005, 100);
         assert!(cell.contains("1% (1/100)"), "{}", cell);
+    }
+
+    #[test]
+    fn autonomous_session_table_marks_unrecorded_keep_last_as_not_measured() {
+        let lines = vec![r#"{"round":1,"kind":"autopilot_cycle","payload":{"verdict":"revise","added":["formatter"]}}"#.to_string()];
+        let report = BenchmarkReport { arms: vec![], analysis: crate::analyze::analyze(&lines) };
+        let article = report.render_article("t", &[]);
+        let row = article.lines().find(|line| line.starts_with("| 1 | revise")).unwrap_or("");
+        assert!(row.matches("not measured").count() >= 4, "{:?}", row);
     }
 
     #[test]

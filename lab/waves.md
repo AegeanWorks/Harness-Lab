@@ -2073,3 +2073,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 9b04132 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 135 -- unrecorded keep_last is not a zero config
+
+- Audit report: Autonomous sessions printed keep_last=0 for cycles that
+  never logged it, though the configured value is clamped to 1..=8.
+  Failing-first test autonomous_session_table_marks_unrecorded_keep_last_
+  as_not_measured was red; the cell now uses ms_cell. 297 lib tests, 14
+  evidence, 6 integration green.
