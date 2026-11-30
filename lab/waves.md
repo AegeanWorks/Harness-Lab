@@ -2662,3 +2662,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   headline tables exclude their pairs, JSON arms carry `leg_kind`, and the
   article publishes a `## Data coverage` section. 366 lib, 9 http and 16
   evidence tests green; all stored recompute artifacts regenerated.
+
+## Wave 188 -- held-out third-char task rejected
+
+- Held-out run: Qwen2.5-0.5B-Instruct was asked for the third character of
+  "harness" (correct: 'r') on a task never used during development. It
+  answered 'a' on every turn; the judge rejected 1/10 (commit 01dfd5e). The
+  model and judge agree the answer is wrong, so this is a clean negative
+  breadth result.
+- Finding: the answers were classified as `false_completion` /
+  `placeholder_completion` before the verifier gate because
+  `extract_result` does not read a quoted single character after
+  "is" / "to be"; a wrong answer can therefore bypass verification.

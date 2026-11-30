@@ -1,10 +1,10 @@
-# Autopilot cycle 1 -- reject
+# Evolving harness: model comparison
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value
+Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 ## Results
 
@@ -214,6 +214,7 @@ Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value
 | alpha (fixture) (cycle2-19972-1795884118192) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | llama (cycle2-21552-1795934620674) | 2 | not measured | 17904 (2/2) | 17904 (2/2) | 12065 (2/2) | 23743 (2/2) |
 | llama (cycle2-21772-1796063697665) | 6 | not measured | 21876 (6/6) | 23926 (6/6) | 10799 (6/6) | 31124 (6/6) |
+| llama (cycle2-23060-1796071762418) | 2 | not measured | 9556 (2/2) | 9556 (2/2) | 8338 (2/2) | 10774 (2/2) |
 | llama (cycle2-30596-1795963940198) | 2 | not measured | 9347 (2/2) | 9347 (2/2) | 8340 (2/2) | 10355 (2/2) |
 | alpha (fixture) (cycle3-10264-1795875175806) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
 | alpha (fixture) (cycle3-13228-1795875245496) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
@@ -228,7 +229,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 181; fixture/demo arms: 32
+- real-model arms: 182; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Docked models
@@ -238,7 +239,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 189 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10946 |
+| llama | 191 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1513,6 +1514,7 @@ Shared across models: add
 | 1 | accept | Correct max of 7 and 4 is 7, with a model-reported completion. | 0 | 0 | 8688 | 3 |  |
 | 1 | accept | Correct HARNESS result, model_done at step 1, no fallback. | 0 | 0 | 19698 | 3 |  |
 | 1 | reject | The requested count is factually wrong, so the session failed. | 0 | 0 | 39477 | 3 |  |
+| 1 | reject | The held-out task answer is wrong on every turn. | 0 | 0 | 69010 | 3 |  |
 
 ## Generated test verification
 
@@ -1741,7 +1743,7 @@ Shared across models: add
 
 ## Wave trend
 
-247 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+248 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -2431,15 +2433,17 @@ Shared across models: add
 - round 691 (llama / count-vowels): 0 malformed NEED line(s): 
 - round 692 (llama / third-char): 0 malformed NEED line(s): 
 - round 693 (llama / third-char): 0 malformed NEED line(s): 
+- round 694 (llama / third-char): 0 malformed NEED line(s): 
+- round 695 (llama / third-char): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
 - 2 answer(s) failed verification against the task's expected result
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - judge repeated the same verdict/capability pair 166 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 27% (76 of 279 sessions) -- raise max_steps or shorten the task
+- long-task cap hit in 27% (76 of 280 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 220 recorded, 138 did not verify their capability
-- long-task turns 693: completed 203, placeholder DONE 246 (35%), answer repair 319 (46%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 178, stall_recovery 17, verifier_fallback 6, placeholder_recovered 2
+- long-task turns 695: completed 204, placeholder DONE 250 (36%), answer repair 319 (46%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 178, stall_recovery 17, verifier_fallback 7, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
