@@ -2757,3 +2757,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   (10344..15375ms, median 11860ms) instead of 11 step samples.
 - This is the live confirmation of Wave 194: the evasive placeholder summary
   is refused and the correct second turn is what completes the task.
+
+## Wave 196 -- self-reported answers must verify; double-list five trials
+
+- Live gap: double-list's no-DONE answer "The list is [1, 2, 3]." completed as
+  `model_done`, bypassing the verifier. The self-reported completion path now
+  extracts the observed answer and refuses a mismatch with
+  `verification_failed` (commit ca5eb1d). 375 lib tests green.
+- Repeated run: `repeat --task double-list --repeats 5` produced five trials
+  under `heldout-double-list`. The model returned the original list every
+  turn; the verifier refused it and the final [2, 4, 6] is
+  `verifier_fallback`. The arm has 5 trial samples
+  (9637..46316ms, median 15422ms) across 12 step rounds.
