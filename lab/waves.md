@@ -1875,3 +1875,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle ec5d427 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 119 -- published rates carry their denominators
+
+- Audit report: Arm tracked success/echo/tool sample counts but benchmark.json
+  published only rates, so a reader could not tell 1/1 from 100/100.
+  Failing-first test arm_json_publishes_rate_sample_counts was red; the three
+  counts are now exported and four committed artifacts regenerated from
+  unchanged raw logs. 272 lib tests, 14 evidence, 6 integration green.
