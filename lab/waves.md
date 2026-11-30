@@ -1736,3 +1736,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 972fbf3 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 109 -- unrecorded verification is not a failed verification
+
+- Audit report: SelfTest parsed a missing capability_verified field as false,
+  so 79 of 146 autopilot_test rows published 'Capability verified = false'
+  though no check was recorded. Failing-first test
+  self_test_without_verification_field_is_unknown was red; the field is now
+  Option<bool> and the article renders 'not measured' when absent, guarded
+  by article_marks_unrecorded_capability_verification_as_not_measured.
+- 256 lib tests, 14 evidence, 6 integration green; no artifact changes.

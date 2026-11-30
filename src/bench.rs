@@ -733,7 +733,10 @@ impl BenchmarkReport {
                     test.round,
                     test.test_file,
                     test.passed,
-                    test.capability_verified,
+                    match test.capability_verified {
+                        Some(value) => value.to_string(),
+                        None => "not measured".to_string(),
+                    },
                     test.test_ms
                 ));
             }
@@ -1116,6 +1119,15 @@ mod tests {
         assert!(!comparison.reason.contains("caching"), "{}", comparison.reason);
     }
 
+
+    #[test]
+    fn article_marks_unrecorded_capability_verification_as_not_measured() {
+        let lines = vec![r#"{"round":1,"kind":"autopilot_test","payload":{"passed":"true"}}"#.to_string()];
+        let analysis = crate::analyze::analyze(&lines);
+        let report = BenchmarkReport { arms: vec![], analysis };
+        let article = report.render_article("t", &[]);
+        assert!(article.contains("not measured"), "{}", article);
+    }
 
     #[test]
     fn missing_timing_in_one_leg_is_insufficient_data() {

@@ -88,7 +88,7 @@ pub struct SelfTest {
     pub round: u64,
     pub test_file: String,
     pub passed: bool,
-    pub capability_verified: bool,
+    pub capability_verified: Option<bool>,
     pub test_ms: u128,
 }
 
@@ -233,7 +233,12 @@ pub fn analyze(lines: &[String]) -> Analysis {
             self_tests.push(SelfTest {
                 round: round as u64,
                 test_file: extract_str(line, "test_file").unwrap_or_default(),
-                capability_verified: extract_str(line, "capability_verified").as_deref() == Some("true"),
+                capability_verified: extract_str(line, "capability_verified")
+                    .and_then(|value| match value.as_str() {
+                        "true" => Some(true),
+                        "false" => Some(false),
+                        _ => None,
+                    }),
                 passed: extract_str(line, "passed").as_deref() == Some("true"),
                 test_ms: extract_num(line, "test_ms").unwrap_or(0),
             });
@@ -1366,6 +1371,14 @@ mod tests {
     }
 
     #[test]
+    fn self_test_without_verification_field_is_unknown() {
+        let lines = vec![r#"{"round":1,"kind":"autopilot_test","payload":{"passed":"true"}}"#.to_string()];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.self_tests.len(), 1);
+        assert_eq!(analysis.self_tests[0].capability_verified, None);
+    }
+
+    #[test]
     fn self_test_records_capability_verification_field() {
         let lines = vec![
             "{\"round\":1,\"kind\":\"autopilot_test\",\"payload\":{\"passed\":\"true\",\"capability_verified\":\"false\"}}".to_string(),
@@ -1373,8 +1386,8 @@ mod tests {
         ];
         let analysis = analyze(&lines);
         assert_eq!(analysis.self_tests.len(), 2);
-        assert!(!analysis.self_tests[0].capability_verified);
-        assert!(analysis.self_tests[1].capability_verified);
+        assert_eq!(analysis.self_tests[0].capability_verified, Some(false));
+        assert_eq!(analysis.self_tests[1].capability_verified, Some(true));
     }
 
     #[test]
