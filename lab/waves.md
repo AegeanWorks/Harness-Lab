@@ -1947,3 +1947,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 38310cc on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 125 -- final measured cells and published denominators
+
+- Gap report: an autopilot_test without test_ms published 0 ms. Failing-first
+  test article_marks_unrecorded_test_duration_as_not_measured was red;
+  test_ms is now Option<u128> rendered as 'not measured'.
+- Audit report: Docked models weighted rates but hid denominators. Failing-
+  first test docked_models_publish_rate_denominators was red; each rate now
+  renders as e.g. '0% (0/383)'. 281 lib tests, 14 evidence, 6 integration.

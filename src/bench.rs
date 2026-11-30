@@ -240,6 +240,15 @@ pub struct Comparison {
 /// Capability first: more functions gained wins even if slower. A slower arm
 /// with the same capability is a tradeoff that must be reported, not hidden.
 /// Finite speed ratio: a missing/zero duration is never an infinite speedup.
+fn rate_cell(rate: f64, samples: usize) -> String {
+    if samples == 0 {
+        "not measured".to_string()
+    } else {
+        let hits = (rate * samples as f64).round() as usize;
+        format!("{:.0}% ({}/{})", rate * 100.0, hits, samples)
+    }
+}
+
 fn speed_endpoint(ms: u128) -> String {
     if ms == 0 {
         "not measured".to_string()
@@ -718,7 +727,7 @@ impl BenchmarkReport {
             out.push_str("\n## Docked models\n\n");
             out.push_str("| Model | Rounds | Success | Echo | Tool OK | Median ms |\n");
             out.push_str("|---|---:|---:|---:|---:|---:|\n");
-            let mut rows: Vec<(String, usize, f64, f64, f64, Option<u128>)> = Vec::new();
+            let mut rows: Vec<(String, usize, f64, f64, f64, Option<u128>, usize, usize, usize)> = Vec::new();
             for (model, arms) in by_model {
                 let rounds: usize = arms.iter().map(|arm| arm.rounds).sum();
                 let success_total: usize = arms.iter().map(|arm| arm.success_samples).sum();
@@ -740,21 +749,21 @@ impl BenchmarkReport {
                     .filter(|ms| *ms > 0)
                     .collect();
                 let median = (!durations.is_empty()).then(|| median(&durations));
-                rows.push((model, rounds, success, echo, tool, median));
+                rows.push((model, rounds, success, echo, tool, median, success_total, echo_total, tool_total));
             }
             rows.sort_by(|a, b| {
                 b.2.partial_cmp(&a.2)
                     .unwrap_or(std::cmp::Ordering::Equal)
                     .then_with(|| b.5.cmp(&a.5))
             });
-            for (model, rounds, success, echo, tool, median) in rows {
+            for (model, rounds, success, echo, tool, median, success_total, echo_total, tool_total) in rows {
                 out.push_str(&format!(
-                    "| {} | {} | {:.0}% | {:.0}% | {:.0}% | {} |\n",
+                    "| {} | {} | {} | {} | {} | {} |\n",
                     model,
                     rounds,
-                    success * 100.0,
-                    echo * 100.0,
-                    tool * 100.0,
+                    rate_cell(success, success_total),
+                    rate_cell(echo, echo_total),
+                    rate_cell(tool, tool_total),
                     match median {
                         Some(ms) => ms.to_string(),
                         None => "not measured".to_string(),
@@ -846,7 +855,10 @@ impl BenchmarkReport {
                         Some(value) => value.to_string(),
                         None => "not measured".to_string(),
                     },
-                    test.test_ms
+                    match test.test_ms {
+                        Some(ms) => ms.to_string(),
+                        None => "not measured".to_string(),
+                    }
                 ));
             }
         }
@@ -1119,6 +1131,30 @@ mod tests {
     }
 
     #[test]
+    fn docked_models_publish_rate_denominators() {
+        let mut first = arm("a", 1, 100);
+        first.success_rate = 1.0;
+        first.echo_rate = 0.0;
+        first.tool_call_success_rate = 0.0;
+        first.success_samples = 1;
+        first.echo_samples = 1;
+        first.tool_call_samples = 1;
+        let mut second = arm("a", 1, 100);
+        second.success_rate = 0.0;
+        second.echo_rate = 0.0;
+        second.tool_call_success_rate = 0.0;
+        second.success_samples = 99;
+        second.echo_samples = 99;
+        second.tool_call_samples = 99;
+        let other = arm("b", 1, 100);
+        let report = BenchmarkReport { arms: vec![first, second, other], analysis: crate::analyze::analyze(&[]) };
+        let article = report.render_article("t", &[]);
+        let docked = article.split("## Docked models").nth(1).unwrap_or("");
+        let row = docked.lines().find(|line| line.starts_with("| a |")).unwrap_or("");
+        assert!(row.contains("(1/100)"), "{:?}", row);
+    }
+
+    #[test]
     fn docked_models_rates_ignore_unrecorded_rounds() {
         let mut first = arm("a", 1, 100);
         first.success_rate = 1.0;
@@ -1139,7 +1175,7 @@ mod tests {
         let article = report.render_article("t", &[]);
         let docked = article.split("## Docked models").nth(1).unwrap_or("");
         let row = docked.lines().find(|line| line.starts_with("| a |")).unwrap_or("");
-        assert!(row.contains("| 100% | 0% | 100% |"), "{:?}", row);
+        assert!(row.contains("| 100% (2/2) | 0% (0/2) | 100% (2/2) |"), "{:?}", row);
     }
 
     #[test]
@@ -1409,6 +1445,16 @@ mod tests {
         assert!(!comparison.reason.contains("caching"), "{}", comparison.reason);
     }
 
+
+    #[test]
+    fn article_marks_unrecorded_test_duration_as_not_measured() {
+        let lines = vec![r#"{"round":1,"kind":"autopilot_test","payload":{"test_file":"tests/x.rs","passed":"true","capability_verified":"true"}}"#.to_string()];
+        let report = BenchmarkReport { arms: vec![], analysis: crate::analyze::analyze(&lines) };
+        let article = report.render_article("t", &[]);
+        let row = article.lines().find(|line| line.starts_with("| 1 | tests/x.rs")).unwrap_or("");
+        assert!(row.contains("not measured"), "{:?}", row);
+        assert!(!row.ends_with("| 0 |"), "{:?}", row);
+    }
 
     #[test]
     fn article_marks_unrecorded_test_pass_as_not_measured() {

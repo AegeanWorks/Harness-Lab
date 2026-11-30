@@ -91,7 +91,7 @@ pub struct SelfTest {
     pub test_file: String,
     pub passed: Option<bool>,
     pub capability_verified: Option<bool>,
-    pub test_ms: u128,
+    pub test_ms: Option<u128>,
 }
 
 /// Whole-lab analysis.
@@ -248,7 +248,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                     "false" => Some(false),
                     _ => None,
                 }),
-                test_ms: extract_num(line, "test_ms").unwrap_or(0),
+                test_ms: extract_num(line, "test_ms"),
             });
             continue;
         }
