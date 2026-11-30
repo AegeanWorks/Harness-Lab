@@ -3,6 +3,23 @@
 use std::path::Path;
 
 #[test]
+fn lab_headline_verdicts_are_recomputable_from_committed_raw_log() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let raw: Vec<String> = std::fs::read_to_string(root.join("lab/events.jsonl"))
+        .expect("committed lab raw log")
+        .lines()
+        .map(str::to_string)
+        .collect();
+    let derived = harness_lab::bench::summarize(&raw).to_json();
+    let recorded = std::fs::read_to_string(root.join("lab/benchmark.json"))
+        .expect("committed headline benchmark artifact");
+    assert_eq!(derived.trim(), recorded.trim(), "headline verdicts must be recomputable");
+    let article = std::fs::read_to_string(root.join("lab/article.md"))
+        .expect("committed article");
+    assert!(article.contains("## Results"), "article must render the derived arms");
+}
+
+#[test]
 fn heldout_qwen_verdict_is_recomputable_from_committed_raw_log() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let raw: Vec<String> = std::fs::read_to_string(

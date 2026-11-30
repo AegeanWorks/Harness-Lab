@@ -2084,3 +2084,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle ea4bff6 on the clean tree: no-op cycle with honest
   generated test and clean git status. Late gap report matched wave 135.
+
+## Wave 136/137 -- recorded inventory and headline recomputation
+
+- Gap report: functions_final defaulted to 0 when no round logged an
+  inventory, so an unmeasured leg could certify 'capability gained'.
+  Failing-first test unmeasured_final_inventory_cannot_certify_a_capability_
+  gain was red; functions_final_recorded now gates that verdict.
+- Audit report: lab/benchmark.json and lab/article.md, the headline artifacts
+  backing the article, had no byte-for-byte recompute test and were stale.
+  Failing-first test lab_headline_verdicts_are_recomputable_from_committed_
+  raw_log was red; the raw log and benchmark were force-added and both
+  artifacts regenerated from the unchanged log. 298 lib tests, 15 evidence,
+  6 integration green.

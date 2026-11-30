@@ -36,6 +36,7 @@ pub struct Arm {
     pub functions_added: usize,
     /// Inventory at the end of the leg, used for fair before/after deltas.
     pub functions_final: usize,
+    pub functions_final_recorded: bool,
     pub total_ms: u128,
     pub mean_ms: u128,
     pub median_ms: u128,
@@ -97,6 +98,9 @@ impl Arm {
                 .find(|round| round.after_count_recorded)
                 .map(|round| round.after_count as usize)
                 .unwrap_or(0),
+            functions_final_recorded: rounds
+                .iter()
+                .any(|round| round.after_count_recorded),
             total_ms,
             mean_ms: measured.iter().sum::<u128>() / measured.len().max(1) as u128,
             median_ms: median(&measured),
@@ -166,7 +170,7 @@ impl Arm {
     /// Stable machine-readable form for `benchmark.json`.
     pub fn to_json(&self) -> String {
         format!(
-            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{},\"timing_samples\":{},\"answer_samples\":{},\"adherence_samples\":{},\"cap_samples\":{}}}",
+            "{{\"model\":\"{}\",\"tag\":\"{}\",\"conversation\":\"{}\",\"rev\":\"{}\",\"tasks\":[{}],\"rounds\":{},\"functions_added\":{},\"functions_final\":{},\"functions_final_recorded\":{},\"total_ms\":{},\"mean_ms\":{},\"median_ms\":{},\"min_ms\":{},\"max_ms\":{},\"avg_probe_ms\":{},\"avg_evolve_ms\":{},\"avg_answer_ms\":{},\"prompt_tokens\":{},\"completion_tokens\":{},\"avg_call_ms\":{},\"success_rate\":{},\"tool_call_success_rate\":{},\"echo_rate\":{},\"answer_rate\":{},\"context_pct\":{},\"adherence_rate\":{},\"incomplete_rate\":{},\"cap_rate\":{},\"success_samples\":{},\"echo_samples\":{},\"tool_call_samples\":{},\"timing_samples\":{},\"answer_samples\":{},\"adherence_samples\":{},\"cap_samples\":{}}}",
             escape(&self.model),
             escape(&self.tag),
             escape(&self.conversation),
@@ -175,6 +179,7 @@ impl Arm {
             self.rounds,
             self.functions_added,
             self.functions_final,
+            self.functions_final_recorded,
             self.total_ms,
             self.mean_ms,
             self.median_ms,
@@ -349,6 +354,8 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     {
         // Unmeasured rates are not measured failures; no quality delta may be claimed.
         Verdict::InsufficientData
+    } else if !before.functions_final_recorded || !after.functions_final_recorded {
+        Verdict::InsufficientData
     } else if !revision_committed {
         Verdict::Uncommitted
     } else if before.median_ms == 0 || after.median_ms == 0 {
@@ -431,6 +438,8 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
                 || after.adherence_samples == 0
             {
                 "quality metric not measured in a leg".to_string()
+            } else if !before.functions_final_recorded || !after.functions_final_recorded {
+                "final inventory not measured in a leg".to_string()
             } else if before.median_ms == 0 || after.median_ms == 0 {
                 "no timing data in a leg".to_string()
             } else {
@@ -1088,6 +1097,7 @@ mod tests {
             rounds: 3,
             functions_added: added,
             functions_final: added,
+            functions_final_recorded: true,
             total_ms: median_ms * 3,
             mean_ms: median_ms,
             median_ms,
@@ -1779,6 +1789,20 @@ mod tests {
         let comparison = compare_arms(&before, &after);
         assert_eq!(comparison.cap_rate_delta, 0.0, "{:?}", comparison.cap_rate_delta);
         assert!(!matches!(comparison.verdict, Verdict::Adopt), "{:?}", comparison.verdict);
+    }
+
+    #[test]
+    fn unmeasured_final_inventory_cannot_certify_a_capability_gain() {
+        let mut before = arm("before", 0, 100);
+        before.tag = "before".into();
+        before.functions_final_recorded = false;
+        let mut after = arm("after", 1, 100);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        after.functions_final_recorded = true;
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.verdict, Verdict::InsufficientData, "{:?}", comparison);
+        assert!(comparison.reason.contains("not measured"), "{}", comparison.reason);
     }
 
     #[test]
