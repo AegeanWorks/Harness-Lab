@@ -2725,3 +2725,17 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   endpoint logged `judge_disagreement` with an unparsed secondary verdict;
   the refinement classifies that pair as `judge_unparsed`. 374 lib tests
   green.
+
+## Wave 193 -- variance aggregates trials, not steps
+
+- Data report: Wave 191's IQR mixed every long-task step into the sample, so
+  five repeats looked like twenty samples. `repeat` now stamps each trial
+  (`tag-tN`) on task events; `RoundAnalysis.trial` and `trial_durations`
+  sum steps per trial before median/IQR. The repeat http test now requires
+  `timing_samples=2` for two trials over four steps.
+- Held-out run: `repeat --task word-count --repeats 5` on SmolLM2 produced
+  five trials under `heldout-word-count`. The model never reported a count
+  ("The quick brown fox is fast."), the verifier refused each, and the final 4
+  is `verifier_fallback`. The arm now has 5 trial samples
+  (19802..24369ms, median 21679ms) instead of 20 step samples. 375 lib and 10
+  http tests green.

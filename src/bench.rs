@@ -107,6 +107,23 @@ pub fn is_fixture_model(model: &str) -> bool {
     matches!(model, "alpha" | "beta" | "self" | "strict-need-fixture")
 }
 
+/// One duration per repeat trial: steps that share a trial are summed, so
+/// variance reflects trial-to-trial spread rather than intra-trial steps.
+fn trial_durations(rounds: &[RoundAnalysis]) -> Vec<u128> {
+    let mut by_trial: BTreeMap<String, u128> = BTreeMap::new();
+    let mut ungrouped: Vec<u128> = Vec::new();
+    for round in rounds.iter().filter(|round| round.total_ms_recorded) {
+        if round.trial.is_empty() {
+            ungrouped.push(round.total_ms);
+        } else {
+            *by_trial.entry(round.trial.clone()).or_insert(0) += round.total_ms;
+        }
+    }
+    let mut durations: Vec<u128> = by_trial.into_values().collect();
+    durations.extend(ungrouped);
+    durations
+}
+
 impl Arm {
     pub fn from_rounds(model: &str, rounds: &[RoundAnalysis]) -> Self {
         let count = rounds.len();
@@ -119,7 +136,8 @@ impl Arm {
         let success_samples = rounds.iter().filter(|round| round.success.is_some()).count();
         let tool_call_samples = rounds.iter().filter(|round| round.tool_call_success.is_some()).count();
         let echo_samples = rounds.iter().filter(|round| round.echo_detected.is_some()).count();
-        let timing_samples = measured.len();
+        let durations = trial_durations(rounds);
+        let timing_samples = durations.len();
         let probe_ms_recorded = rounds.iter().any(|round| round.probe_ms_recorded);
         let evolve_ms_recorded = rounds.iter().any(|round| round.evolve_ms_recorded);
         let answer_ms_recorded = rounds.iter().any(|round| round.answer_ms_recorded);
@@ -154,10 +172,10 @@ impl Arm {
                 .any(|round| round.after_count_recorded),
             total_ms,
             mean_ms: measured.iter().sum::<u128>() / measured.len().max(1) as u128,
-            median_ms: median(&measured),
-            min_ms: measured.iter().copied().min().unwrap_or(0),
-            max_ms: measured.iter().copied().max().unwrap_or(0),
-            durations: measured.clone(),
+            median_ms: median(&durations),
+            min_ms: durations.iter().copied().min().unwrap_or(0),
+            max_ms: durations.iter().copied().max().unwrap_or(0),
+            durations: durations.clone(),
             avg_probe_ms: sum(|r| r.probe_ms, |r| r.probe_ms_recorded),
             avg_evolve_ms: sum(|r| r.evolve_ms, |r| r.evolve_ms_recorded),
             avg_answer_ms: sum(|r| r.answer_ms, |r| r.answer_ms_recorded),
@@ -2736,6 +2754,23 @@ mod tests {
         };
         let article = single.render_article("Variance", &["t".into()]);
         assert!(article.contains("n=1"), "{}", article);
+    }
+
+    #[test]
+    fn repeated_trials_aggregate_durations_per_trial() {
+        let mut first = RoundAnalysis::default();
+        first.trial = "t-1".into();
+        first.total_ms = 10;
+        first.total_ms_recorded = true;
+        let mut second = RoundAnalysis::default();
+        second.trial = "t-1".into();
+        second.total_ms = 20;
+        second.total_ms_recorded = true;
+        let mut third = RoundAnalysis::default();
+        third.trial = "t-2".into();
+        third.total_ms = 40;
+        third.total_ms_recorded = true;
+        assert_eq!(trial_durations(&[first, second, third]), vec![30, 40]);
     }
 
     #[test]

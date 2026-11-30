@@ -627,6 +627,8 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
     let mut round = count_kind(&path, "task_step").map_err(|e| e.to_string())?;
     let mut log = EventLog::open(&path).map_err(|e| e.to_string())?;
     let mut registry = load_registry(&path).map_err(|e| e.to_string())?;
+    // A repeat run names each trial; variance aggregates trials, not steps.
+    let trial = map.get("trial").cloned().unwrap_or_default();
 
     for model in models {
         let adapter = HttpAdapter::new(&model, &endpoint, api, timeout)?;
@@ -801,6 +803,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                     ("model_call_ms".into(), Value::Num(response.call_ms)),
                     ("step_ms".into(), Value::Num(step_ms)),
                     ("tag".into(), Value::Str(tag.clone())),
+                    ("trial".into(), Value::Str(trial.clone())),
                     ("conversation".into(), Value::Str(conversation.clone())),
                 ],
             )
@@ -976,8 +979,11 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 "task_incomplete",
                 &model,
                 vec![
+                    ("task_id".into(), Value::Str(task_id.clone())),
                     ("step".into(), Value::Num(max_steps as u128)),
                     ("success".into(), Value::Str("false".into())),
+                    ("tag".into(), Value::Str(tag.clone())),
+                    ("trial".into(), Value::Str(trial.clone())),
                     ("conversation".into(), Value::Str(conversation.clone())),
                 ],
             )
@@ -1026,6 +1032,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 ("available_before".into(), Value::List(before_names)),
                 ("available_after".into(), Value::List(after_names)),
                 ("tag".into(), Value::Str(tag.clone())),
+                ("trial".into(), Value::Str(trial.clone())),
                 ("conversation".into(), Value::Str(conversation.clone())),
             ],
         )
@@ -1204,6 +1211,7 @@ fn cmd_repeat(map: &HashMap<String, String>) -> Result<(), String> {
     for rep in 1..=repeats {
         let mut inner = map.clone();
         inner.insert("tag".into(), tag.clone());
+        inner.insert("trial".into(), format!("{}-t{}", tag, rep));
         inner.insert("conversation".into(), format!("{}-r{}", base, rep));
         cmd_multi(&inner)?;
     }

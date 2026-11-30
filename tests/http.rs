@@ -684,7 +684,11 @@ fn repeat_runs_the_task_in_fresh_conversations_under_one_tag() {
     // The mock finishes the first trial in 3 turns and the second in 1, so
     // both trials land in one tag arm with four step-level rounds.
     assert!(bench.contains("\"rounds\":4"), "{}", bench);
-    assert!(bench.contains("\"timing_samples\":4"), "{}", bench);
+    assert!(
+        bench.contains("\"timing_samples\":2"),
+        "variance must aggregate the two trials, not the four steps: {}",
+        bench
+    );
     fs::remove_dir_all(&dir).unwrap();
 }
 

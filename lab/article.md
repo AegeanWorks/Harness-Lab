@@ -223,6 +223,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha (fixture) (cycle3-19972-1795884118192) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
 | llama (cycle3-21552-1795934620674) | 2 | not measured | 18121 (2/2) | 18121 (2/2) | 17319 (2/2) | 18923 (2/2) |
 | llama (heldout-clamp) | 4 | not measured | 4731 (4/4) | 4644 (4/4) | 3538 (4/4) | 6099 (4/4) |
+| llama (heldout-word-count) | 20 | not measured | 5461 (5/20) | 21679 (5/20) | 19802 (5/20) | 24369 (5/20) |
 | placeholder-recovery (placeholder-after) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | llama (realmodel-before) | 5 | 0 | 6972 (5/5) | 3188 (5/5) | 1229 (5/5) | 17302 (5/5) |
 | prompt-check (run) | 5 | 4 | 72 (5/5) | 70 (5/5) | 69 (5/5) | 79 (5/5) |
@@ -445,6 +446,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha (fixture) | cycle3-19972-1795884118192 | 2 | 0 | 1 | 1 | 1 |
 | llama | cycle3-21552-1795934620674 | 2 | 802 | 17319 | 18121 | 18923 |
 | llama | heldout-clamp | 4 | 1410 | 3538 | 4644 | 6099 |
+| llama | heldout-word-count | 5 | 757 | 19802 | 21679 | 24369 |
 | placeholder-recovery | placeholder-after | 2 | 0 | 0 | 0 | 0 |
 | llama | realmodel-before | 5 | 6781 | 1229 | 3188 | 17302 |
 | prompt-check | run | 5 | 4 | 69 | 70 | 79 |
@@ -454,7 +456,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 185; fixture/demo arms: 32
+- real-model arms: 186; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Docked models
@@ -464,7 +466,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 199 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10908 |
+| llama | 219 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1513,6 +1515,32 @@ Shared across models: add
   - VERDICT REASON The model says 1 vowel in harness; the word has 2 (a and e).
   - SCORE REASON The held-out count is wrong.
   - DEFECT [major] reported 1 vowel -> expected the correct count is 2
+  - EVIDENCE task_step.raw
+- conversation conv-20408-1796074546926-r1-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(95)
+  - VERDICT REASON The model never reported the word count; the final 4 came from verifier_fallback.
+  - SCORE REASON The held-out word-count task was not answered by the model.
+  - DEFECT [major] no word count in the answer -> expected report the count 4
+  - STRENGTH the verifier refused the non-answer (evidence: verification_failed)
+  - EVIDENCE task_step.raw
+- conversation conv-20408-1796074546926-r2-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(95)
+  - VERDICT REASON Trial 2 also never reported the word count; 4 came from verifier_fallback.
+  - SCORE REASON The word-count task was not answered by the model.
+  - DEFECT [major] no word count in the answer -> expected report the count 4
+  - EVIDENCE task_step.raw
+- conversation conv-20408-1796074546926-r3-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(95)
+  - VERDICT REASON Trial 3 never reported the word count; 4 came from verifier_fallback.
+  - SCORE REASON The word-count task was not answered by the model.
+  - DEFECT [major] no word count in the answer -> expected report the count 4
+  - EVIDENCE task_step.raw
+- conversation conv-20408-1796074546926-r4-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(95)
+  - VERDICT REASON Trial 4 never reported the word count; 4 came from verifier_fallback.
+  - SCORE REASON The word-count task was not answered by the model.
+  - DEFECT [major] no word count in the answer -> expected report the count 4
+  - EVIDENCE task_step.raw
+- conversation conv-20408-1796074546926-r5-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(95)
+  - VERDICT REASON Trial 5 never reported the word count; 4 came from verifier_fallback.
+  - SCORE REASON The word-count task was not answered by the model.
+  - DEFECT [major] no word count in the answer -> expected report the count 4
   - EVIDENCE task_step.raw
 
 
@@ -2698,6 +2726,26 @@ Shared across models: add
 - round 701 (llama / clamp-value): 0 malformed NEED line(s): 
 - round 702 (llama / count-vowels): 0 malformed NEED line(s): 
 - round 703 (llama / count-vowels): 0 malformed NEED line(s): 
+- round 704 (llama / word-count): 0 malformed NEED line(s): 
+- round 705 (llama / word-count): 0 malformed NEED line(s): 
+- round 706 (llama / word-count): 0 malformed NEED line(s): 
+- round 707 (llama / word-count): 0 malformed NEED line(s): 
+- round 708 (llama / word-count): 0 malformed NEED line(s): 
+- round 709 (llama / word-count): 0 malformed NEED line(s): 
+- round 710 (llama / word-count): 0 malformed NEED line(s): 
+- round 711 (llama / word-count): 0 malformed NEED line(s): 
+- round 712 (llama / word-count): 0 malformed NEED line(s): 
+- round 713 (llama / word-count): 0 malformed NEED line(s): 
+- round 714 (llama / word-count): 0 malformed NEED line(s): 
+- round 715 (llama / word-count): 0 malformed NEED line(s): 
+- round 716 (llama / word-count): 0 malformed NEED line(s): 
+- round 717 (llama / word-count): 0 malformed NEED line(s): 
+- round 718 (llama / word-count): 0 malformed NEED line(s): 
+- round 719 (llama / word-count): 0 malformed NEED line(s): 
+- round 720 (llama / word-count): 0 malformed NEED line(s): 
+- round 721 (llama / word-count): 0 malformed NEED line(s): 
+- round 722 (llama / word-count): 0 malformed NEED line(s): 
+- round 723 (llama / word-count): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
 - 4 answer(s) failed verification against the task's expected result
@@ -2706,10 +2754,10 @@ Shared across models: add
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 170 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 27% (76 of 284 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 175 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 26% (76 of 289 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 703: completed 208, placeholder DONE 253 (36%), answer repair 328 (47%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 178, stall_recovery 17, verifier_fallback 11, placeholder_recovered 2
+- long-task turns 723: completed 213, placeholder DONE 268 (37%), answer repair 348 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 178, stall_recovery 17, verifier_fallback 16, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

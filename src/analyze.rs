@@ -14,6 +14,8 @@ pub struct RoundAnalysis {
     pub prompt: String,
     pub prompt_text: String,
     pub tag: String,
+    /// Repeat-trial identifier; empty on a plain single run.
+    pub trial: String,
     pub conversation: String,
     pub harness_rev: String,
     pub step: usize,
@@ -325,6 +327,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 // conversation are the only keys that reach benchmark arms.
                 entry.model = extract_str(line, "model").unwrap_or_default();
                 entry.tag = extract_str(line, "tag").unwrap_or_default();
+                entry.trial = extract_str(line, "trial").unwrap_or_default();
                 entry.conversation = extract_str(line, "conversation").unwrap_or_default();
                 entry.task_id = extract_str(line, "task_id").unwrap_or_default();
                 // Each step logs its own duration and tokens; the round total
