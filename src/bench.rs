@@ -628,7 +628,7 @@ impl BenchmarkReport {
             out.push_str("\n## Docked models\n\n");
             out.push_str("| Model | Rounds | Success | Echo | Tool OK | Median ms |\n");
             out.push_str("|---|---:|---:|---:|---:|---:|\n");
-            let mut rows: Vec<(String, usize, f64, f64, f64, u128)> = Vec::new();
+            let mut rows: Vec<(String, usize, f64, f64, f64, Option<u128>)> = Vec::new();
             for (model, arms) in by_model {
                 let rounds: usize = arms.iter().map(|arm| arm.rounds).sum();
                 let total = rounds.max(1) as f64;
@@ -640,13 +640,13 @@ impl BenchmarkReport {
                     .map(|arm| arm.median_ms)
                     .filter(|ms| *ms > 0)
                     .collect();
-                let median = median(&durations);
+                let median = (!durations.is_empty()).then(|| median(&durations));
                 rows.push((model, rounds, success, echo, tool, median));
             }
             rows.sort_by(|a, b| {
                 b.2.partial_cmp(&a.2)
                     .unwrap_or(std::cmp::Ordering::Equal)
-                    .then_with(|| a.5.cmp(&b.5))
+                    .then_with(|| b.5.cmp(&a.5))
             });
             for (model, rounds, success, echo, tool, median) in rows {
                 out.push_str(&format!(
@@ -656,7 +656,10 @@ impl BenchmarkReport {
                     success * 100.0,
                     echo * 100.0,
                     tool * 100.0,
-                    median
+                    match median {
+                        Some(ms) => ms.to_string(),
+                        None => "not measured".to_string(),
+                    }
                 ));
             }
         }
@@ -1155,6 +1158,17 @@ mod tests {
         assert!(needs_remasure(comparison.verdict));
         let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
         assert!(report.render_article("t", &[]).contains("no timing data"));
+    }
+
+    #[test]
+    fn docked_models_with_no_timing_are_not_published_as_zero_ms() {
+        let unmeasured = arm("a", 1, 0);
+        let measured = arm("b", 1, 100);
+        let report = BenchmarkReport { arms: vec![unmeasured, measured], analysis: crate::analyze::analyze(&[]) };
+        let article = report.render_article("t", &[]);
+        let docked = article.split("## Docked models").nth(1).unwrap_or("");
+        let row = docked.lines().find(|line| line.starts_with("| a |")).unwrap_or("");
+        assert!(row.contains("not measured"), "{:?}", row);
     }
 
     #[test]

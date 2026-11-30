@@ -1755,3 +1755,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle ad3fa3a with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 110 -- unmeasured models are not zero-ms models
+
+- Gap report: filtering unmeasured arms still left median(&[]) == 0, so an
+  all-unmeasured model published Median ms 0 and won the speed tie order.
+  Failing-first test docked_models_with_no_timing_are_not_published_as_zero_
+  ms was red; the column is now Option<u128>, unmeasured renders 'not
+  measured' and sorts last. 258 lib tests, 14 evidence, 6 integration green.
