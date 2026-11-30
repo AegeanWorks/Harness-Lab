@@ -2769,3 +2769,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   turn; the verifier refused it and the final [2, 4, 6] is
   `verifier_fallback`. The arm has 5 trial samples
   (9637..46316ms, median 15422ms) across 12 step rounds.
+
+## Wave 197 -- held-out third-char, five trials
+
+- Repeated run: `repeat --task third-char --repeats 5` produced five trials
+  under `heldout-third-char`. The model repeated the word "harness" instead
+  of naming a character in every trial; the verifier refused it and the final
+  'r' is `verifier_fallback`. Five rejects at 1/10. The arm has 5 trial
+  samples (3358..5757ms, median 4875ms).

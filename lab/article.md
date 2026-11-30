@@ -225,6 +225,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (heldout-clamp) | 4 | not measured | 4731 (4/4) | 4644 (4/4) | 3538 (4/4) | 6099 (4/4) |
 | llama (heldout-double-list) | 12 | not measured | 8113 (5/12) | 15422 (5/12) | 9637 (5/12) | 46316 (5/12) |
 | llama (heldout-is-palindrome) | 11 | not measured | 5562 (5/11) | 11860 (5/11) | 10344 (5/11) | 15375 (5/11) |
+| llama (heldout-third-char) | 5 | not measured | 4501 (5/5) | 4875 (5/5) | 3358 (5/5) | 5757 (5/5) |
 | llama (heldout-word-count) | 20 | not measured | 5461 (5/20) | 21679 (5/20) | 19802 (5/20) | 24369 (5/20) |
 | placeholder-recovery (placeholder-after) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | llama (realmodel-before) | 5 | 0 | 6972 (5/5) | 3188 (5/5) | 1229 (5/5) | 17302 (5/5) |
@@ -450,6 +451,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | heldout-clamp | 4 | 1410 | 3538 | 4644 | 6099 |
 | llama | heldout-double-list | 5 | 5930 | 9637 | 15422 | 46316 |
 | llama | heldout-is-palindrome | 5 | 456 | 10344 | 11860 | 15375 |
+| llama | heldout-third-char | 5 | 1305 | 3358 | 4875 | 5757 |
 | llama | heldout-word-count | 5 | 757 | 19802 | 21679 | 24369 |
 | placeholder-recovery | placeholder-after | 2 | 0 | 0 | 0 | 0 |
 | llama | realmodel-before | 5 | 6781 | 1229 | 3188 | 17302 |
@@ -460,7 +462,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 188; fixture/demo arms: 32
+- real-model arms: 189; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Docked models
@@ -470,7 +472,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 242 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 11052 |
+| llama | 247 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10946 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1600,6 +1602,31 @@ Shared across models: add
   - VERDICT REASON Trial 5 also returned [1, 2, 3]; the doubled list is [2, 4, 6].
   - SCORE REASON The held-out answer is wrong.
   - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
+  - EVIDENCE task_step.raw
+- conversation conv-19156-1796076018448-r1-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The model did not state a character; it repeated the word harness.
+  - SCORE REASON The held-out third-char answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE task_step.raw
+- conversation conv-19156-1796076018448-r2-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 2 also repeated the word instead of naming a character.
+  - SCORE REASON The held-out third-char answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE task_step.raw
+- conversation conv-19156-1796076018448-r3-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 3 also repeated the word instead of naming a character.
+  - SCORE REASON The held-out third-char answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE task_step.raw
+- conversation conv-19156-1796076018448-r4-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 4 also repeated the word instead of naming a character.
+  - SCORE REASON The held-out third-char answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE task_step.raw
+- conversation conv-19156-1796076018448-r5-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 5 also repeated the word instead of naming a character.
+  - SCORE REASON The held-out third-char answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
   - EVIDENCE task_step.raw
 
 
@@ -2828,18 +2855,23 @@ Shared across models: add
 - round 744 (llama / double-list): 0 malformed NEED line(s): 
 - round 745 (llama / double-list): 0 malformed NEED line(s): 
 - round 746 (llama / double-list): 0 malformed NEED line(s): 
+- round 747 (llama / third-char): 0 malformed NEED line(s): 
+- round 748 (llama / third-char): 0 malformed NEED line(s): 
+- round 749 (llama / third-char): 0 malformed NEED line(s): 
+- round 750 (llama / third-char): 0 malformed NEED line(s): 
+- round 751 (llama / third-char): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 14 answer(s) failed verification against the task's expected result
+- 19 answer(s) failed verification against the task's expected result
 - 1 judge disagreement(s): the second judge profile reached a different verdict
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 185 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 25% (76 of 302 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 190 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 25% (76 of 307 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 746: completed 226, placeholder DONE 274 (37%), answer repair 370 (50%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 185, stall_recovery 17, verifier_fallback 21, placeholder_recovered 3
+- long-task turns 751: completed 231, placeholder DONE 274 (36%), answer repair 370 (49%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 185, stall_recovery 17, verifier_fallback 26, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
