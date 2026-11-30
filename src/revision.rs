@@ -93,12 +93,20 @@ fn git_with_stderr(args: &[&str]) -> Result<String, String> {
     Ok(text.trim().to_string())
 }
 
+/// Backoff between retries. A concurrent git process can hold the index lock
+/// longer than one scheduler tick, so waits grow but stay short enough for an
+/// interactive autopilot cycle.
+pub fn retry_delay_ms(attempt: usize) -> u64 {
+    const DELAYS_MS: [u64; 4] = [50, 250, 750, 1_500];
+    DELAYS_MS.get(attempt).copied().unwrap_or(1_500)
+}
+
 fn git_with_retry(args: &[&str], label: &str) -> Result<String, String> {
-    for attempt in 0..3 {
+    for attempt in 0..4 {
         match git_with_stderr(args) {
             Ok(output) => return Ok(output),
-            Err(error) if attempt < 2 && retryable_git_error(&error) => {
-                thread::sleep(Duration::from_millis(50));
+            Err(error) if attempt + 1 < 4 && retryable_git_error(&error) => {
+                thread::sleep(Duration::from_millis(retry_delay_ms(attempt)));
             }
             Err(error) => return Err(format!("{} failed: {}", label, error)),
         }
@@ -183,6 +191,17 @@ mod tests {
         assert!(retryable_git_error(lock));
         assert!(retryable_git_error(&lock.to_ascii_uppercase()));
         assert!(!retryable_git_error("fatal: pathspec 'x' did not match"));
+    }
+
+    #[test]
+    fn git_retry_backoff_grows_without_exceeding_a_short_wait() {
+        let delays: Vec<u64> = (0..3).map(retry_delay_ms).collect();
+        assert!(
+            delays.windows(2).all(|pair| pair[1] > pair[0]),
+            "{:?}",
+            delays
+        );
+        assert!(delays.iter().all(|delay| *delay <= 1_500), "{:?}", delays);
     }
 
     #[test]
