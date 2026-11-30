@@ -953,8 +953,28 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                     ],
                 );
                 // The model often wrote the real result next to the copied
-                // placeholder. Recover it instead of spending another turn.
+                // placeholder. Recover it instead of spending another turn --
+                // but a recovered summary must pass the same verifier gate.
                 if let Some(recovered) = recover_summary(&response.raw) {
+                    let observed = harness_lab::answer::extract_result(&recovered)
+                        .unwrap_or_else(|| recovered.clone());
+                    if let Some(oracle) = &expected_answer {
+                        if !harness_lab::verify::answers_match(&observed, oracle) {
+                            let _ = log.append(
+                                round,
+                                "verification_failed",
+                                &model,
+                                vec![
+                                    ("step".into(), Value::Num(step as u128)),
+                                    ("observed".into(), Value::Str(observed)),
+                                    ("expected".into(), Value::Str(oracle.clone())),
+                                    ("summary".into(), Value::Str(recovered.clone())),
+                                    ("conversation".into(), Value::Str(conversation.clone())),
+                                ],
+                            );
+                            continue;
+                        }
+                    }
                     let _ = log.append(
                         round,
                         "placeholder_recovered",

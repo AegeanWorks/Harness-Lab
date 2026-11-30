@@ -2739,3 +2739,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   is `verifier_fallback`. The arm now has 5 trial samples
   (19802..24369ms, median 21679ms) instead of 20 step samples. 375 lib and 10
   http tests green.
+
+## Wave 194 -- recovered placeholder summaries pass the verifier
+
+- Live gap: the first is-palindrome trial answered `DONE|` with prose
+  ("reporting the result as true or false") and the placeholder recovery
+  completed it with `completion_source=placeholder_recovered`, bypassing the
+  verifier. The recovery path now extracts the observed answer and refuses a
+  mismatch with `verification_failed`. 375 lib tests green.
