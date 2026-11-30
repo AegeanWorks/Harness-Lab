@@ -127,6 +127,19 @@ pub fn build_cold_start_review(
     )
 }
 
+/// Strict second-judge brief: the same evidence, but the reply must be one
+/// parseable VERDICT line so two independent verdicts can be compared.
+pub fn build_second_judge_prompt(task: &str, answer: &str) -> String {
+    format!(
+        "SECOND OPINION. You are a reviewer, not a solver. Do not answer the task.\n\
+         Task: {}\n\
+         Worker answer: {}\n\
+         If the worker answer is correct, reply ACCEPT. If it is wrong, reply REJECT.\n\
+         Reply with exactly one word.\n",
+        task, answer
+    )
+}
+
 /// A single retry after the model ignored the declaration protocol.
 /// Retry prompt for a declaration that tried the protocol but truncated a
 /// field. Showing the exact broken line lets a small model fix that line.
@@ -412,6 +425,17 @@ mod tests {
         let (twice, changed_again) = apply_defect_fixes(&once, &defects);
         assert!(!changed_again, "{}", twice);
         assert_eq!(once, twice);
+    }
+
+    #[test]
+    fn second_judge_prompt_demands_one_verdict_line() {
+        let text = build_second_judge_prompt("add 2 and 3", "the answer is 5");
+        assert!(text.contains("add 2 and 3"));
+        assert!(text.contains("the answer is 5"));
+        assert!(text.contains("reviewer, not a solver"));
+        assert!(text.contains("reply ACCEPT"));
+        assert!(text.contains("reply REJECT"));
+        assert!(text.contains("exactly one word"));
     }
 
     #[test]

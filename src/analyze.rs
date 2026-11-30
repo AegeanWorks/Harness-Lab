@@ -137,6 +137,9 @@ pub struct Analysis {
     /// Generated-test verification results.
     pub self_tests: Vec<SelfTest>,
     pub incomplete_tasks: usize,
+    pub judge_agreements: usize,
+    pub judge_disagreements: usize,
+    pub judge_unparsed: usize,
     pub cap_rate: f64,
 }
 
@@ -166,7 +169,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut self_tests: Vec<SelfTest> = Vec::new();
     let mut incomplete_tasks = 0usize;
     let mut verification_failures = 0usize;
+    let mut judge_agreements = 0usize;
     let mut judge_disagreements = 0usize;
+    let mut judge_unparsed = 0usize;
 
     for line in lines {
         let Some(round) = extract_num(line, "round") else {
@@ -178,6 +183,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
             continue;
         }
         if kind == "judge_agreement" {
+            judge_agreements += 1;
             continue;
         }
         if kind == "judge_disagreement" {
@@ -185,6 +191,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
             continue;
         }
         if kind == "judge_unparsed" {
+            judge_unparsed += 1;
             continue;
         }
         if matches!(
@@ -703,6 +710,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
         autopilot_cycles,
         self_tests,
         incomplete_tasks,
+        judge_agreements,
+        judge_disagreements,
+        judge_unparsed,
         cap_rate,
     }
 }
@@ -1358,11 +1368,20 @@ pub fn judge_relation(primary: &str, secondary: &str) -> JudgeRelation {
 
 /// Verdict field from a raw review text: the first `VERDICT|...` line.
 pub fn verdict_from_review(review: &str) -> Option<String> {
-    review.lines().find_map(|line| {
+    if let Some(verdict) = review.lines().find_map(|line| {
         let rest = line.trim().strip_prefix("VERDICT|")?;
         let verdict = rest.split('|').next()?.trim().to_ascii_lowercase();
         (!verdict.is_empty()).then_some(verdict)
-    })
+    }) {
+        return Some(verdict);
+    }
+    // A second judge that wrote prose may still state exactly one verdict.
+    let lower = review.to_ascii_lowercase();
+    let hits: Vec<&str> = ["accept", "reject", "revise"]
+        .into_iter()
+        .filter(|keyword| lower.contains(keyword))
+        .collect();
+    (hits.len() == 1).then(|| hits[0].to_string())
 }
 
 /// Highest round number in the log. Repeats and nested sessions must get a
@@ -1513,6 +1532,11 @@ mod tests {
             Some("revise".to_string())
         );
         assert_eq!(verdict_from_review("no verdict here"), None);
+        assert_eq!(
+            verdict_from_review("The answer is wrong, so reject it."),
+            Some("reject".to_string())
+        );
+        assert_eq!(verdict_from_review("accept or reject, hard to say"), None);
     }
 
     #[test]

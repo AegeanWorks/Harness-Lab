@@ -1162,7 +1162,12 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 .map(String::as_str)
                 .unwrap_or(endpoint.as_str());
             if let Ok(secondary) = HttpAdapter::new(second_model, second_endpoint, api, timeout) {
-                if let Ok(second) = secondary.respond(&review_brief) {
+                let mut second_brief = review_brief.clone();
+                second_brief.prompt = harness_lab::prompt::build_second_judge_prompt(
+                    &task_prompt,
+                    &transcript_text,
+                );
+                if let Ok(second) = secondary.respond(&second_brief) {
                     let primary = harness_lab::analyze::verdict_from_review(&review_raw)
                         .unwrap_or_else(|| "unknown".to_string());
                     let other = harness_lab::analyze::verdict_from_review(&second.raw)
@@ -1181,6 +1186,10 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                             ("primary_verdict".into(), Value::Str(primary)),
                             ("secondary_model".into(), Value::Str(second_model.clone())),
                             ("secondary_verdict".into(), Value::Str(other)),
+                            (
+                                "secondary_raw".into(),
+                                Value::Str(second.raw.chars().take(200).collect()),
+                            ),
                             ("conversation".into(), Value::Str(conversation.clone())),
                         ],
                     );

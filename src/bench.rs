@@ -1019,6 +1019,21 @@ impl BenchmarkReport {
             "- real before/after pairs: {}; fixture legs excluded from verdicts: {}\n",
             pair_count, fixture_arms
         ));
+        let parsed = self.analysis.judge_agreements + self.analysis.judge_disagreements;
+        out.push_str("\n## Judge agreement\n\n");
+        if parsed == 0 {
+            out.push_str("No parsed second-judge reviews yet, so no agreement rate is claimed.\n");
+        } else {
+            out.push_str(&format!(
+                "- parsed second reviews: {} agree, {} disagree; agreement {:.0}% ({}/{}); unparsed: {}\n",
+                self.analysis.judge_agreements,
+                self.analysis.judge_disagreements,
+                self.analysis.judge_agreements as f64 * 100.0 / parsed as f64,
+                self.analysis.judge_agreements,
+                parsed,
+                self.analysis.judge_unparsed
+            ));
+        }
         // Per-model ranking: capability/success first, then speed.
         let mut by_model: BTreeMap<String, Vec<&Arm>> = BTreeMap::new();
         for arm in &self.arms {
@@ -2733,6 +2748,23 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn article_publishes_judge_agreement_rate() {
+        let mut analysis = Analysis::default();
+        analysis.judge_agreements = 3;
+        analysis.judge_disagreements = 1;
+        analysis.judge_unparsed = 2;
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Judges", &[]);
+        assert!(article.contains("## Judge agreement"), "{}", article);
+        assert!(article.contains("3 agree, 1 disagree"), "{}", article);
+        assert!(article.contains("75% (3/4)"), "{}", article);
+        assert!(article.contains("unparsed: 2"), "{}", article);
     }
 
     #[test]

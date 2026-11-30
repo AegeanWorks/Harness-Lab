@@ -2807,3 +2807,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   "the answer is done" stays unextracted. 377 lib tests green.
 - Live: the probe trial logged `verification_failed {observed:"12",
   expected:"10"}` at steps 1, 4 and 5, and the task never claimed success.
+
+## Wave 201 -- the second judge emits a parseable verdict
+
+- Judge report: the second judge answered with prose ("The larger of 7 and 4
+  is 7.") and never produced VERDICT|, so agreement was unmeasurable.
+  `build_second_judge_prompt` now frames it as a reviewer with a one-word
+  ACCEPT/REJECT reply, `verdict_from_review` accepts a single prose verdict,
+  and the article publishes a `## Judge agreement` rate. The secondary sees
+  the same transcript as the primary, not the fallback summary.
+- Live: primary reject vs secondary ACCEPT from Qwen-0.5B logged
+  `judge_disagreement` with parsed verdicts; unparsed reviews are counted
+  separately. 379 lib tests green.
