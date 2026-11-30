@@ -179,6 +179,7 @@ pub struct Comparison {
     pub tool_call_delta: f64,
     pub answer_delta: f64,
     pub adherence_delta: f64,
+    pub cap_rate_delta: f64,
     pub verdict: Verdict,
     pub reason: String,
 }
@@ -338,6 +339,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         tool_call_delta,
         answer_delta,
         adherence_delta,
+        cap_rate_delta,
         verdict,
         reason,
     }
@@ -427,7 +429,7 @@ impl BenchmarkReport {
             .iter()
             .map(|(before, _after, comparison)| {
                 format!(
-                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"answer_delta\":{},\"adherence_delta\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
+                    "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"functions_added\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"answer_delta\":{},\"adherence_delta\":{},\"cap_rate_delta\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
                     escape(&before.model),
                     comparison.before_ms,
                     comparison.after_ms,
@@ -438,6 +440,7 @@ impl BenchmarkReport {
                     comparison.tool_call_delta,
                     comparison.answer_delta,
                     comparison.adherence_delta,
+                    comparison.cap_rate_delta,
                     comparison.verdict,
                     crate::events::escape(&comparison.reason),
                     comparison.same_tasks
@@ -1077,6 +1080,34 @@ mod tests {
         assert!(!comparison.reason.contains("caching"), "{}", comparison.reason);
     }
 
+
+    #[test]
+    fn cap_rate_delta_is_published_in_comparison_json() {
+        let mut before = arm("before", 1, 100);
+        before.tag = "before".into();
+        let mut after = arm("after", 1, 100);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        after.cap_rate = 0.5;
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        assert!(report.to_json().contains("\"cap_rate_delta\":0.5"), "{}", report.to_json());
+    }
+
+    #[test]
+    fn same_revision_cap_rate_rise_is_not_called_caching() {
+        let mut before = arm("before", 1, 100);
+        before.tag = "before".into();
+        let mut after = arm("after", 1, 100);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        after.rev = before.rev.clone();
+        after.cap_rate = 0.5;
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        let table = report.render_table();
+        let article = report.render_article("test", &["t".to_string()]);
+        assert!(table.contains("quality difference not attributable"), "{}", table);
+        assert!(article.contains("quality difference not attributable"), "{}", article);
+    }
 
     #[test]
     fn cap_hit_rise_is_rejected_despite_success_gain() {

@@ -1606,3 +1606,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   cap_hit_rise_is_rejected_despite_success_gain was red; cap_rate_delta now
   drives Reject, quality_changed and the reason chain. 240 lib tests, 14
   evidence, 6 integration green; committed verdicts unchanged.
+
+## Wave 101 -- publish and explain cap-rate deltas
+
+- Gap report: same-revision render notes omitted cap_rate_delta and still
+  called a cap-hit rise 'caching/warmup' while the verdict reason said the
+  quality difference was not attributable to the harness. Failing-first
+  test same_revision_cap_rate_rise_is_not_called_caching was red.
+- Audit report: cap_rate_delta drove verdicts but was not a Comparison
+  field or published in benchmark.json. Failing-first test
+  cap_rate_delta_is_published_in_comparison_json was red; the field is now
+  exported and four committed benchmark.json artifacts were regenerated
+  byte-for-byte from their committed raw logs. 242 lib tests, 14 evidence,
+  6 integration green; check-tests and compile gate green.
