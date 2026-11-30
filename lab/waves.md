@@ -1699,3 +1699,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   evidence_supported_rejects_whitespace_only_field_values was red; quoted
   values now require non-empty trimmed content. 250 lib tests, 14 evidence,
   6 integration green.
+
+- Audit report: judge shorthand 'compile_check' was reported as unverifiable
+  evidence although 81 inventory_compile_check events exist. Failing-first
+  test compile_check_alias_is_supported_by_a_logged_inventory_check was red;
+  the alias now resolves to that kind with a non-empty field. 251 lib tests,
+  14 evidence, 6 integration green.

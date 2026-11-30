@@ -185,6 +185,16 @@ pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
         .iter()
         .filter(|line| crate::events::extract_str(line, "kind").as_deref() != Some("ai_analysis"))
         .collect();
+    // Judges write `compile_check` as shorthand for the logged kind.
+    if field == "compile_check" {
+        return observations.iter().any(|line| {
+            crate::events::extract_str(line, "kind").as_deref()
+                == Some("inventory_compile_check")
+                && (field_has_value(line, "passed")
+                    || field_has_value(line, "error")
+                    || field_has_value(line, "added"))
+        });
+    }
     // Judge citations use kind.field, e.g. task_step.raw; check both parts.
     if let Some((kind, name)) = field.split_once('.') {
         return observations.iter().any(|line| {
@@ -718,6 +728,12 @@ mod tests {
         };
         let errors = conformance_errors(&spec);
         assert!(errors.iter().any(|e| e.contains("reserved Rust keyword")), "{:?}", errors);
+    }
+
+    #[test]
+    fn compile_check_alias_is_supported_by_a_logged_inventory_check() {
+        let lines = vec![r#"{"kind":"inventory_compile_check","payload":{"passed":"false","added":["bad_gate"],"error":"E0308"}}"#.into()];
+        assert!(evidence_supported(&lines, "compile_check"));
     }
 
     #[test]
