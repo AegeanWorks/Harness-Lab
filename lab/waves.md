@@ -1933,3 +1933,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Failing-first test arm_phase_averages_ignore_unmeasured_rounds was red;
   the sum closure now divides by measured phase values only. 278 lib tests,
   14 evidence, 6 integration green; no artifact changes.
+
+## Wave 124 -- rate denominators and honest speed endpoints
+
+- Audit report: answer_rate and adherence_rate were published without
+  sample counts. Failing-first assertions in arm_json_publishes_rate_sample_
+  counts were red; answer_samples/adherence_samples are now exported and
+  four committed artifacts regenerated from unchanged raw logs.
+- Gap report: comparison prose still printed 'speed 0ms -> ...' beside
+  'speed not measured'. Failing-first test unmeasured_comparison_prose_
+  does_not_publish_zero_ms was red; endpoints now render 'not measured'.
+- 279 lib tests, 14 evidence, 6 integration green.
