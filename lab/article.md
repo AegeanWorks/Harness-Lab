@@ -1,4 +1,4 @@
-# Autopilot cycle 2 -- revise
+# Evolving harness: model comparison
 
 ## Method
 
@@ -1396,6 +1396,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 19504 | 3 |  |
 | 1 | revise | Correct value; the output format is not the labelled result the brief models. | 0 | 0 | 5489 | 3 |  |
 | 1 | revise | Correct value; the output format is not the labelled result the brief models. | 0 | 0 | 18652 | 3 |  |
+| 2 | revise | Correct value; the output format is not the labelled result the brief models. | 0 | 0 | 93187 | 3 |  |
 
 ## Generated test verification
 
@@ -1609,7 +1610,7 @@ Shared across models: add
 
 ## Wave trend
 
-235 waves: score 6 -> 7 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+236 waves: score 6 -> 7 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED

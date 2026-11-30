@@ -1290,6 +1290,17 @@ pub fn capability_declared(lines: &[String], name: &str) -> bool {
     })
 }
 
+/// The review whose prompt names `tag`. A completed task logs one; an
+/// incomplete cycle has none, and a lab-wide search would silently reuse the
+/// previous cycle's verdict as fresh evidence.
+pub fn review_for_tag<'a>(lines: &'a [String], tag: &str) -> Option<&'a String> {
+    let marker = format!("tag={}", tag);
+    lines
+        .iter()
+        .rev()
+        .find(|line| line.contains("\"kind\":\"ai_analysis\"") && line.contains(&marker))
+}
+
 /// Use the evidence draft when the judge produced no protocol lines at all.
 pub fn review_or_draft(review: &str, draft: &[String]) -> String {
     if review.contains("\"kind\":\"ai_analysis\"") {
@@ -1921,6 +1932,16 @@ mod tests {
         assert!(a.shared.contains("add"));
         assert!(a.unique["b"].contains("shout"));
         assert!(render(&a).contains("Shared across models (1): add"));
+    }
+
+    #[test]
+    fn incomplete_cycle_does_not_reuse_the_previous_review() {
+        let lines = vec![
+            r#"{"round":1,"kind":"ai_analysis","payload":{"prompt_text":"tag=cycle1-a","verdict":"revise"}}"#.to_string(),
+            r#"{"round":2,"kind":"task_incomplete","payload":{}}"#.to_string(),
+        ];
+        assert!(review_for_tag(&lines, "cycle2-b").is_none());
+        assert!(review_for_tag(&lines, "cycle1-a").is_some());
     }
 
     #[test]

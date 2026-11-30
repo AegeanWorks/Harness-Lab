@@ -18,8 +18,13 @@ REVIEWS = os.path.join("lab", "judge_reviews.jsonl")
 def read_lines(path):
     if not os.path.exists(path):
         return []
-    with open(path, encoding="utf-8") as handle:
-        return [line for line in handle if line.strip()]
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return [line for line in handle if line.strip()]
+    except OSError:
+        # Windows can briefly deny a read while the agent appends a review;
+        # that is contention, not a reason to abandon the request.
+        return []
 
 
 def main():

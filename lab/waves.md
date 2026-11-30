@@ -2437,3 +2437,58 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   finding and the review draft require it. A protocol round with no
   declaration still reports the gap (protocol_round_without_declarations_
   still_reports_the_gap). 341 lib tests green; headline artifacts regenerated.
+
+## Wave 167 -- judged defects reach the next cycle's prompt
+
+- Audit report: autopilot computed `apply_defect_fixes` and logged
+  `defect_fix_applied`, but the next cycle still ran the original task string,
+  so the logged fix never reached a model prompt. Failing-first tests
+  unlabelled_result_defect_adds_an_output_contract and repeated_defect_fixes_
+  do_not_grow_the_task_prompt were red; the loop now carries a mutable
+  `task_prompt`, appends each output instruction at most once, and logs
+  `task_before` with the effective prompt.
+
+## Wave 168 -- index-lock contention is retried
+
+- Live failure: a cycle died at `git add` with "Unable to create
+  .git/index.lock: File exists" while another process was committing; three
+  50ms retries were shorter than the contention window. Failing-first test
+  git_retry_backoff_grows_without_exceeding_a_short_wait was red (helper
+  absent); retries now wait 50/250/750/1500ms.
+
+## Wave 169 -- a landing commit is not a failure
+
+- Live failure: cycle 1 created commit 44d26a3 but reported "git commit
+  failed: " with empty stderr, because the 10s wait killed git as the commit
+  landed. Failing-first test commit_timeout_is_longer_than_a_read_but_still_
+  bounded was red; commits get a 30s bounded wait, reads stay at 10s.
+
+## Wave 170 -- defects are classified by expected behaviour
+
+- Audit report: the judge's DEFECT observation ("result reported as a bare
+  sentence") did not contain "label", so the fixer ignored its own expected
+  text ("end with one labelled result line") and no prompt changed.
+  Failing-first test bare_sentence_defect_adds_an_output_contract was red;
+  classification now reads observed and expected defects and recognises
+  sentence/format defects.
+
+## Wave 171 -- multi accepts the effective prompt
+
+- Live failure: after wave 167 the strengthened prompt was passed as
+  `--task`, so `multi` looked it up as a task id and failed with "unknown
+  task 'sum-pair\nEnd with one labelled result line...'". Failing-first http
+  test multi_honours_a_prompt_override_for_a_known_task_id was red; `multi`
+  keeps the task id and applies `--prompt` as an override. Cycle 2's logged
+  task_step.prompt_text now carries the label instruction. The file-backed
+  review relay now tolerates a transient Windows read denial while the agent
+  appends a review; the judgement still comes from the agent.
+
+## Wave 172 -- an incomplete cycle keeps no stale verdict
+
+- Live audit: cycle 2 (tag cycle2-16012-1796060395355) never reported DONE;
+  `task_incomplete` was logged, but autopilot then picked the newest
+  `ai_analysis` in the lab -- cycle 1's review -- and recorded it as cycle 2's
+  verdict, stopping as "2 repeated reviews". Failing-first test incomplete_
+  cycle_does_not_reuse_the_previous_review was red; `review_for_tag` scopes a
+  review to the cycle's tag, and an unreviewed cycle logs `review_missing` and
+  stops instead of fabricating a verdict.

@@ -1322,19 +1322,25 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         )
         .map_err(|e| e.to_string())?;
 
-        // `ai_analysis` events carry the judge's own conversation id, not the
-        // task tag, so take the most recent review logged by this session.
-        let review_line = lines
-            .iter()
-            .rev()
-            .find(|line| line.contains("\"kind\":\"ai_analysis\""))
-            .cloned()
-            .unwrap_or_default();
-        let fallback_review = analyze::review_or_draft(&review_line, &draft);
-        let review_line = if fallback_review == review_line {
-            review_line
-        } else {
-            format!("{{\"kind\":\"ai_analysis\",\"payload\":{{\"reason\":\"{}\",\"need_capability\":[\"add\"]}}}}", rust_string(&fallback_review))
+        // A review belongs to the cycle whose prompt names this tag. Reusing
+        // another session's review would attribute its verdict to this one; an
+        // incomplete task has no review at all.
+        let Some(review_line) = analyze::review_for_tag(&lines, &tag).cloned() else {
+            log.append(
+                cycle as u64,
+                "review_missing",
+                "autopilot",
+                vec![
+                    ("tag".into(), Value::Str(tag.clone())),
+                    (
+                        "reason".into(),
+                        Value::Str("no judge review for this session".into()),
+                    ),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+            eprintln!("autopilot stopped: no review logged for tag {}", tag);
+            break;
         };
         // Act on judge-reported defects: strengthen the task prompt for the
         // next wave instead of leaving the defect as prose in a backlog.
