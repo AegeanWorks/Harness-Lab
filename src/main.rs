@@ -90,7 +90,8 @@ fn required<'a>(map: &'a HashMap<String, String>, key: &str) -> Result<&'a str, 
 fn api_from(map: &HashMap<String, String>) -> Result<Api, String> {
     match map.get("api") {
         Some(value) => Api::from_str(value),
-        None => Ok(Api::Ollama),
+        // The default endpoint is OpenAI-compatible; Ollama is opt-in.
+        None => Api::from_str(defaults::LOCAL_API),
     }
 }
 

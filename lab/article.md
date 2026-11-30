@@ -222,6 +222,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle3-19720-1795935166818) | 2 | not measured | 8749 (2/2) | 8749 (2/2) | 7606 (2/2) | 9893 (2/2) |
 | alpha (fixture) (cycle3-19972-1795884118192) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
 | llama (cycle3-21552-1795934620674) | 2 | not measured | 18121 (2/2) | 18121 (2/2) | 17319 (2/2) | 18923 (2/2) |
+| llama (heldout-clamp) | 4 | not measured | 4731 (4/4) | 4644 (4/4) | 3538 (4/4) | 6099 (4/4) |
 | placeholder-recovery (placeholder-after) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | llama (realmodel-before) | 5 | 0 | 6972 (5/5) | 3188 (5/5) | 1229 (5/5) | 17302 (5/5) |
 | prompt-check (run) | 5 | 4 | 72 (5/5) | 70 (5/5) | 69 (5/5) | 79 (5/5) |
@@ -442,6 +443,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | cycle3-19720-1795935166818 | 2 | 1143 | 7606 | 8749 | 9893 |
 | alpha (fixture) | cycle3-19972-1795884118192 | 2 | 0 | 1 | 1 | 1 |
 | llama | cycle3-21552-1795934620674 | 2 | 802 | 17319 | 18121 | 18923 |
+| llama | heldout-clamp | 4 | 1410 | 3538 | 4644 | 6099 |
 | placeholder-recovery | placeholder-after | 2 | 0 | 0 | 0 | 0 |
 | llama | realmodel-before | 5 | 6781 | 1229 | 3188 | 17302 |
 | prompt-check | run | 5 | 4 | 69 | 70 | 79 |
@@ -450,7 +452,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 183; fixture/demo arms: 32
+- real-model arms: 184; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Docked models
@@ -460,7 +462,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 193 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10946 |
+| llama | 197 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1493,6 +1495,18 @@ Shared across models: add
   - DEFECT [major] reported 'a' as the third character -> expected the third character is 'r'
   - STRENGTH verification_failed refused the wrong answer twice and the fallback was labelled (evidence: verification_failed)
   - EVIDENCE verification_failed observed=a expected=r
+- conversation conv-15760-1796073560380-r1-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The model reported the clamped value as 12; clamping 12 to 0..10 gives 10.
+  - SCORE REASON The held-out clamp answer is wrong.
+  - DEFECT [major] reported 12 as the clamped value -> expected the clamped value is 10
+  - STRENGTH the verifier compares against the task's expected result (evidence: verification_failed)
+  - EVIDENCE task_step.raw
+- conversation conv-15760-1796073560380-r2-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The second trial also reported 12 as the clamped value; the correct value is 10.
+  - SCORE REASON The held-out clamp answer is wrong again.
+  - DEFECT [major] reported 12 as the clamped value -> expected the clamped value is 10
+  - STRENGTH the verifier gate caught the wrong answer again (evidence: verification_failed)
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -2671,6 +2685,10 @@ Shared across models: add
 - round 695 (llama / third-char): 0 malformed NEED line(s): 
 - round 696 (llama / third-char): 0 malformed NEED line(s): 
 - round 697 (llama / third-char): 0 malformed NEED line(s): 
+- round 698 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 699 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 700 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 701 (llama / clamp-value): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
 - 4 answer(s) failed verification against the task's expected result
@@ -2678,10 +2696,10 @@ Shared across models: add
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 168 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 27% (76 of 281 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 169 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 27% (76 of 283 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 697: completed 205, placeholder DONE 250 (36%), answer repair 319 (46%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 178, stall_recovery 17, verifier_fallback 8, placeholder_recovered 2
+- long-task turns 701: completed 207, placeholder DONE 252 (36%), answer repair 325 (46%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 178, stall_recovery 17, verifier_fallback 10, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

@@ -2698,3 +2698,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   rounds. Regression tests cover quantile/IQR, the variance section and a
   repeat run with two conversations. 371 lib, 10 http and 16 evidence tests
   green.
+
+## Wave 191 -- repeated held-out trials with variance
+
+- Held-out run: `repeat --task clamp-value --repeats 2` produced two trials
+  under tag `heldout-clamp`, each in its own conversation. The model reported
+  12 as the clamped value in both; the verifier refused it and the final 10 is
+  labelled `verifier_fallback`. The arm now has 4 timing samples
+  (3538..6099ms) and an IQR of 1410ms in the Variance section instead of an
+  n=1 cell.
+- Zero-friction fix: `multi`/`repeat` without `--api` used the Ollama wire
+  format against the OpenAI-compatible default endpoint, producing an empty
+  prompt and a model runtime crash. `api_from` now defaults to the OpenAI API
+  named by `defaults::LOCAL_API`; the live repeat run is the evidence.
