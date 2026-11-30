@@ -56,6 +56,7 @@ pub struct ModelAnalysis {
     pub requested: BTreeSet<String>,
     pub added: BTreeSet<String>,
     pub total_ms: u128,
+    pub timed_rounds: usize,
 }
 
 /// One AI review of a blind agent's response.
@@ -377,6 +378,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
         m.requested.extend(r.needs.iter().cloned());
         m.added.extend(r.added.iter().cloned());
         m.total_ms += r.total_ms;
+        if r.total_ms > 0 {
+            m.timed_rounds += 1;
+        }
     }
 
     let mut request_count: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -1028,16 +1032,17 @@ pub fn render(analysis: &Analysis) -> String {
 
     out.push_str("\nPer model:\n");
     for m in &analysis.models {
-        let avg = if m.rounds == 0 {
-            0
+        let (avg, unit) = if m.timed_rounds == 0 {
+            ("not measured".to_string(), "")
         } else {
-            m.total_ms / m.rounds as u128
+            ((m.total_ms / m.timed_rounds as u128).to_string(), "ms")
         };
         out.push_str(&format!(
-            "  {:<14} rounds={:<2} avg={}ms requested=[{}] added=[{}]\n",
+            "  {:<14} rounds={:<2} avg={}{} requested=[{}] added=[{}]\n",
             m.model,
             m.rounds,
             avg,
+            unit,
             m.requested.iter().cloned().collect::<Vec<_>>().join(","),
             m.added.iter().cloned().collect::<Vec<_>>().join(",")
         ));
@@ -1403,6 +1408,26 @@ mod tests {
             repeated_review_count(&[review("self/llama"), review("bridge/llama")]),
             0
         );
+    }
+
+    #[test]
+    fn render_avg_ignores_unmeasured_round_times() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":100}}"#.to_string(),
+            r#"{"round":2,"kind":"round_start","model":"m","payload":{"task_id":"t"}}"#.to_string(),
+        ];
+        let text = render(&analyze(&lines));
+        assert!(!text.contains("avg=50ms"), "{}", text);
+        assert!(text.contains("avg=100ms"), "{}", text);
+    }
+
+    #[test]
+    fn render_avg_with_no_timing_is_not_measured() {
+        let lines = vec![r#"{"round":1,"kind":"round_start","model":"m","payload":{"task_id":"t"}}"#.to_string()];
+        let text = render(&analyze(&lines));
+        assert!(text.contains("avg=not measured"), "{}", text);
+        assert!(!text.contains("avg=0ms"), "{}", text);
     }
 
     #[test]

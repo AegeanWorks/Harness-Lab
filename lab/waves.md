@@ -1959,3 +1959,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 86547de with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 126 -- CLI averages and session tables are honest
+
+- Gap report: analyze CLI divided per-model total_ms by all rounds.
+  Failing-first tests render_avg_ignores_unmeasured_round_times and
+  render_avg_with_no_timing_is_not_measured were red; timed_rounds now
+  drives the average and absent timing renders 'not measured'.
+- Audit report: Autonomous sessions published 0 token/call counts for
+  unlogged cycles. Failing-first test autonomous_session_table_marks_
+  unmeasured_counts_as_not_measured was red; those cells now use ms_cell.
+- 284 lib tests, 14 evidence, 6 integration green.

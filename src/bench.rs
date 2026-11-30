@@ -830,9 +830,9 @@ impl BenchmarkReport {
                     cycle.round,
                     cycle.verdict,
                     cycle.reason,
-                    cycle.prompt_tokens,
-                    cycle.completion_tokens,
-                    cycle.call_ms,
+                    ms_cell(cycle.prompt_tokens),
+                    ms_cell(cycle.completion_tokens),
+                    ms_cell(cycle.call_ms),
                     cycle.keep_last,
                     cycle.added.join(",")
                 ));
@@ -1445,6 +1445,16 @@ mod tests {
         assert!(!comparison.reason.contains("caching"), "{}", comparison.reason);
     }
 
+
+    #[test]
+    fn autonomous_session_table_marks_unmeasured_counts_as_not_measured() {
+        let lines = vec![r#"{"round":1,"kind":"autopilot_cycle","payload":{"verdict":"revise","added":["formatter"]}}"#.to_string()];
+        let report = BenchmarkReport { arms: vec![], analysis: crate::analyze::analyze(&lines) };
+        let article = report.render_article("t", &[]);
+        let row = article.lines().find(|line| line.starts_with("| 1 | revise")).unwrap_or("");
+        assert!(row.contains("not measured"), "{:?}", row);
+        assert!(!row.contains("| 0 | 0 | 0 |"), "{:?}", row);
+    }
 
     #[test]
     fn article_marks_unrecorded_test_duration_as_not_measured() {
