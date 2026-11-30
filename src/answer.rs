@@ -113,6 +113,25 @@ pub fn extract_result(raw: &str) -> Option<String> {
                 return Some(token.to_string());
             }
         }
+        // A bare number after "reported as" / "is now" is the stated result.
+        for marker in ["reported as ", "is now "] {
+            let Some(position) = lower.find(marker) else {
+                continue;
+            };
+            let tail = line[position + marker.len()..].trim_start();
+            let token = tail
+                .split(|ch: char| {
+                    ch.is_whitespace() || ch == '.' || ch == ',' || ch == ';' || ch == ':'
+                })
+                .next()
+                .unwrap_or("");
+            if !token.is_empty()
+                && token.chars().count() <= 12
+                && token.chars().any(|ch| ch.is_ascii_digit())
+            {
+                return Some(token.to_string());
+            }
+        }
         let words: Vec<&str> = line.split_whitespace().collect();
         if let Some(position) = words.iter().position(|word| *word == "is" || *word == "=") {
             if let Some(value) = words.get(position + 1) {
@@ -430,6 +449,18 @@ mod tests {
         assert_eq!(extract_result(""), None);
         assert!(!has_result("Task: uppercase the string harness"));
         assert!(has_result("sum=5"));
+    }
+
+    #[test]
+    fn extracts_a_number_reported_as_the_result() {
+        assert_eq!(
+            extract_result(
+                "The value 12 was clamped to the range 0 through 10 and reported as 12."
+            ),
+            Some("12".to_string())
+        );
+        assert_eq!(extract_result("The value is now 10."), Some("10".to_string()));
+        assert_eq!(extract_result("The answer is done"), None);
     }
 
     #[test]

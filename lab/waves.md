@@ -2797,3 +2797,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   specific prose still yields no extractable answer, so its final 10 remains
   labelled `verifier_fallback`; the next extraction marker is "reported as".
   376 lib tests green.
+
+## Wave 200 -- "reported as" numbers reach the gate
+
+- Gap report: clamp-value's prose "reported as 12" produced no extracted
+  result, so the refusal was only visible as `verifier_fallback`.
+  Failing-first test extracts_a_number_reported_as_the_result was red; a bare
+  number after "reported as" or "is now" is now the stated result, while
+  "the answer is done" stays unextracted. 377 lib tests green.
+- Live: the probe trial logged `verification_failed {observed:"12",
+  expected:"10"}` at steps 1, 4 and 5, and the task never claimed success.

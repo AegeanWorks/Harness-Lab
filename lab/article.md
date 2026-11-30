@@ -19,6 +19,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha (fixture) (capability-check) | 5 | 0 | 96 (5/5) | 99 (5/5) | 75 (5/5) | 115 (5/5) |
 | beta (fixture) (capability-check) | 5 | 0 | 73 (5/5) | 73 (5/5) | 73 (5/5) | 76 (5/5) |
 | llama (clamp-gate-probe) | 2 | not measured | 4443 (1/2) | 8887 (1/2) | 8887 (1/2) | 8887 (1/2) |
+| llama (clamp-marker-probe) | 7 | not measured | 11326 (1/7) | 79283 (1/7) | 79283 (1/7) | 79283 (1/7) |
 | colon-finish (colon-finish) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | alpha (fixture) (cycle1) | 2 | not measured | 1 (2/2) | 1 (2/2) | 0 (2/2) | 2 (2/2) |
 | llama-adopt-r144 (cycle1) | 359 | not measured | 2895 (359/359) | 500 (359/359) | 44 (359/359) | 94580 (359/359) |
@@ -246,6 +247,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha (fixture) | capability-check | 5 | 19 | 75 | 99 | 115 |
 | beta (fixture) | capability-check | 5 | 0 | 73 | 73 | 76 |
 | llama | clamp-gate-probe | 1 | n=1 | 8887 | 8887 | 8887 |
+| llama | clamp-marker-probe | 1 | n=1 | 79283 | 79283 | 79283 |
 | colon-finish | colon-finish | 2 | 0 | 0 | 0 | 0 |
 | alpha (fixture) | cycle1 | 2 | 1 | 0 | 1 | 2 |
 | llama-adopt-r144 | cycle1 | 359 | 1695 | 44 | 500 | 94580 |
@@ -464,7 +466,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 190; fixture/demo arms: 32
+- real-model arms: 191; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Docked models
@@ -474,7 +476,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 259 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
+| llama | 266 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10946 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2904,9 +2906,16 @@ Shared across models: add
 - round 761 (llama / clamp-value): 0 malformed NEED line(s): 
 - round 762 (llama / clamp-value): 0 malformed NEED line(s): 
 - round 763 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 764 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 765 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 766 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 767 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 768 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 769 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 770 (llama / clamp-value): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 76 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 19 answer(s) failed verification against the task's expected result
+- 22 answer(s) failed verification against the task's expected result
 - 1 judge disagreement(s): the second judge profile reached a different verdict
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
@@ -2915,7 +2924,7 @@ Shared across models: add
 - judge repeated the same verdict/capability pair 196 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 24% (76 of 313 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 763: completed 237, placeholder DONE 280 (37%), answer repair 388 (51%) -- tighten the DONE prompt or repair rule
+- long-task turns 770: completed 237, placeholder DONE 281 (36%), answer repair 390 (51%) -- tighten the DONE prompt or repair rule
 - completion sources: model_done 185, stall_recovery 17, verifier_fallback 32, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
