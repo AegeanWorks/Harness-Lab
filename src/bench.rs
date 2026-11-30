@@ -1028,16 +1028,17 @@ impl BenchmarkReport {
         if parsed == 0 {
             out.push_str("No parsed second-judge reviews yet, so no agreement rate is claimed.\n");
         } else {
+            let disagreements =
+                self.analysis.judge_disagreements + self.analysis.judge_false_accepts;
             out.push_str(&format!(
-                "- parsed second reviews: {} agree, {} disagree; agreement {:.0}% ({}/{}); unparsed: {}; false accepts: {} ({:.0}%)\n",
+                "- parsed second reviews: {} agree, {} disagree ({} false accepts); agreement {:.0}% ({}/{}); unparsed: {}\n",
                 self.analysis.judge_agreements,
-                self.analysis.judge_disagreements,
+                disagreements,
+                self.analysis.judge_false_accepts,
                 self.analysis.judge_agreements as f64 * 100.0 / parsed as f64,
                 self.analysis.judge_agreements,
                 parsed,
-                self.analysis.judge_unparsed,
-                self.analysis.judge_false_accepts,
-                self.analysis.judge_false_accepts as f64 * 100.0 / parsed as f64
+                self.analysis.judge_unparsed
             ));
         }
         // Per-model ranking: capability/success first, then speed.
@@ -2769,10 +2770,9 @@ mod tests {
         };
         let article = report.render_article("Judges", &[]);
         assert!(article.contains("## Judge agreement"), "{}", article);
-        assert!(article.contains("3 agree, 1 disagree"), "{}", article);
+        assert!(article.contains("3 agree, 2 disagree (1 false accepts)"), "{}", article);
         assert!(article.contains("60% (3/5)"), "{}", article);
         assert!(article.contains("unparsed: 2"), "{}", article);
-        assert!(article.contains("false accepts: 1 (20%)"), "{}", article);
     }
 
     #[test]

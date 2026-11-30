@@ -485,7 +485,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Judge agreement
 
-- parsed second reviews: 0 agree, 2 disagree; agreement 0% (0/8); unparsed: 4; false accepts: 6 (75%)
+- parsed second reviews: 0 agree, 8 disagree (6 false accepts); agreement 0% (0/8); unparsed: 4
 
 ## Docked models
 
