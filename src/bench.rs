@@ -237,6 +237,7 @@ pub enum Verdict {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Comparison {
     pub function_delta: i64,
+    pub function_delta_recorded: bool,
     /// Median milliseconds of the baseline arm.
     pub before_ms: u128,
     /// Median milliseconds of the post-change arm.
@@ -266,6 +267,30 @@ fn json_rate(rate: f64, samples: usize) -> String {
         "null".to_string()
     } else {
         rate.to_string()
+    }
+}
+
+fn signed_cell(value: i64, measured: bool) -> String {
+    if measured {
+        value.to_string()
+    } else {
+        "not measured".to_string()
+    }
+}
+
+fn json_delta(delta: f64, measured: bool) -> String {
+    if measured {
+        delta.to_string()
+    } else {
+        "null".to_string()
+    }
+}
+
+fn json_signed(value: i64, measured: bool) -> String {
+    if measured {
+        value.to_string()
+    } else {
+        "null".to_string()
     }
 }
 
@@ -537,6 +562,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     };
     Comparison {
         function_delta,
+        function_delta_recorded: before.functions_final_recorded && after.functions_final_recorded,
         before_ms: before.median_ms,
         after_ms: after.median_ms,
         speed_ratio,
@@ -639,21 +665,21 @@ impl BenchmarkReport {
         let comparisons: Vec<String> = self
             .before_after()
             .iter()
-            .map(|(before, _after, comparison)| {
+            .map(|(before, after, comparison)| {
                 format!(
                     "{{\"model\":\"{}\",\"before_ms\":{},\"after_ms\":{},\"speed_ratio\":{},\"function_delta\":{},\"success_delta\":{},\"echo_delta\":{},\"tool_call_delta\":{},\"answer_delta\":{},\"adherence_delta\":{},\"cap_rate_delta\":{},\"revert_capability_delta\":{},\"revert_speed_ratio\":{},\"same_rev\":{},\"revision_committed\":{},\"verdict\":\"{:?}\",\"reason\":\"{}\",\"same_tasks\":{}}}",
                     escape(&before.model),
                     json_num(comparison.before_ms, timing_is_measured(comparison.before_ms, comparison.after_ms)),
                     json_num(comparison.after_ms, timing_is_measured(comparison.before_ms, comparison.after_ms)),
                     speed_json(comparison.before_ms, comparison.after_ms, comparison.speed_ratio),
-                    comparison.function_delta,
-                    comparison.success_delta,
-                    comparison.echo_delta,
-                    comparison.tool_call_delta,
-                    comparison.answer_delta,
-                    comparison.adherence_delta,
-                    comparison.cap_rate_delta,
-                    comparison.revert_function_delta,
+                    json_signed(comparison.function_delta, comparison.function_delta_recorded),
+                    json_delta(comparison.success_delta, before.success_samples > 0 && after.success_samples > 0),
+                    json_delta(comparison.echo_delta, before.echo_samples > 0 && after.echo_samples > 0),
+                    json_delta(comparison.tool_call_delta, before.tool_call_samples > 0 && after.tool_call_samples > 0),
+                    json_delta(comparison.answer_delta, before.answer_samples > 0 && after.answer_samples > 0),
+                    json_delta(comparison.adherence_delta, before.adherence_samples > 0 && after.adherence_samples > 0),
+                    json_delta(comparison.cap_rate_delta, before.cap_samples > 0 && after.cap_samples > 0),
+                    json_signed(comparison.revert_function_delta, comparison.function_delta_recorded),
                     speed_json(comparison.after_ms, comparison.before_ms, comparison.revert_speed_ratio),
                     comparison.same_rev,
                     comparison.revision_committed,
@@ -739,13 +765,13 @@ impl BenchmarkReport {
             };
             out.push_str(&format!(
                 "  {} before -> after [{}]: functions {:+}, speed {} -> {} {}, verdict {:?} ({}){}\n",
-                before.model, before.tasks.join(","), comparison.function_delta,
+                before.model, before.tasks.join(","), signed_cell(comparison.function_delta, comparison.function_delta_recorded),
                 speed_endpoint(comparison.before_ms), speed_endpoint(comparison.after_ms), speed_label(comparison.before_ms, comparison.after_ms), comparison.verdict, comparison.reason, note
             ));
             out.push_str(&format!(
                 "    keep: functions {:+}, speed {}, success {:+} | revert: functions {:+}, speed {}, success {:+}\n",
-                comparison.function_delta, speed_label(comparison.before_ms, comparison.after_ms), comparison.success_delta,
-                comparison.revert_function_delta, speed_label(comparison.after_ms, comparison.before_ms), -comparison.success_delta
+                signed_cell(comparison.function_delta, comparison.function_delta_recorded), speed_label(comparison.before_ms, comparison.after_ms), comparison.success_delta,
+                signed_cell(comparison.revert_function_delta, comparison.function_delta_recorded), speed_label(comparison.after_ms, comparison.before_ms), -comparison.success_delta
             ));
         }
         out
@@ -816,13 +842,13 @@ impl BenchmarkReport {
             };
             out.push_str(&format!(
                 "- {} before -> after on [{}]: capability {:+}, speed {} -> {} {}, **{:?}** -- {}{}\n",
-                before.model, before.tasks.join(", "), comparison.function_delta,
+                before.model, before.tasks.join(", "), signed_cell(comparison.function_delta, comparison.function_delta_recorded),
                 speed_endpoint(comparison.before_ms), speed_endpoint(comparison.after_ms), speed_label(comparison.before_ms, comparison.after_ms), comparison.verdict, comparison.reason, note
             ));
             out.push_str(&format!(
                 "  - keep: capability {:+}, speed {}, success {:+}; revert: capability {:+}, speed {}, success {:+}\n",
-                comparison.function_delta, speed_label(comparison.before_ms, comparison.after_ms), comparison.success_delta,
-                comparison.revert_function_delta, speed_label(comparison.after_ms, comparison.before_ms), -comparison.success_delta
+                signed_cell(comparison.function_delta, comparison.function_delta_recorded), speed_label(comparison.before_ms, comparison.after_ms), comparison.success_delta,
+                signed_cell(comparison.revert_function_delta, comparison.function_delta_recorded), speed_label(comparison.after_ms, comparison.before_ms), -comparison.success_delta
             ));
         }
         // Per-model ranking: capability/success first, then speed.
@@ -1402,6 +1428,38 @@ mod tests {
             assert!(!text.contains("speed 0ms"), "{}", text);
             assert!(text.contains("speed not measured -> not measured"), "{}", text);
         }
+    }
+
+    #[test]
+    fn comparison_json_marks_unmeasured_quality_deltas_as_null() {
+        let mut before = arm("before", 1, 100);
+        before.tag = "before".into();
+        before.success_samples = 0;
+        before.success_rate = 0.0;
+        let mut after = arm("after", 1, 100);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        after.success_rate = 1.0;
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        let json = report.to_json();
+        assert!(json.contains("\"success_delta\":null"), "{}", json);
+        assert!(!json.contains("\"success_delta\":1"), "{}", json);
+    }
+
+    #[test]
+    fn comparison_json_does_not_publish_unmeasured_function_delta() {
+        let mut before = arm("before", 1, 100);
+        before.tag = "before".into();
+        before.functions_final = 5;
+        let mut after = arm("after", 1, 100);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        after.functions_final = 0;
+        after.functions_final_recorded = false;
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        let json = report.to_json();
+        assert!(json.contains("\"function_delta\":null"), "{}", json);
+        assert!(!json.contains("\"function_delta\":-5"), "{}", json);
     }
 
     #[test]

@@ -182,10 +182,10 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (realmodel-before) | 5 | 0 | 6972 | 3188 | 1229 | 17302 |
 | prompt-check (run) | 5 | 4 | 72 | 70 | 69 | 79 |
 
-- alpha before -> after on [filter-evens, format-report, max-of-two, sum-pair, uppercase]: capability +0, speed 73ms -> 73ms x1.00, **Tradeoff** -- equal capability, quality and speed
-  - keep: capability +0, speed x1.00, success +0; revert: capability +0, speed x1.00, success -0
-- strict-need-fixture before -> after on [strict-need-fixture]: capability +0, speed 101ms -> 113ms x0.89, **InsufficientData** -- fewer than two rounds in a leg -- fewer than two rounds in a leg, so no claim is made
-  - keep: capability +0, speed x0.89, success -1; revert: capability +0, speed x1.12, success +1
+- alpha before -> after on [filter-evens, format-report, max-of-two, sum-pair, uppercase]: capability 0, speed 73ms -> 73ms x1.00, **Tradeoff** -- equal capability, quality and speed
+  - keep: capability 0, speed x1.00, success +0; revert: capability 0, speed x1.00, success -0
+- strict-need-fixture before -> after on [strict-need-fixture]: capability 0, speed 101ms -> 113ms x0.89, **InsufficientData** -- fewer than two rounds in a leg -- fewer than two rounds in a leg, so no claim is made
+  - keep: capability 0, speed x0.89, success -1; revert: capability 0, speed x1.12, success +1
 
 ## Docked models
 

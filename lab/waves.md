@@ -2221,3 +2221,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 0129bc0 with Qwen worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 148/149 -- deltas need measured inputs
+
+- Gap report: function_delta published -5 although the after leg never
+  logged an inventory. Failing-first test comparison_json_does_not_publish_
+  unmeasured_function_delta was red; function_delta_recorded now gates JSON
+  and prose capability cells.
+- Audit report: six quality deltas were published from unmeasured rates.
+  Failing-first test comparison_json_marks_unmeasured_quality_deltas_as_null
+  was red; json_delta gates each on both legs' sample counts. Five recompute
+  artifacts regenerated. 315 lib tests, 15 evidence, 6 integration green.
