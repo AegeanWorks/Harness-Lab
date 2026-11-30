@@ -115,6 +115,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-30496-1795977403985) | 1 | 0 | not measured | not measured | not measured | not measured |
 | llama (cycle1-30556-1795992184939) | 1 | 0 | not measured | not measured | not measured | not measured |
 | llama (cycle1-30596-1795963940198) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-30708-1796025914561) | 1 | 0 | not measured | not measured | not measured | not measured |
 | llama (cycle1-30908-1795963077041) | 2 | 0 | not measured | not measured | not measured | not measured |
 | llama (cycle1-31040-1796017814244) | 1 | 0 | not measured | not measured | not measured | not measured |
 | llama (cycle1-31068-1795981168547) | 1 | 0 | not measured | not measured | not measured | not measured |
@@ -175,7 +176,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 73 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
-| llama | 117 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 3188 |
+| llama | 118 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 3188 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 3317 |
 | colon-finish | 2 | not measured | not measured | not measured | not measured |
@@ -636,6 +637,9 @@ Shared across models: add
 - conversation conv-25720-1796025512065-judge | subject qwen | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-30708-1796025914575-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -719,125 +723,126 @@ Shared across models: add
 | 1 | revise | capability exists but response is unstructured | 75640 | 54489 | 1044292 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 75640 | 54489 | 1044292 | 3 | formatter |
 | 2 | revise | capability exists but response is unstructured | 100 | 35 | 997 | 3 | formatter |
-| 1 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
-| 2 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
-| 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
-| 1 | revise | capability exists but response is unstructured | 0 | 0 | 1 | 3 | formatter |
-| 2 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
-| 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | not measured | not measured | not measured | 3 | formatter |
+| 2 | revise | capability exists but response is unstructured | not measured | not measured | not measured | 3 | formatter |
+| 3 | revise | capability exists but response is unstructured | not measured | not measured | not measured | 3 | formatter |
+| 1 | revise | capability exists but response is unstructured | not measured | not measured | 1 | 3 | formatter |
+| 2 | revise | capability exists but response is unstructured | not measured | not measured | not measured | 3 | formatter |
+| 3 | revise | capability exists but response is unstructured | not measured | not measured | not measured | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 510 | 72 | 642 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 510 | 54 | 567 | 3 | formatter |
 | 1 | revise | capability exists but response is unstructured | 646 | 194 | 5890 | 3 | formatter |
-| 1 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 | formatter |
-| 2 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 |  |
-| 3 | revise | capability exists but response is unstructured | 0 | 0 | 0 | 3 |  |
+| 1 | revise | capability exists but response is unstructured | not measured | not measured | not measured | 3 | formatter |
+| 2 | revise | capability exists but response is unstructured | not measured | not measured | not measured | 3 |  |
+| 3 | revise | capability exists but response is unstructured | not measured | not measured | not measured | 3 |  |
 | 1 | revise | protocol followed in 4 of 5 rounds but the final answers are unreliable | 91 | 110 | 2290 | 3 |  |
 | 2 | revise | one labelled answer appeared but arithmetic is still unstable | 197 | 71 | 890 | 3 |  |
 | 1 | revise | one labelled answer appeared but arithmetic is still unstable | 408 | 63 | 506 | 3 |  |
 | 1 |  |  | 197 | 80 | 786 | 3 |  |
 | 1 | revise | prompt carried all context | 380 | 920 | 5320 | 3 |  |
-| 1 | revise | prompt carried all context | 0 | 0 | 0 | 3 |  |
-| 1 | revise | answer is brief but correct | 0 | 0 | 2 | 3 | sum_three |
-| 1 | revise |  | 0 | 0 | 1 | 3 | triple_value |
-| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 2 | 3 | sum_pair |
-| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 17096 | 3 | label_result |
-| 1 | revise | the installed label_result body has a format arity bug | 0 | 0 | 2 | 3 |  |
-| 1 | revise | deliberately malformed contract | 0 | 0 | 5 | 3 |  |
-| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 28391 | 3 | square_value |
-| 2 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 21360 | 3 |  |
-| 3 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 19730 | 3 |  |
-| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 13859 | 3 | double_value |
-| 2 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 9889 | 3 | abs_value |
-| 3 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 11042 | 3 | count_chars |
-| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 30598 | 3 | cap_be8aab |
-| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 6005 | 3 | labelled_answer |
-| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 4975 | 3 | cap_22beb4 |
-| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 37961 | 3 | cap_dee2dc |
-| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 25000 | 3 |  |
-| 1 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 12069 | 3 |  |
-| 2 | revise | answer lacks a labelled result; harness needs a result helper | 0 | 0 | 11508 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 16049 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 16467 | 3 | report_add |
-| 1 | revise | labelled result missing | 0 | 0 | 23198 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 7305 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 10256 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 11027 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 10200 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 7997 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 7460 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 18545 | 3 | finalize_labelled_answer |
-| 1 | revise | labelled result missing | 0 | 0 | 7601 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 13374 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 11383 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 10662 | 3 |  |
-| 1 | accept | The value 5 is correct; the answer is unlabelled, a minor presentation gap. | 0 | 0 | 3042 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 4320 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 8994 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 5570 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 5080 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 3021 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2905 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2559 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 3732 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2687 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 3291 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 3433 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 29447 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 5238 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2821 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 6132 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 6418 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2856 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 4696 | 3 |  |
-| 1 | accept | Correct value; the harness needs nothing new for this brief. | 0 | 0 | 12717 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 12026 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 43307 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2744 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 13024 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 16146 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 6560 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 5195 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 11266 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 3704 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 9295 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 4485 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 3416 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 11549 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2998 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 19907 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 4816 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 15589 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 4475 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 12556 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2829 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2464 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 15182 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2870 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 10663 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 11069 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 3813 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 3839 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 13332 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 10806 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2573 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 10584 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 3536 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 9525 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 3252 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 11206 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 5361 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 10316 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 3750 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 11630 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 4931 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 10510 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2745 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 8269 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 2754 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 13115 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 7244 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 26320 | 3 |  |
-| 1 | revise | labelled result missing | 0 | 0 | 7085 | 3 |  |
+| 1 | revise | prompt carried all context | not measured | not measured | not measured | 3 |  |
+| 1 | revise | answer is brief but correct | not measured | not measured | 2 | 3 | sum_three |
+| 1 | revise |  | not measured | not measured | 1 | 3 | triple_value |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 2 | 3 | sum_pair |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 17096 | 3 | label_result |
+| 1 | revise | the installed label_result body has a format arity bug | not measured | not measured | 2 | 3 |  |
+| 1 | revise | deliberately malformed contract | not measured | not measured | 5 | 3 |  |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 28391 | 3 | square_value |
+| 2 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 21360 | 3 |  |
+| 3 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 19730 | 3 |  |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 13859 | 3 | double_value |
+| 2 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 9889 | 3 | abs_value |
+| 3 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 11042 | 3 | count_chars |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 30598 | 3 | cap_be8aab |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 6005 | 3 | labelled_answer |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 4975 | 3 | cap_22beb4 |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 37961 | 3 | cap_dee2dc |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 25000 | 3 |  |
+| 1 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 12069 | 3 |  |
+| 2 | revise | answer lacks a labelled result; harness needs a result helper | not measured | not measured | 11508 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 16049 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 16467 | 3 | report_add |
+| 1 | revise | labelled result missing | not measured | not measured | 23198 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 7305 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 10256 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 11027 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 10200 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 7997 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 7460 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 18545 | 3 | finalize_labelled_answer |
+| 1 | revise | labelled result missing | not measured | not measured | 7601 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 13374 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 11383 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 10662 | 3 |  |
+| 1 | accept | The value 5 is correct; the answer is unlabelled, a minor presentation gap. | not measured | not measured | 3042 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 4320 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 8994 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 5570 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 5080 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 3021 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2905 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2559 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 3732 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2687 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 3291 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 3433 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 29447 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 5238 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2821 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 6132 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 6418 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2856 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 4696 | 3 |  |
+| 1 | accept | Correct value; the harness needs nothing new for this brief. | not measured | not measured | 12717 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 12026 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 43307 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2744 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 13024 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 16146 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 6560 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 5195 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 11266 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 3704 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 9295 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 4485 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 3416 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 11549 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2998 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 19907 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 4816 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 15589 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 4475 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 12556 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2829 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2464 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 15182 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2870 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 10663 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 11069 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 3813 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 3839 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 13332 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 10806 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2573 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 10584 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 3536 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 9525 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 3252 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 11206 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 5361 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 10316 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 3750 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 11630 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 4931 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 10510 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2745 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 8269 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 2754 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 13115 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 7244 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 26320 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 7085 | 3 |  |
+| 1 | revise | labelled result missing | not measured | not measured | 35248 | 3 |  |
 
 ## Generated test verification
 
@@ -1007,10 +1012,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_195_bench.rs | true | false | 4700 |
 | 1 | tests/autopilot_cycle_196_bench.rs | true | false | 4134 |
 | 1 | tests/autopilot_cycle_197_bench.rs | true | false | 5806 |
+| 1 | tests/autopilot_cycle_198_bench.rs | true | false | 3398 |
 
 ## Wave trend
 
-196 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
+197 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -1612,12 +1618,13 @@ Shared across models: add
 - round 603 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 604 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 605 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 606 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 113 times -- reviews are template-driven, not independent evidence
+- judge repeated the same verdict/capability pair 114 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 33% of sessions -- raise max_steps or shorten the task
-- long-task turns 605: completed 146, placeholder DONE 188 (31%), answer repair 288 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 127, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- long-task turns 606: completed 147, placeholder DONE 188 (31%), answer repair 289 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 128, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
