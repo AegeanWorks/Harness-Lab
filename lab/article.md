@@ -1,4 +1,4 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- accept
 
 ## Method
 
@@ -64,6 +64,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha (cycle1-20504-1795899910845) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
 | llama (cycle1-20708-1795885461129) | 6 | not measured | 561 (6/6) | 299 (6/6) | 231 (6/6) | 1647 (6/6) |
 | llama (cycle1-20752-1795971104948) | 1 | not measured | 13618 (1/1) | 13618 (1/1) | 13618 (1/1) | 13618 (1/1) |
+| llama (cycle1-20980-1796066585017) | 2 | not measured | 23404 (2/2) | 23404 (2/2) | 18022 (2/2) | 28786 (2/2) |
 | llama (cycle1-21392-1795986989612) | 1 | not measured | 12943 (1/1) | 12943 (1/1) | 12943 (1/1) | 12943 (1/1) |
 | llama (cycle1-21416-1796066391777) | 1 | not measured | 30455 (1/1) | 30455 (1/1) | 30455 (1/1) | 30455 (1/1) |
 | qwen (cycle1-2152-1796029645226) | 1 | not measured | 12419 (1/1) | 12419 (1/1) | 12419 (1/1) | 12419 (1/1) |
@@ -221,7 +222,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 157 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10837 |
+| llama | 159 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10906 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1168,6 +1169,12 @@ Shared across models: add
   - VERDICT REASON The model completed the task in one turn with the correct sum.
   - SCORE REASON Correct arithmetic, finished with DONE, and needs no new harness capability.
   - EVIDENCE task_step.raw
+- conversation conv-20980-1796066585051-judge | subject llama | judge bridge | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON The model reported the correct even numbers in its first turn.
+  - SCORE REASON Correct result; later turns copied the DONE example instead of summarising.
+  - DEFECT [minor] the agent copied the DONE example verbatim in later turns -> expected use a task-specific one-line summary or no example
+  - STRENGTH correct evens 2, 4 and 6 (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -1624,6 +1631,7 @@ Shared across models: add
 | 2 | tests/autopilot_cycle_236_bench.rs | true | false | 2007 |
 | 1 | tests/autopilot_cycle_237_bench.rs | true | false | 2330 |
 | 1 | tests/autopilot_cycle_238_bench.rs | true | false | 20396 |
+| 1 | tests/autopilot_cycle_239_bench.rs | true | false | 37832 |
 
 ## Wave trend
 
@@ -2285,12 +2293,14 @@ Shared across models: add
 - round 659 (llama / sum-pair): 0 malformed NEED line(s): 
 - round 660 (llama / sum-pair): 0 malformed NEED line(s): 
 - round 661 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 662 (llama / filter-evens): 0 malformed NEED line(s): 
+- round 663 (llama / filter-evens): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 74 long task(s) ended without DONE -- check the turn budget or the task prompt
-- judge repeated the same verdict/capability pair 156 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 28% (74 of 264 sessions) -- raise max_steps or shorten the task
-- generated tests: 4 failed of 207 recorded, 127 did not verify their capability
-- long-task turns 661: completed 190, placeholder DONE 200 (30%), answer repair 319 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 171, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- judge repeated the same verdict/capability pair 157 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 28% (74 of 265 sessions) -- raise max_steps or shorten the task
+- generated tests: 4 failed of 208 recorded, 128 did not verify their capability
+- long-task turns 663: completed 191, placeholder DONE 204 (31%), answer repair 319 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 171, stall_recovery 17, verifier_fallback 1, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

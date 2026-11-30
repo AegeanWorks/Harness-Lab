@@ -1,1 +1,1 @@
-{"cycle":1,"verdict":"accept","review_reason":"Correct arithmetic, finished with DONE, and needs no new harness capability.","keep_last":3,"max_steps":6,"score":9,"score_delta":0,"confidence":92,"prompt_tokens":0,"completion_tokens":0,"call_ms":30455,"added":[]}
+{"cycle":1,"verdict":"accept","review_reason":"Correct result; later turns copied the DONE example instead of summarising.","keep_last":3,"max_steps":6,"score":8,"score_delta":0,"confidence":90,"prompt_tokens":0,"completion_tokens":0,"call_ms":46807,"added":[]}
