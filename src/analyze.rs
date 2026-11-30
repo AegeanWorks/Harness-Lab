@@ -525,8 +525,10 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let total_tasks = finished_tasks + incomplete_tasks;
     if total_tasks > 0 && incomplete_tasks > 0 {
         findings.push(format!(
-            "long-task cap hit in {:.0}% of sessions -- raise max_steps or shorten the task",
-            incomplete_tasks as f64 / total_tasks as f64 * 100.0
+            "long-task cap hit in {:.0}% ({} of {} sessions) -- raise max_steps or shorten the task",
+            incomplete_tasks as f64 / total_tasks as f64 * 100.0,
+            incomplete_tasks,
+            total_tasks
         ));
     }
     let steps = lines
@@ -1408,6 +1410,17 @@ mod tests {
             repeated_review_count(&[review("self/llama"), review("bridge/llama")]),
             0
         );
+    }
+
+    #[test]
+    fn cap_hit_finding_publishes_its_counts() {
+        let lines = vec![
+            r#"{"round":1,"kind":"task_completed"}"#.to_string(),
+            r#"{"round":2,"kind":"task_incomplete"}"#.to_string(),
+            r#"{"round":3,"kind":"task_incomplete"}"#.to_string(),
+        ];
+        let findings = analyze(&lines).findings;
+        assert!(findings.iter().any(|f| f.contains("cap hit in 67% (2 of 3 sessions)")), "{:?}", findings);
     }
 
     #[test]

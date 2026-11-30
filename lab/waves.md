@@ -2002,3 +2002,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 2ed7885 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 129 -- auditable cap-hit counts and phase cells
+
+- Audit report: the cap-hit finding published only a percentage. Failing-
+  first test cap_hit_finding_publishes_its_counts was red; findings now say
+  e.g. '67% (2 of 3 sessions)'.
+- Gap report: render_table printed 0/0/0 ms and 0 call_ms for unmeasured
+  phases. Failing-first test benchmark_table_marks_unmeasured_phase_averages_
+  as_not_measured was red; phase_cell/ms_cell now mark them 'not measured'.
+- 290 lib tests, 14 evidence, 6 integration green.

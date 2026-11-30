@@ -243,6 +243,14 @@ pub struct Comparison {
 /// Capability first: more functions gained wins even if slower. A slower arm
 /// with the same capability is a tradeoff that must be reported, not hidden.
 /// Finite speed ratio: a missing/zero duration is never an infinite speedup.
+fn phase_cell(probe: u128, evolve: u128, answer: u128) -> String {
+    if probe == 0 && evolve == 0 && answer == 0 {
+        "not measured".to_string()
+    } else {
+        format!("{}/{}/{} ms", probe, evolve, answer)
+    }
+}
+
 fn rate_cell(rate: f64, samples: usize) -> String {
     if samples == 0 {
         "not measured".to_string()
@@ -611,7 +619,7 @@ impl BenchmarkReport {
         );
         for arm in &self.arms {
             out.push_str(&format!(
-                "{:<16} {:<8} {:<31} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}/{}/{} ms  {:<11} {:<14} {:<7} {:<7}      {:<7}        {:<7}        {:<7}        {}      {:<7}      {:<7}\n",
+                "{:<16} {:<8} {:<31} {:<7} {:<6} {:<7} {:<7} {:<7} {:<7} {}  {:<11} {:<14} {:<7} {:<7}      {:<7}        {:<7}        {:<7}        {}      {:<7}      {:<7}\n",
                 arm.model,
                 arm.tag,
                 arm.conversation,
@@ -621,12 +629,10 @@ impl BenchmarkReport {
                 ms_cell(arm.median_ms),
                 ms_cell(arm.min_ms),
                 ms_cell(arm.max_ms),
-                arm.avg_probe_ms,
-                arm.avg_evolve_ms,
-                arm.avg_answer_ms,
+                phase_cell(arm.avg_probe_ms, arm.avg_evolve_ms, arm.avg_answer_ms),
                 arm.prompt_tokens,
                 arm.completion_tokens,
-                arm.avg_call_ms,
+                ms_cell(arm.avg_call_ms),
                 rate_cell(arm.success_rate, arm.success_samples),
                 rate_cell(arm.tool_call_success_rate, arm.tool_call_samples),
                 rate_cell(arm.echo_rate, arm.echo_samples),
@@ -1562,6 +1568,15 @@ mod tests {
         ];
         let report = summarize(&lines);
         assert!((report.arms[0].adherence_rate - 1.0).abs() < 1e-9, "{:?}", report.arms[0].adherence_rate);
+    }
+
+    #[test]
+    fn benchmark_table_marks_unmeasured_phase_averages_as_not_measured() {
+        let report = BenchmarkReport { arms: vec![arm("a", 1, 100)], analysis: crate::analyze::analyze(&[]) };
+        let table = report.render_table();
+        let row = table.lines().find(|line| line.trim_start().starts_with("a ")).unwrap_or("");
+        assert!(row.contains("not measured"), "{:?}", row);
+        assert!(!row.contains("0/0/0 ms"), "{:?}", row);
     }
 
     #[test]
