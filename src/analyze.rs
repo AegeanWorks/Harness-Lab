@@ -150,7 +150,6 @@ pub fn analyze(lines: &[String]) -> Analysis {
             "blind_start"
                 | "blind_response"
                 | "blind_end"
-                | "task_step"
                 | "task_question"
                 | "task_answer_repair"
                 | "task_answer"
@@ -259,6 +258,14 @@ pub fn analyze(lines: &[String]) -> Analysis {
         let entry = by_round.entry(round as u64).or_default();
         entry.round = round as u64;
         match kind.as_str() {
+            "task_step" => {
+                // Long-task sessions have no round_start; their tag and
+                // conversation are the only keys that reach benchmark arms.
+                entry.model = extract_str(line, "model").unwrap_or_default();
+                entry.tag = extract_str(line, "tag").unwrap_or_default();
+                entry.conversation = extract_str(line, "conversation").unwrap_or_default();
+                entry.task_id = extract_str(line, "task_id").unwrap_or_default();
+            }
             "round_start" => {
                 entry.model = extract_str(line, "model").unwrap_or_default();
                 entry.task_id = extract_str(line, "task_id").unwrap_or_default();

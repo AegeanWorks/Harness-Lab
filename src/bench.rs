@@ -934,6 +934,19 @@ mod tests {
     }
 
     #[test]
+    fn summarize_cap_rate_counts_task_step_conversations_without_round_start() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"task_step\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"C1\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":2,\"kind\":\"task_step\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"C2\",\"task_id\":\"t\"}}".to_string(),
+            "{\"round\":3,\"kind\":\"task_completed\",\"model\":\"m\",\"payload\":{\"conversation\":\"C1\"}}".to_string(),
+            "{\"round\":4,\"kind\":\"task_incomplete\",\"model\":\"m\",\"payload\":{\"conversation\":\"C2\"}}".to_string(),
+        ];
+        let report = summarize(&lines);
+        assert_eq!(report.arms.len(), 1);
+        assert!((report.arms[0].cap_rate - 0.5).abs() < 1e-9, "{:?}", report.arms[0]);
+    }
+
+    #[test]
     fn summarize_cap_rate_counts_every_conversation_in_an_arm() {
         let lines = vec![
             "{\"round\":1,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"A\",\"task_id\":\"t\"}}".to_string(),
