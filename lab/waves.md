@@ -2591,3 +2591,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `compare_arms` now returns Incomparable ("before and after share a
   conversation") and publishes `same_conversation`. 358 lib tests and 16
   evidence tests green; headline and stored recompute artifacts regenerated.
+
+## Wave 182 -- model-driven accept on max-of-two
+
+- Model run: Qwen2.5-0.5B-Instruct answered `max-of-two` in one turn
+  ("... the larger of 7 and 4, which is 7."); `task_completed` fired at step 1
+  and the judge accepted 9/10 (commit 48623b3). No harness change was needed;
+  this is the current baseline for the numeric-prose category.
