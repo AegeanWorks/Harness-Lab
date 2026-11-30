@@ -18,143 +18,144 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha (bracket-before) | 5 | 0 | 142 | 150 | 87 | 198 |
 | alpha (capability-check) | 5 | 0 | 96 | 99 | 75 | 115 |
 | beta (capability-check) | 5 | 0 | 73 | 73 | 73 | 76 |
-| colon-finish (colon-finish) | 2 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1) | 2 | 0 | 0 | 0 | 0 | 0 |
+| colon-finish (colon-finish) | 2 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1) | 2 | 0 | not measured | not measured | not measured | not measured |
 | llama-adopt-r144 (cycle1) | 359 | 3 | 1805 | 1602 | 1287 | 2527 |
-| qwen (cycle1-10176-1795988378132) | 1 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-10264-1795875175806) | 2 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-10316-1796018928097) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-11764-1795885118688) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama-adopt-r144 (cycle1-12284-1795876703531) | 6 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-12344-1795901099504) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-12780-1795990635351) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-12936-1795973703705) | 1 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-12956-1795899951916) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-12996-1795978346274) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-13016-1795968939349) | 1 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-13228-1795875245496) | 2 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-14624-1795901810417) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-14704-1795991918824) | 1 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-15380-1795899247573) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-15396-1796019366744) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-16944-1795961172356) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-17288-1795973347276) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-17548-1796021020400) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-17816-1795979478527) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-18448-1795988134841) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-18636-1796021239633) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-1896-1795966916313) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-19720-1795935166818) | 2 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-19972-1795884118192) | 2 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-20032-1796015916161) | 1 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-20504-1795899910845) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-20708-1795885461129) | 6 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-20752-1795971104948) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-21392-1795986989612) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-21552-1795934620674) | 2 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-21732-1795916911460) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-21856-1795984681636) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-22420-1795892837590) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-22468-1795979150363) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-22772-1795989699548) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-22840-1795996119437) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-2296-1796020670509) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-23424-1796018814225) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-23468-1795980223558) | 1 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-23564-1795901985767) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-23640-1795933625193) | 3 | 0 | 0 | 0 | 0 | 0 |
-| llama-adopt-r144 (cycle1-23976-1795878497288) | 6 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-23988-1795970945837) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama-adopt-r144 (cycle1-24036-1795880294086) | 6 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-24084-1795979637111) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-24180-1795976556455) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-24292-1795978752872) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama-adopt-r144 (cycle1-24684-1795881355602) | 5 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-24844-1795900240625) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-25048-1795992993926) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-25692-1795934020337) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-25692-1795986363853) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-25764-1795977729738) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-25856-1796020842262) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-25956-1795964378051) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-25988-1795993940761) | 1 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-26192-1795901647725) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-26248-1795983693541) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-26352-1795964493077) | 2 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-26384-1795995139895) | 1 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-26436-1795904083148) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-26480-1795971239885) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-26724-1795986584028) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-26792-1795988874181) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-27100-1795980745090) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-27100-1796019664012) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-27172-1795990279916) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-27224-1795979394238) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-27236-1795972731426) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-27772-1795976153710) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-28164-1795979839254) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-28184-1795986840588) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-28292-1795969470375) | 1 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-28296-1795899045716) | 2 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-28348-1795901295084) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-28748-1795991510061) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-29132-1795980549941) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-29164-1795992285335) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-29176-1795970330270) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-29400-1795974131515) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-29496-1796020084168) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-29560-1795981590009) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-29952-1795965961997) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-2996-1795979019307) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-30092-1795960145481) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-30300-1795982062993) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-30496-1795977403985) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-30556-1795992184939) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-30596-1795963940198) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-30908-1795963077041) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-31040-1796017814244) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-31068-1795981168547) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-31080-1796018606576) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-31184-1795978071445) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-31420-1795959717395) | 2 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-31520-1795996333010) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-31604-1795967843030) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-31752-1796015379012) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-31924-1796016882374) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-32912-1795987836341) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-33240-1796018313236) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-33532-1796019808896) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-34228-1796018015143) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-34476-1795991074782) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-34492-1796020376362) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-3460-1795903907057) | 3 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-3500-1795987539134) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-456-1796017483735) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-5144-1796013680732) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-5416-1795892859833) | 3 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-6092-1795976314975) | 1 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle1-7060-1795900720196) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-7884-1795981431565) | 1 | 0 | 0 | 0 | 0 | 0 |
-| qwen (cycle1-7884-1795985117851) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-8016-1795959450599) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-832-1796016428718) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-9264-1795981034530) | 1 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle1-9804-1795971032686) | 1 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle2) | 2 | 0 | 0 | 0 | 0 | 0 |
+| qwen (cycle1-10176-1795988378132) | 1 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-10264-1795875175806) | 2 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-10316-1796018928097) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-11764-1795885118688) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama-adopt-r144 (cycle1-12284-1795876703531) | 6 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-12344-1795901099504) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-12780-1795990635351) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-12936-1795973703705) | 1 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-12956-1795899951916) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-12996-1795978346274) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-13016-1795968939349) | 1 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-13228-1795875245496) | 2 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-14624-1795901810417) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-14704-1795991918824) | 1 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-15380-1795899247573) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-15396-1796019366744) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-16944-1795961172356) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-17288-1795973347276) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-17548-1796021020400) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-17816-1795979478527) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-18448-1795988134841) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-18636-1796021239633) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-1896-1795966916313) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-19720-1795935166818) | 2 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-19972-1795884118192) | 2 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-20032-1796015916161) | 1 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-20504-1795899910845) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-20708-1795885461129) | 6 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-20752-1795971104948) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-21392-1795986989612) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-21552-1795934620674) | 2 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-21732-1795916911460) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-21856-1795984681636) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-22420-1795892837590) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-22468-1795979150363) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-22772-1795989699548) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-22840-1795996119437) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-2296-1796020670509) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-23424-1796018814225) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-23468-1795980223558) | 1 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-23564-1795901985767) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-23640-1795933625193) | 3 | 0 | not measured | not measured | not measured | not measured |
+| llama-adopt-r144 (cycle1-23976-1795878497288) | 6 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-23988-1795970945837) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama-adopt-r144 (cycle1-24036-1795880294086) | 6 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-24084-1795979637111) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-24180-1795976556455) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-24292-1795978752872) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama-adopt-r144 (cycle1-24684-1795881355602) | 5 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-24844-1795900240625) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-25048-1795992993926) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-25692-1795934020337) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-25692-1795986363853) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-25764-1795977729738) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-25856-1796020842262) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-25956-1795964378051) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-25988-1795993940761) | 1 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-26192-1795901647725) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-26248-1795983693541) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-26352-1795964493077) | 2 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-26384-1795995139895) | 1 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-26436-1795904083148) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-26480-1795971239885) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-26724-1795986584028) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-26792-1795988874181) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-26820-1796023616673) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-27100-1795980745090) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-27100-1796019664012) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-27172-1795990279916) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-27224-1795979394238) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-27236-1795972731426) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-27772-1795976153710) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-28164-1795979839254) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-28184-1795986840588) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-28292-1795969470375) | 1 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-28296-1795899045716) | 2 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-28348-1795901295084) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-28748-1795991510061) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-29132-1795980549941) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-29164-1795992285335) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-29176-1795970330270) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-29400-1795974131515) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-29496-1796020084168) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-29560-1795981590009) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-29952-1795965961997) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-2996-1795979019307) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-30092-1795960145481) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-30300-1795982062993) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-30496-1795977403985) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-30556-1795992184939) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-30596-1795963940198) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-30908-1795963077041) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-31040-1796017814244) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-31068-1795981168547) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-31080-1796018606576) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-31184-1795978071445) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-31420-1795959717395) | 2 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-31520-1795996333010) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-31604-1795967843030) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-31752-1796015379012) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-31924-1796016882374) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-32912-1795987836341) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-33240-1796018313236) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-33532-1796019808896) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-34228-1796018015143) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-34476-1795991074782) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-34492-1796020376362) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-3460-1795903907057) | 3 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-3500-1795987539134) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-456-1796017483735) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-5144-1796013680732) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-5416-1795892859833) | 3 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-6092-1795976314975) | 1 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle1-7060-1795900720196) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-7884-1795981431565) | 1 | 0 | not measured | not measured | not measured | not measured |
+| qwen (cycle1-7884-1795985117851) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-8016-1795959450599) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-832-1796016428718) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-9264-1795981034530) | 1 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle1-9804-1795971032686) | 1 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle2) | 2 | 0 | not measured | not measured | not measured | not measured |
 | llama-adopt-r144 (cycle2) | 1 | 0 | 5033 | 5033 | 5033 | 5033 |
-| alpha (cycle2-10264-1795875175806) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle2-11764-1795885118688) | 2 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle2-13228-1795875245496) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle2-19720-1795935166818) | 2 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle2-19972-1795884118192) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle2-21552-1795934620674) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle2-30596-1795963940198) | 2 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle3-10264-1795875175806) | 2 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle3-13228-1795875245496) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle3-19720-1795935166818) | 2 | 0 | 0 | 0 | 0 | 0 |
-| alpha (cycle3-19972-1795884118192) | 2 | 0 | 0 | 0 | 0 | 0 |
-| llama (cycle3-21552-1795934620674) | 2 | 0 | 0 | 0 | 0 | 0 |
-| placeholder-recovery (placeholder-after) | 2 | 0 | 0 | 0 | 0 | 0 |
+| alpha (cycle2-10264-1795875175806) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle2-11764-1795885118688) | 2 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle2-13228-1795875245496) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle2-19720-1795935166818) | 2 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle2-19972-1795884118192) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle2-21552-1795934620674) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle2-30596-1795963940198) | 2 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle3-10264-1795875175806) | 2 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle3-13228-1795875245496) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle3-19720-1795935166818) | 2 | 0 | not measured | not measured | not measured | not measured |
+| alpha (cycle3-19972-1795884118192) | 2 | 0 | not measured | not measured | not measured | not measured |
+| llama (cycle3-21552-1795934620674) | 2 | 0 | not measured | not measured | not measured | not measured |
+| placeholder-recovery (placeholder-after) | 2 | 0 | not measured | not measured | not measured | not measured |
 | llama (realmodel-before) | 5 | 0 | 6972 | 3188 | 1229 | 17302 |
 | prompt-check (run) | 5 | 4 | 72 | 70 | 69 | 79 |
 
@@ -175,7 +176,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama-adopt-r144 | 383 | 0% | 0% | 0% | 3317 |
 | colon-finish | 2 | 0% | 0% | 0% | not measured |
 | placeholder-recovery | 2 | 0% | 0% | 0% | not measured |
-| qwen | 24 | 0% | 0% | 0% | not measured |
+| qwen | 25 | 0% | 0% | 0% | not measured |
 
 ## Harness evolution
 
@@ -616,6 +617,9 @@ Shared across models: add
 - conversation conv-18636-1796021239651-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw
+- conversation conv-26820-1796023616697-judge | subject qwen | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - ADD add -- already requested but answer is unlabelled
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -813,6 +817,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 10510 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 2745 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 8269 | 3 |  |
+| 1 | revise | labelled result missing | 0 | 0 | 2754 | 3 |  |
 
 ## Generated test verification
 
@@ -977,10 +982,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_190_bench.rs | true | false | 17669 |
 | 1 | tests/autopilot_cycle_191_bench.rs | true | false | 1583 |
 | 1 | tests/autopilot_cycle_192_bench.rs | true | false | 1949 |
+| 1 | tests/autopilot_cycle_193_bench.rs | true | false | 7834 |
 
 ## Wave trend
 
-191 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
+192 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 380 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -1577,12 +1583,13 @@ Shared across models: add
 - round 598 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 599 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 600 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 601 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 108 times -- reviews are template-driven, not independent evidence
+- judge repeated the same verdict/capability pair 109 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 34% of sessions -- raise max_steps or shorten the task
-- long-task turns 600: completed 141, placeholder DONE 188 (31%), answer repair 286 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 122, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
+- long-task turns 601: completed 142, placeholder DONE 188 (31%), answer repair 286 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 123, stall_recovery 17, verifier_fallback 0, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
