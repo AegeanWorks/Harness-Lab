@@ -216,6 +216,9 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         Verdict::InsufficientData
     } else if !revision_committed {
         Verdict::Uncommitted
+    } else if before.median_ms == 0 && after.median_ms == 0 {
+        // Two zero medians mean no timing was logged, not a real speed tie.
+        Verdict::InsufficientData
     } else if same_rev {
         // Same source and same commit: the speed difference is caching, not a
         // harness improvement (G-021).
@@ -270,10 +273,17 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
         || tool_call_delta.abs() > 0.01
         || answer_delta.abs() > 0.01
         || adherence_delta.abs() > 0.01
-        || cap_rate_delta.abs() > 0.01;
+        || cap_rate_delta.abs() > 0.01
+        || function_delta != 0;
     let reason = match verdict {
         Verdict::Incomparable => "different task sets".to_string(),
-        Verdict::InsufficientData => "fewer than two rounds in a leg".to_string(),
+        Verdict::InsufficientData => {
+            if before.median_ms == 0 && after.median_ms == 0 {
+                "no timing data in a leg".to_string()
+            } else {
+                "fewer than two rounds in a leg".to_string()
+            }
+        }
         Verdict::Unstable => "timing spread above 3x".to_string(),
         Verdict::Uncommitted => "revision is not a clean git commit".to_string(),
         Verdict::NoChange => if quality_changed {
@@ -503,7 +513,7 @@ impl BenchmarkReport {
             } else if !comparison.revision_committed {
                 " (revision not a clean git commit -- no verdict)".to_string()
             } else if comparison.verdict == Verdict::InsufficientData {
-                " (fewer than 2 rounds in a leg -- more samples needed)".to_string()
+                format!(" ({})", comparison.reason)
             } else if comparison.verdict == Verdict::Unstable {
                 " (timing spread above 3x -- rerun for a stable comparison)".to_string()
             } else if comparison.same_rev {
@@ -513,6 +523,7 @@ impl BenchmarkReport {
                     || comparison.answer_delta.abs() > 0.01
                     || comparison.adherence_delta.abs() > 0.01
                     || comparison.cap_rate_delta.abs() > 0.01
+                    || comparison.function_delta != 0
                 {
                     " (same harness revision -- quality difference not attributable to the harness)"
                         .to_string()
@@ -575,7 +586,7 @@ impl BenchmarkReport {
                     after.tasks.join(", ")
                 )
             } else if comparison.verdict == Verdict::InsufficientData {
-                " -- fewer than 2 rounds in a leg, so no claim is made".to_string()
+                format!(" -- {}, so no claim is made", comparison.reason)
             } else if comparison.verdict == Verdict::Unstable {
                 " -- timing spread above 3x, so no claim is made".to_string()
             } else if !comparison.revision_committed {
@@ -587,6 +598,7 @@ impl BenchmarkReport {
                     || comparison.answer_delta.abs() > 0.01
                     || comparison.adherence_delta.abs() > 0.01
                     || comparison.cap_rate_delta.abs() > 0.01
+                    || comparison.function_delta != 0
                 {
                     " -- same harness revision, so the quality difference is not attributable"
                         .to_string()
@@ -1106,6 +1118,21 @@ mod tests {
 
 
     #[test]
+    fn missing_timing_in_both_legs_is_insufficient_data() {
+        let mut before = arm("before", 1, 0);
+        before.tag = "before".into();
+        let mut after = arm("after", 1, 0);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.verdict, Verdict::InsufficientData, "{:?}", comparison);
+        assert!(comparison.reason.contains("no timing data"), "{}", comparison.reason);
+        assert!(needs_remasure(comparison.verdict));
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        assert!(report.render_article("t", &[]).contains("no timing data"));
+    }
+
+    #[test]
     fn docked_models_median_column_is_a_median() {
         let first = arm("a", 1, 100);
         let mut second = arm("a", 1, 200);
@@ -1154,6 +1181,25 @@ mod tests {
         after.cap_rate = 0.5;
         let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
         assert!(report.to_json().contains("\"cap_rate_delta\":0.5"), "{}", report.to_json());
+    }
+
+    #[test]
+    fn same_revision_capability_loss_is_not_called_caching() {
+        let mut before = arm("before", 2, 100);
+        before.tag = "before".into();
+        let mut after = arm("after", 1, 100);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        after.rev = before.rev.clone();
+        let comparison = compare_arms(&before, &after);
+        assert_eq!(comparison.verdict, Verdict::NoChange);
+        assert!(!comparison.reason.contains("caching"), "{}", comparison.reason);
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        let table = report.render_table();
+        let article = report.render_article("t", &[]);
+        assert!(table.contains("quality difference not attributable"), "{}", table);
+        assert!(article.contains("quality difference not attributable"), "{}", article);
+        assert!(!article.contains("caching"), "{}", article);
     }
 
     #[test]

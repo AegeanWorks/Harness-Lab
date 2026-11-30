@@ -1709,3 +1709,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Final committed cycle a6e93a7 with Qwen worker: no-op cycle with honest
   generated test and clean git status. Article now reports 0 false
   'compile_check' unverifiable-evidence findings (was 2).
+
+## Wave 107 -- no verdicts from missing timing or hidden inventory changes
+
+- Audit report: two zero medians produced Tradeoff 'equal ... speed' with x1.00
+  and no remeasure. Failing-first test
+  missing_timing_in_both_legs_is_insufficient_data was red; both-zero legs
+  now yield InsufficientData 'no timing data in a leg' and renderers quote
+  that reason.
+- Gap report: same-revision capability loss was called 'caching/warmup'.
+  Failing-first test same_revision_capability_loss_is_not_called_caching was
+  red; function_delta now qualifies NoChange reasons and both render notes.
+- 253 lib tests, 14 evidence, 6 integration green; no artifact changes.
