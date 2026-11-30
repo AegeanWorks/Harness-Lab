@@ -2254,3 +2254,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 30866ab with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 152 -- phase samples and legacy verdict reasons
+
+- Gap report: one measured phase published the others as measured 0 ms.
+  Failing-first test partial_phase_measurement_does_not_publish_unmeasured_
+  phases_as_zero was red; each phase is now gated independently in JSON and
+  the phase cell renders zeros as 'not measured'.
+- Audit report: 48 verdicts lost their reason because only verdict_reason was
+  read. Failing-first test legacy_review_reason_is_published_as_verdict_
+  reason was red; reason now backfills it. Five recompute artifacts
+  regenerated. 319 lib tests, 15 evidence, 6 integration green.

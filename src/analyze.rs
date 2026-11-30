@@ -210,7 +210,10 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 conversation: extract_str(line, "conversation").unwrap_or_default(),
                 review: AiAnalysis {
                     verdict: extract_str(line, "verdict").filter(|value| !value.is_empty()),
-                    verdict_reason: extract_str(line, "verdict_reason").unwrap_or_default(),
+                    verdict_reason: extract_str(line, "verdict_reason")
+                    .filter(|value| !value.is_empty())
+                    .or_else(|| extract_str(line, "reason"))
+                    .unwrap_or_default(),
                     score: extract_num(line, "score").and_then(|n| u8::try_from(n).ok()).filter(|_| !reason.is_empty()),
                     score_reason: reason,
                     confidence: extract_num(line, "confidence")
@@ -1488,6 +1491,14 @@ mod tests {
         let text = render(&analyze(&lines));
         assert!(!text.contains("avg=50ms"), "{}", text);
         assert!(text.contains("avg=100ms"), "{}", text);
+    }
+
+    #[test]
+    fn legacy_review_reason_is_published_as_verdict_reason() {
+        let line = r#"{"round":1,"kind":"ai_analysis","payload":{"verdict":"revise","reason":"answer echoed the task","score":5}}"#.to_string();
+        let analysis = analyze(&[line]);
+        assert_eq!(analysis.ai[0].review.verdict_reason, "answer echoed the task");
+        assert!(render(&analysis).contains("VERDICT REASON answer echoed the task"));
     }
 
     #[test]

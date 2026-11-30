@@ -213,82 +213,100 @@ Shared across models: add
 ## AI review of blind responses
 
 - conversation conv-203008-1795826174803-judge | subject llama-adopt-r144 | judge self | verdict Some("revise") | score Some(5) | confidence Some(75)
+  - VERDICT REASON task understood but output is unstructured
   - SCORE REASON task understood but output is unstructured
   - ADD add -- the task requires summing two integers
   - EVIDENCE task_step.raw
 - conversation conv-203008-1795826196941-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(7) | confidence Some(80)
+  - VERDICT REASON harness capability was applied after review
   - SCORE REASON harness capability was applied after review
   - ADD format_result -- report should be labelled
   - EVIDENCE autopilot_cycle.prompt_tokens
 - conversation conv-207608-1795826822931-judge | subject llama-adopt-r144 | judge self | verdict Some("revise") | score Some(5) | confidence Some(75)
+  - VERDICT REASON task understood but output is unstructured
   - SCORE REASON task understood but output is unstructured
   - ADD add -- the task requires summing two integers
   - EVIDENCE task_step.raw
 - conversation conv-223504-1795827017065-judge | subject llama-adopt-r144 | judge self | verdict Some("revise") | score Some(5) | confidence Some(75)
+  - VERDICT REASON task understood but output is unstructured
   - SCORE REASON task understood but output is unstructured
   - ADD add -- the task requires summing two integers
   - EVIDENCE task_step.raw
 - conversation conv-17140-1795843718226-judge | subject llama-adopt-r144 | judge self | verdict Some("revise") | score Some(5) | confidence Some(75)
+  - VERDICT REASON task understood but output is unstructured
   - SCORE REASON task understood but output is unstructured
   - ADD add -- the task requires summing two integers
   - EVIDENCE task_step.raw
 - conversation conv-12564-1795843955668-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(8) | confidence None
+  - VERDICT REASON harness context was available
   - SCORE REASON harness context was available
   - ADD formatter -- report should be formatted
 - conversation conv-18324-1795844050346-judge | subject llama-adopt-r144 | judge self | verdict Some("accept") | score Some(8) | confidence None
+  - VERDICT REASON harness context was available
   - SCORE REASON harness context was available
   - ADD formatter -- report should be formatted
 - conversation conv-12616-1795845767635-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 - conversation conv-2028-1795846854162-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 - conversation conv-13216-1795847282601-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 - conversation conv-3424-1795847508769-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 - conversation conv-6716-1795848354406-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 - conversation conv-4628-1795848607933-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 - conversation conv-16876-1795848813353-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 - conversation conv-2196-1795848940154-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 - conversation conv-3724-1795849334010-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 - conversation conv-22492-1795851304859-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - DEFECT [major] echoed task -> expected give final answer
   - EVIDENCE task_step.raw
 - conversation conv-5148-1795857383510-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - REMOVE none -- nothing redundant
@@ -298,6 +316,7 @@ Shared across models: add
   - RISK token growth -- mitigation: lower context pressure threshold
   - EVIDENCE task_step.raw
 - conversation conv-7836-1795867442075-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - REMOVE none -- nothing redundant
@@ -307,6 +326,7 @@ Shared across models: add
   - RISK token growth -- mitigation: lower context pressure threshold
   - EVIDENCE task_step.raw
 - conversation conv-21676-1795868115681-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - REMOVE none -- nothing redundant
@@ -316,6 +336,7 @@ Shared across models: add
   - RISK token growth -- mitigation: lower context pressure threshold
   - EVIDENCE task_step.raw
 - conversation conv-2980-1795869025550-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - REMOVE none -- nothing redundant
@@ -325,6 +346,7 @@ Shared across models: add
   - RISK token growth -- mitigation: lower context pressure threshold
   - EVIDENCE task_step.raw
 - conversation conv-22472-1795869925087-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - REMOVE none -- nothing redundant
@@ -334,6 +356,7 @@ Shared across models: add
   - RISK token growth -- mitigation: lower context pressure threshold
   - EVIDENCE task_step.raw
 - conversation conv-8052-1795870552064-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - REMOVE none -- nothing redundant
@@ -343,6 +366,7 @@ Shared across models: add
   - RISK token growth -- mitigation: lower context pressure threshold
   - EVIDENCE task_step.raw
 - conversation conv-24684-1795881355645-judge | subject llama-adopt-r144 | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(75)
+  - VERDICT REASON capability exists but response is unstructured
   - SCORE REASON capability exists but response is unstructured
   - ADD formatter -- label the final result
   - REMOVE none -- nothing redundant
@@ -352,6 +376,7 @@ Shared across models: add
   - RISK token growth -- mitigation: lower context pressure threshold
   - EVIDENCE task_step.raw
 - conversation conv-11764-1795885118696-judge | subject llama | judge self | verdict Some("revise") | score Some(3) | confidence Some(85)
+  - VERDICT REASON protocol followed in 4 of 5 rounds but the final answers are unreliable
   - SCORE REASON protocol followed in 4 of 5 rounds but the final answers are unreliable
   - ADD formatter -- the final result needs a short labelled line
   - DEFECT [major] answer echoed the task -> expected reply with only the computed result
@@ -360,6 +385,7 @@ Shared across models: add
   - RISK n_ctx 1024 context pressure -- mitigation: shorten the replayed transcript
   - EVIDENCE task_step.raw
 - conversation conv-11764-1795885128325-judge | subject llama | judge self | verdict Some("revise") | score Some(4) | confidence Some(80)
+  - VERDICT REASON one labelled answer appeared but arithmetic is still unstable
   - SCORE REASON one labelled answer appeared but arithmetic is still unstable
   - ADD formatter -- keep the labelled final line
   - DEFECT [major] answer echoed the task -> expected reply with only the computed result
@@ -369,83 +395,104 @@ Shared across models: add
   - EVIDENCE task_step.raw
 - conversation conv-22420-1795892837601-judge | subject llama | judge bridge | verdict None | score None | confidence None
 - conversation conv-5416-1795892859838-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(80)
+  - VERDICT REASON prompt carried all context
   - SCORE REASON prompt carried all context
 - conversation conv-20504-1795899910853-judge | subject alpha | judge bridge | verdict Some("revise") | score Some(7) | confidence Some(90)
+  - VERDICT REASON answer is brief but correct
   - SCORE REASON answer is brief but correct
   - ADD sum_three -- sum three integers
   - EVIDENCE task_step.raw
 - conversation conv-24844-1795900240634-judge | subject alpha | judge bridge | verdict Some("revise") | score None | confidence Some(90)
   - ADD triple_value -- triple a number
 - conversation conv-23564-1795901985780-judge | subject alpha | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD sum_pair -- add two integers with an explicit pair contract
   - EVIDENCE task_step.raw
 - conversation conv-3460-1795903907066-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD label_result -- label a numeric result
   - EVIDENCE task_step.raw
 - conversation conv-26436-1795904083161-judge | subject alpha | judge bridge | verdict Some("revise") | score Some(7) | confidence Some(90)
+  - VERDICT REASON the installed label_result body has a format arity bug
   - SCORE REASON the installed label_result body has a format arity bug
   - REMOVE label_result -- format!("{}", label, value) does not compile
   - EVIDENCE compile_check
 - conversation conv-21732-1795916911478-judge | subject alpha | judge bridge | verdict Some("revise") | score Some(7) | confidence Some(90)
+  - VERDICT REASON deliberately malformed contract
   - SCORE REASON deliberately malformed contract
   - ADD bad_gate -- deliberately non-compiling body
   - EVIDENCE compile_check
 - conversation conv-23640-1795933625204-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD label_result -- label a numeric result
   - EVIDENCE task_step.raw
 - conversation conv-21552-1795934620689-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD square_value -- square a single integer
   - EVIDENCE task_step.raw
 - conversation conv-21552-1795934782500-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD sum_pair -- add two integers with an explicit pair contract
   - EVIDENCE task_step.raw
 - conversation conv-21552-1795934873907-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD sum_pair -- add two integers with an explicit pair contract
   - EVIDENCE task_step.raw
 - conversation conv-19720-1795935166828-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD double_value -- double a single integer
   - EVIDENCE task_step.raw
 - conversation conv-19720-1795935233593-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD abs_value -- absolute value of an integer
   - EVIDENCE task_step.raw
 - conversation conv-19720-1795935279831-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD count_chars -- count characters in a string
   - EVIDENCE task_step.raw
 - conversation conv-8016-1795959450614-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD cap_be8aab -- generated capability cap_be8aab
   - EVIDENCE task_step.raw
 - conversation conv-31420-1795959717405-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD labelled_answer -- give a labelled answer instead of echoing the task
   - EVIDENCE task_step.raw
 - conversation conv-30092-1795960145492-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD cap_22beb4 -- generated capability cap_22beb4
   - EVIDENCE task_step.raw
 - conversation conv-16944-1795961172371-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - ADD cap_dee2dc -- generated capability cap_dee2dc
   - EVIDENCE task_step.raw
 - conversation conv-30908-1795963077051-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - EVIDENCE task_step.raw
 - conversation conv-30596-1795963940214-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - EVIDENCE task_step.raw
 - conversation conv-30596-1795963997681-judge | subject llama | judge bridge | verdict Some("revise") | score Some(6) | confidence Some(85)
+  - VERDICT REASON answer lacks a labelled result; harness needs a result helper
   - SCORE REASON answer lacks a labelled result; harness needs a result helper
   - EVIDENCE task_step.raw
 - conversation conv-25956-1795964378063-judge | subject llama | judge bridge | verdict Some("revise") | score Some(5) | confidence Some(90)
+  - VERDICT REASON labelled result missing
   - SCORE REASON labelled result missing
   - ADD add -- already requested but answer is unlabelled
   - EVIDENCE task_step.raw

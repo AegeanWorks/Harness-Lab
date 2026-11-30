@@ -192,9 +192,9 @@ impl Arm {
             json_num(self.median_ms, self.timing_samples > 0),
             json_num(self.min_ms, self.timing_samples > 0),
             json_num(self.max_ms, self.timing_samples > 0),
-            json_num(self.avg_probe_ms, self.avg_probe_ms > 0 || self.avg_evolve_ms > 0 || self.avg_answer_ms > 0),
-            json_num(self.avg_evolve_ms, self.avg_probe_ms > 0 || self.avg_evolve_ms > 0 || self.avg_answer_ms > 0),
-            json_num(self.avg_answer_ms, self.avg_probe_ms > 0 || self.avg_evolve_ms > 0 || self.avg_answer_ms > 0),
+            json_num(self.avg_probe_ms, self.avg_probe_ms > 0),
+            json_num(self.avg_evolve_ms, self.avg_evolve_ms > 0),
+            json_num(self.avg_answer_ms, self.avg_answer_ms > 0),
             json_num(self.prompt_tokens, self.tokens_recorded),
             json_num(self.completion_tokens, self.tokens_recorded),
             json_num(self.avg_call_ms, self.avg_call_ms > 0),
@@ -312,12 +312,10 @@ fn json_num(value: u128, measured: bool) -> String {
 }
 
 fn phase_cell(probe: u128, evolve: u128, answer: u128) -> String {
-    if probe == 0 && evolve == 0 && answer == 0 {
-        "not measured".to_string()
-    } else {
-        format!("{}/{}/{} ms", probe, evolve, answer)
-    }
+    let cell = |value: u128| if value == 0 { "not measured".to_string() } else { value.to_string() };
+    format!("{}/{}/{} ms", cell(probe), cell(evolve), cell(answer))
 }
+
 
 fn rate_cell(rate: f64, samples: usize) -> String {
     if samples == 0 {
@@ -1328,6 +1326,18 @@ mod tests {
         measured.push(r#"{"round":1,"kind":"needs_declared","model":"m","payload":{"context_pct":42}}"#.to_string());
         let json = summarize(&measured).to_json();
         assert!(json.contains("\"context_pct\":42"), "{}", json);
+    }
+
+    #[test]
+    fn partial_phase_measurement_does_not_publish_unmeasured_phases_as_zero() {
+        let mut a = arm("a", 1, 100);
+        a.avg_probe_ms = 1;
+        let json = BenchmarkReport { arms: vec![a.clone()], analysis: crate::analyze::analyze(&[]) }.to_json();
+        assert!(json.contains("\"avg_probe_ms\":1"), "{}", json);
+        assert!(json.contains("\"avg_evolve_ms\":null"), "{}", json);
+        assert!(json.contains("\"avg_answer_ms\":null"), "{}", json);
+        let table = BenchmarkReport { arms: vec![a], analysis: crate::analyze::analyze(&[]) }.render_table();
+        assert!(!table.contains("1/0/0 ms"), "{}", table);
     }
 
     #[test]
