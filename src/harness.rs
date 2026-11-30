@@ -167,10 +167,11 @@ fn field_has_value(line: &str, key: &str) -> bool {
         return false;
     };
     let value = line[position + marker.len()..].trim_start();
-    !(value.starts_with("\"\"")
-        || value.starts_with("[]")
-        || value.starts_with("{}")
-        || value.starts_with("null"))
+    if value.starts_with('"') {
+        let inner = value[1..].split('"').next().unwrap_or("");
+        return !inner.trim().is_empty();
+    }
+    !(value.starts_with("[]") || value.starts_with("{}") || value.starts_with("null"))
 }
 
 pub fn evidence_supported(lines: &[String], citation: &str) -> bool {
@@ -717,6 +718,15 @@ mod tests {
         };
         let errors = conformance_errors(&spec);
         assert!(errors.iter().any(|e| e.contains("reserved Rust keyword")), "{:?}", errors);
+    }
+
+    #[test]
+    fn evidence_supported_rejects_whitespace_only_field_values() {
+        let lines = vec![r#"{"kind":"task_step","payload":{"raw":"   "}}"#.into()];
+        assert!(!evidence_supported(&lines, "task_step.raw"));
+        assert!(!evidence_supported(&lines, "raw"));
+        let real = vec![r#"{"kind":"task_step","payload":{"raw":" 5 "}}"#.into()];
+        assert!(evidence_supported(&real, "task_step.raw"));
     }
 
     #[test]

@@ -1690,3 +1690,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle c57b365 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 106 -- whitespace-only citations are not evidence
+
+- Gap report: field_has_value accepted a quoted field containing only
+  whitespace, so a judge citation to task_step.raw was certified with no
+  observation. Failing-first test
+  evidence_supported_rejects_whitespace_only_field_values was red; quoted
+  values now require non-empty trimmed content. 250 lib tests, 14 evidence,
+  6 integration green.
