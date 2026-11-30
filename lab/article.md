@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- revise
+# Evolving harness: model comparison
 
 ## Method
 
@@ -1356,6 +1356,7 @@ Shared across models: add
 | 1 | revise | labelled result missing | 0 | 0 | 20473 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 22418 | 3 |  |
 | 1 | revise | labelled result missing | 0 | 0 | 28701 | 3 |  |
+| 1 | revise | labelled result missing | 0 | 0 | 19504 | 3 |  |
 
 ## Generated test verification
 
@@ -1564,7 +1565,7 @@ Shared across models: add
 
 ## Wave trend
 
-232 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+233 waves: score 6 -> 5 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -1607,601 +1608,601 @@ Shared across models: add
 - round 44 (llama / filter-evens): agent ignored the NEED protocol -- no declaration lines in its raw response
 - round 45 (llama / uppercase): 1 requested but 0 added (already present or duplicate)
 - round 46 (llama / max-of-two): 1 requested but 0 added (already present or duplicate)
-- round 47 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 48 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 49 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 50 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 51 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 52 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 53 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 54 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 55 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 56 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 57 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 58 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 59 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 60 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 61 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 62 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 63 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 64 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 65 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 66 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 67 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 68 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 69 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 70 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 71 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 72 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 73 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 74 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 75 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 76 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 77 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 78 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 79 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 80 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 81 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 82 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 83 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 84 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 85 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 86 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 87 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 88 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 89 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 90 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 91 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 92 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 93 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 94 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 95 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 96 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 97 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 98 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 99 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 100 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 101 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 102 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 103 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 104 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 105 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 106 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 107 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 108 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 109 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 110 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 111 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 112 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 113 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 114 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 115 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 116 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 117 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 118 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 119 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 120 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 121 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 122 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 123 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 124 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 125 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 126 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 127 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 128 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 129 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 130 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 131 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 132 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 133 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 134 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 135 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 136 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 137 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 138 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 139 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 140 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 141 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 142 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 143 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 144 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 145 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 146 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 147 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 148 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 149 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 150 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 151 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 152 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 153 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 154 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 155 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 156 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 157 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 158 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 159 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 160 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 161 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 162 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 163 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 164 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 165 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 166 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 167 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 168 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 169 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 170 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 171 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 172 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 173 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 174 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 175 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 176 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 177 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 178 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 179 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 180 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 181 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 182 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 183 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 184 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 185 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 186 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 187 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 188 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 189 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 190 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 191 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 192 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 193 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 194 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 195 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 196 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 197 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 198 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 199 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 200 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 201 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 202 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 203 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 204 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 205 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 206 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 207 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 208 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 209 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 210 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 211 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 212 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 213 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 214 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 215 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 216 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 217 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 218 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 219 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 220 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 221 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 222 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 223 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 224 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 225 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 226 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 227 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 228 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 229 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 230 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 231 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 232 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 233 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 234 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 235 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 236 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 237 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 238 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 239 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 240 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 241 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 242 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 243 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 244 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 245 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 246 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 247 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 248 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 249 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 250 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 251 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 252 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 253 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 254 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 255 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 256 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 257 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 258 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 259 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 260 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 261 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 262 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 263 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 264 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 265 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 266 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 267 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 268 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 269 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 270 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 271 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 272 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 273 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 274 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 275 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 276 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 277 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 278 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 279 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 280 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 281 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 282 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 283 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 284 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 285 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 286 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 287 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 288 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 289 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 290 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 291 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 292 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 293 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 294 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 295 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 296 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 297 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 298 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 299 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 300 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 301 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 302 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 303 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 304 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 305 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 306 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 307 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 308 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 309 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 310 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 311 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 312 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 313 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 314 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 315 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 316 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 317 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 318 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 319 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 320 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 321 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 322 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 323 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 324 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 325 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 326 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 327 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 328 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 329 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 330 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 331 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 332 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 333 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 334 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 335 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 336 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 337 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 338 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 339 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 340 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 341 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 342 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 343 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 344 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 345 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 346 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 347 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 348 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 349 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 350 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 351 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 352 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 353 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 354 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 355 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 356 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 357 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 358 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 359 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 360 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 361 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 362 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 363 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 364 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 365 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 366 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 367 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 368 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 369 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 370 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 371 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 372 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 373 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 374 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 375 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 376 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 377 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 378 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 379 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 380 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 381 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 382 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 383 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 384 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 385 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 386 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 387 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 388 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 389 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 390 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 391 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 392 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 393 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 394 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 395 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 396 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 397 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 398 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 399 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 400 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 401 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 402 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 403 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 404 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 405 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 406 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 407 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 408 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 409 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 410 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 411 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 412 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 413 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 414 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 415 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 416 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 417 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 418 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 419 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 420 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 421 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 422 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 423 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 424 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 425 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 426 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 427 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 428 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 429 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 430 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 431 (placeholder-recovery / ): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 432 (placeholder-recovery / ): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 433 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 434 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 435 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 436 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 437 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 438 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 439 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 440 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 441 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 442 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 443 (llama-adopt-r144 / long-report): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 444 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 445 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 446 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 447 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 448 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 449 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 450 (colon-finish / ): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 451 (colon-finish / ): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 452 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 453 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 454 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 455 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 456 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 457 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 458 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 459 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 460 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 461 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 462 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 463 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 464 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 465 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 466 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 467 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 468 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 469 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 470 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 471 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 472 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 473 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 474 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 475 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 476 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 477 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 478 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 479 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 480 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 481 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 482 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 483 (alpha / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 484 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 485 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 486 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 487 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 488 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 489 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 490 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 491 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 492 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 493 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 494 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 495 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 496 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 497 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 498 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 499 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 500 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 501 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 502 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 503 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 504 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 505 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 506 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 507 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 508 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 509 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 510 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 511 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 512 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 513 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 514 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 515 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 516 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 517 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 518 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 519 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 520 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 521 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 522 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 523 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 524 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 525 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 526 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 527 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 528 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 529 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 530 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 531 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 532 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 533 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 534 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 535 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 536 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 537 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 538 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 539 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 540 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 541 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 542 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 543 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 544 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 545 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 546 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 547 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 548 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 549 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 550 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 551 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 552 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 553 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 554 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 555 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 556 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 557 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 558 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 559 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 560 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 561 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 562 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 563 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 564 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 565 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 566 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 567 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 568 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 569 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 570 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 571 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 572 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 573 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 574 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 575 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 576 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 577 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 578 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 579 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 580 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 581 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 582 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 583 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 584 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 585 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 586 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 587 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 588 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 589 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 590 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 591 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 592 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 593 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 594 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 595 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 596 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 597 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 598 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 599 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 600 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 601 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 602 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 603 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 604 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 605 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 606 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 607 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 608 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 609 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 610 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 611 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 612 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 613 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 614 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 615 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 616 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 617 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 618 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 619 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 620 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 621 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 622 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 623 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 624 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 625 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 626 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 627 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 628 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 629 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 630 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 631 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 632 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 633 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 634 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 635 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 636 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 637 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 638 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 639 (llama / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 640 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
-- round 641 (qwen / sum-pair): agent ignored the NEED protocol -- no declaration lines in its raw response
+- round 47 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 48 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 49 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 50 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 51 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 52 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 53 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 54 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 55 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 56 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 57 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 58 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 59 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 60 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 61 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 62 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 63 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 64 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 65 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 66 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 67 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 68 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 69 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 70 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 71 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 72 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 73 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 74 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 75 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 76 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 77 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 78 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 79 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 80 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 81 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 82 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 83 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 84 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 85 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 86 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 87 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 88 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 89 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 90 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 91 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 92 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 93 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 94 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 95 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 96 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 97 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 98 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 99 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 100 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 101 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 102 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 103 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 104 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 105 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 106 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 107 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 108 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 109 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 110 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 111 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 112 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 113 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 114 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 115 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 116 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 117 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 118 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 119 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 120 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 121 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 122 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 123 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 124 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 125 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 126 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 127 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 128 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 129 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 130 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 131 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 132 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 133 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 134 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 135 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 136 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 137 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 138 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 139 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 140 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 141 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 142 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 143 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 144 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 145 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 146 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 147 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 148 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 149 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 150 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 151 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 152 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 153 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 154 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 155 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 156 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 157 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 158 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 159 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 160 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 161 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 162 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 163 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 164 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 165 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 166 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 167 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 168 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 169 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 170 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 171 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 172 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 173 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 174 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 175 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 176 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 177 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 178 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 179 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 180 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 181 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 182 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 183 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 184 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 185 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 186 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 187 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 188 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 189 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 190 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 191 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 192 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 193 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 194 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 195 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 196 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 197 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 198 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 199 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 200 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 201 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 202 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 203 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 204 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 205 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 206 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 207 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 208 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 209 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 210 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 211 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 212 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 213 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 214 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 215 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 216 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 217 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 218 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 219 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 220 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 221 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 222 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 223 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 224 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 225 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 226 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 227 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 228 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 229 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 230 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 231 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 232 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 233 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 234 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 235 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 236 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 237 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 238 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 239 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 240 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 241 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 242 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 243 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 244 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 245 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 246 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 247 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 248 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 249 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 250 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 251 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 252 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 253 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 254 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 255 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 256 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 257 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 258 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 259 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 260 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 261 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 262 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 263 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 264 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 265 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 266 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 267 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 268 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 269 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 270 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 271 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 272 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 273 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 274 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 275 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 276 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 277 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 278 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 279 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 280 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 281 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 282 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 283 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 284 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 285 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 286 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 287 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 288 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 289 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 290 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 291 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 292 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 293 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 294 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 295 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 296 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 297 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 298 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 299 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 300 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 301 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 302 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 303 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 304 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 305 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 306 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 307 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 308 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 309 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 310 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 311 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 312 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 313 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 314 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 315 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 316 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 317 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 318 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 319 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 320 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 321 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 322 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 323 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 324 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 325 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 326 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 327 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 328 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 329 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 330 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 331 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 332 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 333 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 334 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 335 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 336 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 337 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 338 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 339 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 340 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 341 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 342 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 343 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 344 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 345 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 346 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 347 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 348 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 349 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 350 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 351 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 352 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 353 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 354 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 355 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 356 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 357 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 358 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 359 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 360 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 361 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 362 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 363 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 364 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 365 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 366 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 367 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 368 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 369 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 370 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 371 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 372 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 373 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 374 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 375 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 376 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 377 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 378 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 379 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 380 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 381 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 382 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 383 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 384 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 385 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 386 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 387 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 388 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 389 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 390 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 391 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 392 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 393 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 394 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 395 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 396 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 397 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 398 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 399 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 400 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 401 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 402 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 403 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 404 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 405 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 406 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 407 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 408 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 409 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 410 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 411 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 412 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 413 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 414 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 415 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 416 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 417 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 418 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 419 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 420 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 421 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 422 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 423 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 424 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 425 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 426 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 427 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 428 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 429 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 430 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 431 (placeholder-recovery / ): 0 malformed NEED line(s): 
+- round 432 (placeholder-recovery / ): 0 malformed NEED line(s): 
+- round 433 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 434 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 435 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 436 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 437 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 438 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 439 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 440 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 441 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 442 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 443 (llama-adopt-r144 / long-report): 0 malformed NEED line(s): 
+- round 444 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 445 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 446 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 447 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 448 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 449 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 450 (colon-finish / ): 0 malformed NEED line(s): 
+- round 451 (colon-finish / ): 0 malformed NEED line(s): 
+- round 452 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 453 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 454 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 455 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 456 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 457 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 458 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 459 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 460 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 461 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 462 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 463 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 464 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 465 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 466 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 467 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 468 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 469 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 470 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 471 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 472 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 473 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 474 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 475 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 476 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 477 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 478 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 479 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 480 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 481 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 482 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 483 (alpha / sum-pair): 0 malformed NEED line(s): 
+- round 484 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 485 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 486 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 487 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 488 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 489 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 490 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 491 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 492 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 493 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 494 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 495 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 496 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 497 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 498 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 499 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 500 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 501 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 502 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 503 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 504 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 505 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 506 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 507 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 508 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 509 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 510 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 511 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 512 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 513 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 514 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 515 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 516 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 517 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 518 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 519 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 520 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 521 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 522 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 523 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 524 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 525 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 526 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 527 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 528 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 529 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 530 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 531 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 532 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 533 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 534 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 535 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 536 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 537 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 538 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 539 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 540 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 541 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 542 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 543 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 544 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 545 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 546 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 547 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 548 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 549 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 550 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 551 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 552 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 553 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 554 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 555 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 556 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 557 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 558 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 559 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 560 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 561 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 562 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 563 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 564 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 565 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 566 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 567 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 568 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 569 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 570 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 571 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 572 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 573 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 574 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 575 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 576 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 577 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 578 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 579 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 580 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 581 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 582 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 583 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 584 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 585 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 586 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 587 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 588 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 589 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 590 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 591 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 592 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 593 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 594 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 595 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 596 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 597 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 598 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 599 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 600 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 601 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 602 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 603 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 604 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 605 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 606 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 607 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 608 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 609 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 610 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 611 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 612 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 613 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 614 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 615 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 616 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 617 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 618 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 619 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 620 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 621 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 622 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 623 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 624 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 625 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 626 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 627 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 628 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 629 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 630 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 631 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 632 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 633 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 634 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 635 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 636 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 637 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 638 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 639 (llama / sum-pair): 0 malformed NEED line(s): 
+- round 640 (qwen / sum-pair): 0 malformed NEED line(s): 
+- round 641 (qwen / sum-pair): 0 malformed NEED line(s): 
 - slowest round: 46 at 17302ms (llama / max-of-two)
 - 72 long task(s) ended without DONE -- check the turn budget or the task prompt
 - autopilot stagnant: last 3 cycles all 'revise' with no new capability -- change strategy or stop

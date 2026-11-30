@@ -27,6 +27,10 @@ pub struct RoundAnalysis {
     pub needs: Vec<String>,
     pub had_need_lines: bool,
     pub declared_none: bool,
+    /// A protocol-aware round (probe/answer) that was expected to speak NEED.
+    /// Long-task turns are one prompt with no declaration phase (G-018), so
+    /// their silence is not a protocol violation.
+    pub protocol_expected: bool,
     pub malformed: Vec<String>,
     pub duplicates: Vec<String>,
     pub added: Vec<String>,
@@ -308,6 +312,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.task_id = extract_str(line, "task_id").unwrap_or_default();
             }
             "round_start" => {
+                entry.protocol_expected = true;
                 entry.model = extract_str(line, "model").unwrap_or_default();
                 entry.task_id = extract_str(line, "task_id").unwrap_or_default();
                 entry.prompt = extract_str(line, "prompt").unwrap_or_default();
@@ -320,6 +325,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 entry.before = extract_list(line, "available_before");
             }
             "needs_declared" => {
+                entry.protocol_expected = true;
                 entry.needs =
                     crate::harness::verifiable_capabilities(&extract_list(line, "names"));
                 entry.had_need_lines = extract_str(line, "had_need_lines").as_deref() == Some("true");
@@ -464,7 +470,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
                     "round {} ({} / {}): agent explicitly declared no functions needed",
                     r.round, r.model, r.task_id
                 ));
-            } else if !r.had_need_lines {
+            } else if r.protocol_expected && !r.had_need_lines {
                 findings.push(format!(
                     "round {} ({} / {}): agent ignored the NEED protocol -- no declaration lines in its raw response",
                     r.round, r.model, r.task_id
@@ -1328,7 +1334,7 @@ pub fn draft_review(lines: &[String]) -> Vec<String> {
     if analysis
         .rounds
         .iter()
-        .any(|r| r.echo_detected == Some(true) || (!r.had_need_lines && !r.declared_none))
+        .any(|r| r.echo_detected == Some(true) || (r.protocol_expected && !r.had_need_lines && !r.declared_none))
     {
         items.push("DEFECT|answer echoed or ignored protocol|give a labelled result|major".to_string());
     }
@@ -1915,5 +1921,45 @@ mod tests {
         assert!(a.shared.contains("add"));
         assert!(a.unique["b"].contains("shout"));
         assert!(render(&a).contains("Shared across models (1): add"));
+    }
+
+    #[test]
+    fn long_task_rounds_are_not_accused_of_ignoring_the_need_protocol() {
+        let lines = vec![
+            r#"{"round":640,"kind":"task_step","model":"qwen","payload":{"task_id":"sum-pair","raw":"DONE|The sum of 2 and 3 is 5."}}"#.to_string(),
+            r#"{"round":640,"kind":"task_completed","model":"qwen","payload":{"task_id":"sum-pair","success":"true"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert!(
+            !analysis.findings.iter().any(|f| f.contains("ignored the NEED protocol")),
+            "{:?}",
+            analysis.findings
+        );
+        let draft = draft_review(&lines);
+        assert!(
+            !draft.iter().any(|item| item.starts_with("DEFECT|answer echoed or ignored protocol")),
+            "{:?}",
+            draft
+        );
+    }
+
+    #[test]
+    fn protocol_round_without_declarations_still_reports_the_gap() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":10}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert!(
+            analysis.findings.iter().any(|f| f.contains("ignored the NEED protocol")),
+            "{:?}",
+            analysis.findings
+        );
+        let draft = draft_review(&lines);
+        assert!(
+            draft.iter().any(|item| item.starts_with("DEFECT|answer echoed or ignored protocol")),
+            "{:?}",
+            draft
+        );
     }
 }

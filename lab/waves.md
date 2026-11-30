@@ -2424,3 +2424,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   reason_as_not_measured was red; reason_recorded now gates that cell.
   339 lib tests, 16 evidence, 6 integration green; headline artifacts
   regenerated.
+
+## Wave 166 -- long-task turns are not protocol violations
+
+- Analysis report: every long-task turn enters `analyze` as a round with no
+  `needs_declared` event, so the article published "agent ignored the NEED
+  protocol" for 597 rounds that were never asked to declare anything (G-018),
+  and `draft_review` attached "DEFECT|answer echoed or ignored protocol" to
+  every long-task review. Failing-first test long_task_rounds_are_not_accused_
+  of_ignoring_the_need_protocol was red; rounds now carry `protocol_expected`,
+  set only by a protocol-aware `round_start`/`needs_declared`, and both the
+  finding and the review draft require it. A protocol round with no
+  declaration still reports the gap (protocol_round_without_declarations_
+  still_reports_the_gap). 341 lib tests green; headline artifacts regenerated.
