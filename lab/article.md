@@ -1,4 +1,4 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- revise
 
 ## Method
 
@@ -68,6 +68,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-20752-1795971104948) | 1 | not measured | 13618 (1/1) | 13618 (1/1) | 13618 (1/1) | 13618 (1/1) |
 | llama (cycle1-20980-1796066585017) | 2 | not measured | 23404 (2/2) | 23404 (2/2) | 18022 (2/2) | 28786 (2/2) |
 | llama (cycle1-21392-1795986989612) | 1 | not measured | 12943 (1/1) | 12943 (1/1) | 12943 (1/1) | 12943 (1/1) |
+| llama (cycle1-21396-1796068171618) | 3 | not measured | 32563 (3/3) | 38565 (3/3) | 10011 (3/3) | 49115 (3/3) |
 | llama (cycle1-21416-1796066391777) | 1 | not measured | 30455 (1/1) | 30455 (1/1) | 30455 (1/1) | 30455 (1/1) |
 | qwen (cycle1-2152-1796029645226) | 1 | not measured | 12419 (1/1) | 12419 (1/1) | 12419 (1/1) | 12419 (1/1) |
 | llama (cycle1-21552-1795934620674) | 2 | not measured | 27653 (2/2) | 27653 (2/2) | 25524 (2/2) | 29782 (2/2) |
@@ -225,7 +226,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | alpha | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 163 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10907 |
+| llama | 166 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10908 |
 | strict-need-fixture | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1195,6 +1196,12 @@ Shared across models: add
   - SCORE REASON Correct result, model-reported completion, no fallback needed.
   - STRENGTH model_done at step 1 with 2, 4 and 6 (evidence: task_completed.source=model_done)
   - EVIDENCE task_completed.source
+- conversation conv-21396-1796068171635-judge | subject llama | judge bridge | verdict Some("revise") | score Some(3) | confidence Some(92)
+  - VERDICT REASON The model describes an assignment instead of producing the labelled line sum=5.
+  - SCORE REASON The requested output line is absent, so the task contract is not met.
+  - DEFECT [major] no labelled report line, only prose about assignment -> expected end with one labelled result line such as sum=5
+  - STRENGTH the label sum and value 5 are mentioned (evidence: task_step.raw)
+  - EVIDENCE task_step.raw
 
 
 ## Autonomous sessions
@@ -1658,6 +1665,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_240_bench.rs | false | false | 33375 |
 | 1 | tests/autopilot_cycle_240_bench.rs | true | false | 12967 |
 | 1 | tests/autopilot_cycle_241_bench.rs | true | false | 9895 |
+| 1 | tests/autopilot_cycle_242_bench.rs | true | false | 13861 |
 
 ## Wave trend
 
@@ -2325,14 +2333,17 @@ Shared across models: add
 - round 665 (llama / filter-evens): 0 malformed NEED line(s): 
 - round 666 (llama / filter-evens): 0 malformed NEED line(s): 
 - round 667 (llama / filter-evens): 0 malformed NEED line(s): 
+- round 668 (llama / format-report): 0 malformed NEED line(s): 
+- round 669 (llama / format-report): 0 malformed NEED line(s): 
+- round 670 (llama / format-report): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 74 long task(s) ended without DONE -- check the turn budget or the task prompt
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'accept' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 160 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 28% (74 of 268 sessions) -- raise max_steps or shorten the task
-- generated tests: 5 failed of 211 recorded, 131 did not verify their capability
-- long-task turns 667: completed 194, placeholder DONE 208 (31%), answer repair 319 (48%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 173, stall_recovery 17, verifier_fallback 2, placeholder_recovered 2
+- judge repeated the same verdict/capability pair 161 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 28% (74 of 269 sessions) -- raise max_steps or shorten the task
+- generated tests: 5 failed of 212 recorded, 132 did not verify their capability
+- long-task turns 670: completed 195, placeholder DONE 214 (32%), answer repair 319 (48%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 173, stall_recovery 17, verifier_fallback 3, placeholder_recovered 2
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

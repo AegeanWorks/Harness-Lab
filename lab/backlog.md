@@ -1,14 +1,18 @@
-# Autopilot backlog -- cycle 1 (accept)
+# Autopilot backlog -- cycle 1 (revise)
 
-Judge reason: Correct result, model-reported completion, no fallback needed.
+Judge reason: The requested output line is absent, so the task contract is not met.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
+## Fix defect
+
+- no labelled report line, only prose about assignment -- end with one labelled result line such as sum=5
+
 ## Strengths
 
-- model_done at step 1 with 2, 4 and 6 -- task_completed.source=model_done
+- the label sum and value 5 are mentioned -- task_step.raw
 
 ## Evidence
 
-- task_completed.source
+- task_step.raw
 
