@@ -1832,3 +1832,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 06822b6 with Qwen worker: no-op cycle with honest
   generated test and clean git status.
+
+## Wave 115 -- mean timing ignores unmeasured rounds
+
+- Two reports: wave 113 filtered unmeasured rounds from median/min/max but
+  mean_ms still divided by all rounds, publishing a mean below min_ms.
+  Failing-first test arm_mean_ignores_unmeasured_round_times was red; the
+  mean now divides by measured rounds, restoring min <= mean <= max.
+  268 lib tests, 14 evidence, 6 integration green.

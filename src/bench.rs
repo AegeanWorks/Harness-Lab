@@ -79,7 +79,7 @@ impl Arm {
             functions_added: rounds.iter().map(|r| r.added.len()).sum(),
             functions_final: rounds.last().map(|r| r.after_count as usize).unwrap_or(0),
             total_ms,
-            mean_ms: total_ms / count.max(1) as u128,
+            mean_ms: measured.iter().sum::<u128>() / measured.len().max(1) as u128,
             median_ms: median(&measured),
             min_ms: measured.iter().copied().min().unwrap_or(0),
             max_ms: measured.iter().copied().max().unwrap_or(0),
@@ -1017,6 +1017,20 @@ mod tests {
         let report = summarize(&lines);
         assert!((report.arms[0].tool_call_success_rate - 0.0).abs() < 1e-9, "{:?}", report.arms[0].tool_call_success_rate);
         assert!(report.analysis.findings.iter().any(|f| f.contains("tool call was not available")), "{:?}", report.analysis.findings);
+    }
+
+    #[test]
+    fn arm_mean_ignores_unmeasured_round_times() {
+        let lines = vec![
+            r#"{"round":1,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":1,"kind":"round_end","model":"m","payload":{"total_ms":100,"success":"true"}}"#.to_string(),
+            r#"{"round":2,"kind":"round_start","model":"m","payload":{"tag":"before","conversation":"c","task_id":"t"}}"#.to_string(),
+            r#"{"round":2,"kind":"round_end","model":"m","payload":{"success":"true"}}"#.to_string(),
+        ];
+        let report = summarize(&lines);
+        assert_eq!(report.arms[0].mean_ms, 100, "unmeasured round diluted the mean");
+        assert!(report.arms[0].mean_ms >= report.arms[0].min_ms);
+        assert!(report.arms[0].mean_ms <= report.arms[0].max_ms);
     }
 
     #[test]
