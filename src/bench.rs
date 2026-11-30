@@ -61,6 +61,7 @@ impl Arm {
     pub fn from_rounds(model: &str, rounds: &[RoundAnalysis]) -> Self {
         let count = rounds.len();
         let times: Vec<u128> = rounds.iter().map(|r| r.total_ms).collect();
+        let measured: Vec<u128> = times.iter().copied().filter(|ms| *ms > 0).collect();
         let total_ms: u128 = times.iter().sum();
         let sum = |pick: fn(&RoundAnalysis) -> u128| -> u128 {
             rounds.iter().map(pick).sum::<u128>() / count.max(1) as u128
@@ -79,9 +80,9 @@ impl Arm {
             functions_final: rounds.last().map(|r| r.after_count as usize).unwrap_or(0),
             total_ms,
             mean_ms: total_ms / count.max(1) as u128,
-            median_ms: median(&times),
-            min_ms: times.iter().copied().min().unwrap_or(0),
-            max_ms: times.iter().copied().max().unwrap_or(0),
+            median_ms: median(&measured),
+            min_ms: measured.iter().copied().min().unwrap_or(0),
+            max_ms: measured.iter().copied().max().unwrap_or(0),
             avg_probe_ms: sum(|r| r.probe_ms),
             avg_evolve_ms: sum(|r| r.evolve_ms),
             avg_answer_ms: sum(|r| r.answer_ms),
@@ -982,6 +983,18 @@ mod tests {
         let report = summarize(&lines);
         assert_eq!(report.arms.len(), 1);
         assert!((report.arms[0].cap_rate - 0.5).abs() < 1e-9, "{:?}", report.arms[0]);
+    }
+
+    #[test]
+    fn arm_median_ignores_unmeasured_round_times() {
+        let lines = vec![
+            "{\"round\":1,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c\",\"task_id\":\"t\",\"harness_rev\":\"0123456789abcdef:aaaaaaa:clean\"}}".to_string(),
+            "{\"round\":1,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"total_ms\":100,\"success\":\"true\"}}".to_string(),
+            "{\"round\":2,\"kind\":\"round_start\",\"model\":\"m\",\"payload\":{\"tag\":\"before\",\"conversation\":\"c\",\"task_id\":\"t\",\"harness_rev\":\"0123456789abcdef:aaaaaaa:clean\"}}".to_string(),
+            "{\"round\":2,\"kind\":\"round_end\",\"model\":\"m\",\"payload\":{\"success\":\"true\"}}".to_string(),
+        ];
+        let report = summarize(&lines);
+        assert_eq!(report.arms[0].median_ms, 100, "{:?}", report.arms[0].median_ms);
     }
 
     #[test]

@@ -1812,3 +1812,9 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle 1e6a703 on the clean tree: no-op cycle with honest
   generated test and clean git status.
+
+- Late report: Arm::from_rounds folded unmeasured zero total_ms into the
+  median/min/max that feed verdicts, so 100 + unmeasured published 50 ms.
+  Failing-first test arm_median_ignores_unmeasured_round_times was red;
+  timing statistics now use measured rounds only. 265 lib tests, 14
+  evidence, 6 integration green.
