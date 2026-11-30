@@ -1377,7 +1377,12 @@ pub fn judge_event_kind(
 ) -> &'static str {
     match judge_relation(primary, secondary) {
         JudgeRelation::Unparsed => "judge_unparsed",
-        _ if secondary.trim().eq_ignore_ascii_case("accept") && verification_failures > 0 => {
+        // Only a secondary accept that contradicts a primary refusal is a
+        // false accept. Two accepts are agreement even if earlier turns failed.
+        _ if secondary.trim().eq_ignore_ascii_case("accept")
+            && !primary.trim().eq_ignore_ascii_case("accept")
+            && verification_failures > 0 =>
+        {
             "judge_false_accept"
         }
         JudgeRelation::Agree => "judge_agreement",
@@ -1572,6 +1577,7 @@ mod tests {
     #[test]
     fn second_judge_false_accept_is_its_own_event() {
         assert_eq!(judge_event_kind("reject", "accept", 1), "judge_false_accept");
+        assert_eq!(judge_event_kind("accept", "accept", 3), "judge_agreement");
         assert_eq!(judge_event_kind("reject", "accept", 0), "judge_disagreement");
         assert_eq!(judge_event_kind("reject", "reject", 1), "judge_agreement");
         assert_eq!(judge_event_kind("reject", "", 1), "judge_unparsed");

@@ -2840,3 +2840,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   with verification failures. Parsed second reviews now total 8: 0 agree,
   2 disagree, 6 false accepts; agreement 0%, false-accept rate 75%. The
   agreement denominator now includes false accepts as disagreements.
+
+## Wave 204 -- false accept requires a primary refusal
+
+- Judge report: the first is-palindrome secondary pair logged a false accept
+  even though the primary had accepted the corrected answer (accept/accept
+  after 3 earlier verification failures). `judge_event_kind` now requires the
+  primary to differ from accept; accept/accept is agreement. 380 lib tests
+  green.
