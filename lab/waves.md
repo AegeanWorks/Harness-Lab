@@ -2235,3 +2235,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 
 - Final committed cycle cf767f0 with llama worker: no-op cycle with honest
   generated test. Headline artifacts regenerated from the appended log.
+
+## Wave 150 -- prose success deltas need samples
+
+- Gap report: benchmark/article published 'success +1' while verdict said
+  quality metric not measured and JSON said success_delta:null. Failing-first
+  test unmeasured_success_delta_is_not_published_in_prose was red;
+  success_delta_recorded now gates the four keep/revert cells.
+- 316 lib tests, 15 evidence, 6 integration green; no artifact changes.

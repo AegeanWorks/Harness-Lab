@@ -238,6 +238,7 @@ pub enum Verdict {
 pub struct Comparison {
     pub function_delta: i64,
     pub function_delta_recorded: bool,
+    pub success_delta_recorded: bool,
     /// Median milliseconds of the baseline arm.
     pub before_ms: u128,
     /// Median milliseconds of the post-change arm.
@@ -267,6 +268,14 @@ fn json_rate(rate: f64, samples: usize) -> String {
         "null".to_string()
     } else {
         rate.to_string()
+    }
+}
+
+fn signed_rate_cell(value: f64, measured: bool) -> String {
+    if measured {
+        format!("{:+}", value)
+    } else {
+        "not measured".to_string()
     }
 }
 
@@ -563,6 +572,7 @@ pub fn compare_arms(before: &Arm, after: &Arm) -> Comparison {
     Comparison {
         function_delta,
         function_delta_recorded: before.functions_final_recorded && after.functions_final_recorded,
+        success_delta_recorded: before.success_samples > 0 && after.success_samples > 0,
         before_ms: before.median_ms,
         after_ms: after.median_ms,
         speed_ratio,
@@ -769,9 +779,9 @@ impl BenchmarkReport {
                 speed_endpoint(comparison.before_ms), speed_endpoint(comparison.after_ms), speed_label(comparison.before_ms, comparison.after_ms), comparison.verdict, comparison.reason, note
             ));
             out.push_str(&format!(
-                "    keep: functions {:+}, speed {}, success {:+} | revert: functions {:+}, speed {}, success {:+}\n",
-                signed_cell(comparison.function_delta, comparison.function_delta_recorded), speed_label(comparison.before_ms, comparison.after_ms), comparison.success_delta,
-                signed_cell(comparison.revert_function_delta, comparison.function_delta_recorded), speed_label(comparison.after_ms, comparison.before_ms), -comparison.success_delta
+                "    keep: functions {:+}, speed {}, success {} | revert: functions {:+}, speed {}, success {}\n",
+                signed_cell(comparison.function_delta, comparison.function_delta_recorded), speed_label(comparison.before_ms, comparison.after_ms), signed_rate_cell(comparison.success_delta, comparison.success_delta_recorded),
+                signed_cell(comparison.revert_function_delta, comparison.function_delta_recorded), speed_label(comparison.after_ms, comparison.before_ms), signed_rate_cell(-comparison.success_delta, comparison.success_delta_recorded)
             ));
         }
         out
@@ -846,9 +856,9 @@ impl BenchmarkReport {
                 speed_endpoint(comparison.before_ms), speed_endpoint(comparison.after_ms), speed_label(comparison.before_ms, comparison.after_ms), comparison.verdict, comparison.reason, note
             ));
             out.push_str(&format!(
-                "  - keep: capability {:+}, speed {}, success {:+}; revert: capability {:+}, speed {}, success {:+}\n",
-                signed_cell(comparison.function_delta, comparison.function_delta_recorded), speed_label(comparison.before_ms, comparison.after_ms), comparison.success_delta,
-                signed_cell(comparison.revert_function_delta, comparison.function_delta_recorded), speed_label(comparison.after_ms, comparison.before_ms), -comparison.success_delta
+                "  - keep: capability {:+}, speed {}, success {}; revert: capability {:+}, speed {}, success {}\n",
+                signed_cell(comparison.function_delta, comparison.function_delta_recorded), speed_label(comparison.before_ms, comparison.after_ms), signed_rate_cell(comparison.success_delta, comparison.success_delta_recorded),
+                signed_cell(comparison.revert_function_delta, comparison.function_delta_recorded), speed_label(comparison.after_ms, comparison.before_ms), signed_rate_cell(-comparison.success_delta, comparison.success_delta_recorded)
             ));
         }
         // Per-model ranking: capability/success first, then speed.
@@ -1427,6 +1437,24 @@ mod tests {
         for text in [report.render_table(), report.render_article("t", &[])] {
             assert!(!text.contains("speed 0ms"), "{}", text);
             assert!(text.contains("speed not measured -> not measured"), "{}", text);
+        }
+    }
+
+    #[test]
+    fn unmeasured_success_delta_is_not_published_in_prose() {
+        let mut before = arm("before", 1, 100);
+        before.tag = "before".into();
+        before.success_samples = 0;
+        before.success_rate = 0.0;
+        let mut after = arm("after", 1, 100);
+        after.tag = "after".into();
+        after.model = before.model.clone();
+        after.success_rate = 1.0;
+        let report = BenchmarkReport { arms: vec![before, after], analysis: crate::analyze::analyze(&[]) };
+        for text in [report.render_table(), report.render_article("t", &[])] {
+            assert!(text.contains("success not measured"), "{}", text);
+            assert!(!text.contains("success +1"), "{}", text);
+            assert!(!text.contains("success -1"), "{}", text);
         }
     }
 
