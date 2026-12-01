@@ -1,4 +1,4 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- reject
 
 ## Method
 
@@ -110,6 +110,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | qwen (cycle1-23584-1796050133495) | 1 | not measured | 19504 (1/1) | 19504 (1/1) | 19504 (1/1) | 19504 (1/1) |
 | llama (cycle1-23640-1795933625193) | 3 | not measured | 60372 (3/3) | 42104 (3/3) | 29593 (3/3) | 109419 (3/3) |
 | llama (cycle1-23744-1796092683903) | 6 | not measured | 7672 (6/6) | 8429 (6/6) | 3977 (6/6) | 10141 (6/6) |
+| llama (cycle1-23924-1796096823898) | 2 | not measured | 6189 (2/2) | 6189 (2/2) | 4758 (2/2) | 7621 (2/2) |
 | llama-adopt-r144 (cycle1-23976-1795878497288) | 6 | not measured | 561 (6/6) | 415 (6/6) | 183 (6/6) | 1256 (6/6) |
 | llama (cycle1-23988-1795970945837) | 1 | not measured | 19468 (1/1) | 19468 (1/1) | 19468 (1/1) | 19468 (1/1) |
 | llama-adopt-r144 (cycle1-24036-1795880294086) | 6 | not measured | 2099 (6/6) | 2319 (6/6) | 454 (6/6) | 3539 (6/6) |
@@ -390,6 +391,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | qwen | cycle1-23584-1796050133495 | 1 | n=1 | 19504 | 19504 | 19504 |
 | llama | cycle1-23640-1795933625193 | 3 | 39913 | 29593 | 42104 | 109419 |
 | llama | cycle1-23744-1796092683903 | 6 | 3670 | 3977 | 8429 | 10141 |
+| llama | cycle1-23924-1796096823898 | 2 | 1431 | 4758 | 6189 | 7621 |
 | llama-adopt-r144 | cycle1-23976-1795878497288 | 6 | 446 | 183 | 415 | 1256 |
 | llama | cycle1-23988-1795970945837 | 1 | n=1 | 19468 | 19468 | 19468 |
 | llama-adopt-r144 | cycle1-24036-1795880294086 | 6 | 1777 | 454 | 2319 | 3539 |
@@ -570,7 +572,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 243; fixture/demo arms: 32
+- real-model arms: 244; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
@@ -580,12 +582,12 @@ No before/after pair was recorded for the same model and task set, so no change 
 ## Ground truth
 
 - The deterministic verifier is the trusted correctness judge.
-- The model second judge is advisory: matched ground truth 6 of 68 (9%).
-- ground-truth verdicts: 68; second judge matched: 6 (9%)
+- The model second judge is advisory: matched ground truth 6 of 69 (9%).
+- ground-truth verdicts: 69; second judge matched: 6 (9%)
 
 ## Worker capability
 
-- model completions: 218; harness-assisted completions: 125
+- model completions: 218; harness-assisted completions: 126
 - worker answers against ground truth: 8 correct, 0 wrong
 - worker success rate: 100% (8/8)
 
@@ -594,7 +596,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | clamp-value | 0 | 21 |
 | count-vowels | 3 | 1 |
 | double-list | 2 | 28 |
-| filter-evens | 2 | 2 |
+| filter-evens | 2 | 3 |
 | format-report | 0 | 10 |
 | is-palindrome | 16 | 6 |
 | long-report | 25 | 0 |
@@ -608,6 +610,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 |---|---:|---:|
 | clamp-value | 8 | 0 (0%) |
 | double-list | 17 | 0 (0%) |
+| filter-evens | 1 | 0 (0%) |
 | format-report | 7 | 0 (0%) |
 | is-palindrome | 10 | 6 (60%) |
 | max-of-two | 3 | 0 (0%) |
@@ -623,7 +626,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 646 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9824 |
+| llama | 648 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9817 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2323,6 +2326,11 @@ Shared across models: add
   - SCORE REASON The transformation is wrong.
   - DEFECT [major] returned Harnessed -> expected report HARNESS
   - EVIDENCE task_step.raw repeats "Harnessed"
+- conversation conv-23924-1796096823924-judge | subject llama | judge bridge | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The worker only restated the task and never reported the even numbers; the answer is [2, 4, 6].
+  - SCORE REASON No result was produced.
+  - DEFECT [major] restated the task instead of answering -> expected report the even integers [2, 4, 6]
+  - EVIDENCE task_step.raw repeats the task line and DONE with no list
 
 
 ## Autonomous sessions
@@ -2832,6 +2840,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_261_bench.rs | true | false | 1459 |
 | 1 | tests/autopilot_cycle_262_bench.rs | true | false | 1404 |
 | 1 | tests/autopilot_cycle_263_bench.rs | true | false | 1832 |
+| 1 | tests/autopilot_cycle_264_bench.rs | true | false | 1379 |
 
 ## Wave trend
 
@@ -3982,9 +3991,11 @@ Shared across models: add
 - round 1148 (llama / uppercase): 0 malformed NEED line(s): 
 - round 1149 (llama / uppercase): 0 malformed NEED line(s): 
 - round 1150 (llama / uppercase): 0 malformed NEED line(s): 
+- round 1151 (llama / filter-evens): 0 malformed NEED line(s): 
+- round 1152 (llama / filter-evens): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 80 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 241 answer(s) failed verification against the task's expected result
+- 243 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
 - 52 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
@@ -4064,11 +4075,12 @@ Shared across models: add
 - AI review cites unverifiable evidence 'task_step.raw repeats "is 'h'"' -- not present in the log
 - AI review cites unverifiable evidence 'task_step.raw repeats "is 'h'"' -- not present in the log
 - AI review cites unverifiable evidence 'task_step.raw repeats "Harnessed"' -- not present in the log
+- AI review cites unverifiable evidence 'task_step.raw repeats the task line and DONE with no list' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 298 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 19% (80 of 423 sessions) -- raise max_steps or shorten the task
-- generated tests: 7 failed of 235 recorded, 153 did not verify their capability
-- long-task turns 1150: completed 343, placeholder DONE 390 (34%), answer repair 674 (59%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 198, stall_recovery 17, verifier_fallback 125, placeholder_recovered 3
+- judge repeated the same verdict/capability pair 299 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 19% (80 of 424 sessions) -- raise max_steps or shorten the task
+- generated tests: 7 failed of 236 recorded, 154 did not verify their capability
+- long-task turns 1152: completed 344, placeholder DONE 391 (34%), answer repair 674 (59%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 198, stall_recovery 17, verifier_fallback 126, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
