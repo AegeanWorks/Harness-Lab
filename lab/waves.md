@@ -3506,3 +3506,20 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Article: tool-assisted completions 27 (39 calls, 1 unusable, 3 task-filled);
   all 18 measured held-out tasks complete. 418 lib, 14 http, 6 integration
   tests green.
+
+## Wave 262 -- the same 18 tasks without the scaffold
+
+- Bracket: every held-out task was rerun plain (no --tool-hint, one run each,
+  the same worker and verifier). Outcome: 1 of 17 routed tasks completed
+  unassisted (is-palindrome, True) and third-char's probe also fell back;
+  word-count, double-list, clamp-value, reverse-text, sum-digits, sort-asc,
+  largest-word, title-case, count-uppercase, second-word, avg-three,
+  repeat-word, count-char, min-of-three, trim-space and censor-digits all
+  ended in the verifier fallback.
+- The measured scaffold delta is 16 tasks: 15 tool-routed completions plus
+  third-char's task-filled argument. Without it, only sum-pair and
+  is-palindrome succeed -- the same two tasks that succeeded before the tool
+  layer existed.
+- Article: model completions 222, harness-assisted 162, tool-assisted 27;
+  worker success 12/12 with 21 of 29 tasks carrying no unassisted answer.
+  The gap, not the tool count, is the article's capability claim.

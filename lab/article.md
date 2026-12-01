@@ -306,6 +306,26 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (more-yesterday) | 2 | not measured | 11782 (2/2) | 11782 (2/2) | 6525 (2/2) | 17040 (2/2) |
 | llama (more2-count-char) | 1 | not measured | 16047 (1/1) | 16047 (1/1) | 16047 (1/1) | 16047 (1/1) |
 | placeholder-recovery (placeholder-after) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
+| llama (plain-third-char) | 2 | not measured | 9449 (2/2) | 9449 (2/2) | 8244 (2/2) | 10655 (2/2) |
+| llama (plain2-avg-three) | 3 | not measured | 21655 (3/3) | 22636 (3/3) | 18981 (3/3) | 23348 (3/3) |
+| llama (plain2-censor-digits) | 1 | not measured | 6805 (1/1) | 6805 (1/1) | 6805 (1/1) | 6805 (1/1) |
+| llama (plain2-clamp-value) | 3 | not measured | 16375 (3/3) | 11692 (3/3) | 8296 (3/3) | 29138 (3/3) |
+| llama (plain2-count-char) | 2 | not measured | 9334 (2/2) | 9334 (2/2) | 6435 (2/2) | 12234 (2/2) |
+| llama (plain2-count-uppercase) | 3 | not measured | 18897 (3/3) | 20145 (3/3) | 11790 (3/3) | 24757 (3/3) |
+| llama (plain2-double-list) | 2 | not measured | 7538 (2/2) | 7538 (2/2) | 6736 (2/2) | 8340 (2/2) |
+| llama (plain2-is-palindrome) | 2 | not measured | 8991 (2/2) | 8991 (2/2) | 7650 (2/2) | 10333 (2/2) |
+| llama (plain2-largest-word) | 2 | not measured | 8442 (2/2) | 8442 (2/2) | 7780 (2/2) | 9104 (2/2) |
+| llama (plain2-min-of-three) | 2 | not measured | 6763 (2/2) | 6763 (2/2) | 5815 (2/2) | 7712 (2/2) |
+| llama (plain2-repeat-word) | 2 | not measured | 15538 (2/2) | 15538 (2/2) | 13247 (2/2) | 17829 (2/2) |
+| llama (plain2-reverse-text) | 3 | not measured | 15578 (3/3) | 16960 (3/3) | 11628 (3/3) | 18147 (3/3) |
+| llama (plain2-second-word) | 3 | not measured | 22363 (3/3) | 18847 (3/3) | 15117 (3/3) | 33127 (3/3) |
+| llama (plain2-sort-asc) | 3 | not measured | 17379 (3/3) | 17146 (3/3) | 16486 (3/3) | 18507 (3/3) |
+| llama (plain2-sum-digits) | 2 | not measured | 8849 (2/2) | 8849 (2/2) | 7556 (2/2) | 10143 (2/2) |
+| llama (plain2-third-char) | 1 | not measured | 9419 (1/1) | 9419 (1/1) | 9419 (1/1) | 9419 (1/1) |
+| llama (plain2-title-case) | 2 | not measured | 6954 (2/2) | 6954 (2/2) | 6216 (2/2) | 7692 (2/2) |
+| llama (plain2-trim-space) | 3 | not measured | 10668 (3/3) | 9976 (3/3) | 7394 (3/3) | 14634 (3/3) |
+| llama (plain2-word-count) | 2 | not measured | 65787 (2/2) | 65787 (2/2) | 37704 (2/2) | 93871 (2/2) |
+| llama (plain3-probe) | 2 | not measured | 57089 (2/2) | 57089 (2/2) | 9395 (2/2) | 104783 (2/2) |
 | llama (realmodel-before) | 5 | 0 | 6972 (5/5) | 3188 (5/5) | 1229 (5/5) | 17302 (5/5) |
 | llama (reason-odd-one-out) | 1 | not measured | 15327 (1/1) | 15327 (1/1) | 15327 (1/1) | 15327 (1/1) |
 | llama (reason-yesterday) | 2 | not measured | 12519 (2/2) | 12519 (2/2) | 10271 (2/2) | 14768 (2/2) |
@@ -635,6 +655,26 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | more-yesterday | 2 | 5257 | 6525 | 11782 | 17040 |
 | llama | more2-count-char | 1 | n=1 | 16047 | 16047 | 16047 |
 | placeholder-recovery | placeholder-after | 2 | 0 | 0 | 0 | 0 |
+| llama | plain-third-char | 2 | 1205 | 8244 | 9449 | 10655 |
+| llama | plain2-avg-three | 3 | 2183 | 18981 | 22636 | 23348 |
+| llama | plain2-censor-digits | 1 | n=1 | 6805 | 6805 | 6805 |
+| llama | plain2-clamp-value | 3 | 10421 | 8296 | 11692 | 29138 |
+| llama | plain2-count-char | 2 | 2899 | 6435 | 9334 | 12234 |
+| llama | plain2-count-uppercase | 3 | 6483 | 11790 | 20145 | 24757 |
+| llama | plain2-double-list | 2 | 802 | 6736 | 7538 | 8340 |
+| llama | plain2-is-palindrome | 2 | 1341 | 7650 | 8991 | 10333 |
+| llama | plain2-largest-word | 2 | 662 | 7780 | 8442 | 9104 |
+| llama | plain2-min-of-three | 2 | 949 | 5815 | 6763 | 7712 |
+| llama | plain2-repeat-word | 2 | 2291 | 13247 | 15538 | 17829 |
+| llama | plain2-reverse-text | 3 | 3260 | 11628 | 16960 | 18147 |
+| llama | plain2-second-word | 3 | 9005 | 15117 | 18847 | 33127 |
+| llama | plain2-sort-asc | 3 | 1011 | 16486 | 17146 | 18507 |
+| llama | plain2-sum-digits | 2 | 1293 | 7556 | 8849 | 10143 |
+| llama | plain2-third-char | 1 | n=1 | 9419 | 9419 | 9419 |
+| llama | plain2-title-case | 2 | 738 | 6216 | 6954 | 7692 |
+| llama | plain2-trim-space | 3 | 3620 | 7394 | 9976 | 14634 |
+| llama | plain2-word-count | 2 | 28083 | 37704 | 65787 | 93871 |
+| llama | plain3-probe | 2 | 47694 | 9395 | 57089 | 104783 |
 | llama | realmodel-before | 5 | 6781 | 1229 | 3188 | 17302 |
 | llama | reason-odd-one-out | 1 | n=1 | 15327 | 15327 | 15327 |
 | llama | reason-yesterday | 2 | 2249 | 10271 | 12519 | 14768 |
@@ -668,7 +708,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 292; fixture/demo arms: 32
+- real-model arms: 312; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
@@ -681,74 +721,85 @@ No before/after pair was recorded for the same model and task set, so no change 
 - The model second judge is advisory: matched ground truth 6 of 74 compared (8%).
 - second judge: false accepts: 52; false rejects: 0; unparsed: 4
 - second judge compared 74 verdicts: 11 agreements, 7 disagreements
-- ground-truth verdicts: 117; second judge matched: 6 (5%)
+- ground-truth verdicts: 136; second judge matched: 6 (4%)
 
 ## Worker capability
 
-- model completions: 221; harness-assisted completions: 144
+- model completions: 222; harness-assisted completions: 162
 - tool-assisted completions: 27 (39 calls, 1 unusable, 3 task-filled)
-- worker answers against ground truth: 11 correct, 0 wrong
-- worker success rate: 100% (11/11)
-- tasks with no unassisted worker answer: 10 of 18
+- worker answers against ground truth: 12 correct, 0 wrong
+- worker success rate: 100% (12/12)
+- tasks with no unassisted worker answer: 21 of 29
 
 | Task | Worker answers | Correct | Success |
 |---|---:|---:|---:|
-| is-palindrome | 7 | 7 | 100% |
+| is-palindrome | 8 | 8 | 100% |
 | sum-pair | 4 | 4 | 100% |
 
 | Task | Model completions | Harness-assisted |
 |---|---:|---:|
-| clamp-value | 0 | 23 |
-| count-char | 0 | 1 |
+| avg-three | 0 | 1 |
+| censor-digits | 0 | 1 |
+| clamp-value | 0 | 24 |
+| count-char | 0 | 2 |
+| count-uppercase | 0 | 1 |
 | count-vowels | 3 | 1 |
-| double-list | 2 | 31 |
+| double-list | 2 | 32 |
 | filter-evens | 2 | 4 |
 | format-report | 0 | 11 |
-| is-palindrome | 18 | 6 |
+| is-palindrome | 19 | 6 |
+| largest-word | 0 | 1 |
 | long-report | 25 | 0 |
 | max-of-two | 1 | 8 |
+| min-of-three | 0 | 1 |
 | odd-one-out | 0 | 1 |
 | off-by-one | 0 | 1 |
-| reverse-text | 0 | 5 |
+| repeat-word | 0 | 1 |
+| reverse-text | 0 | 6 |
+| second-word | 0 | 1 |
+| sort-asc | 0 | 1 |
+| sum-digits | 0 | 1 |
 | sum-eval | 0 | 1 |
 | sum-pair | 167 | 0 |
-| third-char | 0 | 24 |
+| third-char | 0 | 26 |
+| title-case | 0 | 1 |
+| trim-space | 0 | 1 |
 | uppercase | 1 | 1 |
-| word-count | 0 | 25 |
+| word-count | 0 | 26 |
 | yesterday | 0 | 1 |
 
 | Task | Ground-truth verdicts | Second judge matched |
 |---|---:|---:|
-| avg-three | 1 | 0 (0%) |
+| avg-three | 2 | 0 (0%) |
 | bug-add | 1 | 0 (0%) |
 | bug-max | 1 | 0 (0%) |
-| censor-digits | 1 | 0 (0%) |
-| clamp-value | 11 | 0 (0%) |
+| censor-digits | 2 | 0 (0%) |
+| clamp-value | 12 | 0 (0%) |
 | compile-mut | 1 | 0 (0%) |
-| count-char | 2 | 0 (0%) |
-| count-uppercase | 1 | 0 (0%) |
-| double-list | 22 | 0 (0%) |
+| count-char | 3 | 0 (0%) |
+| count-uppercase | 2 | 0 (0%) |
+| double-list | 23 | 0 (0%) |
 | filter-evens | 2 | 0 (0%) |
 | format-report | 8 | 0 (0%) |
 | index-bug | 1 | 0 (0%) |
-| is-palindrome | 12 | 6 (50%) |
-| largest-word | 1 | 0 (0%) |
+| is-palindrome | 13 | 6 (46%) |
+| largest-word | 2 | 0 (0%) |
 | max-of-two | 3 | 0 (0%) |
-| min-of-three | 1 | 0 (0%) |
+| min-of-three | 2 | 0 (0%) |
 | odd-one-out | 2 | 0 (0%) |
 | off-by-one | 2 | 0 (0%) |
-| repeat-word | 1 | 0 (0%) |
-| reverse-text | 6 | 0 (0%) |
-| second-word | 1 | 0 (0%) |
-| sort-asc | 1 | 0 (0%) |
-| sum-digits | 1 | 0 (0%) |
+| repeat-word | 2 | 0 (0%) |
+| reverse-text | 7 | 0 (0%) |
+| second-word | 2 | 0 (0%) |
+| sort-asc | 2 | 0 (0%) |
+| sum-digits | 2 | 0 (0%) |
 | sum-eval | 2 | 0 (0%) |
 | sum-pair | 4 | 0 (0%) |
-| third-char | 12 | 0 (0%) |
-| title-case | 1 | 0 (0%) |
-| trim-space | 1 | 0 (0%) |
+| third-char | 14 | 0 (0%) |
+| title-case | 2 | 0 (0%) |
+| trim-space | 2 | 0 (0%) |
 | uppercase | 1 | 0 (0%) |
-| word-count | 11 | 0 (0%) |
+| word-count | 12 | 0 (0%) |
 | yesterday | 2 | 0 (0%) |
 
 ## Docked models
@@ -758,7 +809,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 734 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9553 |
+| llama | 779 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9553 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2674,6 +2725,24 @@ Shared across models: add
   - SCORE REASON Correct verified result after a garbled first attempt.
   - DEFECT [minor] first attempt was CALLYYY today -> expected copy the hint line exactly
   - EVIDENCE tool_call result Monday; completion_source=model_tool_call
+- conversation conv-25144-1796110093016-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-19896-1796110243237-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-11952-1796110408337-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-10084-1796110436045-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-12412-1796110547231-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-23176-1796110634472-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-25360-1796110692974-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-18820-1796110765665-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-19956-1796110839569-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-20568-1796110905811-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-18028-1796110951349-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-1704-1796111035655-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-26088-1796111123389-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-9736-1796111213897-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-18072-1796111278826-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-24660-1796111321967-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-15016-1796111362367-judge | subject llama | judge analyzer | verdict None | score None | confidence None
+- conversation conv-25776-1796111408969-judge | subject llama | judge analyzer | verdict None | score None | confidence None
 
 
 ## Autonomous sessions
@@ -4449,9 +4518,54 @@ Shared across models: add
 - round 1236 (llama / odd-one-out): 0 malformed NEED line(s): 
 - round 1237 (llama / yesterday): 0 malformed NEED line(s): 
 - round 1238 (llama / yesterday): 0 malformed NEED line(s): 
+- round 1239 (llama / third-char): 0 malformed NEED line(s): 
+- round 1240 (llama / third-char): 0 malformed NEED line(s): 
+- round 1241 (llama / third-char): 0 malformed NEED line(s): 
+- round 1242 (llama / third-char): 0 malformed NEED line(s): 
+- round 1243 (llama / third-char): 0 malformed NEED line(s): 
+- round 1244 (llama / word-count): 0 malformed NEED line(s): 
+- round 1245 (llama / word-count): 0 malformed NEED line(s): 
+- round 1246 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 1247 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 1248 (llama / double-list): 0 malformed NEED line(s): 
+- round 1249 (llama / double-list): 0 malformed NEED line(s): 
+- round 1250 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1251 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1252 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1253 (llama / reverse-text): 0 malformed NEED line(s): 
+- round 1254 (llama / reverse-text): 0 malformed NEED line(s): 
+- round 1255 (llama / reverse-text): 0 malformed NEED line(s): 
+- round 1256 (llama / sum-digits): 0 malformed NEED line(s): 
+- round 1257 (llama / sum-digits): 0 malformed NEED line(s): 
+- round 1258 (llama / sort-asc): 0 malformed NEED line(s): 
+- round 1259 (llama / sort-asc): 0 malformed NEED line(s): 
+- round 1260 (llama / sort-asc): 0 malformed NEED line(s): 
+- round 1261 (llama / largest-word): 0 malformed NEED line(s): 
+- round 1262 (llama / largest-word): 0 malformed NEED line(s): 
+- round 1263 (llama / title-case): 0 malformed NEED line(s): 
+- round 1264 (llama / title-case): 0 malformed NEED line(s): 
+- round 1265 (llama / count-uppercase): 0 malformed NEED line(s): 
+- round 1266 (llama / count-uppercase): 0 malformed NEED line(s): 
+- round 1267 (llama / count-uppercase): 0 malformed NEED line(s): 
+- round 1268 (llama / second-word): 0 malformed NEED line(s): 
+- round 1269 (llama / second-word): 0 malformed NEED line(s): 
+- round 1270 (llama / second-word): 0 malformed NEED line(s): 
+- round 1271 (llama / avg-three): 0 malformed NEED line(s): 
+- round 1272 (llama / avg-three): 0 malformed NEED line(s): 
+- round 1273 (llama / avg-three): 0 malformed NEED line(s): 
+- round 1274 (llama / repeat-word): 0 malformed NEED line(s): 
+- round 1275 (llama / repeat-word): 0 malformed NEED line(s): 
+- round 1276 (llama / count-char): 0 malformed NEED line(s): 
+- round 1277 (llama / count-char): 0 malformed NEED line(s): 
+- round 1278 (llama / min-of-three): 0 malformed NEED line(s): 
+- round 1279 (llama / min-of-three): 0 malformed NEED line(s): 
+- round 1280 (llama / trim-space): 0 malformed NEED line(s): 
+- round 1281 (llama / trim-space): 0 malformed NEED line(s): 
+- round 1282 (llama / trim-space): 0 malformed NEED line(s): 
+- round 1283 (llama / censor-digits): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
-- 81 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 288 answer(s) failed verification against the task's expected result
+- 88 long task(s) ended without DONE -- check the turn budget or the task prompt
+- 327 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
 - 52 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
@@ -4580,9 +4694,9 @@ Shared across models: add
 - AI review cites unverifiable evidence 'tool_call result Monday; completion_source=model_tool_call' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'accept' with no new capability -- change strategy or stop
 - judge repeated the same verdict/capability pair 347 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 17% (81 of 473 sessions) -- raise max_steps or shorten the task
+- long-task cap hit in 18% (88 of 499 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 249 recorded, 167 did not verify their capability
-- long-task turns 1238: completed 392, placeholder DONE 405 (33%), answer repair 718 (58%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 228, stall_recovery 17, verifier_fallback 144, placeholder_recovered 3
+- long-task turns 1283: completed 411, placeholder DONE 420 (33%), answer repair 754 (59%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 229, stall_recovery 17, verifier_fallback 162, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
