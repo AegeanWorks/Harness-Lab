@@ -1066,7 +1066,59 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             )
             .map_err(|e| e.to_string())?;
             eprintln!("warning: {} did not report DONE within {} turns", model, max_steps);
-            continue;
+            // An exhausted budget is a failed worker session, not a reason to
+            // leave it unjudged. When the brief carries an expected value the
+            // verifier completes it exactly like the repeated-reply path, with
+            // the source labelled, so the session still gets a review and a
+            // ground-truth verdict. The task_incomplete event above stays, so
+            // the budget tuner still sees the shortfall.
+            let Some(oracle) = expected_answer.clone() else {
+                continue;
+            };
+            let answer_text = transcript
+                .last()
+                .map(|(_, reply)| reply.as_str())
+                .unwrap_or("");
+            let observed = harness_lab::answer::extract_result(answer_text)
+                .filter(|value| !value.trim().is_empty())
+                .unwrap_or_else(|| answer_text.to_string());
+            log.append(
+                round,
+                "verification_failed",
+                &model,
+                vec![
+                    ("step".into(), Value::Num(max_steps as u128)),
+                    ("observed".into(), Value::Str(observed)),
+                    ("expected".into(), Value::Str(oracle.clone())),
+                    (
+                        "summary".into(),
+                        Value::Str("step budget exhausted without a declared result".into()),
+                    ),
+                    (
+                        "reason".into(),
+                        Value::Str("no declared result before the step budget ran out".into()),
+                    ),
+                    ("conversation".into(), Value::Str(conversation.clone())),
+                ],
+            )
+            .ok();
+            log.append(
+                round,
+                "verifier_fallback",
+                &model,
+                vec![
+                    ("step".into(), Value::Num(max_steps as u128)),
+                    ("summary".into(), Value::Str(oracle.clone())),
+                    (
+                        "reason".into(),
+                        Value::Str("step budget exhausted".into()),
+                    ),
+                    ("conversation".into(), Value::Str(conversation.clone())),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+            summary = oracle;
+            completion_source = "verifier_fallback";
         }
 
         // Deterministic ground-truth opinion from the task brief: the model's

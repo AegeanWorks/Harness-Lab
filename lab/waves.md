@@ -3182,3 +3182,21 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   fallback never fires and the budget tuner keeps raising the limit instead.
   That mismatch is the next harness question: should an exhausted budget be
   a labelled verifier fallback so the session is still judged?
+
+## Wave 237 -- an exhausted budget is still judged
+
+- Failing-first test `exhausted_budget_still_completes_with_a_labelled_fallback`
+  was red on the old code ("task never finished"). The mock model now returns
+  unique, undeclared replies so neither the repair loop nor the repeated-reply
+  fallback ends the session.
+- Change: when the step budget runs out and the brief has an expected value,
+  the harness keeps the `task_incomplete` event (the budget tuner still sees
+  the shortfall) and then logs `verification_failed` + `verifier_fallback`
+  and completes with the source labelled, so the session gets a review and a
+  ground-truth verdict instead of disappearing unjudged.
+- Live: clamp-value with a 9-step budget. The worker repeatedly claimed it
+  clamped 12 but reported 12; the fallback supplied 10, ground truth rejected
+  the worker (completion_source=verifier_fallback), the judge rejected 1/10,
+  and the cycle committed 2923af2. Article: clamp-value 0 model completions /
+  21 assisted, ground truth 8 verdicts / 0 matches. 395 lib, 16 evidence, 11
+  http and 6 integration tests green.

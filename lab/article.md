@@ -1,10 +1,10 @@
-# Autopilot cycle 1 -- reject
+# Evolving harness: model comparison
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value
+Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 ## Results
 
@@ -2567,6 +2567,7 @@ Shared across models: add
 | 1 | accept | Correct final answer after a summary-only first turn. | 0 | 0 | 6083 | 3 |  |
 | 1 | reject | The held-out answer is wrong. | 0 | 0 | 12437 | 3 |  |
 | 1 | reject | The requested number is absent. | 0 | 0 | 4958 | 3 |  |
+| 1 | reject | The bound was never applied. | 0 | 0 | 67941 | 3 |  |
 
 ## Generated test verification
 
@@ -2808,7 +2809,7 @@ Shared across models: add
 
 ## Wave trend
 
-260 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+261 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -4027,6 +4028,7 @@ Shared across models: add
 - AI review cites unverifiable evidence 'task_step.raw repeats "Result: [1, 2, 3]"' -- not present in the log
 - AI review cites unverifiable evidence 'task_step.raw shows prose with no number' -- not present in the log
 - AI review cites unverifiable evidence 'task_step.raw repeats "reported as 12"' -- not present in the log
+- autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
 - judge repeated the same verdict/capability pair 295 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 19% (80 of 420 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 233 recorded, 151 did not verify their capability

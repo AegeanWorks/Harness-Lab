@@ -101,8 +101,33 @@ fn start_mock() -> Mock {
                          STRENGTH|correct sum|answer says 5\n\
                          RISK|no compile check|add a build gate\n\
                          EVIDENCE|blind_response.raw"
+                    } else if request.contains("Your previous reply did not declare")
+                        && request.contains("NEVER-FINISH")
+                    {
+                        let count = {
+                            let mut map = turns_for_thread.lock().unwrap();
+                            let entry = map.entry(format!("{}-never", model)).or_insert(0);
+                            *entry += 1;
+                            *entry
+                        };
+                        // Still undeclared, but unique, so neither the repair
+                        // loop nor the repeated-reply fallback ends the task.
+                        &format!("value {}", count) as &str
                     } else if request.contains("Your previous reply did not declare") {
                         "NEED|add|fn() -> i64|5|sum"
+                    } else if request.contains("You are working on this task")
+                        && request.contains("NEVER-FINISH")
+                    {
+                        let count = {
+                            let mut map = turns_for_thread.lock().unwrap();
+                            let entry = map.entry(format!("{}-never", model)).or_insert(0);
+                            *entry += 1;
+                            *entry
+                        };
+                        // Unique, wrong-but-declared answers: no repeat for the
+                        // stall fallback, no DONE for the normal completion, and
+                        // no repair prompt for an evasive reply.
+                        &format!("answer: value {}", count) as &str
                     } else if request.contains("You are working on this task") {
                         let count = {
                             let mut map = turns_for_thread.lock().unwrap();
@@ -131,6 +156,16 @@ fn start_mock() -> Mock {
                         } else {
                             "NEED|reverse|fn() -> String|String::new()|reverse"
                         }
+                    } else if request.contains("NEVER-FINISH") {
+                        let count = {
+                            let mut map = turns_for_thread.lock().unwrap();
+                            let entry = map.entry(format!("{}-never", model)).or_insert(0);
+                            *entry += 1;
+                            *entry
+                        };
+                        // Unique and undeclared: the recovery turn keeps
+                        // changing, so the session runs to the step budget.
+                        &format!("value {}", count) as &str
                     } else {
                         "answer: done = 5"
                     };
@@ -628,6 +663,63 @@ fn multi_refuses_a_completion_that_fails_verification() {
     );
     assert!(raw.contains("\"expected\":\"2\""), "{}", raw);
     assert!(raw.contains("\"completion_source\":\"verifier_fallback\""), "{}", raw);
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn exhausted_budget_still_completes_with_a_labelled_fallback() {
+    let dir = std::env::temp_dir().join(format!("harness-exhaust-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    let tasks = dir.join("tasks.txt");
+    fs::write(
+        &tasks,
+        "count-vowels	NEVER-FINISH count the vowels in \"harness\" and report the count	NEED|count_vowels|fn(s: &str) -> usize|s.chars().filter(|c| \"aeiou\".contains(*c)).count()|count vowels	answer: count_vowels(\"harness\") = 2
+",
+    )
+    .unwrap();
+    run(bin, &["init", "--dir", &d]);
+    let tasks_arg = tasks.to_string_lossy().to_string();
+    let out = run(
+        bin,
+        &[
+            "multi",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--tasks",
+            &tasks_arg,
+            "--task",
+            "count-vowels",
+            "--judge-command",
+            "cmd /c echo.",
+            "--max-steps",
+            "3",
+        ],
+    );
+    assert!(out.contains("task done"), "task never finished: {}", out);
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    assert!(raw.contains("\"kind\":\"task_incomplete\""), "{}", raw);
+    assert!(
+        raw.contains("step budget exhausted"),
+        "{}",
+        raw
+    );
+    assert!(
+        raw.contains("\"completion_source\":\"verifier_fallback\""),
+        "{}",
+        raw
+    );
+    assert!(raw.contains("\"kind\":\"task_completed\""), "{}", raw);
     fs::remove_dir_all(&dir).unwrap();
 }
 
