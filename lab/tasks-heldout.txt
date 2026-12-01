@@ -1,0 +1,7 @@
+# Held-out tasks: never used while developing the harness.
+# Tab-separated: id <TAB> prompt <TAB> sample need line <TAB> sample answer
+third-char	report the third character of the word "harness" as a single character after the word "answer:"	NEED|third_char|fn(s: &str) -> char|s.chars().nth(2).unwrap_or(' ')|third character of a string	answer: third_char("harness") = r
+word-count	count the words in the sentence "the quick brown fox" and report the count as a single number after the word "answer:"	NEED|word_count|fn(s: &str) -> usize|s.split_whitespace().count()|count words	answer: word_count("the quick brown fox") = 4
+is-palindrome	decide whether the word "level" is a palindrome and report true or false	NEED|is_palindrome|fn(s: &str) -> bool|s.chars().eq(s.chars().rev())|palindrome check	answer: is_palindrome("level") = true
+double-list	double each integer in [1, 2, 3] and report the list	NEED|double_list|fn(xs: &[i64]) -> Vec<i64>|xs.iter().map(|x| x * 2).collect()|double a list	answer: double_list(&[1, 2, 3]) = [2, 4, 6]
+clamp-value	clamp the value 12 to the range 0 through 10 and report it	NEED|clamp_value|fn(v: i64) -> i64|v.clamp(0, 10)|clamp to a range	answer: clamp_value(12) = 10

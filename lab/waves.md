@@ -3059,3 +3059,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Published: the table covers every task (sum-pair 163/0, is-palindrome 15/6,
   double-list 2/26, clamp-value 0/20, word-count 20 assisted, third-char 19
   assisted), so the reader can see which tasks the worker finishes alone.
+
+## Wave 225 -- output contracts do not fix missing capability
+
+- Prompt change: third-char and word-count briefs now ask for a single
+  character/number after "answer:". Ran both x3 with the bridge judge and
+  ground truth. The model still answered 'h' for third-char and prose for
+  word-count; model completions stay 0 (third-char 22 assisted, word-count
+  23), and the ground-truth rows remain 8 verdicts / 0 matches. Prompt shape
+  is not the bottleneck: the 135M worker lacks the operation, not the format.

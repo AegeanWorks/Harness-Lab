@@ -21,6 +21,8 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (clamp-gate-probe) | 2 | not measured | 4443 (1/2) | 8887 (1/2) | 8887 (1/2) | 8887 (1/2) |
 | llama (clamp-marker-probe) | 7 | not measured | 11326 (1/7) | 79283 (1/7) | 79283 (1/7) | 79283 (1/7) |
 | colon-finish (colon-finish) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
+| llama (contract-third) | 6 | not measured | 4036 (3/6) | 8101 (3/6) | 7945 (3/6) | 8170 (3/6) |
+| llama (contract-word) | 6 | not measured | 5313 (3/6) | 10735 (3/6) | 10313 (3/6) | 10830 (3/6) |
 | alpha (fixture) (cycle1) | 2 | not measured | 1 (2/2) | 1 (2/2) | 0 (2/2) | 2 (2/2) |
 | llama-adopt-r144 (cycle1) | 359 | not measured | 2895 (359/359) | 500 (359/359) | 44 (359/359) | 94580 (359/359) |
 | qwen (cycle1-10176-1795988378132) | 1 | not measured | 9296 (1/1) | 9296 (1/1) | 9296 (1/1) | 9296 (1/1) |
@@ -275,6 +277,8 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | clamp-gate-probe | 1 | n=1 | 8887 | 8887 | 8887 |
 | llama | clamp-marker-probe | 1 | n=1 | 79283 | 79283 | 79283 |
 | colon-finish | colon-finish | 2 | 0 | 0 | 0 | 0 |
+| llama | contract-third | 3 | 113 | 7945 | 8101 | 8170 |
+| llama | contract-word | 3 | 259 | 10313 | 10735 | 10830 |
 | alpha (fixture) | cycle1 | 2 | 1 | 0 | 1 | 2 |
 | llama-adopt-r144 | cycle1 | 359 | 1695 | 44 | 500 | 94580 |
 | qwen | cycle1-10176-1795988378132 | 1 | n=1 | 9296 | 9296 | 9296 |
@@ -518,7 +522,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 217; fixture/demo arms: 32
+- real-model arms: 219; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
@@ -528,12 +532,12 @@ No before/after pair was recorded for the same model and task set, so no change 
 ## Ground truth
 
 - The deterministic verifier is the trusted correctness judge.
-- The model second judge is advisory: matched ground truth 6 of 41 (15%).
-- ground-truth verdicts: 41; second judge matched: 6 (15%)
+- The model second judge is advisory: matched ground truth 6 of 47 (13%).
+- ground-truth verdicts: 47; second judge matched: 6 (13%)
 
 ## Worker capability
 
-- model completions: 214; harness-assisted completions: 102
+- model completions: 214; harness-assisted completions: 108
 - worker answers against ground truth: 4 correct, 0 wrong
 - worker success rate: 100% (4/4)
 
@@ -548,17 +552,17 @@ No before/after pair was recorded for the same model and task set, so no change 
 | long-report | 25 | 0 |
 | max-of-two | 1 | 5 |
 | sum-pair | 163 | 0 |
-| third-char | 0 | 19 |
+| third-char | 0 | 22 |
 | uppercase | 1 | 0 |
-| word-count | 0 | 20 |
+| word-count | 0 | 23 |
 
 | Task | Ground-truth verdicts | Second judge matched |
 |---|---:|---:|
 | clamp-value | 7 | 0 (0%) |
 | double-list | 15 | 0 (0%) |
 | is-palindrome | 9 | 6 (66%) |
-| third-char | 5 | 0 (0%) |
-| word-count | 5 | 0 (0%) |
+| third-char | 8 | 0 (0%) |
+| word-count | 8 | 0 (0%) |
 
 ## Docked models
 
@@ -567,7 +571,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 543 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10906 |
+| llama | 555 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10769 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2148,6 +2152,36 @@ Shared across models: add
   - SCORE REASON The held-out answer is wrong.
   - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
   - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-4152-1796091738030-r1-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The model named 'h' as the third character; the third character of harness is 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'h' instead of a character -> expected the third character is 'r'
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-4152-1796091738030-r2-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 2 named 'h' as the third character; the third character is 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'h' instead of a character -> expected the third character is 'r'
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-4152-1796091738030-r3-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 3 named 'h' as the third character; the third character is 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'h' instead of a character -> expected the third character is 'r'
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-3468-1796091923070-r1-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(95)
+  - VERDICT REASON The model never reported the word count; the final 4 came from verifier_fallback.
+  - SCORE REASON The held-out word-count task was not answered.
+  - DEFECT [major] no word count in the answer -> expected report the count 4
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-3468-1796091923070-r2-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(95)
+  - VERDICT REASON Trial 2 never reported the word count; 4 came from verifier_fallback.
+  - SCORE REASON The held-out word-count task was not answered.
+  - DEFECT [major] no word count in the answer -> expected report the count 4
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-3468-1796091923070-r3-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(95)
+  - VERDICT REASON Trial 3 never reported the word count; 4 came from verifier_fallback.
+  - SCORE REASON The held-out word-count task was not answered.
+  - DEFECT [major] no word count in the answer -> expected report the count 4
+  - EVIDENCE ground_truth_judgement verdict=reject
 
 
 ## Autonomous sessions
@@ -3676,9 +3710,21 @@ Shared across models: add
 - round 1045 (llama / double-list): 0 malformed NEED line(s): 
 - round 1046 (llama / double-list): 0 malformed NEED line(s): 
 - round 1047 (llama / double-list): 0 malformed NEED line(s): 
+- round 1048 (llama / third-char): 0 malformed NEED line(s): 
+- round 1049 (llama / third-char): 0 malformed NEED line(s): 
+- round 1050 (llama / third-char): 0 malformed NEED line(s): 
+- round 1051 (llama / third-char): 0 malformed NEED line(s): 
+- round 1052 (llama / third-char): 0 malformed NEED line(s): 
+- round 1053 (llama / third-char): 0 malformed NEED line(s): 
+- round 1054 (llama / word-count): 0 malformed NEED line(s): 
+- round 1055 (llama / word-count): 0 malformed NEED line(s): 
+- round 1056 (llama / word-count): 0 malformed NEED line(s): 
+- round 1057 (llama / word-count): 0 malformed NEED line(s): 
+- round 1058 (llama / word-count): 0 malformed NEED line(s): 
+- round 1059 (llama / word-count): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 77 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 190 answer(s) failed verification against the task's expected result
+- 202 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
 - 52 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
@@ -3735,11 +3781,17 @@ Shared across models: add
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 275 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 20% (77 of 393 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 281 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 19% (77 of 399 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 1047: completed 316, placeholder DONE 374 (36%), answer repair 610 (58%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 194, stall_recovery 17, verifier_fallback 102, placeholder_recovered 3
+- long-task turns 1059: completed 322, placeholder DONE 374 (35%), answer repair 619 (58%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 194, stall_recovery 17, verifier_fallback 108, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
