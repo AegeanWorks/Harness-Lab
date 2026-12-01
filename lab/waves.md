@@ -3098,3 +3098,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `sum=5` via fallback. Ground truth rejected the worker answer, the judge
   rejected 2/10, commit 87c3e28. The cycle is recorded as rejected, and the
   next cycle would carry the label contract the judge requested.
+
+## Wave 230 -- label contract reaches the worker; placeholders copied
+
+- Autopilot 2 cycles on format-report. Cycle 1: noise, judge reject, the
+  label defect fix applied and committed (7de30de). Cycle 2: the worker
+  copied the placeholders ("<label>: 5"), ground truth rejected, and the
+  autopilot stopped after two consecutive rejects without a cycle 2 commit.
+  The defect -> prompt -> worker loop reached the worker; the 135M model
+  copied the template instead of substituting the label sum.
