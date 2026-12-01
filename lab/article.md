@@ -232,6 +232,7 @@ Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value, rev
 | qwen (cycle1-7884-1795985117851) | 1 | not measured | 43307 (1/1) | 43307 (1/1) | 43307 (1/1) | 43307 (1/1) |
 | llama (cycle1-8016-1795959450599) | 2 | not measured | 17158 (2/2) | 17158 (2/2) | 10573 (2/2) | 23744 (2/2) |
 | llama (cycle1-832-1796016428718) | 1 | not measured | 9429 (1/1) | 9429 (1/1) | 9429 (1/1) | 9429 (1/1) |
+| llama (cycle1-8528-1796103836329) | 1 | not measured | 24345 (1/1) | 24345 (1/1) | 24345 (1/1) | 24345 (1/1) |
 | llama (cycle1-9044-1796069368753) | 6 | not measured | 22220 (6/6) | 20984 (6/6) | 11471 (6/6) | 37753 (6/6) |
 | llama (cycle1-9264-1795981034530) | 1 | not measured | 7104 (1/1) | 7104 (1/1) | 7104 (1/1) | 7104 (1/1) |
 | llama (cycle1-9752-1796067302469) | 2 | not measured | 64677 (2/2) | 64677 (2/2) | 63401 (2/2) | 65953 (2/2) |
@@ -524,6 +525,7 @@ Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value, rev
 | qwen | cycle1-7884-1795985117851 | 1 | n=1 | 43307 | 43307 | 43307 |
 | llama | cycle1-8016-1795959450599 | 2 | 6585 | 10573 | 17158 | 23744 |
 | llama | cycle1-832-1796016428718 | 1 | n=1 | 9429 | 9429 | 9429 |
+| llama | cycle1-8528-1796103836329 | 1 | n=1 | 24345 | 24345 | 24345 |
 | llama | cycle1-9044-1796069368753 | 6 | 9728 | 11471 | 20984 | 37753 |
 | llama | cycle1-9264-1795981034530 | 1 | n=1 | 7104 | 7104 | 7104 |
 | llama | cycle1-9752-1796067302469 | 2 | 1276 | 63401 | 64677 | 65953 |
@@ -594,7 +596,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 255; fixture/demo arms: 32
+- real-model arms: 256; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
@@ -607,12 +609,12 @@ No before/after pair was recorded for the same model and task set, so no change 
 - The model second judge is advisory: matched ground truth 6 of 74 compared (8%).
 - second judge: false accepts: 52; false rejects: 0; unparsed: 4
 - second judge compared 74 verdicts: 11 agreements, 7 disagreements
-- ground-truth verdicts: 80; second judge matched: 6 (8%)
+- ground-truth verdicts: 81; second judge matched: 6 (7%)
 
 ## Worker capability
 
-- model completions: 220; harness-assisted completions: 135
-- tool-assisted completions: 0 (1 calls, 0 unusable)
+- model completions: 220; harness-assisted completions: 136
+- tool-assisted completions: 0 (2 calls, 0 unusable)
 - worker answers against ground truth: 10 correct, 0 wrong
 - worker success rate: 100% (10/10)
 - tasks with no unassisted worker answer: 5 of 13
@@ -626,7 +628,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 |---|---:|---:|
 | clamp-value | 0 | 22 |
 | count-vowels | 3 | 1 |
-| double-list | 2 | 30 |
+| double-list | 2 | 31 |
 | filter-evens | 2 | 4 |
 | format-report | 0 | 11 |
 | is-palindrome | 17 | 6 |
@@ -641,7 +643,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | Task | Ground-truth verdicts | Second judge matched |
 |---|---:|---:|
 | clamp-value | 9 | 0 (0%) |
-| double-list | 19 | 0 (0%) |
+| double-list | 20 | 0 (0%) |
 | filter-evens | 2 | 0 (0%) |
 | format-report | 8 | 0 (0%) |
 | is-palindrome | 11 | 6 (54%) |
@@ -659,7 +661,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 686 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9596 |
+| llama | 687 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9694 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2417,6 +2419,11 @@ Shared across models: add
 - conversation conv-25964-1796103174720-judge | subject llama | judge bridge | verdict Some("reject") | score Some(1) | confidence Some(96)
   - VERDICT REASON The worker copied the catalogue lines and called add with the example argument instead of calling double_list with the task values.
   - SCORE REASON No correct call was produced; the answer is [2, 4, 6].
+- conversation conv-8528-1796103836363-judge | subject llama | judge bridge | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The worker copied the whole tool list instead of calling one operation; the answer is [2, 4, 6].
+  - SCORE REASON No correct call was made.
+  - DEFECT [major] copied the catalogue -> expected reply with exactly one CALL line for the task
+  - EVIDENCE task_step.raw repeats five CALL lines from the catalogue
 
 
 ## Autonomous sessions
@@ -2695,6 +2702,7 @@ Shared across models: add
 | 1 | reject | The held-out answer is wrong. | 0 | 0 | 7670 | 3 |  |
 | 1 | reject | The requested labelled result is absent. | 0 | 0 | 45042 | 3 |  |
 | 1 | reject | The bound was never applied. | 0 | 0 | 115980 | 3 |  |
+| 1 | reject | No correct call was produced; the answer is [2, 4, 6]. | 0 | 0 | 51068 | 3 |  |
 
 ## Generated test verification
 
@@ -2945,10 +2953,11 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_271_bench.rs | true | false | 1663 |
 | 1 | tests/autopilot_cycle_272_bench.rs | true | false | 1826 |
 | 1 | tests/autopilot_cycle_273_bench.rs | true | false | 2400 |
+| 1 | tests/autopilot_cycle_274_bench.rs | true | false | 17930 |
 
 ## Wave trend
 
-272 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+273 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -4135,9 +4144,10 @@ Shared across models: add
 - round 1188 (llama / double-list): 0 malformed NEED line(s): 
 - round 1189 (llama / double-list): 0 malformed NEED line(s): 
 - round 1190 (llama / double-list): 0 malformed NEED line(s): 
+- round 1191 (llama / double-list): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 80 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 269 answer(s) failed verification against the task's expected result
+- 271 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
 - 52 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
@@ -4228,11 +4238,12 @@ Shared across models: add
 - AI review cites unverifiable evidence 'task_step.raw repeats "Result: [1, 2, 3]"' -- not present in the log
 - AI review cites unverifiable evidence 'task_step.raw shows <label>/<text> lines and DONE with no result' -- not present in the log
 - AI review cites unverifiable evidence 'task_step.raw repeats "reported as 12"' -- not present in the log
+- AI review cites unverifiable evidence 'task_step.raw repeats five CALL lines from the catalogue' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 310 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 18% (80 of 435 sessions) -- raise max_steps or shorten the task
-- generated tests: 7 failed of 245 recorded, 163 did not verify their capability
-- long-task turns 1190: completed 355, placeholder DONE 402 (34%), answer repair 700 (59%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 200, stall_recovery 17, verifier_fallback 135, placeholder_recovered 3
+- judge repeated the same verdict/capability pair 311 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 18% (80 of 436 sessions) -- raise max_steps or shorten the task
+- generated tests: 7 failed of 246 recorded, 164 did not verify their capability
+- long-task turns 1191: completed 356, placeholder DONE 402 (34%), answer repair 702 (59%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 200, stall_recovery 17, verifier_fallback 136, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
