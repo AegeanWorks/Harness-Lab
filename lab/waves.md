@@ -2926,3 +2926,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Live: double-list produced ground-truth reject, primary reject, secondary
   accept -> `judge_false_accept` with `matches_ground_truth=false`; the
   article reports 0/1 second-judge matches. 383 lib tests green.
+
+## Wave 212 -- ground truth across five double-list trials
+
+- Repeated run: double-list x5 with the second judge and ground-truth
+  judgement. Every trial: worker [1, 2, 3], ground truth reject, primary
+  reject, secondary accept -> five `judge_false_accept` with
+  `matches_ground_truth=false`. Ground-truth verdicts: 6; second judge
+  matched 0 (0%). Parsed second reviews: 5 agree, 36 disagree (29 false
+  accepts); agreement 12% (5/41); unparsed 4.
