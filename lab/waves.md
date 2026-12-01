@@ -2891,3 +2891,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   logged five `judge_false_accept` pairs with verification failures. Parsed
   second reviews: 5 agree, 7 disagree, 17 false accepts (29); agreement 17%,
   false-accept rate 59%.
+
+## Wave 209 -- second judge on clamp-value: five false accepts
+
+- Repeated run: `repeat --task clamp-value --repeats 5` with the Qwen-0.5B
+  second judge. The model reported 12 as the clamped value every trial; the
+  verifier refused it, the primary rejected, and the secondary accepted all
+  five -- five `judge_false_accept` events. Parsed second reviews: 5 agree,
+  7 disagree, 22 false accepts (34 total); agreement 15%, false-accept rate
+  65%. Per task: is-palindrome agrees; double-list, third-char, word-count
+  and clamp-value false-accept.
