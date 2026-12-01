@@ -1,14 +1,14 @@
 # Autopilot backlog -- cycle 1 (reject)
 
-Judge reason: The held-out answer is wrong.
+Judge reason: The requested labelled result is absent.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
 ## Fix defect
 
-- returned the original list -- report [2, 4, 6]
+- no labelled result line -- end with the concrete line sum: 5
 
 ## Evidence
 
-- task_step.raw repeats "Result: [1, 2, 3]"
+- task_step.raw shows <label>/<text> lines and DONE with no result
 
