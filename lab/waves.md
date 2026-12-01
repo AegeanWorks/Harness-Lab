@@ -3319,3 +3319,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Article: word-count 0 model completions / 25 assisted, ground truth 10
   verdicts / 0 second-judge matches. Consistent with wave 235: counting is
   outside the 135M worker's reach regardless of the contract wording.
+
+## Wave 249 -- benchmark.json is self-describing
+
+- Report: the article cited ground-truth, worker and judge counters, but
+  `BenchmarkReport::to_json` serialised only the arms and comparisons, so a
+  consumer of benchmark.json could not reproduce those claims. Failing-first
+  test `benchmark_json_carries_the_analysis_section` was red; the JSON now
+  carries an `analysis` object (ground-truth, judge and worker counters plus
+  the three per-task maps).
+- The four committed report artifacts (clean-bracket, recheck-bracket,
+  tokenbudget2, heldout/qwen) were regenerated to the new schema and their
+  recomputability tests are green again. 401 lib and 16 evidence tests pass.

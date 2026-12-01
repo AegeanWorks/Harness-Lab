@@ -800,10 +800,31 @@ impl BenchmarkReport {
                 )
             })
             .collect();
+        let pairs = |map: &BTreeMap<String, (usize, usize)>| {
+            map.iter()
+                .map(|(key, (left, right))| {
+                    format!("\"{}\":[{},{}]", escape(key), left, right)
+                })
+                .collect::<Vec<_>>()
+                .join(",")
+        };
+        let analysis = &self.analysis;
         format!(
-            "{{\"arms\":[{}],\"before_after\":[{}]}}",
+            "{{\"arms\":[{}],\"before_after\":[{}],\"analysis\":{{\"ground_truth_judged\":{},\"judge_truth_matches\":{},\"judge_false_accepts\":{},\"judge_false_rejects\":{},\"judge_unparsed\":{},\"model_completions\":{},\"assisted_completions\":{},\"worker_correct\":{},\"worker_wrong\":{},\"worker_by_task\":{{{}}},\"completion_by_task\":{{{}}},\"ground_truth_by_task\":{{{}}}}}}}",
             arms.join(","),
-            comparisons.join(",")
+            comparisons.join(","),
+            analysis.ground_truth_judged,
+            analysis.judge_truth_matches,
+            analysis.judge_false_accepts,
+            analysis.judge_false_rejects,
+            analysis.judge_unparsed,
+            analysis.model_completions,
+            analysis.assisted_completions,
+            analysis.worker_correct,
+            analysis.worker_wrong,
+            pairs(&analysis.worker_by_task),
+            pairs(&analysis.completion_by_task),
+            pairs(&analysis.ground_truth_by_task)
         )
     }
 
@@ -2850,6 +2871,33 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn benchmark_json_carries_the_analysis_section() {
+        let mut analysis = Analysis::default();
+        analysis.ground_truth_judged = 7;
+        analysis.judge_truth_matches = 2;
+        analysis.judge_false_accepts = 4;
+        analysis.judge_false_rejects = 1;
+        analysis.model_completions = 5;
+        analysis.assisted_completions = 3;
+        analysis.worker_correct = 2;
+        analysis.worker_wrong = 1;
+        analysis.worker_by_task.insert("sum-pair".into(), (2, 1));
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let json = report.to_json();
+        assert!(json.contains("\"analysis\":{"), "{}", json);
+        assert!(json.contains("\"worker_correct\":2"), "{}", json);
+        assert!(json.contains("\"judge_false_rejects\":1"), "{}", json);
+        assert!(
+            json.contains("\"worker_by_task\":{\"sum-pair\":[2,1]}"),
+            "{}",
+            json
+        );
     }
 
     #[test]
