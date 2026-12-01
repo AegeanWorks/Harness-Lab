@@ -3068,3 +3068,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   word-count; model completions stay 0 (third-char 22 assisted, word-count
   23), and the ground-truth rows remain 8 verdicts / 0 matches. Prompt shape
   is not the bottleneck: the 135M worker lacks the operation, not the format.
+
+## Wave 226 -- model-driven accept on sum-pair
+
+- Autopilot run: `autopilot --task sum-pair --cycles 1` with the bridge
+  judge. The worker answered "The sum of 2 and 3 is 5"; ground truth accept,
+  judge accept 9/10, `autopilot_satisfied`, commit 909baff. This restores a
+  model-driven wave after the contract experiments.
