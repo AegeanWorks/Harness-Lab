@@ -1,14 +1,14 @@
 # Autopilot backlog -- cycle 1 (reject)
 
-Judge reason: The held-out answer is wrong.
+Judge reason: The transformation is wrong.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
 ## Fix defect
 
-- answered 'h' instead of the third character -- report 'r' as the third character
+- returned Harnessed -- report HARNESS
 
 ## Evidence
 
-- task_step.raw repeats "is 'h'"
+- task_step.raw repeats "Harnessed"
 
