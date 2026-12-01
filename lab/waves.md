@@ -3221,3 +3221,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   via fallback. Article: uppercase 1 model completion / 1 assisted, ground
   truth 1 verdict / 0 matches. The failure is a substitution, not a casing
   transform -- the model replaced the word instead of rewriting its case.
+
+## Wave 240 -- filter-evens restates the task
+
+- Autopilot 2 cycles on filter-evens with the bridge judge. Both cycles the
+  worker echoed the task line and said DONE with no list; ground truth
+  rejected both and the judge rejected both (1/10). Cycle 1 committed
+  282102f; cycle 2 stopped on two consecutive rejects and the verifier
+  supplied [2, 4, 6] via fallback.
+- Repeated-reply fallback ended both sessions. Article: filter-evens 2 model
+  completions / 4 assisted, ground truth 2 verdicts / 0 matches. The failure
+  mode is restatement, which the answer-repair prompt does not catch because
+  the reply is not empty, just a copy of the task.
