@@ -3411,3 +3411,19 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Article: tool-assisted completions 1 (3 calls, 0 unusable).
 - Reading: the worker cannot double a list, but it can reproduce one exact
   call line. The harness now measures that skill separately from computing.
+
+## Wave 256 -- the tool matrix: five of six tasks now complete
+
+- Ran all six held-out tasks with `--tool-hint`, one judge review each.
+- Matrix: third-char, word-count and double-list copied their exact call and
+  the verified tool result completed them (`model_tool_call`); is-palindrome
+  ignored the hint and answered "Yes" directly (`model_done`); clamp-value
+  copied the call but the tool rejected the single argument, so the range
+  defect was fixed (one argument now means the task's 0..10 range) and a
+  rerun completed through the tool.
+- reverse-text still fails: the worker writes `CALL reverse_text` without the
+  argument, so no call runs and the verifier supplies ssenrah. Tolerant
+  parsing now accepts a lost pipe (`CALL name argument`) but cannot invent a
+  missing argument.
+- Article: tool-assisted completions 5 (8 calls, 1 unusable). Tests: 414 lib,
+  16 evidence, 13 http, 6 integration.

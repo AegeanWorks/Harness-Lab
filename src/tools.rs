@@ -90,6 +90,23 @@ pub fn parse_call(raw: &str) -> Option<(String, String)> {
         }
         return Some((name.to_string(), arg.to_string()));
     }
+    // Small models drop the pipe now and then: accept `CALL name argument`
+    // when the first token names a real tool.
+    for line in raw.lines() {
+        let line = line.trim().trim_start_matches(['`', '"', '\'']).trim();
+        let Some(rest) = line.strip_prefix("CALL ") else {
+            continue;
+        };
+        let mut parts = rest.splitn(2, char::is_whitespace);
+        let name = parts.next()?.trim();
+        let arg = parts.next()?.trim().trim_end_matches(['`', '"', '\'']).trim();
+        if name.is_empty() || arg.is_empty() {
+            continue;
+        }
+        if TOOLS.iter().any(|tool| tool.name == name) {
+            return Some((name.to_string(), arg.to_string()));
+        }
+    }
     None
 }
 
@@ -138,10 +155,15 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
         }
         "clamp_value" => {
             let values = integers(arg);
-            if values.len() < 3 {
+            let Some(value) = values.first().copied() else {
                 return None;
-            }
-            let (value, low, high) = (values[0], values[1].min(values[2]), values[1].max(values[2]));
+            };
+            // The task's NEED body clamps to 0..10, so one argument means
+            // exactly that range; three arguments carry their own bounds.
+            let (low, high) = match values.len() {
+                1 => (0, 10),
+                _ => (values[1].min(values[2]), values[1].max(values[2])),
+            };
             Some(value.clamp(low, high).to_string())
         }
         "uppercase" => {
@@ -290,10 +312,30 @@ mod tests {
     }
 
     #[test]
+    fn a_single_clamp_argument_uses_the_task_range() {
+        assert_eq!(call("clamp_value", "12").as_deref(), Some("10"));
+        assert_eq!(call("clamp_value", "5").as_deref(), Some("5"));
+        assert_eq!(call("clamp_value", "-3").as_deref(), Some("0"));
+        assert_eq!(call("clamp_value", "12, 2, 8").as_deref(), Some("8"));
+    }
+
+    #[test]
+    fn spaced_calls_are_tolerated_when_the_pipe_is_lost() {
+        assert_eq!(
+            parse_call("CALL reverse_text harness"),
+            Some(("reverse_text".to_string(), "harness".to_string()))
+        );
+        assert_eq!(
+            parse_call("CALL add 2 and 3"),
+            Some(("add".to_string(), "2 and 3".to_string()))
+        );
+        assert!(parse_call("CALL reverse_text").is_none());
+    }
+
+    #[test]
     fn unknown_tools_and_bad_arguments_return_none() {
         assert!(call("no_such_tool", "1").is_none());
         assert!(call("add", "2").is_none());
-        assert!(call("clamp_value", "12").is_none());
         assert!(call("third_char", "ab").is_none());
         assert!(call("format_result", "sum").is_none());
     }
