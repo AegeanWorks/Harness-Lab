@@ -129,14 +129,22 @@ pub fn build_cold_start_review(
 
 /// Strict second-judge brief: the same evidence, but the reply must be one
 /// parseable VERDICT line so two independent verdicts can be compared.
-pub fn build_second_judge_prompt(task: &str, answer: &str) -> String {
+pub fn build_second_judge_prompt(task: &str, answer: &str, expected: Option<&str>) -> String {
+    let verifier = match expected {
+        Some(value) => format!(
+            "Verifier: the expected result is {}. Compare the worker answer with it.\n",
+            value
+        ),
+        None => String::new(),
+    };
     format!(
         "SECOND OPINION. You are a reviewer, not a solver. Do not answer the task.\n\
          Task: {}\n\
          Worker answer: {}\n\
-         If the worker answer is correct, reply ACCEPT. If it is wrong, reply REJECT.\n\
+         {}\
+         If the worker answer matches the expected result, reply ACCEPT. If it does not, reply REJECT.\n\
          Reply with exactly one word.\n",
-        task, answer
+        task, answer, verifier
     )
 }
 
@@ -429,13 +437,16 @@ mod tests {
 
     #[test]
     fn second_judge_prompt_demands_one_verdict_line() {
-        let text = build_second_judge_prompt("add 2 and 3", "the answer is 5");
+        let text = build_second_judge_prompt("add 2 and 3", "the answer is 5", Some("5"));
         assert!(text.contains("add 2 and 3"));
         assert!(text.contains("the answer is 5"));
+        assert!(text.contains("expected result is 5"));
         assert!(text.contains("reviewer, not a solver"));
         assert!(text.contains("reply ACCEPT"));
         assert!(text.contains("reply REJECT"));
         assert!(text.contains("exactly one word"));
+        let plain = build_second_judge_prompt("add 2 and 3", "5", None);
+        assert!(!plain.contains("Verifier:"), "{}", plain);
     }
 
     #[test]

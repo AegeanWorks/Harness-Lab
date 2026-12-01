@@ -1189,6 +1189,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 second_brief.prompt = harness_lab::prompt::build_second_judge_prompt(
                     &task_prompt,
                     &transcript_text,
+                    expected_answer.as_deref(),
                 );
                 if let Ok(second) = secondary.respond(&second_brief) {
                     let primary = harness_lab::analyze::verdict_from_review(&review_raw)

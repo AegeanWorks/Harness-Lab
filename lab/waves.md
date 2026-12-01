@@ -2901,3 +2901,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   7 disagree, 22 false accepts (34 total); agreement 15%, false-accept rate
   65%. Per task: is-palindrome agrees; double-list, third-char, word-count
   and clamp-value false-accept.
+
+## Wave 210 -- second judge sees the expected value
+
+- Gap report: the second judge false-accepted failing answers without knowing
+  the target. `build_second_judge_prompt` now includes "Verifier: the expected
+  result is X", and the prompt test asserts the line (and its absence without
+  an oracle). 380 lib tests green.
+- Live: double-list with expected [2, 4, 6] still produced ACCEPT from
+  Qwen-0.5B against [1, 2, 3] -> `judge_false_accept`. The expected value
+  helps only as far as the second model can compare it; the 0.5B profile
+  remains unreliable.
