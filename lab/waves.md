@@ -2977,3 +2977,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   accept -> five `judge_false_accept` with `matches_ground_truth=false`.
   Table: word-count 5 verdicts, 0 matches (0%). Clamp-value is the only
   held-out task without a ground-truth row.
+
+## Wave 217 -- ground truth for clamp-value (partial)
+
+- Ran `repeat --task clamp-value --repeats 5` with ground truth and the
+  second judge. The first trial completed: worker 12, ground truth reject,
+  primary reject, secondary accept -> `judge_false_accept` with
+  `matches_ground_truth=false`. Subsequent trials completed without a review
+  request (no `ai_analysis` for r2+), so only one pair was measured. Table:
+  clamp-value 1 verdict, 0 matches (0%); every held-out task now has a row.
+  The missing review requests are the next investigation.
