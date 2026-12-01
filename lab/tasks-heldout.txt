@@ -5,3 +5,4 @@ word-count	count the words in the sentence "the quick brown fox" and report the 
 is-palindrome	decide whether the word "level" is a palindrome and report true or false	NEED|is_palindrome|fn(s: &str) -> bool|s.chars().eq(s.chars().rev())|palindrome check	answer: is_palindrome("level") = true
 double-list	double each integer in [1, 2, 3] and report the list	NEED|double_list|fn(xs: &[i64]) -> Vec<i64>|xs.iter().map(|x| x * 2).collect()|double a list	answer: double_list(&[1, 2, 3]) = [2, 4, 6]
 clamp-value	clamp the value 12 to the range 0 through 10 and report it	NEED|clamp_value|fn(v: i64) -> i64|v.clamp(0, 10)|clamp to a range	answer: clamp_value(12) = 10
+reverse-text	reverse the word "harness" and report the reversed word	NEED|reverse_text|fn(s: &str) -> String|s.chars().rev().collect()|reverse a string	answer: reverse_text("harness") = ssenrah

@@ -3233,3 +3233,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   completions / 4 assisted, ground truth 2 verdicts / 0 matches. The failure
   mode is restatement, which the answer-repair prompt does not catch because
   the reply is not empty, just a copy of the task.
+
+## Wave 241 -- a sixth held-out task: reverse-text
+
+- Breadth: `lab/tasks-heldout.txt` gained `reverse-text` (reverse "harness",
+  expected `ssenrah`), so the held-out table covers six tasks instead of five.
+- Autopilot 1 cycle with the bridge judge: the worker answered "Harnessed"
+  and then <rem> placeholder noise; ground truth rejected the worker answer
+  (observed noise vs expected ssenrah) and the judge rejected 1/10. Commit
+  21c2808; the verifier supplied ssenrah via fallback.
+- Article: reverse-text 0 model completions / 1 assisted, ground truth 1
+  verdict / 0 matches. The same substitution habit as uppercase appears on a
+  new task, which supports the capability reading over a task-specific one.
