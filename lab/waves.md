@@ -3523,3 +3523,21 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Article: model completions 222, harness-assisted 162, tool-assisted 27;
   worker success 12/12 with 21 of 29 tasks carrying no unassisted answer.
   The gap, not the tool count, is the article's capability claim.
+
+## Wave 263 -- a second worker: Qwen-0.5B on port 8252
+
+- Setup: the existing Qwen2.5-0.5B-Instruct served on 8252 as worker
+  `qwen05`; all 18 held-out tasks ran plain (no scaffold), one run each.
+  A 10060 connection drop killed the first batch mid-way; the remainder was
+  rerun from the log's completion set, so no task is missing.
+- Unassisted results: qwen05 completed 6 of 18 -- clamp-value (the 135M
+  worker never did), min-of-three, second-word, trim-space, plus the probe
+  sum-pair; is-palindrome regressed to a fallback this run. The other 12
+  went to the verifier fallback.
+- Comparison: the 0.5B worker is unassisted on 4 tasks the 135M worker needs
+  tools for (clamp-value, min-of-three, second-word, trim-space), while the
+  135M worker with the tool scaffold covers 16 of 18. Different failure
+  profiles: capability grows with size, routing does not.
+- Article: worker answers 19 correct / 0 wrong (100%), tasks with no
+  unassisted answer 17 of 29. 418 lib, 16 evidence, 14 http and 6
+  integration tests green.
