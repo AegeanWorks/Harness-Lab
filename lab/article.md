@@ -1,10 +1,10 @@
-# Autopilot cycle 1 -- accept
+# Evolving harness: model comparison
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value, reverse-text
+Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 ## Results
 
@@ -2766,6 +2766,7 @@ Shared across models: add
 | 1 | reject | No correct call was produced; the answer is [2, 4, 6]. | 0 | 0 | 51068 | 3 |  |
 | 1 | reject | No correct call was made. | 0 | 0 | 18472 | 3 |  |
 | 1 | accept | Correct routing and the verified tool result. | 0 | 0 | 8234 | 3 |  |
+| 1 | accept | Correct call and a verified result. | 0 | 0 | 9177 | 3 |  |
 
 ## Generated test verification
 
@@ -3022,7 +3023,7 @@ Shared across models: add
 
 ## Wave trend
 
-275 waves: score 6 -> 9 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+276 waves: score 6 -> 9 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
