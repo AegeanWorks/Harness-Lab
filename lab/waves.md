@@ -2961,3 +2961,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Published: double-list 7 verdicts, 0 matches (0%); is-palindrome 5
   verdicts, 5 matches (100%). Earlier held-out tasks predate the ground-truth
   judge.
+
+## Wave 215 -- ground truth for third-char
+
+- Repeated run: third-char x5 with ground truth and the second judge. Every
+  trial: worker repeated the word, ground truth reject, primary reject,
+  secondary accept -> five `judge_false_accept` with
+  `matches_ground_truth=false`. Table: third-char 5 verdicts, 0 matches
+  (0%).

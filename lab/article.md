@@ -250,6 +250,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (second-judge5) | 3 | not measured | 8458 (3/3) | 9028 (3/3) | 5331 (3/3) | 11015 (3/3) |
 | llama (second-judge6) | 3 | not measured | 5233 (3/3) | 5762 (3/3) | 3190 (3/3) | 6747 (3/3) |
 | llama (truth-table-double) | 2 | not measured | 11803 (1/2) | 23606 (1/2) | 23606 (1/2) | 23606 (1/2) |
+| llama (truth-third-char) | 5 | not measured | 3293 (5/5) | 3278 (5/5) | 3175 (5/5) | 3500 (5/5) |
 
 ## Variance
 
@@ -495,26 +496,28 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | second-judge5 | 3 | 2842 | 5331 | 9028 | 11015 |
 | llama | second-judge6 | 3 | 1779 | 3190 | 5762 | 6747 |
 | llama | truth-table-double | 1 | n=1 | 23606 | 23606 | 23606 |
+| llama | truth-third-char | 5 | 53 | 3175 | 3278 | 3500 |
 
 No before/after pair was recorded for the same model and task set, so no change claim is made.
 
 ## Data coverage
 
-- real-model arms: 208; fixture/demo arms: 32
+- real-model arms: 209; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
 
-- parsed second reviews: 10 agree, 37 disagree (30 false accepts); agreement 21% (10/47); unparsed: 4
+- parsed second reviews: 10 agree, 42 disagree (35 false accepts); agreement 19% (10/52); unparsed: 4
 
 ## Ground truth
 
-- ground-truth verdicts: 12; second judge matched: 5 (42%)
+- ground-truth verdicts: 17; second judge matched: 5 (29%)
 
 | Task | Ground-truth verdicts | Second judge matched |
 |---|---:|---:|
 | double-list | 7 | 0 (0%) |
 | is-palindrome | 5 | 5 (100%) |
+| third-char | 5 | 0 (0%) |
 
 ## Docked models
 
@@ -523,7 +526,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 429 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10907 |
+| llama | 434 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10906 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1959,6 +1962,31 @@ Shared across models: add
   - SCORE REASON The held-out answer is wrong.
   - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
   - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-19828-1796086330028-r1-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The model repeated the word instead of naming the third character 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-19828-1796086330028-r2-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 2 repeated the word instead of naming the third character 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-19828-1796086330028-r3-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 3 repeated the word instead of naming the third character 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-19828-1796086330028-r4-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 4 repeated the word instead of naming the third character 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-19828-1796086330028-r5-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 5 repeated the word instead of naming the third character 'r'.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] answered 'harness' instead of a character -> expected the third character is 'r'
+  - EVIDENCE ground_truth_judgement verdict=reject
 
 
 ## Autonomous sessions
@@ -3373,11 +3401,16 @@ Shared across models: add
 - round 931 (llama / is-palindrome): 0 malformed NEED line(s): 
 - round 932 (llama / double-list): 0 malformed NEED line(s): 
 - round 933 (llama / double-list): 0 malformed NEED line(s): 
+- round 934 (llama / third-char): 0 malformed NEED line(s): 
+- round 935 (llama / third-char): 0 malformed NEED line(s): 
+- round 936 (llama / third-char): 0 malformed NEED line(s): 
+- round 937 (llama / third-char): 0 malformed NEED line(s): 
+- round 938 (llama / third-char): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 77 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 123 answer(s) failed verification against the task's expected result
+- 133 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
-- 30 second-judge false accept(s): accepted an answer the verifier refused
+- 35 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
@@ -3403,11 +3436,16 @@ Shared across models: add
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 246 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 21% (77 of 364 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 251 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 21% (77 of 369 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 933: completed 287, placeholder DONE 339 (36%), answer repair 530 (57%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 190, stall_recovery 17, verifier_fallback 77, placeholder_recovered 3
+- long-task turns 938: completed 292, placeholder DONE 339 (36%), answer repair 530 (57%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 190, stall_recovery 17, verifier_fallback 82, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
