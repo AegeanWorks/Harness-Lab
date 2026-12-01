@@ -1,1 +1,1 @@
-{"cycle":1,"verdict":"reject","review_reason":"The requested labelled result is absent.","keep_last":3,"max_steps":7,"score":2,"score_delta":0,"confidence":95,"prompt_tokens":0,"completion_tokens":0,"call_ms":38576,"added":[]}
+{"cycle":1,"verdict":"reject","review_reason":"The comparison is wrong.","keep_last":3,"max_steps":7,"score":1,"score_delta":0,"confidence":97,"prompt_tokens":0,"completion_tokens":0,"call_ms":10954,"added":[]}
