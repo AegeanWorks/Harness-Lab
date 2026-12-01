@@ -3256,3 +3256,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - The repeat is stable across cycles, so this is a capability limit, not a
   sampling fluke. Article: reverse-text 0 model completions / 3 assisted,
   ground truth 3 verdicts / 0 matches.
+
+## Wave 243 -- per-task worker success is published
+
+- Report: the worker success rate was global only, so a reader could not see
+  which tasks the worker itself solves. Failing-first tests
+  worker_success_is_split_per_task and article_splits_worker_success_per_task
+  were red; analysis now records unassisted correct/wrong answers per task
+  and the article publishes a table under Worker capability.
+- Published: is-palindrome 5/5 (100%), sum-pair 3/3 (100%). Only
+  provenance-known, unassisted verdicts count, so tasks completed through the
+  verifier fallback are absent by design rather than shown as failures.
+  397 lib tests green.

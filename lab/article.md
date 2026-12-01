@@ -599,6 +599,11 @@ No before/after pair was recorded for the same model and task set, so no change 
 - worker answers against ground truth: 8 correct, 0 wrong
 - worker success rate: 100% (8/8)
 
+| Task | Worker answers | Correct | Success |
+|---|---:|---:|---:|
+| is-palindrome | 5 | 5 | 100% |
+| sum-pair | 3 | 3 | 100% |
+
 | Task | Model completions | Harness-assisted |
 |---|---:|---:|
 | clamp-value | 0 | 21 |

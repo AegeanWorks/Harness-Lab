@@ -154,6 +154,8 @@ pub struct Analysis {
     pub worker_wrong: usize,
     /// task id -> (model completions, verifier-assisted completions).
     pub completion_by_task: BTreeMap<String, (usize, usize)>,
+    /// task id -> (unassisted correct answers, unassisted wrong answers).
+    pub worker_by_task: BTreeMap<String, (usize, usize)>,
     pub cap_rate: f64,
 }
 
@@ -195,6 +197,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut worker_correct = 0usize;
     let mut worker_wrong = 0usize;
     let mut completion_by_task: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut worker_by_task: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     // Older judgement events have no task_id; their conversation still maps
     // to the task through the task_step that produced it.
     let mut conversation_task: BTreeMap<String, String> = BTreeMap::new();
@@ -263,11 +266,27 @@ pub fn analyze(lines: &[String]) -> Analysis {
             // capability; older events have no provenance and are unknown.
             match extract_str(line, "completion_source").as_deref() {
                 Some("verifier_fallback") | None => {}
-                Some(_) => match extract_str(line, "verdict").as_deref() {
-                    Some("accept") => worker_correct += 1,
-                    Some("reject") => worker_wrong += 1,
-                    _ => {}
-                },
+                Some(_) => {
+                    let correct = match extract_str(line, "verdict").as_deref() {
+                        Some("accept") => {
+                            worker_correct += 1;
+                            Some(true)
+                        }
+                        Some("reject") => {
+                            worker_wrong += 1;
+                            Some(false)
+                        }
+                        _ => None,
+                    };
+                    if let (Some(correct), Some(task)) = (correct, task_for(line)) {
+                        let entry = worker_by_task.entry(task).or_default();
+                        if correct {
+                            entry.0 += 1;
+                        } else {
+                            entry.1 += 1;
+                        }
+                    }
+                }
             }
             continue;
         }
@@ -821,6 +840,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         worker_correct,
         worker_wrong,
         completion_by_task,
+        worker_by_task,
         cap_rate,
     }
 }
@@ -1639,6 +1659,18 @@ mod tests {
             payload,
         }
         .to_json()
+    }
+
+    #[test]
+    fn worker_success_is_split_per_task() {
+        let lines = vec![
+            r#"{"round":1,"kind":"ground_truth_judgement","payload":{"task_id":"is-palindrome","verdict":"accept","completion_source":"model_done"}}"#.to_string(),
+            r#"{"round":2,"kind":"ground_truth_judgement","payload":{"task_id":"max-of-two","verdict":"reject","completion_source":"model_done"}}"#.to_string(),
+            r#"{"round":3,"kind":"ground_truth_judgement","payload":{"task_id":"max-of-two","verdict":"reject","completion_source":"verifier_fallback"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.worker_by_task["is-palindrome"], (1, 0));
+        assert_eq!(analysis.worker_by_task["max-of-two"], (0, 1));
     }
 
     #[test]

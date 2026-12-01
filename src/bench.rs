@@ -1081,6 +1081,20 @@ impl BenchmarkReport {
                 worker_judged
             ));
         }
+        if !self.analysis.worker_by_task.is_empty() {
+            out.push_str("\n| Task | Worker answers | Correct | Success |\n");
+            out.push_str("|---|---:|---:|---:|\n");
+            for (task, (correct, wrong)) in &self.analysis.worker_by_task {
+                let judged = correct + wrong;
+                out.push_str(&format!(
+                    "| {} | {} | {} | {:.0}% |\n",
+                    task,
+                    judged,
+                    correct,
+                    *correct as f64 * 100.0 / judged as f64
+                ));
+            }
+        }
         if !self.analysis.completion_by_task.is_empty() {
             out.push_str("\n| Task | Model completions | Harness-assisted |\n");
             out.push_str("|---|---:|---:|\n");
@@ -2817,6 +2831,25 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn article_splits_worker_success_per_task() {
+        let mut analysis = Analysis::default();
+        analysis.worker_by_task.insert("is-palindrome".into(), (3, 0));
+        analysis.worker_by_task.insert("max-of-two".into(), (0, 2));
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Workers", &[]);
+        assert!(
+            article.contains("| Task | Worker answers | Correct | Success |"),
+            "{}",
+            article
+        );
+        assert!(article.contains("| is-palindrome | 3 | 3 | 100% |"), "{}", article);
+        assert!(article.contains("| max-of-two | 2 | 0 | 0% |"), "{}", article);
     }
 
     #[test]
