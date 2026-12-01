@@ -537,6 +537,21 @@ No before/after pair was recorded for the same model and task set, so no change 
 - worker answers against ground truth: 4 correct, 0 wrong
 - worker success rate: 100% (4/4)
 
+| Task | Model completions | Harness-assisted |
+|---|---:|---:|
+| clamp-value | 0 | 20 |
+| count-vowels | 3 | 1 |
+| double-list | 2 | 26 |
+| filter-evens | 2 | 2 |
+| format-report | 0 | 3 |
+| is-palindrome | 15 | 6 |
+| long-report | 25 | 0 |
+| max-of-two | 1 | 5 |
+| sum-pair | 163 | 0 |
+| third-char | 0 | 19 |
+| uppercase | 1 | 0 |
+| word-count | 0 | 20 |
+
 | Task | Ground-truth verdicts | Second judge matched |
 |---|---:|---:|
 | clamp-value | 7 | 0 (0%) |

@@ -1081,6 +1081,13 @@ impl BenchmarkReport {
                 worker_judged
             ));
         }
+        if !self.analysis.completion_by_task.is_empty() {
+            out.push_str("\n| Task | Model completions | Harness-assisted |\n");
+            out.push_str("|---|---:|---:|\n");
+            for (task, (model, assisted)) in &self.analysis.completion_by_task {
+                out.push_str(&format!("| {} | {} | {} |\n", task, model, assisted));
+            }
+        }
         if !self.analysis.ground_truth_by_task.is_empty() {
             out.push_str("\n| Task | Ground-truth verdicts | Second judge matched |\n");
             out.push_str("|---|---:|---:|\n");
@@ -2810,6 +2817,25 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn article_splits_completions_per_task() {
+        let mut analysis = Analysis::default();
+        analysis.completion_by_task.insert("is-palindrome".into(), (3, 0));
+        analysis.completion_by_task.insert("double-list".into(), (0, 3));
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Completions", &[]);
+        assert!(
+            article.contains("| Task | Model completions | Harness-assisted |"),
+            "{}",
+            article
+        );
+        assert!(article.contains("| is-palindrome | 3 | 0 |"), "{}", article);
+        assert!(article.contains("| double-list | 0 | 3 |"), "{}", article);
     }
 
     #[test]

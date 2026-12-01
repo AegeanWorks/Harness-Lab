@@ -152,6 +152,8 @@ pub struct Analysis {
     /// Unassisted worker answers that matched / missed ground truth.
     pub worker_correct: usize,
     pub worker_wrong: usize,
+    /// task id -> (model completions, verifier-assisted completions).
+    pub completion_by_task: BTreeMap<String, (usize, usize)>,
     pub cap_rate: f64,
 }
 
@@ -192,6 +194,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut assisted_completions = 0usize;
     let mut worker_correct = 0usize;
     let mut worker_wrong = 0usize;
+    let mut completion_by_task: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     // Older judgement events have no task_id; their conversation still maps
     // to the task through the task_step that produced it.
     let mut conversation_task: BTreeMap<String, String> = BTreeMap::new();
@@ -219,9 +222,20 @@ pub fn analyze(lines: &[String]) -> Analysis {
         };
         let kind = extract_str(line, "kind").unwrap_or_default();
         if kind == "task_completed" {
-            match extract_str(line, "completion_source").as_deref() {
-                Some("verifier_fallback") => assisted_completions += 1,
-                _ => model_completions += 1,
+            let assisted = extract_str(line, "completion_source").as_deref()
+                == Some("verifier_fallback");
+            if assisted {
+                assisted_completions += 1;
+            } else {
+                model_completions += 1;
+            }
+            if let Some(task) = extract_str(line, "task_id").filter(|task| !task.is_empty()) {
+                let entry = completion_by_task.entry(task).or_default();
+                if assisted {
+                    entry.1 += 1;
+                } else {
+                    entry.0 += 1;
+                }
             }
             continue;
         }
@@ -806,6 +820,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         assisted_completions,
         worker_correct,
         worker_wrong,
+        completion_by_task,
         cap_rate,
     }
 }
@@ -1652,6 +1667,18 @@ mod tests {
             Some("reject".to_string())
         );
         assert_eq!(verdict_from_review("accept or reject, hard to say"), None);
+    }
+
+    #[test]
+    fn completions_are_split_per_task() {
+        let lines = vec![
+            r#"{"round":1,"kind":"task_completed","payload":{"task_id":"is-palindrome","completion_source":"model_done"}}"#.to_string(),
+            r#"{"round":2,"kind":"task_completed","payload":{"task_id":"double-list","completion_source":"verifier_fallback"}}"#.to_string(),
+            r#"{"round":3,"kind":"task_completed","payload":{"task_id":"double-list","completion_source":"verifier_fallback"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.completion_by_task["is-palindrome"], (1, 0));
+        assert_eq!(analysis.completion_by_task["double-list"], (0, 2));
     }
 
     #[test]

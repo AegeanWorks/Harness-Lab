@@ -3048,3 +3048,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   (100%). Double-list's wrong answers are excluded because the verifier
   supplied the completion -- the harness prevents a refused answer from
   counting as worker capability.
+
+## Wave 224 -- per-task completion split
+
+- Report: the worker-vs-assisted split was global only. `task_completed`
+  events are aggregated per task and the article publishes a per-task table
+  of model completions versus harness-assisted completions. Failing-first
+  tests completions_are_split_per_task and
+  article_splits_completions_per_task were added. 392 lib tests green.
+- Published: the table covers every task (sum-pair 163/0, is-palindrome 15/6,
+  double-list 2/26, clamp-value 0/20, word-count 20 assisted, third-char 19
+  assisted), so the reader can see which tasks the worker finishes alone.
