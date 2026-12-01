@@ -3342,3 +3342,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   verdicts / 0 second-judge matches. The result matches waves 219 and 234:
   duplication is outside this worker's reach, so the task stays
   verifier-assisted.
+
+## Wave 251 -- format-report still copies placeholders
+
+- Autopilot 1 cycle on format-report with the bridge judge. The worker
+  produced <label>/<text> placeholder noise and said DONE without the
+  requested line; ground truth rejected the answer and the judge rejected it
+  (2/10). Commit 2e7cdae; the verifier supplied sum=5 via fallback.
+- The judge's defect ("end with the concrete line sum: 5") was applied for
+  the next prompt, but the session had already spent its budget. Compare wave
+  231: the concrete contract removes the copyable template yet the worker
+  still emits <label>, so this stays a capability limit. Article:
+  format-report 0 model completions / 11 assisted, ground truth 8 verdicts.
