@@ -251,6 +251,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (second-judge6) | 3 | not measured | 5233 (3/3) | 5762 (3/3) | 3190 (3/3) | 6747 (3/3) |
 | llama (truth-clamp) | 10 | not measured | 17798 (2/10) | 88992 (2/10) | 68208 (2/10) | 109776 (2/10) |
 | llama (truth-clamp2) | 15 | not measured | 26123 (2/15) | 195925 (2/15) | 76386 (2/15) | 315465 (2/15) |
+| llama (truth-clamp3) | 40 | not measured | 13566 (5/40) | 115878 (5/40) | 83563 (5/40) | 131603 (5/40) |
 | llama (truth-table-double) | 2 | not measured | 11803 (1/2) | 23606 (1/2) | 23606 (1/2) | 23606 (1/2) |
 | llama (truth-third-char) | 5 | not measured | 3293 (5/5) | 3278 (5/5) | 3175 (5/5) | 3500 (5/5) |
 | llama (truth-word-count) | 20 | not measured | 9192 (5/20) | 20398 (5/20) | 18781 (5/20) | 101326 (5/20) |
@@ -500,6 +501,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | second-judge6 | 3 | 1779 | 3190 | 5762 | 6747 |
 | llama | truth-clamp | 2 | 20784 | 68208 | 88992 | 109776 |
 | llama | truth-clamp2 | 2 | 119539 | 76386 | 195925 | 315465 |
+| llama | truth-clamp3 | 5 | 39489 | 83563 | 115878 | 131603 |
 | llama | truth-table-double | 1 | n=1 | 23606 | 23606 | 23606 |
 | llama | truth-third-char | 5 | 53 | 3175 | 3278 | 3500 |
 | llama | truth-word-count | 5 | 4178 | 18781 | 20398 | 101326 |
@@ -508,20 +510,20 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 212; fixture/demo arms: 32
+- real-model arms: 213; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
 
-- parsed second reviews: 10 agree, 49 disagree (42 false accepts); agreement 17% (10/59); unparsed: 4
+- parsed second reviews: 10 agree, 54 disagree (47 false accepts); agreement 16% (10/64); unparsed: 4
 
 ## Ground truth
 
-- ground-truth verdicts: 24; second judge matched: 5 (21%)
+- ground-truth verdicts: 29; second judge matched: 5 (17%)
 
 | Task | Ground-truth verdicts | Second judge matched |
 |---|---:|---:|
-| clamp-value | 2 | 0 (0%) |
+| clamp-value | 7 | 0 (0%) |
 | double-list | 7 | 0 (0%) |
 | is-palindrome | 5 | 5 (100%) |
 | third-char | 5 | 0 (0%) |
@@ -534,7 +536,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 479 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10927 |
+| llama | 519 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10946 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2030,6 +2032,31 @@ Shared across models: add
   - SCORE REASON The held-out answer is wrong.
   - DEFECT [major] reported 12 as the clamped value -> expected the clamped value is 10
   - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-2392-1796088843116-r1-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The model reported 12 as the clamped value; the clamped value is 10.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] reported 12 as the clamped value -> expected the clamped value is 10
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-2392-1796088843116-r2-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 2 reported 12 as the clamped value; the clamped value is 10.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] reported 12 as the clamped value -> expected the clamped value is 10
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-2392-1796088843116-r3-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 3 reported 12 as the clamped value; the clamped value is 10.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] reported 12 as the clamped value -> expected the clamped value is 10
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-2392-1796088843116-r4-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 4 reported 12 as the clamped value; the clamped value is 10.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] reported 12 as the clamped value -> expected the clamped value is 10
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-2392-1796088843116-r5-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 5 reported 12 as the clamped value; the clamped value is 10.
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] reported 12 as the clamped value -> expected the clamped value is 10
+  - EVIDENCE ground_truth_judgement verdict=reject
 
 
 ## Autonomous sessions
@@ -3494,11 +3521,51 @@ Shared across models: add
 - round 981 (llama / clamp-value): 0 malformed NEED line(s): 
 - round 982 (llama / clamp-value): 0 malformed NEED line(s): 
 - round 983 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 984 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 985 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 986 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 987 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 988 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 989 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 990 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 991 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 992 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 993 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 994 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 995 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 996 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 997 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 998 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 999 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1000 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1001 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1002 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1003 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1004 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1005 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1006 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1007 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1008 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1009 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1010 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1011 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1012 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1013 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1014 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1015 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1016 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1017 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1018 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1019 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1020 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1021 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1022 (llama / clamp-value): 0 malformed NEED line(s): 
+- round 1023 (llama / clamp-value): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 77 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 150 answer(s) failed verification against the task's expected result
+- 170 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
-- 42 second-judge false accept(s): accepted an answer the verifier refused
+- 47 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
 - AI review cites unverifiable evidence 'verification_failed observed=a expected=r' -- not present in the log
@@ -3536,11 +3603,16 @@ Shared across models: add
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 258 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 20% (77 of 376 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 263 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 20% (77 of 381 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 983: completed 299, placeholder DONE 360 (37%), answer repair 562 (57%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 190, stall_recovery 17, verifier_fallback 89, placeholder_recovered 3
+- long-task turns 1023: completed 304, placeholder DONE 370 (36%), answer repair 582 (57%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 190, stall_recovery 17, verifier_fallback 94, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

@@ -2998,3 +2998,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - The clamp row stays at 1 verdict because the remaining trials run at ~12
   slow steps each under the current load. They can be resumed with
   `repeat --task clamp-value`; the five-task ground-truth table is complete.
+
+## Wave 219 -- clamp-value five trials with ground truth
+
+- Repeated run: clamp-value x5 under `truth-clamp3` with ground truth and the
+  second judge. Every trial: worker 12, ground truth reject, primary reject,
+  secondary accept -> five `judge_false_accept` with `matches=false`. Table:
+  clamp-value 7 verdicts, 0 matches (0%); all five held-out tasks have rows.
+  Ground truth overall: 29 verdicts, 5 matches (17%).
