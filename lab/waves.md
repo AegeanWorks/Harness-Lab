@@ -3169,3 +3169,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   an output-shape defect, so the contract fixer correctly leaves the brief
   alone. Article: word-count 0 model completions / 24 assisted, ground truth
   9 verdicts / 0 matches.
+
+## Wave 236 -- clamp-value exhausts the step budget twice
+
+- Autopilot on clamp-value: 7 turns -> task_incomplete, budget tuned 7 -> 8;
+  rerun with the larger budget: 8 turns -> task_incomplete again, budget
+  tuned 8 -> 9. No review was requested, so no autopilot_cycle commit and no
+  fabricated verdict (the wave 172/228 guard).
+- Why the earlier repeat trials completed: the verifier fallback fires when
+  replies repeat (`no_progress`), and clamp's repeated noise triggered it.
+  The autopilot session emits a different unusable reply each turn, so the
+  fallback never fires and the budget tuner keeps raising the limit instead.
+  That mismatch is the next harness question: should an exhausted budget be
+  a labelled verifier fallback so the session is still judged?
