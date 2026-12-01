@@ -3309,3 +3309,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Published: 75 ground-truth verdicts, 6 matches (8%), false accepts 52,
   false rejects 0, unparsed 4. The 0.5B judge never rejects a correct worker
   either -- its failure is one-sided leniency, not noise. 400 lib tests green.
+
+## Wave 248 -- word-count rejects again
+
+- Autopilot 1 cycle on word-count with the bridge judge. The worker repeated
+  "The quick brown fox is the answer." and reported no number; ground truth
+  rejected it (expected 4) and the judge rejected it (1/10). Commit b081483;
+  the verifier supplied 4 via fallback.
+- Article: word-count 0 model completions / 25 assisted, ground truth 10
+  verdicts / 0 second-judge matches. Consistent with wave 235: counting is
+  outside the 135M worker's reach regardless of the contract wording.
