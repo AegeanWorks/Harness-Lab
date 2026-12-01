@@ -521,6 +521,8 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Ground truth
 
+- The deterministic verifier is the trusted correctness judge.
+- The model second judge is advisory: matched ground truth 5 of 34 (15%).
 - ground-truth verdicts: 34; second judge matched: 5 (15%)
 
 | Task | Ground-truth verdicts | Second judge matched |

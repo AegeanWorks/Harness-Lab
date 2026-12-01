@@ -1045,6 +1045,14 @@ impl BenchmarkReport {
         if self.analysis.ground_truth_judged == 0 {
             out.push_str("No ground-truth verdicts recorded yet.\n");
         } else {
+            out.push_str("- The deterministic verifier is the trusted correctness judge.\n");
+            out.push_str(&format!(
+                "- The model second judge is advisory: matched ground truth {} of {} ({:.0}%).\n",
+                self.analysis.judge_truth_matches,
+                self.analysis.ground_truth_judged,
+                self.analysis.judge_truth_matches as f64 * 100.0
+                    / self.analysis.ground_truth_judged as f64
+            ));
             out.push_str(&format!(
                 "- ground-truth verdicts: {}; second judge matched: {} ({:.0}%)\n",
                 self.analysis.ground_truth_judged,
@@ -2782,6 +2790,29 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn article_states_ground_truth_is_trusted_and_model_judge_advisory() {
+        let mut analysis = Analysis::default();
+        analysis.ground_truth_judged = 34;
+        analysis.judge_truth_matches = 5;
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Judges", &[]);
+        assert!(
+            article.contains("deterministic verifier is the trusted correctness judge"),
+            "{}",
+            article
+        );
+        assert!(
+            article.contains("model second judge is advisory"),
+            "{}",
+            article
+        );
+        assert!(article.contains("matched ground truth 5 of 34 (15%)"), "{}", article);
     }
 
     #[test]

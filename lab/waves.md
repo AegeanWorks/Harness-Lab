@@ -3017,3 +3017,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   produced ACCEPT from Qwen-0.5B -> five `judge_false_accept`. The 0.5B
   profile ignores the verifier verdict; the deterministic ground truth remains
   the trusted judge and the model judge stays advisory evidence.
+
+## Wave 221 -- the article names the trusted and advisory judges
+
+- Report: the article listed counts but not the judge hierarchy. The Ground
+  truth section now states "The deterministic verifier is the trusted
+  correctness judge" and "The model second judge is advisory: matched ground
+  truth 5 of 34 (15%)". Failing-first test
+  article_states_ground_truth_is_trusted_and_model_judge_advisory was red;
+  388 lib tests and 16 evidence tests green.
