@@ -1,14 +1,14 @@
-# Autopilot backlog -- cycle 1 (accept)
+# Autopilot backlog -- cycle 1 (reject)
 
-Judge reason: Correct final answer after a summary-only first turn.
+Judge reason: The requested number is absent.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
-## Strengths
+## Fix defect
 
-- correct final answer True -- task_step.raw step 2
+- no word count in the answer -- report the count 4
 
 ## Evidence
 
-- ground_truth_judgement verdict=accept
+- task_step.raw shows prose with no number
 
