@@ -3354,3 +3354,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   231: the concrete contract removes the copyable template yet the worker
   still emits <label>, so this stays a capability limit. Article:
   format-report 0 model completions / 11 assisted, ground truth 8 verdicts.
+
+## Wave 252 -- clamp-value rejects again under a 9-step budget
+
+- Autopilot 1 cycle on clamp-value with the bridge judge. The worker claimed
+  the clamp but reported 12 instead of 10; ground truth rejected the answer
+  (completion_source=verifier_fallback) and the judge rejected it 1/10.
+  Commit fd6dce6; the verifier supplied 10 via fallback.
+- Article: clamp-value 0 model completions / 22 assisted, ground truth 9
+  verdicts / 0 second-judge matches. Same outcome as wave 237 at 9 steps, so
+  the budget is not the binding constraint -- the bound check is.
