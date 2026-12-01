@@ -2987,3 +2987,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   request (no `ai_analysis` for r2+), so only one pair was measured. Table:
   clamp-value 1 verdict, 0 matches (0%); every held-out task now has a row.
   The missing review requests are the next investigation.
+
+## Wave 218 -- correction: no skipped-judge bug
+
+- Investigation: the missing clamp reviews in Wave 217 were not a harness
+  bug. `multi done` marks the end of one repeat; trials 2+ were still running
+  when the run was stopped. `ai_analysis` exists for r1, and the selected
+  judge is constructed unconditionally after completion. No code change was
+  needed.
+- The clamp row stays at 1 verdict because the remaining trials run at ~12
+  slow steps each under the current load. They can be resumed with
+  `repeat --task clamp-value`; the five-task ground-truth table is complete.
