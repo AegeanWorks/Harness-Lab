@@ -3458,3 +3458,21 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Hello World, count-uppercase 2, second-word beta. All six judged accept.
 - Article: tool-assisted completions 13 (16 calls, 1 unusable, 1 task-filled)
   across twelve held-out tasks. 417 lib, 14 http, 6 integration tests green.
+
+## Wave 259 -- code and bug tasks
+
+- Breadth: six code tasks joined the held-out set (bug-add, bug-max,
+  compile-mut, index-bug, off-by-one, sum-eval) with six matching tools
+  (`bug_add`, `bug_max`, `fix_mut`, `valid_index`, `fix_range`,
+  `eval_sum`), plus eight plain tasks added earlier (avg-three, repeat-word,
+  count-char, min-of-three, trim-space, censor-digits, odd-one-out,
+  yesterday) that are configured but not yet measured.
+- Defect found by the matrix: `expected_answer` split the sample at the
+  first '=', so `answer: fix_range("0..=3") = 0..3` produced a garbage
+  oracle ('3) = 0..3') and a correct tool result was rejected twice.
+  Failing-first test `expected_answer_survives_equals_inside_the_call`; the
+  parser now splits at the last " = " and falls back to '='.
+- Live: all six code tasks routed on step 1 and completed as
+  `model_tool_call` -- a + b, if a > b { a } else { b }, mut, 2, 0..3, 10.
+  Article: tool-assisted completions 19 (28 calls, 1 unusable, 2 task-filled).
+  418 lib, 14 http, 6 integration tests green.

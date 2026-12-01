@@ -37,7 +37,12 @@ pub fn expected_answer(sample: &str) -> Option<String> {
         .filter_map(|field| field.trim().strip_prefix("answer:"))
         .next()?
         .trim();
-    let (_, expected) = text.split_once('=')?;
+    // The sample separator is " = "; a call argument may itself contain '='
+    // (a range like 0..=3), so split at the last separator, not the first '='.
+    let (_, expected) = match text.rsplit_once(" = ") {
+        Some(pair) => pair,
+        None => text.split_once('=')?,
+    };
     let expected = expected.trim();
     if expected.is_empty() { None } else { Some(expected.to_string()) }
 }
@@ -90,6 +95,18 @@ mod tests {
         );
         assert_eq!(expected_answer("answer: uppercase(\"harness\") = HARNESS"), Some("HARNESS".into()));
         assert_eq!(expected_answer("no answer here"), None);
+    }
+
+    #[test]
+    fn expected_answer_survives_equals_inside_the_call() {
+        assert_eq!(
+            expected_answer("answer: fix_range(\"0..=3\") = 0..3"),
+            Some("0..3".to_string())
+        );
+        assert_eq!(
+            expected_answer("answer: eval_sum(\"1..=4\") = 10"),
+            Some("10".to_string())
+        );
     }
 
     #[test]

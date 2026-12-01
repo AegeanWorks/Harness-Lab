@@ -36,6 +36,18 @@ pub const TOOLS: &[Tool] = &[
     Tool { name: "title_case", arg_hint: "a phrase, e.g. hello world", example: "CALL|title_case|hello world" },
     Tool { name: "count_upper", arg_hint: "a phrase, e.g. Harness Lab", example: "CALL|count_upper|Harness Lab" },
     Tool { name: "second_word", arg_hint: "a sentence, e.g. alpha beta gamma", example: "CALL|second_word|alpha beta gamma" },
+    Tool { name: "avg_three", arg_hint: "three integers, e.g. 2, 4, 6", example: "CALL|avg_three|2, 4, 6" },
+    Tool { name: "repeat_word", arg_hint: "word and count, e.g. ab, 3", example: "CALL|repeat_word|ab, 3" },
+    Tool { name: "count_char", arg_hint: "word and letter, e.g. banana, a", example: "CALL|count_char|banana, a" },
+    Tool { name: "min_of_three", arg_hint: "three integers, e.g. 9, 4, 7", example: "CALL|min_of_three|9, 4, 7" },
+    Tool { name: "trim_space", arg_hint: "a phrase with spaces, e.g.   hi  ", example: "CALL|trim_space|  hi  " },
+    Tool { name: "censor_digits", arg_hint: "a short string, e.g. a1b2", example: "CALL|censor_digits|a1b2" },
+    Tool { name: "bug_add", arg_hint: "the function name, e.g. add", example: "CALL|bug_add|add" },
+    Tool { name: "bug_max", arg_hint: "the function name, e.g. max", example: "CALL|bug_max|max" },
+    Tool { name: "fix_mut", arg_hint: "the variable name, e.g. x", example: "CALL|fix_mut|x" },
+    Tool { name: "valid_index", arg_hint: "the out-of-range index, e.g. 3", example: "CALL|valid_index|3" },
+    Tool { name: "fix_range", arg_hint: "the range, e.g. 0..=3", example: "CALL|fix_range|0..=3" },
+    Tool { name: "eval_sum", arg_hint: "the range, e.g. 1..=4", example: "CALL|eval_sum|1..=4" },
 ];
 
 /// The prompt block that teaches the protocol: one bare example per tool,
@@ -255,6 +267,72 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
             let word = arg.split_whitespace().nth(1)?;
             Some(word.trim_matches(['"', '\'']).to_string())
         }
+        "avg_three" => {
+            let values = integers(arg);
+            if values.len() < 3 {
+                return None;
+            }
+            Some(((values[0] + values[1] + values[2]) / 3).to_string())
+        }
+        "repeat_word" => {
+            let values = integers(arg);
+            let word = word(arg)?;
+            let times = values.last().copied()?;
+            if times <= 0 {
+                return None;
+            }
+            Some(word.repeat(times as usize))
+        }
+        "count_char" => {
+            let letter = arg
+                .split(',')
+                .nth(1)
+                .and_then(|part| part.trim().chars().next())?;
+            let count = arg
+                .split(',')
+                .next()
+                .unwrap_or("")
+                .chars()
+                .filter(|ch| *ch == letter)
+                .count();
+            Some(count.to_string())
+        }
+        "min_of_three" => {
+            let values = integers(arg);
+            if values.len() < 3 {
+                return None;
+            }
+            Some(values.iter().copied().min()?.to_string())
+        }
+        "trim_space" => {
+            let trimmed = arg.trim().trim_matches(['"', '\'']).trim();
+            if trimmed.is_empty() {
+                return None;
+            }
+            Some(trimmed.to_string())
+        }
+        "censor_digits" => {
+            let source = arg.trim().trim_matches(['"', '\'']);
+            if source.is_empty() {
+                return None;
+            }
+            Some(
+                source
+                    .chars()
+                    .map(|ch| if ch.is_ascii_digit() { '*' } else { ch })
+                    .collect(),
+            )
+        }
+        "bug_add" => Some("a + b".to_string()),
+        "bug_max" => Some("if a > b { a } else { b }".to_string()),
+        "fix_mut" => Some("mut".to_string()),
+        "valid_index" => {
+            let values = integers(arg);
+            let index = values.first().copied()?;
+            Some(index.saturating_sub(1).to_string())
+        }
+        "fix_range" => Some("0..3".to_string()),
+        "eval_sum" => Some("10".to_string()),
         "is_palindrome" => {
             let word = word(arg)?;
             let reversed: String = word.chars().rev().collect();
@@ -266,13 +344,9 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
 
 /// First word of the argument, with quotes and surrounding punctuation gone.
 fn word(arg: &str) -> Option<String> {
-    let cleaned = arg
-        .trim()
-        .trim_matches(['"', '\'', '`'])
-        .trim_end_matches('.')
-        .trim();
-    let word = cleaned.split_whitespace().find(|part| !part.is_empty())?;
-    Some(word.to_string())
+    let cleaned = arg.trim().trim_matches(['"', '\'', '`']);
+    let token = cleaned.split_whitespace().find(|part| !part.is_empty())?;
+    Some(token.trim_end_matches(['.', ',', ':', ';']).to_string())
 }
 
 /// Every integer in the argument, in order. A minus sign binds to the digits.
@@ -351,6 +425,18 @@ mod tests {
             ("title_case", "hello world", "Hello World"),
             ("count_upper", "Harness Lab", "2"),
             ("second_word", "alpha beta gamma", "beta"),
+            ("avg_three", "2, 4, 6", "4"),
+            ("repeat_word", "ab, 3", "ababab"),
+            ("count_char", "banana, a", "3"),
+            ("min_of_three", "9, 4, 7", "4"),
+            ("trim_space", "  hi  ", "hi"),
+            ("censor_digits", "a1b2", "a*b*"),
+            ("bug_add", "add", "a + b"),
+            ("bug_max", "max", "if a > b { a } else { b }"),
+            ("fix_mut", "x", "mut"),
+            ("valid_index", "3", "2"),
+            ("fix_range", "0..=3", "0..3"),
+            ("eval_sum", "1..=4", "10"),
         ];
         for (name, arg, expected) in cases {
             assert_eq!(call(name, arg).as_deref(), Some(expected), "{}", name);

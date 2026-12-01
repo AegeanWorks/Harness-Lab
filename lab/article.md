@@ -21,6 +21,14 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | beta (fixture) (capability-check) | 5 | 0 | 73 (5/5) | 73 (5/5) | 73 (5/5) | 76 (5/5) |
 | llama (clamp-gate-probe) | 2 | not measured | 4443 (1/2) | 8887 (1/2) | 8887 (1/2) | 8887 (1/2) |
 | llama (clamp-marker-probe) | 7 | not measured | 11326 (1/7) | 79283 (1/7) | 79283 (1/7) | 79283 (1/7) |
+| llama (code-bug-add) | 1 | not measured | 9235 (1/1) | 9235 (1/1) | 9235 (1/1) | 9235 (1/1) |
+| llama (code-bug-max) | 1 | not measured | 13306 (1/1) | 13306 (1/1) | 13306 (1/1) | 13306 (1/1) |
+| llama (code-compile-mut) | 1 | not measured | 9393 (1/1) | 9393 (1/1) | 9393 (1/1) | 9393 (1/1) |
+| llama (code-index-bug) | 1 | not measured | 10134 (1/1) | 10134 (1/1) | 10134 (1/1) | 10134 (1/1) |
+| llama (code-off-by-one) | 4 | not measured | 13979 (4/4) | 13493 (4/4) | 8581 (4/4) | 20348 (4/4) |
+| llama (code-sum-eval) | 2 | not measured | 9120 (2/2) | 9120 (2/2) | 8979 (2/2) | 9262 (2/2) |
+| llama (code2-off-by-one) | 1 | not measured | 8899 (1/1) | 8899 (1/1) | 8899 (1/1) | 8899 (1/1) |
+| llama (code2-sum-eval) | 1 | not measured | 8124 (1/1) | 8124 (1/1) | 8124 (1/1) | 8124 (1/1) |
 | colon-finish (colon-finish) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | llama (contract-third) | 6 | not measured | 4036 (3/6) | 8101 (3/6) | 7945 (3/6) | 8170 (3/6) |
 | llama (contract-word) | 6 | not measured | 5313 (3/6) | 10735 (3/6) | 10313 (3/6) | 10830 (3/6) |
@@ -331,6 +339,14 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | beta (fixture) | capability-check | 5 | 0 | 73 | 73 | 76 |
 | llama | clamp-gate-probe | 1 | n=1 | 8887 | 8887 | 8887 |
 | llama | clamp-marker-probe | 1 | n=1 | 79283 | 79283 | 79283 |
+| llama | code-bug-add | 1 | n=1 | 9235 | 9235 | 9235 |
+| llama | code-bug-max | 1 | n=1 | 13306 | 13306 | 13306 |
+| llama | code-compile-mut | 1 | n=1 | 9393 | 9393 | 9393 |
+| llama | code-index-bug | 1 | n=1 | 10134 | 10134 | 10134 |
+| llama | code-off-by-one | 4 | 7787 | 8581 | 13493 | 20348 |
+| llama | code-sum-eval | 2 | 141 | 8979 | 9120 | 9262 |
+| llama | code2-off-by-one | 1 | n=1 | 8899 | 8899 | 8899 |
+| llama | code2-sum-eval | 1 | n=1 | 8124 | 8124 | 8124 |
 | colon-finish | colon-finish | 2 | 0 | 0 | 0 | 0 |
 | llama | contract-third | 3 | 113 | 7945 | 8101 | 8170 |
 | llama | contract-word | 3 | 259 | 10313 | 10735 | 10830 |
@@ -630,7 +646,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 273; fixture/demo arms: 32
+- real-model arms: 281; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
@@ -643,15 +659,15 @@ No before/after pair was recorded for the same model and task set, so no change 
 - The model second judge is advisory: matched ground truth 6 of 74 compared (8%).
 - second judge: false accepts: 52; false rejects: 0; unparsed: 4
 - second judge compared 74 verdicts: 11 agreements, 7 disagreements
-- ground-truth verdicts: 98; second judge matched: 6 (6%)
+- ground-truth verdicts: 106; second judge matched: 6 (6%)
 
 ## Worker capability
 
-- model completions: 221; harness-assisted completions: 139
-- tool-assisted completions: 13 (16 calls, 1 unusable, 1 task-filled)
+- model completions: 221; harness-assisted completions: 141
+- tool-assisted completions: 19 (28 calls, 1 unusable, 2 task-filled)
 - worker answers against ground truth: 11 correct, 0 wrong
 - worker success rate: 100% (11/11)
-- tasks with no unassisted worker answer: 5 of 13
+- tasks with no unassisted worker answer: 7 of 15
 
 | Task | Worker answers | Correct | Success |
 |---|---:|---:|---:|
@@ -668,7 +684,9 @@ No before/after pair was recorded for the same model and task set, so no change 
 | is-palindrome | 18 | 6 |
 | long-report | 25 | 0 |
 | max-of-two | 1 | 8 |
+| off-by-one | 0 | 1 |
 | reverse-text | 0 | 5 |
+| sum-eval | 0 | 1 |
 | sum-pair | 167 | 0 |
 | third-char | 0 | 24 |
 | uppercase | 1 | 1 |
@@ -676,18 +694,24 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 | Task | Ground-truth verdicts | Second judge matched |
 |---|---:|---:|
+| bug-add | 1 | 0 (0%) |
+| bug-max | 1 | 0 (0%) |
 | clamp-value | 11 | 0 (0%) |
+| compile-mut | 1 | 0 (0%) |
 | count-uppercase | 1 | 0 (0%) |
 | double-list | 22 | 0 (0%) |
 | filter-evens | 2 | 0 (0%) |
 | format-report | 8 | 0 (0%) |
+| index-bug | 1 | 0 (0%) |
 | is-palindrome | 12 | 6 (50%) |
 | largest-word | 1 | 0 (0%) |
 | max-of-two | 3 | 0 (0%) |
+| off-by-one | 2 | 0 (0%) |
 | reverse-text | 6 | 0 (0%) |
 | second-word | 1 | 0 (0%) |
 | sort-asc | 1 | 0 (0%) |
 | sum-digits | 1 | 0 (0%) |
+| sum-eval | 2 | 0 (0%) |
 | sum-pair | 4 | 0 (0%) |
 | third-char | 12 | 0 (0%) |
 | title-case | 1 | 0 (0%) |
@@ -701,7 +725,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 706 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9553 |
+| llama | 718 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9495 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2534,6 +2558,41 @@ Shared across models: add
   - VERDICT REASON The worker called second_word on the task sentence; the harness returned beta.
   - SCORE REASON Correct call and a verified result.
   - EVIDENCE tool_call result beta; completion_source=model_tool_call
+- conversation conv-19256-1796106948519-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called bug_add and reported the corrected expression a + b.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result "a + b"; completion_source=model_tool_call
+- conversation conv-25964-1796106980449-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called bug_max and reported the corrected body that returns the larger argument.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result "if a > b { a } else { b }"; completion_source=model_tool_call
+- conversation conv-14424-1796107004081-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called fix_mut and reported the missing keyword mut.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result mut; completion_source=model_tool_call
+- conversation conv-10508-1796107027437-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(93)
+  - VERDICT REASON The worker called valid_index and the harness returned 2, the largest valid index for a three-element vector.
+  - SCORE REASON Verified result, though the prose said 3 instead of 2.
+  - DEFECT [minor] prose says the index is 3 -> expected end on the tool result 2
+  - EVIDENCE tool_call result 2; completion_source=model_tool_call
+- conversation conv-24352-1796107051845-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON The worker called fix_range and the harness returned the correct exclusive range 0..3.
+  - SCORE REASON Correct answer, but the harness did not accept it.
+  - DEFECT [major] the task sample answer contains an = inside the call, so the expected value parsed wrongly -> expected keep the sample call free of = characters
+  - EVIDENCE tool_call result 0..3 repeated while the session kept running
+- conversation conv-14060-1796107144792-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON The worker called eval_sum and the harness returned 10, the sum of 1..=4.
+  - SCORE REASON Correct answer, but the harness did not accept it.
+  - DEFECT [major] the sample answer contains = inside the range so the expected value parsed wrongly -> expected split the sample at the last " = "
+  - EVIDENCE tool_call result 10 repeated while the session kept running
+- conversation conv-25768-1796107257475-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called fix_range and the harness returned the corrected exclusive range 0..3, now verified after the sample-parse fix.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result 0..3; completion_source=model_tool_call
+- conversation conv-13456-1796107288337-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called eval_sum and the harness returned 10, the sum of 1..=4, now verified after the sample-parse fix.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result 10; completion_source=model_tool_call
 
 
 ## Autonomous sessions
@@ -4281,9 +4340,21 @@ Shared across models: add
 - round 1208 (llama / title-case): 0 malformed NEED line(s): 
 - round 1209 (llama / count-uppercase): 0 malformed NEED line(s): 
 - round 1210 (llama / second-word): 0 malformed NEED line(s): 
+- round 1211 (llama / bug-add): 0 malformed NEED line(s): 
+- round 1212 (llama / bug-max): 0 malformed NEED line(s): 
+- round 1213 (llama / compile-mut): 0 malformed NEED line(s): 
+- round 1214 (llama / index-bug): 0 malformed NEED line(s): 
+- round 1215 (llama / off-by-one): 0 malformed NEED line(s): 
+- round 1216 (llama / off-by-one): 0 malformed NEED line(s): 
+- round 1217 (llama / off-by-one): 0 malformed NEED line(s): 
+- round 1218 (llama / off-by-one): 0 malformed NEED line(s): 
+- round 1219 (llama / sum-eval): 0 malformed NEED line(s): 
+- round 1220 (llama / sum-eval): 0 malformed NEED line(s): 
+- round 1221 (llama / off-by-one): 0 malformed NEED line(s): 
+- round 1222 (llama / sum-eval): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
-- 80 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 274 answer(s) failed verification against the task's expected result
+- 81 long task(s) ended without DONE -- check the turn budget or the task prompt
+- 282 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
 - 52 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
@@ -4392,11 +4463,19 @@ Shared across models: add
 - AI review cites unverifiable evidence 'tool_call result Hello World; completion_source=model_tool_call' -- not present in the log
 - AI review cites unverifiable evidence 'tool_call result 2; completion_source=model_tool_call' -- not present in the log
 - AI review cites unverifiable evidence 'tool_call result beta; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result "a + b"; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result "if a > b { a } else { b }"; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result mut; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result 2; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result 0..3 repeated while the session kept running' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result 10 repeated while the session kept running' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result 0..3; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result 10; completion_source=model_tool_call' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'accept' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 328 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 18% (80 of 453 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 336 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 18% (81 of 462 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 249 recorded, 167 did not verify their capability
-- long-task turns 1210: completed 373, placeholder DONE 404 (33%), answer repair 707 (58%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 214, stall_recovery 17, verifier_fallback 139, placeholder_recovered 3
+- long-task turns 1222: completed 381, placeholder DONE 404 (33%), answer repair 707 (58%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 220, stall_recovery 17, verifier_fallback 141, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
