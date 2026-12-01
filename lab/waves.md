@@ -3158,3 +3158,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - No prompt fix applied: the defect is the transformation itself, not the
   output shape, so the brief is left untouched. Article: double-list 2 model
   completions / 28 assisted, ground truth 17 verdicts / 0 matches.
+
+## Wave 235 -- word-count rejects; no number is produced
+
+- Autopilot 1 cycle on word-count with the bridge judge. The worker repeated
+  "The quick brown fox is the answer." and never reported a count; ground
+  truth rejected it and the judge rejected it (1/10). Commit 0be33ed; the
+  verifier supplied 4 via fallback.
+- No prompt fix applied: "report the count 4" is a missing computation, not
+  an output-shape defect, so the contract fixer correctly leaves the brief
+  alone. Article: word-count 0 model completions / 24 assisted, ground truth
+  9 verdicts / 0 matches.
