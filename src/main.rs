@@ -1069,6 +1069,35 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             continue;
         }
 
+        // Deterministic ground-truth opinion from the task brief: the model's
+        // last own answer compared with the expected result.
+        let ground_truth = expected_answer.as_deref().map(|oracle| {
+            let last_reply = transcript
+                .last()
+                .map(|(_, reply)| reply.as_str())
+                .unwrap_or("");
+            let observed = harness_lab::answer::extract_result(last_reply)
+                .filter(|value| !value.trim().is_empty())
+                .unwrap_or_else(|| last_reply.to_string());
+            let verdict = harness_lab::verify::ground_truth_verdict(&observed, oracle);
+            (observed, verdict)
+        });
+        if let (Some(oracle), Some((observed, verdict))) =
+            (expected_answer.as_ref(), ground_truth.as_ref())
+        {
+            log.append(
+                round,
+                "ground_truth_judgement",
+                &model,
+                vec![
+                    ("observed".into(), Value::Str(observed.clone())),
+                    ("expected".into(), Value::Str(oracle.clone())),
+                    ("verdict".into(), Value::Str(verdict.to_string())),
+                    ("conversation".into(), Value::Str(conversation.clone())),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+        }
         // Only after completion do we change the harness.
         let before_names = registry.names();
         let mut added = Vec::new();
@@ -1225,6 +1254,24 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                             (
                                 "secondary_raw".into(),
                                 Value::Str(second.raw.chars().take(200).collect()),
+                            ),
+                            (
+                                "ground_truth".into(),
+                                Value::Str(
+                                    ground_truth
+                                        .as_ref()
+                                        .map(|(_, verdict)| verdict.to_string())
+                                        .unwrap_or_default(),
+                                ),
+                            ),
+                            (
+                                "matches_ground_truth".into(),
+                                Value::Str(
+                                    ground_truth
+                                        .as_ref()
+                                        .map(|(_, verdict)| (*verdict == other.as_str()).to_string())
+                                        .unwrap_or_default(),
+                                ),
                             ),
                             ("conversation".into(), Value::Str(conversation.clone())),
                         ],

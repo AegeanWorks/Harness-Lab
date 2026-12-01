@@ -141,6 +141,8 @@ pub struct Analysis {
     pub judge_disagreements: usize,
     pub judge_unparsed: usize,
     pub judge_false_accepts: usize,
+    pub ground_truth_judged: usize,
+    pub judge_truth_matches: usize,
     pub cap_rate: f64,
 }
 
@@ -174,6 +176,8 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut judge_disagreements = 0usize;
     let mut judge_unparsed = 0usize;
     let mut judge_false_accepts = 0usize;
+    let mut ground_truth_judged = 0usize;
+    let mut judge_truth_matches = 0usize;
 
     for line in lines {
         let Some(round) = extract_num(line, "round") else {
@@ -182,6 +186,13 @@ pub fn analyze(lines: &[String]) -> Analysis {
         let kind = extract_str(line, "kind").unwrap_or_default();
         if kind == "verification_failed" {
             verification_failures += 1;
+            continue;
+        }
+        if line.contains("\"matches_ground_truth\":\"true\"") {
+            judge_truth_matches += 1;
+        }
+        if kind == "ground_truth_judgement" {
+            ground_truth_judged += 1;
             continue;
         }
         if kind == "judge_agreement" {
@@ -726,6 +737,8 @@ pub fn analyze(lines: &[String]) -> Analysis {
         judge_disagreements,
         judge_unparsed,
         judge_false_accepts,
+        ground_truth_judged,
+        judge_truth_matches,
         cap_rate,
     }
 }
@@ -1572,6 +1585,18 @@ mod tests {
             Some("reject".to_string())
         );
         assert_eq!(verdict_from_review("accept or reject, hard to say"), None);
+    }
+
+    #[test]
+    fn ground_truth_and_match_counts_are_aggregated() {
+        let lines = vec![
+            r#"{"round":1,"kind":"ground_truth_judgement","payload":{"observed":"12","expected":"10","verdict":"reject"}}"#.to_string(),
+            r#"{"round":2,"kind":"judge_false_accept","payload":{"matches_ground_truth":"true"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.ground_truth_judged, 1);
+        assert_eq!(analysis.judge_truth_matches, 1);
+        assert!(analysis.rounds.is_empty(), "{:?}", analysis.rounds);
     }
 
     #[test]

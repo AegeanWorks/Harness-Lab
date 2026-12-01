@@ -2912,3 +2912,17 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   Qwen-0.5B against [1, 2, 3] -> `judge_false_accept`. The expected value
   helps only as far as the second model can compare it; the 0.5B profile
   remains unreliable.
+
+## Wave 211 -- deterministic ground-truth opinion
+
+- Judge report: the model second judge false-accepts failing answers even with
+  the expected value, so there was no trusted second opinion. `cmd_multi` now
+  logs a deterministic `ground_truth_judgement` (the model's own last answer
+  compared with the task's expected result), and each second-judge event
+  records `ground_truth` and `matches_ground_truth`; the article publishes a
+  `## Ground truth` section. Failing-first tests
+  ground_truth_verdict_compares_the_observed_answer and
+  article_publishes_ground_truth_match_rate were added and are green.
+- Live: double-list produced ground-truth reject, primary reject, secondary
+  accept -> `judge_false_accept` with `matches_ground_truth=false`; the
+  article reports 0/1 second-judge matches. 383 lib tests green.

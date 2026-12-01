@@ -100,6 +100,15 @@ fn normalize_answer(text: &str) -> &str {
         .trim()
 }
 
+/// Deterministic second opinion from the task's expected answer.
+pub fn ground_truth_verdict(observed: &str, expected: &str) -> &'static str {
+    if answers_match(observed, expected) {
+        "accept"
+    } else {
+        "reject"
+    }
+}
+
 pub fn answers_match(observed: &str, expected: &str) -> bool {
     let observed = normalize_answer(observed);
     let expected = normalize_answer(expected);
@@ -159,6 +168,12 @@ mod tests {
                 expected: "5".into(),
             })
         );
+    }
+
+    #[test]
+    fn ground_truth_verdict_compares_the_observed_answer() {
+        assert_eq!(ground_truth_verdict("[2, 4, 6]", "[2, 4, 6]"), "accept");
+        assert_eq!(ground_truth_verdict("[1, 2, 3]", "[2, 4, 6]"), "reject");
     }
 
     #[test]

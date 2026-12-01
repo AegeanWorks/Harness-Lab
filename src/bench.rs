@@ -1041,6 +1041,18 @@ impl BenchmarkReport {
                 self.analysis.judge_unparsed
             ));
         }
+        out.push_str("\n## Ground truth\n\n");
+        if self.analysis.ground_truth_judged == 0 {
+            out.push_str("No ground-truth verdicts recorded yet.\n");
+        } else {
+            out.push_str(&format!(
+                "- ground-truth verdicts: {}; second judge matched: {} ({:.0}%)\n",
+                self.analysis.ground_truth_judged,
+                self.analysis.judge_truth_matches,
+                self.analysis.judge_truth_matches as f64 * 100.0
+                    / self.analysis.ground_truth_judged as f64
+            ));
+        }
         // Per-model ranking: capability/success first, then speed.
         let mut by_model: BTreeMap<String, Vec<&Arm>> = BTreeMap::new();
         for arm in &self.arms {
@@ -2755,6 +2767,21 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn article_publishes_ground_truth_match_rate() {
+        let mut analysis = Analysis::default();
+        analysis.ground_truth_judged = 4;
+        analysis.judge_truth_matches = 1;
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Truth", &[]);
+        assert!(article.contains("## Ground truth"), "{}", article);
+        assert!(article.contains("ground-truth verdicts: 4"), "{}", article);
+        assert!(article.contains("second judge matched: 1 (25%)"), "{}", article);
     }
 
     #[test]
