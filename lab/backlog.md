@@ -1,14 +1,14 @@
-# Autopilot backlog -- cycle 1 (accept)
+# Autopilot backlog -- cycle 1 (reject)
 
-Judge reason: Correct final answer after a summary-only first turn.
+Judge reason: The held-out answer is wrong.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
-## Strengths
+## Fix defect
 
-- correct final answer True -- task_step.raw step 2
+- returned the original list -- report [2, 4, 6]
 
 ## Evidence
 
-- ground_truth_judgement verdict=accept
+- task_step.raw repeats "Result: [1, 2, 3]"
 
