@@ -110,6 +110,12 @@ pub fn parse_call(raw: &str) -> Option<(String, String)> {
     None
 }
 
+/// Whether a reply names the tool at all, as a token (so `reverse_text`
+/// matches `CALL reverse_text` but not `reverse_textual`).
+pub fn mentions_tool(raw: &str, name: &str) -> bool {
+    raw.to_ascii_lowercase().split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_')).any(|token| token == name)
+}
+
 /// Execute one operation. Unknown names and unusable arguments return None.
 pub fn call(name: &str, arg: &str) -> Option<String> {
     let name = name.trim().to_ascii_lowercase();
@@ -309,6 +315,14 @@ mod tests {
             assert_eq!(task_call(need, sample).as_deref(), Some(expected));
         }
         assert!(task_call("not a need line", "answer: x(1) = 1").is_none());
+    }
+
+    #[test]
+    fn a_named_tool_is_detected_without_an_argument() {
+        assert!(mentions_tool("CALL reverse_text", "reverse_text"));
+        assert!(mentions_tool("call REVERSE_TEXT please", "reverse_text"));
+        assert!(!mentions_tool("CALL reverse_textual", "reverse_text"));
+        assert!(!mentions_tool("nothing here", "reverse_text"));
     }
 
     #[test]

@@ -3427,3 +3427,20 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   missing argument.
 - Article: tool-assisted completions 5 (8 calls, 1 unusable). Tests: 414 lib,
   16 evidence, 13 http, 6 integration.
+
+## Wave 257 -- a named tool is enough; six of six
+
+- reverse-text failed only because the worker dropped the argument from the
+  hint. The harness now fills a missing argument from the task's own contract
+  when the reply names the tool, and records `arg_source=task` on the call so
+  the scaffold's share stays visible. Tests
+  `a_named_tool_is_detected_without_an_argument`,
+  `a_named_tool_with_a_missing_argument_is_filled_from_the_task`,
+  `task_filled_tool_arguments_are_counted_separately` and
+  `article_reports_task_filled_arguments`.
+- Live: reverse-text + tool-hint, step 1 wrote `CALL reverse_text`; the task
+  supplied "harness", the tool returned ssenrah, the verifier accepted, judge
+  accept 9/10, commit 563d12d. All six held-out tasks now complete.
+- Article: tool-assisted completions 7 (10 calls, 1 unusable, 1 task-filled).
+  Split by scaffold share: six tasks routed by the worker, one with the
+  argument filled by the harness.

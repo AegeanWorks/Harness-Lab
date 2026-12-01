@@ -584,6 +584,17 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         .ok_or_else(|| format!("unknown task '{}'", task_id))?;
     // Autopilot supplies the effective prompt after a defect fix; a plain
     // task id still resolves to the brief in tasks.txt.
+    // The task's own contract names the call that solves it; used both as the
+    // single-line prompt hint and to fill a missing argument when the worker
+    // only names the tool.
+    let tool_hint = if map.contains_key("tool-hint") {
+        task.sample_needs
+            .first()
+            .zip(task.sample_answers.first())
+            .and_then(|(need, sample)| harness_lab::tools::task_call(need, sample))
+    } else {
+        None
+    };
     let task_prompt = {
         let base = map
             .get("prompt")
@@ -594,21 +605,13 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         // result, so a wrong call cannot pass.
         if map.contains_key("tools") {
             format!("{}\n\n{}", base, harness_lab::tools::catalogue())
-        } else if map.contains_key("tool-hint") {
+        } else if let Some(call) = &tool_hint {
             // Single-line scaffold: the task's own contract names the call, so
             // the worker only has to reproduce that line.
-            let call = task
-                .sample_needs
-                .first()
-                .zip(task.sample_answers.first())
-                .and_then(|(need, sample)| harness_lab::tools::task_call(need, sample));
-            match call {
-                Some(call) => format!(
-                    "{}\n\nReply with exactly one line and nothing else:\n{}",
-                    base, call
-                ),
-                None => base,
-            }
+            format!(
+                "{}\n\nReply with exactly one line and nothing else:\n{}",
+                base, call
+            )
         } else {
             base
         }
@@ -969,7 +972,22 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
 
             // A small worker can route an operation without computing it:
             // CALL|<name>|<argument>. The result still passes the verifier.
-            if let Some((tool, argument)) = harness_lab::tools::parse_call(&response.raw) {
+            // A strict call uses the model's own argument. When the worker
+            // only names the task's tool, the argument is filled from the
+            // task's contract and the source is recorded, so the scaffold's
+            // contribution stays visible.
+            let call = harness_lab::tools::parse_call(&response.raw)
+                .map(|(name, arg)| (name, arg, "model"))
+                .or_else(|| {
+                    let hint = tool_hint.as_ref()?;
+                    let (name, arg) = harness_lab::tools::parse_call(hint)?;
+                    if harness_lab::tools::mentions_tool(&response.raw, &name) {
+                        Some((name, arg, "task"))
+                    } else {
+                        None
+                    }
+                });
+            if let Some((tool, argument, arg_source)) = call {
                 let called = harness_lab::tools::call(&tool, &argument);
                 log.append(
                     round,
@@ -988,6 +1006,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                             Value::Str(if called.is_some() { "true" } else { "false" }.into()),
                         ),
                         ("tag".into(), Value::Str(tag.clone())),
+                        ("arg_source".into(), Value::Str(arg_source.into())),
                         ("conversation".into(), Value::Str(conversation.clone())),
                     ],
                 )

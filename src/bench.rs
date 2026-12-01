@@ -1115,10 +1115,11 @@ impl BenchmarkReport {
             self.analysis.model_completions, self.analysis.assisted_completions
         ));
         out.push_str(&format!(
-            "- tool-assisted completions: {} ({} calls, {} unusable)\n",
+            "- tool-assisted completions: {} ({} calls, {} unusable, {} task-filled)\n",
             self.analysis.tool_completions,
             self.analysis.tool_calls,
-            self.analysis.tool_call_failures
+            self.analysis.tool_call_failures,
+            self.analysis.tool_filled
         ));
         out.push_str(&format!(
             "- worker answers against ground truth: {} correct, {} wrong\n",
@@ -2920,6 +2921,24 @@ mod tests {
     }
 
     #[test]
+    fn article_reports_task_filled_arguments() {
+        let mut analysis = Analysis::default();
+        analysis.tool_calls = 4;
+        analysis.tool_completions = 2;
+        analysis.tool_filled = 1;
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Tools", &[]);
+        assert!(
+            article.contains("0 unusable, 1 task-filled"),
+            "{}",
+            article
+        );
+    }
+
+    #[test]
     fn article_reports_tool_assisted_completions() {
         let mut analysis = Analysis::default();
         analysis.tool_calls = 5;
@@ -2931,7 +2950,7 @@ mod tests {
         };
         let article = report.render_article("Tools", &[]);
         assert!(
-            article.contains("tool-assisted completions: 3 (5 calls, 1 unusable)"),
+            article.contains("tool-assisted completions: 3 (5 calls, 1 unusable, 0 task-filled)"),
             "{}",
             article
         );

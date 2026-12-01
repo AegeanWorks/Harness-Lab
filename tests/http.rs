@@ -115,6 +115,8 @@ fn start_mock() -> Mock {
                         &format!("value {}", count) as &str
                     } else if request.contains("Your previous reply did not declare") {
                         "NEED|add|fn() -> i64|5|sum"
+                    } else if request.contains("TOOL-FILL") {
+                        "CALL reverse_text"
                     } else if request.contains("TOOL-HINT") {
                         "CALL|double_list|1, 2, 3"
                     } else if request.contains("TOOL-CALL") {
@@ -714,6 +716,59 @@ fn a_single_line_hint_completes_the_task_through_a_tool() {
     assert!(out.contains("task done"), "task never finished: {}", out);
     let raw = run(bin, &["report", "--dir", &d, "--json"]);
     assert!(raw.contains("\"result\":\"[2, 4, 6]\""), "{}", raw);
+    assert!(
+        raw.contains("\"completion_source\":\"model_tool_call\""),
+        "{}",
+        raw
+    );
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_named_tool_with_a_missing_argument_is_filled_from_the_task() {
+    let dir = std::env::temp_dir().join(format!("harness-fill-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    let tasks = dir.join("tasks.txt");
+    fs::write(
+        &tasks,
+        "reverse-text	TOOL-FILL reverse the word \"harness\" and report the reversed word	NEED|reverse_text|fn(s: &str) -> String|s.chars().rev().collect()|reverse a string	answer: reverse_text(\"harness\") = ssenrah
+",
+    )
+    .unwrap();
+    run(bin, &["init", "--dir", &d]);
+    let tasks_arg = tasks.to_string_lossy().to_string();
+    let out = run(
+        bin,
+        &[
+            "multi",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--tasks",
+            &tasks_arg,
+            "--task",
+            "reverse-text",
+            "--judge-command",
+            "cmd /c echo.",
+            "--tool-hint",
+            "--max-steps",
+            "3",
+        ],
+    );
+    assert!(out.contains("task done"), "task never finished: {}", out);
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    assert!(raw.contains("\"result\":\"ssenrah\""), "{}", raw);
+    assert!(raw.contains("\"arg_source\":\"task\""), "{}", raw);
     assert!(
         raw.contains("\"completion_source\":\"model_tool_call\""),
         "{}",

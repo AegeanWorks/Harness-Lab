@@ -157,6 +157,8 @@ pub struct Analysis {
     pub tool_calls: usize,
     pub tool_call_failures: usize,
     pub tool_completions: usize,
+    /// Executed calls whose argument the harness filled from the task.
+    pub tool_filled: usize,
     /// task id -> (model completions, verifier-assisted completions).
     pub completion_by_task: BTreeMap<String, (usize, usize)>,
     /// task id -> (unassisted correct answers, unassisted wrong answers).
@@ -205,6 +207,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut tool_calls = 0usize;
     let mut tool_call_failures = 0usize;
     let mut tool_completions = 0usize;
+    let mut tool_filled = 0usize;
     let mut completion_by_task: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut worker_by_task: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     // Older judgement events have no task_id; their conversation still maps
@@ -237,6 +240,11 @@ pub fn analyze(lines: &[String]) -> Analysis {
             tool_calls += 1;
             if extract_str(line, "ok").as_deref() == Some("false") {
                 tool_call_failures += 1;
+            }
+            if extract_str(line, "arg_source").as_deref() == Some("task")
+                && extract_str(line, "ok").as_deref() != Some("false")
+            {
+                tool_filled += 1;
             }
             continue;
         }
@@ -869,6 +877,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         tool_calls,
         tool_call_failures,
         tool_completions,
+        tool_filled,
         completion_by_task,
         worker_by_task,
         cap_rate,
@@ -1696,6 +1705,18 @@ mod tests {
             payload,
         }
         .to_json()
+    }
+
+    #[test]
+    fn task_filled_tool_arguments_are_counted_separately() {
+        let lines = vec![
+            r#"{"round":1,"kind":"tool_call","payload":{"name":"reverse_text","arg_source":"task","ok":"true"}}"#.to_string(),
+            r#"{"round":1,"kind":"tool_call","payload":{"name":"reverse_text","arg_source":"task","ok":"false"}}"#.to_string(),
+            r#"{"round":1,"kind":"tool_call","payload":{"name":"add","arg_source":"model","ok":"true"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.tool_calls, 3);
+        assert_eq!(analysis.tool_filled, 1);
     }
 
     #[test]
