@@ -6,9 +6,9 @@ Generated from the AI review of the session. Every item cites the logged evidenc
 
 ## Fix defect
 
-- returned Harnessed and placeholders -- report ssenrah
+- returned Harnessed and <rem> noise -- report ssenrah
 
 ## Evidence
 
-- task_step.raw shows "Harnessed" and <rem> noise
+- task_step.raw shows "Harnessed" and <rem> placeholder lines
 
