@@ -1226,6 +1226,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                     &task_prompt,
                     &transcript_text,
                     expected_answer.as_deref(),
+                    ground_truth.as_ref().map(|(_, verdict)| *verdict),
                 );
                 if let Ok(second) = secondary.respond(&second_brief) {
                     let primary = harness_lab::analyze::verdict_from_review(&review_raw)

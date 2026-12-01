@@ -3006,3 +3006,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   secondary accept -> five `judge_false_accept` with `matches=false`. Table:
   clamp-value 7 verdicts, 0 matches (0%); all five held-out tasks have rows.
   Ground truth overall: 29 verdicts, 5 matches (17%).
+
+## Wave 220 -- verifier verdict in the second-judge prompt
+
+- Judge report: the second judge still false-accepted wrong answers when only
+  the expected value was shown. `build_second_judge_prompt` now also states
+  "The verifier judged the worker answer reject"; the prompt test asserts the
+  line. 387 lib tests green.
+- Live: double-list x5 with ground truth `reject` in the prompt still
+  produced ACCEPT from Qwen-0.5B -> five `judge_false_accept`. The 0.5B
+  profile ignores the verifier verdict; the deterministic ground truth remains
+  the trusted judge and the model judge stays advisory evidence.
