@@ -3277,3 +3277,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Article: sum-pair 4/4 worker answers correct (100%), 167 model completions;
   ground truth 4 verdicts. This keeps the accept side of the cycle record
   current next to the reject-heavy held-out tasks.
+
+## Wave 245 -- the 100% worker rate states its denominator
+
+- Report: a reader saw "worker success rate: 100% (9/9)" without learning how
+  much of the suite that covers. Failing-first test
+  article_states_how_many_tasks_have_no_unassisted_answer was red; the Worker
+  capability section now states "tasks with no unassisted worker answer: 5 of
+  13" from the completion table.
+- Published: model completions 219, harness-assisted 130, worker answers 9
+  correct / 0 wrong (100%), 5 of 13 tasks with no unassisted answer. 398 lib
+  tests green.

@@ -600,6 +600,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 - model completions: 219; harness-assisted completions: 130
 - worker answers against ground truth: 9 correct, 0 wrong
 - worker success rate: 100% (9/9)
+- tasks with no unassisted worker answer: 5 of 13
 
 | Task | Worker answers | Correct | Success |
 |---|---:|---:|---:|

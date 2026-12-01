@@ -1081,6 +1081,19 @@ impl BenchmarkReport {
                 worker_judged
             ));
         }
+        if !self.analysis.completion_by_task.is_empty() {
+            let total = self.analysis.completion_by_task.len();
+            let unmeasured = self
+                .analysis
+                .completion_by_task
+                .values()
+                .filter(|(model, _)| *model == 0)
+                .count();
+            out.push_str(&format!(
+                "- tasks with no unassisted worker answer: {} of {}\n",
+                unmeasured, total
+            ));
+        }
         if !self.analysis.worker_by_task.is_empty() {
             out.push_str("\n| Task | Worker answers | Correct | Success |\n");
             out.push_str("|---|---:|---:|---:|\n");
@@ -2831,6 +2844,24 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn article_states_how_many_tasks_have_no_unassisted_answer() {
+        let mut analysis = Analysis::default();
+        analysis.completion_by_task.insert("sum-pair".into(), (3, 0));
+        analysis.completion_by_task.insert("clamp-value".into(), (0, 4));
+        analysis.completion_by_task.insert("double-list".into(), (0, 5));
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Coverage", &[]);
+        assert!(
+            article.contains("tasks with no unassisted worker answer: 2 of 3"),
+            "{}",
+            article
+        );
     }
 
     #[test]
