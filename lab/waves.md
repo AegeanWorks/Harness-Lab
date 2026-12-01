@@ -3541,3 +3541,18 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Article: worker answers 19 correct / 0 wrong (100%), tasks with no
   unassisted answer 17 of 29. 418 lib, 16 evidence, 14 http and 6
   integration tests green.
+
+## Wave 264 -- the missing cell: qwen05 with the tool scaffold
+
+- Ran all 18 held-out tasks as qwen05 + --tool-hint (two batches; two 10060
+  drops killed runs mid-batch and the remainder was resumed from the log's
+  completion set). Result: 1 of 18 completed through the tool (min-of-three);
+  the other 17 fell back, even with the exact call line in the prompt.
+- The matrix is now complete and the size story is inverted: routing is not
+  size-independent -- the 135M worker routes 16/18 with the scaffold while
+  the 0.5B worker routes 1/18, though it solves 6/18 unassisted where the
+  135M solves 2. Bigger models compute more but follow the CALL contract
+  less; the scaffold and the capability do not stack.
+- Article: tool-assisted completions 29 (41 calls, 1 unusable, 5 task-filled).
+  This closes the 2x2: (135M, plain) 2, (135M, hint) 17, (0.5B, plain) 6,
+  (0.5B, hint) 1 -- each cell measured, none assumed.
