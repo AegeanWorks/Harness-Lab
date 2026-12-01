@@ -95,6 +95,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-23496-1796070093526) | 1 | not measured | 9563 (1/1) | 9563 (1/1) | 9563 (1/1) | 9563 (1/1) |
 | llama (cycle1-23512-1796069950848) | 1 | not measured | 9021 (1/1) | 9021 (1/1) | 9021 (1/1) | 9021 (1/1) |
 | alpha (fixture) (cycle1-23564-1795901985767) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
+| llama (cycle1-23576-1796092558273) | 6 | not measured | 7773 (6/6) | 8442 (6/6) | 4120 (6/6) | 10644 (6/6) |
 | qwen (cycle1-23584-1796050133495) | 1 | not measured | 19504 (1/1) | 19504 (1/1) | 19504 (1/1) | 19504 (1/1) |
 | llama (cycle1-23640-1795933625193) | 3 | not measured | 60372 (3/3) | 42104 (3/3) | 29593 (3/3) | 109419 (3/3) |
 | llama-adopt-r144 (cycle1-23976-1795878497288) | 6 | not measured | 561 (6/6) | 415 (6/6) | 183 (6/6) | 1256 (6/6) |
@@ -353,6 +354,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | cycle1-23496-1796070093526 | 1 | n=1 | 9563 | 9563 | 9563 |
 | llama | cycle1-23512-1796069950848 | 1 | n=1 | 9021 | 9021 | 9021 |
 | alpha (fixture) | cycle1-23564-1795901985767 | 1 | n=1 | 2 | 2 | 2 |
+| llama | cycle1-23576-1796092558273 | 6 | 3994 | 4120 | 8442 | 10644 |
 | qwen | cycle1-23584-1796050133495 | 1 | n=1 | 19504 | 19504 | 19504 |
 | llama | cycle1-23640-1795933625193 | 3 | 39913 | 29593 | 42104 | 109419 |
 | llama-adopt-r144 | cycle1-23976-1795878497288 | 6 | 446 | 183 | 415 | 1256 |
@@ -526,7 +528,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 221; fixture/demo arms: 32
+- real-model arms: 222; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
@@ -577,7 +579,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 559 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10737 |
+| llama | 565 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10736 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -3746,8 +3748,14 @@ Shared across models: add
 - round 1061 (llama / max-of-two): 0 malformed NEED line(s): 
 - round 1062 (llama / max-of-two): 0 malformed NEED line(s): 
 - round 1063 (llama / max-of-two): 0 malformed NEED line(s): 
+- round 1064 (llama / format-report): 0 malformed NEED line(s): 
+- round 1065 (llama / format-report): 0 malformed NEED line(s): 
+- round 1066 (llama / format-report): 0 malformed NEED line(s): 
+- round 1067 (llama / format-report): 0 malformed NEED line(s): 
+- round 1068 (llama / format-report): 0 malformed NEED line(s): 
+- round 1069 (llama / format-report): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
-- 77 long task(s) ended without DONE -- check the turn budget or the task prompt
+- 78 long task(s) ended without DONE -- check the turn budget or the task prompt
 - 204 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
 - 52 second-judge false accept(s): accepted an answer the verifier refused
@@ -3814,9 +3822,9 @@ Shared across models: add
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - judge repeated the same verdict/capability pair 283 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 19% (77 of 401 sessions) -- raise max_steps or shorten the task
+- long-task cap hit in 19% (78 of 402 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 223 recorded, 141 did not verify their capability
-- long-task turns 1063: completed 324, placeholder DONE 375 (35%), answer repair 623 (59%) -- tighten the DONE prompt or repair rule
+- long-task turns 1069: completed 324, placeholder DONE 376 (35%), answer repair 626 (59%) -- tighten the DONE prompt or repair rule
 - completion sources: model_done 195, stall_recovery 17, verifier_fallback 109, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

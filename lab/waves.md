@@ -3082,3 +3082,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   judge. The worker answered 11 for max(7, 4); ground truth reject, judge
   reject 1/10, commit 891ed29. The verifier supplied 7 via fallback, so the
   task is correctly recorded as a rejected model answer rather than a success.
+
+## Wave 228 -- format-report incomplete
+
+- Autopilot run: `autopilot --task format-report --cycles 1`. The worker did
+  not report DONE within 6 turns; the harness logged `review_missing` and
+  stopped without a cycle commit or a fabricated verdict (Wave 172 behaviour).
+  No review was produced, so no judge decision is recorded. The task needs a
+  longer turn budget or a stronger worker.
