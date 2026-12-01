@@ -1054,6 +1054,12 @@ impl BenchmarkReport {
                     / self.analysis.ground_truth_judged as f64
             ));
             out.push_str(&format!(
+                "- second judge: false accepts: {}; false rejects: {}; unparsed: {}\n",
+                self.analysis.judge_false_accepts,
+                self.analysis.judge_false_rejects,
+                self.analysis.judge_unparsed
+            ));
+            out.push_str(&format!(
                 "- ground-truth verdicts: {}; second judge matched: {} ({:.0}%)\n",
                 self.analysis.ground_truth_judged,
                 self.analysis.judge_truth_matches,
@@ -2844,6 +2850,28 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn article_reports_second_judge_false_accepts_and_false_rejects() {
+        let mut analysis = Analysis::default();
+        analysis.ground_truth_judged = 6;
+        analysis.judge_truth_matches = 2;
+        analysis.judge_false_accepts = 3;
+        analysis.judge_false_rejects = 1;
+        analysis.judge_unparsed = 2;
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Judge", &[]);
+        assert!(
+            article.contains(
+                "second judge: false accepts: 3; false rejects: 1; unparsed: 2"
+            ),
+            "{}",
+            article
+        );
     }
 
     #[test]

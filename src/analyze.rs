@@ -141,6 +141,7 @@ pub struct Analysis {
     pub judge_disagreements: usize,
     pub judge_unparsed: usize,
     pub judge_false_accepts: usize,
+    pub judge_false_rejects: usize,
     pub ground_truth_judged: usize,
     pub judge_truth_matches: usize,
     /// task id -> (ground-truth verdicts, second-judge matches).
@@ -189,6 +190,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut judge_disagreements = 0usize;
     let mut judge_unparsed = 0usize;
     let mut judge_false_accepts = 0usize;
+    let mut judge_false_rejects = 0usize;
     let mut ground_truth_judged = 0usize;
     let mut judge_truth_matches = 0usize;
     let mut ground_truth_by_task: BTreeMap<String, (usize, usize)> = BTreeMap::new();
@@ -300,6 +302,10 @@ pub fn analyze(lines: &[String]) -> Analysis {
         }
         if kind == "judge_unparsed" {
             judge_unparsed += 1;
+            continue;
+        }
+        if kind == "judge_false_reject" {
+            judge_false_rejects += 1;
             continue;
         }
         if kind == "judge_false_accept" {
@@ -832,6 +838,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         judge_disagreements,
         judge_unparsed,
         judge_false_accepts,
+        judge_false_rejects,
         ground_truth_judged,
         judge_truth_matches,
         ground_truth_by_task,
@@ -1511,6 +1518,13 @@ pub fn judge_event_kind(
         {
             "judge_false_accept"
         }
+        // A secondary reject that contradicts a primary accept is the
+        // symmetric false reject: the worker was right and the judge was not.
+        _ if secondary.trim().eq_ignore_ascii_case("reject")
+            && primary.trim().eq_ignore_ascii_case("accept") =>
+        {
+            "judge_false_reject"
+        }
         JudgeRelation::Agree => "judge_agreement",
         JudgeRelation::Disagree => "judge_disagreement",
     }
@@ -1793,6 +1807,18 @@ mod tests {
         assert_eq!(analysis.ground_truth_judged, 1);
         assert_eq!(analysis.judge_truth_matches, 1);
         assert!(analysis.rounds.is_empty(), "{:?}", analysis.rounds);
+    }
+
+    #[test]
+    fn second_judge_false_reject_is_its_own_event() {
+        assert_eq!(judge_event_kind("accept", "reject", 0), "judge_false_reject");
+        let lines = vec![
+            r#"{"round":1,"kind":"judge_false_reject","payload":{"task_id":"is-palindrome","matches_ground_truth":"false"}}"#.to_string(),
+            r#"{"round":2,"kind":"judge_false_accept","payload":{"task_id":"double-list","matches_ground_truth":"false"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.judge_false_rejects, 1);
+        assert_eq!(analysis.judge_false_accepts, 1);
     }
 
     #[test]

@@ -3297,3 +3297,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Article: is-palindrome 6/6 worker answers correct (100%), 17 model
   completions / 6 assisted, ground truth 11 verdicts / 6 second-judge matches
   (54%). The accept side of the record keeps pace with the reject side.
+
+## Wave 247 -- the advisory judge's error direction is measured
+
+- Report: judge counters tracked false accepts but not the symmetric error.
+  Failing-first tests second_judge_false_reject_is_its_own_event and
+  article_reports_second_judge_false_accepts_and_false_rejects were red; a
+  secondary reject that contradicts a primary accept now emits
+  judge_false_reject, analysis counts it, and the article publishes the
+  direction of the error.
+- Published: 75 ground-truth verdicts, 6 matches (8%), false accepts 52,
+  false rejects 0, unparsed 4. The 0.5B judge never rejects a correct worker
+  either -- its failure is one-sided leniency, not noise. 400 lib tests green.
