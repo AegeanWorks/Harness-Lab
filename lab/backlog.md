@@ -1,14 +1,14 @@
-# Autopilot backlog -- cycle 1 (accept)
+# Autopilot backlog -- cycle 1 (reject)
 
-Judge reason: Correct arithmetic and a clear final answer.
+Judge reason: The arithmetic is wrong.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
-## Strengths
+## Fix defect
 
-- correct sum of 2 and 3 -- task_step.raw
+- reported 11 as the larger value -- the larger value is 7
 
 ## Evidence
 
-- ground_truth_judgement verdict=accept
+- ground_truth_judgement verdict=reject
 
