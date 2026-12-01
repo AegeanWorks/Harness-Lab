@@ -3331,3 +3331,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - The four committed report artifacts (clean-bracket, recheck-bracket,
   tokenbudget2, heldout/qwen) were regenerated to the new schema and their
   recomputability tests are green again. 401 lib and 16 evidence tests pass.
+
+## Wave 250 -- double-list rejects again
+
+- Autopilot 1 cycle on double-list with the bridge judge. The worker returned
+  the input [1, 2, 3]; ground truth rejected it (expected [2, 4, 6]) and the
+  judge rejected it (1/10). Commit 7db99a7; the verifier supplied [2, 4, 6]
+  via fallback.
+- Article: double-list 2 model completions / 29 assisted, ground truth 18
+  verdicts / 0 second-judge matches. The result matches waves 219 and 234:
+  duplication is outside this worker's reach, so the task stays
+  verifier-assisted.
