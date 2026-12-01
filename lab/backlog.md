@@ -1,14 +1,14 @@
 # Autopilot backlog -- cycle 1 (reject)
 
-Judge reason: The requested labelled result is absent.
+Judge reason: The bound was never applied.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
 ## Fix defect
 
-- no labelled result line -- end with the concrete line sum: 5
+- reported 12 as the clamped value -- report 10 after clamping to the range 0 through 10
 
 ## Evidence
 
-- task_step.raw shows <label>/<text> lines and DONE with no result
+- task_step.raw repeats "reported as 12"
 
