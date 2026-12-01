@@ -3128,3 +3128,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   the autopilot stopped after two rejects. Concrete wording removes the
   copyable template but not the model's placeholder habit: format-report
   stays verifier-assisted (0 model completions, 10 assisted).
+
+## Wave 232 -- max-of-two is a capability failure, not a wording failure
+
+- Autopilot 2 cycles on max-of-two with the bridge judge. Both cycles the
+  worker said "The larger of 7 and 4 is 11"; ground truth rejected both and
+  the judge rejected both (1/10). Cycle 1 committed 98a1560; cycle 2 stopped
+  on two consecutive rejects without a commit.
+- No prompt fix was applied because the defect is arithmetic, not wording:
+  `apply_defect_fixes` only rewrites output contracts, so the autopilot
+  honestly leaves the brief alone instead of inventing guidance. The verifier
+  supplied 7 via fallback in both cycles. Article now: max-of-two 1 model
+  completion / 8 assisted, ground truth 3 verdicts / 0 matches.
