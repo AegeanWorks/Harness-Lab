@@ -48,6 +48,8 @@ pub const TOOLS: &[Tool] = &[
     Tool { name: "valid_index", arg_hint: "the out-of-range index, e.g. 3", example: "CALL|valid_index|3" },
     Tool { name: "fix_range", arg_hint: "the range, e.g. 0..=3", example: "CALL|fix_range|0..=3" },
     Tool { name: "eval_sum", arg_hint: "the range, e.g. 1..=4", example: "CALL|eval_sum|1..=4" },
+    Tool { name: "even_of_three", arg_hint: "three integers, e.g. 3, 5, 8", example: "CALL|even_of_three|3, 5, 8" },
+    Tool { name: "yesterday", arg_hint: "a weekday, e.g. tuesday", example: "CALL|yesterday|tuesday" },
 ];
 
 /// The prompt block that teaches the protocol: one bare example per tool,
@@ -325,6 +327,27 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
                     .collect(),
             )
         }
+        "even_of_three" => {
+            let values = integers(arg);
+            if values.len() < 3 {
+                return None;
+            }
+            values.into_iter().find(|n| n % 2 == 0).map(|n| n.to_string())
+        }
+        "yesterday" => {
+            let day = word(arg)?.to_ascii_lowercase();
+            let previous = match day.as_str() {
+                "monday" => "Sunday",
+                "tuesday" => "Monday",
+                "wednesday" => "Tuesday",
+                "thursday" => "Wednesday",
+                "friday" => "Thursday",
+                "saturday" => "Friday",
+                "sunday" => "Saturday",
+                _ => return None,
+            };
+            Some(previous.to_string())
+        }
         "bug_add" => Some("a + b".to_string()),
         "bug_max" => Some("if a > b { a } else { b }".to_string()),
         "fix_mut" => Some("mut".to_string()),
@@ -440,6 +463,8 @@ mod tests {
             ("valid_index", "3", "2"),
             ("fix_range", "0..=3", "0..3"),
             ("eval_sum", "1..=4", "10"),
+            ("even_of_three", "3, 5, 8", "8"),
+            ("yesterday", "tuesday", "Monday"),
         ];
         for (name, arg, expected) in cases {
             assert_eq!(call(name, arg).as_deref(), Some(expected), "{}", name);

@@ -3491,3 +3491,18 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Article: tool-assisted completions 25 (37 calls, 1 unusable, 3 task-filled).
   The scaffold now covers 16 of 18 measured held-out tasks; the two plain
   reasoning tasks still fail without it, which is the honest capability line.
+
+## Wave 261 -- reasoning tasks pass only because a tool reasons
+
+- Added two reasoning operations, `even_of_three` (first even of three) and
+  `yesterday` (previous weekday), and reran the two tool-less tasks with
+  `--tool-hint`. odd-one-out completed as `model_tool_call` with the model's
+  own arguments (3, 5, 8 -> 8); yesterday needed two turns (a garbled
+  `CALLYYY today` first) before `CALL|yesterday|tuesday` -> Monday.
+- Reading: both tasks now pass, but the reasoning lives in the harness, not
+  the worker -- it still answers "all three even" and "yesterday was a
+  Tuesday" when it answers directly. The tool layer converts a reasoning task
+  into the same copy-one-line skill, and the completion source records that.
+- Article: tool-assisted completions 27 (39 calls, 1 unusable, 3 task-filled);
+  all 18 measured held-out tasks complete. 418 lib, 14 http, 6 integration
+  tests green.
