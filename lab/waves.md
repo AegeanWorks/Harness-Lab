@@ -3107,3 +3107,24 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   autopilot stopped after two consecutive rejects without a cycle 2 commit.
   The defect -> prompt -> worker loop reached the worker; the 135M model
   copied the template instead of substituting the label sum.
+
+## Wave 231 -- escaped reviews parse; no verdict means no commit
+
+- Defect found while judging: reviews transported with literal backslash-n
+  instead of real newlines parsed as one unreadable line, so `ai_analysis`
+  recorded an empty verdict and the autopilot still committed
+  `verdict=""` (65a607b, 4078955). Correction: those two commits record a
+  transport artifact, not a judge decision; they are not evidence of accept
+  or reject.
+- Fix: `parse_ai_analysis` normalizes escaped newlines before splitting
+  (failing-first test `escaped_newlines_in_a_review_still_parse`), and the
+  autopilot now logs `review_invalid` and stops when the review carries no
+  protocol verdict (`review_verdict_usable` +
+  `only_real_verdicts_are_usable`). 395 lib, 16 evidence, 10 http and 6
+  integration tests green.
+- Model-driven run: format-report x2 with the concrete contract ("for
+  example sum: 5, never the words label or value"). Cycle 1 verdict reject
+  committed (e5446f1); cycle 2 still emitted "<label>5" and "<value>", so
+  the autopilot stopped after two rejects. Concrete wording removes the
+  copyable template but not the model's placeholder habit: format-report
+  stays verifier-assisted (0 model completions, 10 assisted).

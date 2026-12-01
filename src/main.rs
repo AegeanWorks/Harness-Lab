@@ -1623,6 +1623,27 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
             task_prompt = effective_task_prompt;
         }
         let verdict = extract_str(&review_line, "verdict").unwrap_or_default();
+        if !harness_lab::analyze::review_verdict_usable(&verdict) {
+            // An empty verdict means the judge never answered (timeout, empty
+            // transport). Committing that cycle would record a decision that
+            // was never made, so it stops like a missing review.
+            log.append(
+                cycle as u64,
+                "review_invalid",
+                "autopilot",
+                vec![
+                    ("tag".into(), Value::Str(tag.clone())),
+                    ("verdict".into(), Value::Str(verdict.clone())),
+                    (
+                        "reason".into(),
+                        Value::Str("review has no protocol verdict".into()),
+                    ),
+                ],
+            )
+            .map_err(|e| e.to_string())?;
+            eprintln!("autopilot stopped: review for tag {} has no verdict", tag);
+            break;
+        }
         let judge_reason = extract_str(&review_line, "reason").unwrap_or_default();
         let judge_score = extract_num(&review_line, "score").unwrap_or(0) as u8;
         let judge_confidence = extract_num(&review_line, "confidence")

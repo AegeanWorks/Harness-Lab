@@ -1200,7 +1200,11 @@ fn fields(line: &str, key: &str, count: usize) -> Option<Vec<String>> {
 /// Parse the AI review protocol from raw text.
 pub fn parse_ai_analysis(raw: &str) -> AiAnalysis {
     let mut result = AiAnalysis::default();
-    for line in raw.lines() {
+    // A review transported as a JSON string carries literal backslash-n
+    // between protocol lines. Normalize those before splitting so an escaped
+    // review is not silently parsed as one unreadable line.
+    let normalized = raw.replace("\\r\\n", "\n").replace("\\n", "\n");
+    for line in normalized.lines() {
         let line = line.trim();
         if let Some(parts) = fields(line, "VERDICT|", 2) {
             if ["accept", "reject", "revise"].contains(&parts[0].as_str()) {
@@ -1251,6 +1255,13 @@ pub fn parse_ai_analysis(raw: &str) -> AiAnalysis {
 pub fn parse_score(raw: &str) -> Option<(u8, String)> {
     let parsed = parse_ai_analysis(raw);
     parsed.score.map(|score| (score, parsed.score_reason))
+}
+
+/// A review only steers a cycle when it carries one of the protocol
+/// verdicts. Anything else (empty text, a timed-out bridge, prose) is an
+/// absent review, not an implicit accept.
+pub fn review_verdict_usable(verdict: &str) -> bool {
+    matches!(verdict.to_ascii_lowercase().as_str(), "accept" | "reject" | "revise")
 }
 
 /// Human-readable rendering of an analysis.
@@ -1628,6 +1639,26 @@ mod tests {
             payload,
         }
         .to_json()
+    }
+
+    #[test]
+    fn escaped_newlines_in_a_review_still_parse() {
+        // A JSON-encoded review may carry literal backslash-n instead of real
+        // newlines; the protocol must still be readable.
+        let raw = "VERDICT|reject|wrong sum\\nSCORE|1|incorrect\\nCONFIDENCE|90";
+        let parsed = parse_ai_analysis(raw);
+        assert_eq!(parsed.verdict.as_deref(), Some("reject"), "{:?}", parsed.verdict);
+        assert_eq!(parsed.score, Some(1));
+    }
+
+    #[test]
+    fn only_real_verdicts_are_usable() {
+        assert!(review_verdict_usable("accept"));
+        assert!(review_verdict_usable("Reject"));
+        assert!(review_verdict_usable("revise"));
+        assert!(!review_verdict_usable(""));
+        assert!(!review_verdict_usable("accepted"));
+        assert!(!review_verdict_usable("unknown"));
     }
 
     #[test]

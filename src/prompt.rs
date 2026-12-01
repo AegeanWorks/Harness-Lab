@@ -309,7 +309,7 @@ pub fn adapt_budget(
 const ANTI_ECHO: &str =
     "\nDo not restate the task. Reply with only the final result, one line.";
 const LABELLED_RESULT: &str =
-    "\nEnd with one labelled result line: <label>: <value> (for example sum: 5).";
+    "\nEnd with one labelled result line using the task's label (for example sum: 5, never the words label or value).";
 
 /// Add prompt-level fixes for defects the judge actually reported: an echoed
 /// task and an unlabelled or unstructured result. Each instruction is appended
@@ -427,6 +427,14 @@ mod tests {
         let (prompt, changed) = apply_defect_fixes("add two integers", &defects);
         assert!(changed);
         assert!(prompt.contains("labelled result line"), "{}", prompt);
+    }
+
+    #[test]
+    fn labelled_result_contract_has_no_copyable_placeholder() {
+        let (prompt, changed) = apply_defect_fixes("t", &["missing label".to_string()]);
+        assert!(changed);
+        assert!(!prompt.contains("<label>"), "{}", prompt);
+        assert!(prompt.contains("sum: 5"), "{}", prompt);
     }
 
     #[test]
