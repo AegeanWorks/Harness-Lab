@@ -3288,3 +3288,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Published: model completions 219, harness-assisted 130, worker answers 9
   correct / 0 wrong (100%), 5 of 13 tasks with no unassisted answer. 398 lib
   tests green.
+
+## Wave 246 -- is-palindrome accepted again
+
+- Autopilot 1 cycle on is-palindrome with the bridge judge. The worker
+  answered True for level; completion_source=model_done, ground truth and the
+  judge accepted (9/10). Commit fbc8780, autopilot satisfied.
+- Article: is-palindrome 6/6 worker answers correct (100%), 17 model
+  completions / 6 assisted, ground truth 11 verdicts / 6 second-judge matches
+  (54%). The accept side of the record keeps pace with the reject side.
