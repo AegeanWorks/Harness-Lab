@@ -3140,3 +3140,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   honestly leaves the brief alone instead of inventing guidance. The verifier
   supplied 7 via fallback in both cycles. Article now: max-of-two 1 model
   completion / 8 assisted, ground truth 3 verdicts / 0 matches.
+
+## Wave 233 -- model-driven accept on is-palindrome
+
+- Autopilot 1 cycle with `--tasks lab/tasks-heldout.txt`: the worker answered
+  True for level; ground truth and the judge both accepted (9/10),
+  `autopilot_satisfied`, commit bf1c567. Article: is-palindrome 16 model
+  completions / 6 assisted, ground truth 10 verdicts / 6 matches (60%).
+  The accept side of the cycle record stays sampled alongside the rejects.
