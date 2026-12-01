@@ -3212,3 +3212,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   sessions quickly: the model repeats the same wrong sentence each turn.
   Article: third-char 0 model completions / 24 assisted, ground truth 10
   verdicts / 0 matches.
+
+## Wave 239 -- uppercase returns a different word
+
+- Autopilot 1 cycle on uppercase with the bridge judge. Asked to uppercase
+  "harness", the worker answered "Harnessed"; ground truth rejected it and
+  the judge rejected it (1/10). Commit 45cbf69; the verifier supplied HARNESS
+  via fallback. Article: uppercase 1 model completion / 1 assisted, ground
+  truth 1 verdict / 0 matches. The failure is a substitution, not a casing
+  transform -- the model replaced the word instead of rewriting its case.

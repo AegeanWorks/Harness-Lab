@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- reject
+# Evolving harness: model comparison
 
 ## Method
 
@@ -2591,6 +2591,7 @@ Shared across models: add
 | 1 | reject | The requested number is absent. | 0 | 0 | 4958 | 3 |  |
 | 1 | reject | The bound was never applied. | 0 | 0 | 67941 | 3 |  |
 | 1 | reject | The held-out answer is wrong. | 0 | 0 | 7945 | 3 |  |
+| 1 | reject | The transformation is wrong. | 0 | 0 | 13340 | 3 |  |
 
 ## Generated test verification
 
@@ -2834,7 +2835,7 @@ Shared across models: add
 
 ## Wave trend
 
-262 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+263 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
