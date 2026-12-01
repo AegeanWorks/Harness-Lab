@@ -1,10 +1,10 @@
-# Autopilot cycle 1 -- reject
+# Evolving harness: model comparison
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value
+Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 
 ## Results
 
@@ -241,6 +241,7 @@ Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value
 | llama (cycle2-21552-1795934620674) | 2 | not measured | 17904 (2/2) | 17904 (2/2) | 12065 (2/2) | 23743 (2/2) |
 | llama (cycle2-21772-1796063697665) | 6 | not measured | 21876 (6/6) | 23926 (6/6) | 10799 (6/6) | 31124 (6/6) |
 | llama (cycle2-23060-1796071762418) | 2 | not measured | 9556 (2/2) | 9556 (2/2) | 8338 (2/2) | 10774 (2/2) |
+| llama (cycle2-25412-1796096389143) | 2 | not measured | 3899 (2/2) | 3899 (2/2) | 3417 (2/2) | 4382 (2/2) |
 | llama (cycle2-25864-1796095153198) | 2 | not measured | 6566 (2/2) | 6566 (2/2) | 5722 (2/2) | 7411 (2/2) |
 | llama (cycle2-30596-1795963940198) | 2 | not measured | 9347 (2/2) | 9347 (2/2) | 8340 (2/2) | 10355 (2/2) |
 | alpha (fixture) (cycle3-10264-1795875175806) | 2 | not measured | 1 (2/2) | 1 (2/2) | 1 (2/2) | 1 (2/2) |
@@ -519,6 +520,7 @@ Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value
 | llama | cycle2-21552-1795934620674 | 2 | 5839 | 12065 | 17904 | 23743 |
 | llama | cycle2-21772-1796063697665 | 6 | 7255 | 10799 | 23926 | 31124 |
 | llama | cycle2-23060-1796071762418 | 2 | 1218 | 8338 | 9556 | 10774 |
+| llama | cycle2-25412-1796096389143 | 2 | 483 | 3417 | 3899 | 4382 |
 | llama | cycle2-25864-1796095153198 | 2 | 845 | 5722 | 6566 | 7411 |
 | llama | cycle2-30596-1795963940198 | 2 | 1007 | 8340 | 9347 | 10355 |
 | alpha (fixture) | cycle3-10264-1795875175806 | 2 | 0 | 1 | 1 | 1 |
@@ -566,7 +568,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 241; fixture/demo arms: 32
+- real-model arms: 242; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
@@ -576,12 +578,12 @@ No before/after pair was recorded for the same model and task set, so no change 
 ## Ground truth
 
 - The deterministic verifier is the trusted correctness judge.
-- The model second judge is advisory: matched ground truth 6 of 66 (9%).
-- ground-truth verdicts: 66; second judge matched: 6 (9%)
+- The model second judge is advisory: matched ground truth 6 of 67 (9%).
+- ground-truth verdicts: 67; second judge matched: 6 (9%)
 
 ## Worker capability
 
-- model completions: 218; harness-assisted completions: 123
+- model completions: 218; harness-assisted completions: 124
 - worker answers against ground truth: 8 correct, 0 wrong
 - worker success rate: 100% (8/8)
 
@@ -596,7 +598,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | long-report | 25 | 0 |
 | max-of-two | 1 | 8 |
 | sum-pair | 166 | 0 |
-| third-char | 0 | 23 |
+| third-char | 0 | 24 |
 | uppercase | 1 | 0 |
 | word-count | 0 | 24 |
 
@@ -608,7 +610,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | is-palindrome | 10 | 6 (60%) |
 | max-of-two | 3 | 0 (0%) |
 | sum-pair | 3 | 0 (0%) |
-| third-char | 9 | 0 (0%) |
+| third-char | 10 | 0 (0%) |
 | word-count | 9 | 0 (0%) |
 
 ## Docked models
@@ -618,7 +620,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 641 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9992 |
+| llama | 643 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9908 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2308,6 +2310,11 @@ Shared across models: add
   - SCORE REASON The held-out answer is wrong.
   - DEFECT [major] answered 'h' instead of the third character -> expected report 'r' as the third character
   - EVIDENCE task_step.raw repeats "is 'h'"
+- conversation conv-25412-1796096468106-judge | subject llama | judge bridge | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The worker again named 'h' as the third character; the third character of harness is 'r'.
+  - SCORE REASON The held-out answer is still wrong.
+  - DEFECT [major] answered 'h' instead of the third character -> expected report 'r' as the third character
+  - EVIDENCE task_step.raw repeats "is 'h'"
 
 
 ## Autonomous sessions
@@ -2575,6 +2582,7 @@ Shared across models: add
 | 1 | reject | The held-out answer is wrong. | 0 | 0 | 12437 | 3 |  |
 | 1 | reject | The requested number is absent. | 0 | 0 | 4958 | 3 |  |
 | 1 | reject | The bound was never applied. | 0 | 0 | 67941 | 3 |  |
+| 1 | reject | The held-out answer is wrong. | 0 | 0 | 7945 | 3 |  |
 
 ## Generated test verification
 
@@ -2817,7 +2825,7 @@ Shared across models: add
 
 ## Wave trend
 
-261 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+262 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -3959,9 +3967,11 @@ Shared across models: add
 - round 1143 (llama / clamp-value): 0 malformed NEED line(s): 
 - round 1144 (llama / third-char): 0 malformed NEED line(s): 
 - round 1145 (llama / third-char): 0 malformed NEED line(s): 
+- round 1146 (llama / third-char): 0 malformed NEED line(s): 
+- round 1147 (llama / third-char): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 80 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 234 answer(s) failed verification against the task's expected result
+- 237 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
 - 52 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
@@ -4039,11 +4049,12 @@ Shared across models: add
 - AI review cites unverifiable evidence 'task_step.raw shows prose with no number' -- not present in the log
 - AI review cites unverifiable evidence 'task_step.raw repeats "reported as 12"' -- not present in the log
 - AI review cites unverifiable evidence 'task_step.raw repeats "is 'h'"' -- not present in the log
+- AI review cites unverifiable evidence 'task_step.raw repeats "is 'h'"' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 296 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 19% (80 of 421 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 297 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 19% (80 of 422 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 234 recorded, 152 did not verify their capability
-- long-task turns 1145: completed 341, placeholder DONE 389 (34%), answer repair 673 (59%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 198, stall_recovery 17, verifier_fallback 123, placeholder_recovered 3
+- long-task turns 1147: completed 342, placeholder DONE 389 (34%), answer repair 673 (59%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 198, stall_recovery 17, verifier_fallback 124, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

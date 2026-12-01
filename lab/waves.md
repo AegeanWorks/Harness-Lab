@@ -3200,3 +3200,15 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   and the cycle committed 2923af2. Article: clamp-value 0 model completions /
   21 assisted, ground truth 8 verdicts / 0 matches. 395 lib, 16 evidence, 11
   http and 6 integration tests green.
+
+## Wave 238 -- third-char rejects twice with 'h'
+
+- Autopilot 2 cycles on third-char with the bridge judge. Both cycles the
+  worker said the third character of "harness" is 'h'; ground truth rejected
+  both and the judge rejected both (1/10). Cycle 1 committed 8fc836c; cycle 2
+  stopped on two consecutive rejects and the verifier supplied 'r' via
+  fallback.
+- The repeated-reply fallback (not the exhausted-budget path) ended both
+  sessions quickly: the model repeats the same wrong sentence each turn.
+  Article: third-char 0 model completions / 24 assisted, ground truth 10
+  verdicts / 0 matches.
