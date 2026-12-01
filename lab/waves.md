@@ -2969,3 +2969,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   secondary accept -> five `judge_false_accept` with
   `matches_ground_truth=false`. Table: third-char 5 verdicts, 0 matches
   (0%).
+
+## Wave 216 -- ground truth for word-count
+
+- Repeated run: word-count x5 with ground truth and the second judge. Every
+  trial: worker gave no count, ground truth reject, primary reject, secondary
+  accept -> five `judge_false_accept` with `matches_ground_truth=false`.
+  Table: word-count 5 verdicts, 0 matches (0%). Clamp-value is the only
+  held-out task without a ground-truth row.
