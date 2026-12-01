@@ -115,6 +115,8 @@ fn start_mock() -> Mock {
                         &format!("value {}", count) as &str
                     } else if request.contains("Your previous reply did not declare") {
                         "NEED|add|fn() -> i64|5|sum"
+                    } else if request.contains("TOOL-HINT") {
+                        "CALL|double_list|1, 2, 3"
                     } else if request.contains("TOOL-CALL") {
                         "CALL|add|2 and 3"
                     } else if request.contains("You are working on this task")
@@ -665,6 +667,58 @@ fn multi_refuses_a_completion_that_fails_verification() {
     );
     assert!(raw.contains("\"expected\":\"2\""), "{}", raw);
     assert!(raw.contains("\"completion_source\":\"verifier_fallback\""), "{}", raw);
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_single_line_hint_completes_the_task_through_a_tool() {
+    let dir = std::env::temp_dir().join(format!("harness-hint-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    let tasks = dir.join("tasks.txt");
+    fs::write(
+        &tasks,
+        "double-list	TOOL-HINT double each integer in [1, 2, 3] and report the list	NEED|double_list|fn(xs: &[i64]) -> Vec<i64>|xs.iter().map(|x| x * 2).collect()|double a list	answer: double_list(&[1, 2, 3]) = [2, 4, 6]
+",
+    )
+    .unwrap();
+    run(bin, &["init", "--dir", &d]);
+    let tasks_arg = tasks.to_string_lossy().to_string();
+    let out = run(
+        bin,
+        &[
+            "multi",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--tasks",
+            &tasks_arg,
+            "--task",
+            "double-list",
+            "--judge-command",
+            "cmd /c echo.",
+            "--tool-hint",
+            "--max-steps",
+            "3",
+        ],
+    );
+    assert!(out.contains("task done"), "task never finished: {}", out);
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    assert!(raw.contains("\"result\":\"[2, 4, 6]\""), "{}", raw);
+    assert!(
+        raw.contains("\"completion_source\":\"model_tool_call\""),
+        "{}",
+        raw
+    );
     fs::remove_dir_all(&dir).unwrap();
 }
 

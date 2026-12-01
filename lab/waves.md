@@ -3394,3 +3394,20 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   called the wrong operation, and the verifier rejected it. Article:
   tool-assisted completions 0 (1 call, 0 unusable). The mechanism works; the
   catalogue wording does not yet route a 135M model.
+
+## Wave 255 -- one call line is enough for the worker
+
+- Report: with a menu of eleven calls the 135M model copied the list and
+  called `add` for a doubling task; a second run copied all five displayed
+  lines. The menu is the problem, not the protocol.
+- Change: `--tool-hint` derives the single call from the task's own NEED line
+  and sample answer (`answer: double_list(&[1, 2, 3]) = [2, 4, 6]` ->
+  `CALL|double_list|1, 2, 3`) and asks for exactly that one line. Failing
+  tests `task_calls_are_derived_from_the_sample_answer` and
+  `a_single_line_hint_completes_the_task_through_a_tool` cover it.
+- Live: double-list + tool-hint, first step:
+  `CALL|double_list|1, 2, 3` -> harness result `[2, 4, 6]` -> verified ->
+  `completion_source=model_tool_call`, judge accept 9/10, commit 2ca6037.
+  Article: tool-assisted completions 1 (3 calls, 0 unusable).
+- Reading: the worker cannot double a list, but it can reproduce one exact
+  call line. The harness now measures that skill separately from computing.

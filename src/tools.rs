@@ -32,15 +32,47 @@ pub const TOOLS: &[Tool] = &[
     Tool { name: "reverse_text", arg_hint: "one word, e.g. harness", example: "CALL|reverse_text|harness" },
 ];
 
-/// The prompt block that teaches the protocol, one exact line per tool.
+/// The prompt block that teaches the protocol: one bare example per tool,
+/// no argument prose. A small model copies whatever prose it sees, so every
+/// line here must be a call it is safe to copy verbatim.
 pub fn catalogue() -> String {
     let mut out = String::from(
-        "Call exactly one operation by writing one line:\nCALL|<name>|<argument copied from the task>\nOperations:\n",
+        "Reply with exactly one line and nothing else.\nCALL|<name>|<argument>\nUse the values from the task; do not copy this list.\nOperations:\n",
     );
     for tool in TOOLS {
-        out.push_str(&format!("  {}   ({})\n", tool.example, tool.arg_hint));
+        out.push_str(&format!("  {}\n", tool.example));
     }
     out
+}
+
+/// The one call that solves the task, derived from its own NEED contract and
+/// sample answer: `answer: double_list(&[1, 2, 3]) = [2, 4, 6]` becomes
+/// `CALL|double_list|1, 2, 3`. This is the single-line scaffold for workers
+/// that copy a list instead of choosing from it.
+pub fn task_call(need_line: &str, sample_answer: &str) -> Option<String> {
+    let need = crate::needs::parse_needs(need_line).into_iter().next()?;
+    let text = sample_answer.trim();
+    let after = text.strip_prefix("answer:")?.trim();
+    let open = after.find('(')?;
+    let close = after.rfind(')')?;
+    if close <= open {
+        return None;
+    }
+    let args = &after[open + 1..close];
+    let cleaned: String = args
+        .chars()
+        .filter(|ch| !matches!(ch, '&' | '[' | ']' | '"'))
+        .collect();
+    let parts: Vec<String> = cleaned
+        .split(',')
+        .map(str::trim)
+        .filter(|part| !part.is_empty())
+        .map(String::from)
+        .collect();
+    if parts.is_empty() {
+        return None;
+    }
+    Some(format!("CALL|{}|{}", need.name, parts.join(", ")))
 }
 
 /// Parse the first `CALL|name|argument` line of a reply.
@@ -228,6 +260,36 @@ mod tests {
     }
 
     #[test]
+    fn task_calls_are_derived_from_the_sample_answer() {
+        let cases = [
+            (
+                "NEED|double_list|fn(xs: &[i64]) -> Vec<i64>|xs.iter().map(|x| x * 2).collect()|double a list",
+                "answer: double_list(&[1, 2, 3]) = [2, 4, 6]",
+                "CALL|double_list|1, 2, 3",
+            ),
+            (
+                "NEED|clamp_value|fn(v: i64) -> i64|v.clamp(0, 10)|clamp to a range",
+                "answer: clamp_value(12) = 10",
+                "CALL|clamp_value|12",
+            ),
+            (
+                "NEED|format_result|fn(label: &str, value: i64) -> String|format!(\"{label}={value}\")|format a labelled result",
+                "answer: format_result(\"sum\", 5) = sum=5",
+                "CALL|format_result|sum, 5",
+            ),
+            (
+                "NEED|third_char|fn(s: &str) -> char|s.chars().nth(2).unwrap_or(' ')|third character of a string",
+                "answer: third_char(\"harness\") = r",
+                "CALL|third_char|harness",
+            ),
+        ];
+        for (need, sample, expected) in cases {
+            assert_eq!(task_call(need, sample).as_deref(), Some(expected));
+        }
+        assert!(task_call("not a need line", "answer: x(1) = 1").is_none());
+    }
+
+    #[test]
     fn unknown_tools_and_bad_arguments_return_none() {
         assert!(call("no_such_tool", "1").is_none());
         assert!(call("add", "2").is_none());
@@ -254,5 +316,17 @@ mod tests {
             assert!(text.contains(tool.name), "{}", tool.name);
             assert!(text.contains(tool.example), "{}", tool.example);
         }
+    }
+
+    #[test]
+    fn catalogue_carries_no_copiable_argument_prose() {
+        let text = catalogue();
+        assert!(text.contains("exactly one line"), "{}", text);
+        assert!(!text.contains("e.g."), "{}", text);
+        assert!(!text.contains(tool_prose_marker()), "{}", text);
+    }
+
+    fn tool_prose_marker() -> &'static str {
+        "(two integers"
     }
 }

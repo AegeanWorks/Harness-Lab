@@ -594,6 +594,21 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         // result, so a wrong call cannot pass.
         if map.contains_key("tools") {
             format!("{}\n\n{}", base, harness_lab::tools::catalogue())
+        } else if map.contains_key("tool-hint") {
+            // Single-line scaffold: the task's own contract names the call, so
+            // the worker only has to reproduce that line.
+            let call = task
+                .sample_needs
+                .first()
+                .zip(task.sample_answers.first())
+                .and_then(|(need, sample)| harness_lab::tools::task_call(need, sample));
+            match call {
+                Some(call) => format!(
+                    "{}\n\nReply with exactly one line and nothing else:\n{}",
+                    base, call
+                ),
+                None => base,
+            }
         } else {
             base
         }
@@ -1626,6 +1641,9 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         }
         if map.contains_key("tools") {
             inner.insert("tools".into(), "1".into());
+        }
+        if map.contains_key("tool-hint") {
+            inner.insert("tool-hint".into(), "1".into());
         }
         if let Some(answers) = map.get("answers") {
             inner.insert("answers".into(), answers.clone());
