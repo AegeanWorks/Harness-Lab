@@ -3075,3 +3075,10 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   judge. The worker answered "The sum of 2 and 3 is 5"; ground truth accept,
   judge accept 9/10, `autopilot_satisfied`, commit 909baff. This restores a
   model-driven wave after the contract experiments.
+
+## Wave 227 -- model-driven reject on max-of-two
+
+- Autopilot run: `autopilot --task max-of-two --cycles 1` with the bridge
+  judge. The worker answered 11 for max(7, 4); ground truth reject, judge
+  reject 1/10, commit 891ed29. The verifier supplied 7 via fallback, so the
+  task is correctly recorded as a rejected model answer rather than a success.
