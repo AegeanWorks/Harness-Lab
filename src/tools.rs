@@ -284,10 +284,12 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
             Some(word.repeat(times as usize))
         }
         "count_char" => {
+            // A model may quote the letter ('a'), so strip quotes first.
             let letter = arg
                 .split(',')
                 .nth(1)
-                .and_then(|part| part.trim().chars().next())?;
+                .map(|part| part.trim().trim_matches(['\'', '"']))
+                .and_then(|part| part.chars().next())?;
             let count = arg
                 .split(',')
                 .next()
@@ -428,6 +430,7 @@ mod tests {
             ("avg_three", "2, 4, 6", "4"),
             ("repeat_word", "ab, 3", "ababab"),
             ("count_char", "banana, a", "3"),
+            ("count_char", "banana, 'a'", "3"),
             ("min_of_three", "9, 4, 7", "4"),
             ("trim_space", "  hi  ", "hi"),
             ("censor_digits", "a1b2", "a*b*"),

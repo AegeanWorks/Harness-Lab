@@ -296,6 +296,15 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (hint-word-count) | 1 | not measured | 13116 (1/1) | 13116 (1/1) | 13116 (1/1) | 13116 (1/1) |
 | llama (hint2-clamp-value) | 1 | not measured | 10012 (1/1) | 10012 (1/1) | 10012 (1/1) | 10012 (1/1) |
 | llama (hint2-reverse-text) | 2 | not measured | 7435 (2/2) | 7435 (2/2) | 6885 (2/2) | 7986 (2/2) |
+| llama (more-avg-three) | 1 | not measured | 7785 (1/1) | 7785 (1/1) | 7785 (1/1) | 7785 (1/1) |
+| llama (more-censor-digits) | 1 | not measured | 9862 (1/1) | 9862 (1/1) | 9862 (1/1) | 9862 (1/1) |
+| llama (more-count-char) | 3 | not measured | 13990 (3/3) | 13670 (3/3) | 13098 (3/3) | 15203 (3/3) |
+| llama (more-min-of-three) | 1 | not measured | 8937 (1/1) | 8937 (1/1) | 8937 (1/1) | 8937 (1/1) |
+| llama (more-odd-one-out) | 2 | not measured | 7965 (2/2) | 7965 (2/2) | 6954 (2/2) | 8976 (2/2) |
+| llama (more-repeat-word) | 1 | not measured | 15322 (1/1) | 15322 (1/1) | 15322 (1/1) | 15322 (1/1) |
+| llama (more-trim-space) | 1 | not measured | 8647 (1/1) | 8647 (1/1) | 8647 (1/1) | 8647 (1/1) |
+| llama (more-yesterday) | 2 | not measured | 11782 (2/2) | 11782 (2/2) | 6525 (2/2) | 17040 (2/2) |
+| llama (more2-count-char) | 1 | not measured | 16047 (1/1) | 16047 (1/1) | 16047 (1/1) | 16047 (1/1) |
 | placeholder-recovery (placeholder-after) | 2 | not measured | 0 (2/2) | 0 (2/2) | 0 (2/2) | 0 (2/2) |
 | llama (realmodel-before) | 5 | 0 | 6972 (5/5) | 3188 (5/5) | 1229 (5/5) | 17302 (5/5) |
 | prompt-check (run) | 5 | 4 | 72 (5/5) | 70 (5/5) | 69 (5/5) | 79 (5/5) |
@@ -614,6 +623,15 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | hint-word-count | 1 | n=1 | 13116 | 13116 | 13116 |
 | llama | hint2-clamp-value | 1 | n=1 | 10012 | 10012 | 10012 |
 | llama | hint2-reverse-text | 2 | 551 | 6885 | 7435 | 7986 |
+| llama | more-avg-three | 1 | n=1 | 7785 | 7785 | 7785 |
+| llama | more-censor-digits | 1 | n=1 | 9862 | 9862 | 9862 |
+| llama | more-count-char | 3 | 1053 | 13098 | 13670 | 15203 |
+| llama | more-min-of-three | 1 | n=1 | 8937 | 8937 | 8937 |
+| llama | more-odd-one-out | 2 | 1011 | 6954 | 7965 | 8976 |
+| llama | more-repeat-word | 1 | n=1 | 15322 | 15322 | 15322 |
+| llama | more-trim-space | 1 | n=1 | 8647 | 8647 | 8647 |
+| llama | more-yesterday | 2 | 5257 | 6525 | 11782 | 17040 |
+| llama | more2-count-char | 1 | n=1 | 16047 | 16047 | 16047 |
 | placeholder-recovery | placeholder-after | 2 | 0 | 0 | 0 | 0 |
 | llama | realmodel-before | 5 | 6781 | 1229 | 3188 | 17302 |
 | prompt-check | run | 5 | 4 | 69 | 70 | 79 |
@@ -646,7 +664,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 281; fixture/demo arms: 32
+- real-model arms: 290; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
@@ -659,15 +677,15 @@ No before/after pair was recorded for the same model and task set, so no change 
 - The model second judge is advisory: matched ground truth 6 of 74 compared (8%).
 - second judge: false accepts: 52; false rejects: 0; unparsed: 4
 - second judge compared 74 verdicts: 11 agreements, 7 disagreements
-- ground-truth verdicts: 106; second judge matched: 6 (6%)
+- ground-truth verdicts: 115; second judge matched: 6 (5%)
 
 ## Worker capability
 
-- model completions: 221; harness-assisted completions: 141
-- tool-assisted completions: 19 (28 calls, 1 unusable, 2 task-filled)
+- model completions: 221; harness-assisted completions: 144
+- tool-assisted completions: 25 (37 calls, 1 unusable, 3 task-filled)
 - worker answers against ground truth: 11 correct, 0 wrong
 - worker success rate: 100% (11/11)
-- tasks with no unassisted worker answer: 7 of 15
+- tasks with no unassisted worker answer: 10 of 18
 
 | Task | Worker answers | Correct | Success |
 |---|---:|---:|---:|
@@ -677,6 +695,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | Task | Model completions | Harness-assisted |
 |---|---:|---:|
 | clamp-value | 0 | 23 |
+| count-char | 0 | 1 |
 | count-vowels | 3 | 1 |
 | double-list | 2 | 31 |
 | filter-evens | 2 | 4 |
@@ -684,6 +703,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | is-palindrome | 18 | 6 |
 | long-report | 25 | 0 |
 | max-of-two | 1 | 8 |
+| odd-one-out | 0 | 1 |
 | off-by-one | 0 | 1 |
 | reverse-text | 0 | 5 |
 | sum-eval | 0 | 1 |
@@ -691,13 +711,17 @@ No before/after pair was recorded for the same model and task set, so no change 
 | third-char | 0 | 24 |
 | uppercase | 1 | 1 |
 | word-count | 0 | 25 |
+| yesterday | 0 | 1 |
 
 | Task | Ground-truth verdicts | Second judge matched |
 |---|---:|---:|
+| avg-three | 1 | 0 (0%) |
 | bug-add | 1 | 0 (0%) |
 | bug-max | 1 | 0 (0%) |
+| censor-digits | 1 | 0 (0%) |
 | clamp-value | 11 | 0 (0%) |
 | compile-mut | 1 | 0 (0%) |
+| count-char | 2 | 0 (0%) |
 | count-uppercase | 1 | 0 (0%) |
 | double-list | 22 | 0 (0%) |
 | filter-evens | 2 | 0 (0%) |
@@ -706,7 +730,10 @@ No before/after pair was recorded for the same model and task set, so no change 
 | is-palindrome | 12 | 6 (50%) |
 | largest-word | 1 | 0 (0%) |
 | max-of-two | 3 | 0 (0%) |
+| min-of-three | 1 | 0 (0%) |
+| odd-one-out | 1 | 0 (0%) |
 | off-by-one | 2 | 0 (0%) |
+| repeat-word | 1 | 0 (0%) |
 | reverse-text | 6 | 0 (0%) |
 | second-word | 1 | 0 (0%) |
 | sort-asc | 1 | 0 (0%) |
@@ -715,8 +742,10 @@ No before/after pair was recorded for the same model and task set, so no change 
 | sum-pair | 4 | 0 (0%) |
 | third-char | 12 | 0 (0%) |
 | title-case | 1 | 0 (0%) |
+| trim-space | 1 | 0 (0%) |
 | uppercase | 1 | 0 (0%) |
 | word-count | 11 | 0 (0%) |
+| yesterday | 1 | 0 (0%) |
 
 ## Docked models
 
@@ -725,7 +754,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 718 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9495 |
+| llama | 731 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9524 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2593,6 +2622,45 @@ Shared across models: add
   - VERDICT REASON The worker called eval_sum and the harness returned 10, the sum of 1..=4, now verified after the sample-parse fix.
   - SCORE REASON Correct call and a verified result.
   - EVIDENCE tool_call result 10; completion_source=model_tool_call
+- conversation conv-21176-1796107471894-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called avg_three with the task values; the harness returned 4.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result 4; completion_source=model_tool_call
+- conversation conv-19704-1796107507849-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(92)
+  - VERDICT REASON The worker named repeat_word with a malformed line and the task supplied the arguments; the harness returned ababab.
+  - SCORE REASON Verified result, but the call line itself was malformed.
+  - STRENGTH named the right operation (evidence: task_step.raw step 1: CALL repeat_word, 3)
+  - EVIDENCE tool_call arg_source=task result ababab
+- conversation conv-22544-1796107562728-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(7) | confidence Some(88)
+  - VERDICT REASON The worker called count_char with the task word and letter; the expected count is 3.
+  - SCORE REASON Correct call, but the harness rejected it.
+  - DEFECT [major] the tool treated the quoted letter 'a' as the quote character -> expected strip quotes before reading the letter
+- conversation conv-26116-1796107647818-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called min_of_three with the task values; the harness returned 4.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result 4; completion_source=model_tool_call
+- conversation conv-4020-1796107698963-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called trim_space and the harness returned the trimmed word hi.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result hi; completion_source=model_tool_call
+- conversation conv-26096-1796107722890-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called censor_digits on the task string; the harness returned a*b*.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result a*b*; completion_source=model_tool_call
+- conversation conv-8340-1796107752779-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(6) | confidence Some(86)
+  - VERDICT REASON The worker's final line is Result: 8, the even number of 3, 5 and 8, though its first turn wrongly called all three even.
+  - SCORE REASON Right final answer after a wrong first claim; the verifier supplied the completion.
+  - DEFECT [minor] first turn said all three numbers are even -> expected state only 8 as even
+  - EVIDENCE task_completed completion_source=verifier_fallback summary=8
+- conversation conv-1684-1796107847439-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(95)
+  - VERDICT REASON The worker said yesterday was a Tuesday; if today is Tuesday, yesterday is Monday.
+  - SCORE REASON The weekday answer is wrong and the completion came from the verifier.
+  - DEFECT [major] answered Tuesday -> expected report Monday
+  - EVIDENCE task_step.raw step 1 says "yesterday was a Tuesday"
+- conversation conv-24564-1796107926392-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called count_char with the quoted letter; the harness returned 3 after the quote-handling fix.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result 3; completion_source=model_tool_call
 
 
 ## Autonomous sessions
@@ -4352,9 +4420,22 @@ Shared across models: add
 - round 1220 (llama / sum-eval): 0 malformed NEED line(s): 
 - round 1221 (llama / off-by-one): 0 malformed NEED line(s): 
 - round 1222 (llama / sum-eval): 0 malformed NEED line(s): 
+- round 1223 (llama / avg-three): 0 malformed NEED line(s): 
+- round 1224 (llama / repeat-word): 0 malformed NEED line(s): 
+- round 1225 (llama / count-char): 0 malformed NEED line(s): 
+- round 1226 (llama / count-char): 0 malformed NEED line(s): 
+- round 1227 (llama / count-char): 0 malformed NEED line(s): 
+- round 1228 (llama / min-of-three): 0 malformed NEED line(s): 
+- round 1229 (llama / trim-space): 0 malformed NEED line(s): 
+- round 1230 (llama / censor-digits): 0 malformed NEED line(s): 
+- round 1231 (llama / odd-one-out): 0 malformed NEED line(s): 
+- round 1232 (llama / odd-one-out): 0 malformed NEED line(s): 
+- round 1233 (llama / yesterday): 0 malformed NEED line(s): 
+- round 1234 (llama / yesterday): 0 malformed NEED line(s): 
+- round 1235 (llama / count-char): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 81 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 282 answer(s) failed verification against the task's expected result
+- 288 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
 - 52 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
@@ -4471,11 +4552,19 @@ Shared across models: add
 - AI review cites unverifiable evidence 'tool_call result 10 repeated while the session kept running' -- not present in the log
 - AI review cites unverifiable evidence 'tool_call result 0..3; completion_source=model_tool_call' -- not present in the log
 - AI review cites unverifiable evidence 'tool_call result 10; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result 4; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call arg_source=task result ababab' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result 4; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result hi; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result a*b*; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'task_completed completion_source=verifier_fallback summary=8' -- not present in the log
+- AI review cites unverifiable evidence 'task_step.raw step 1 says "yesterday was a Tuesday"' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result 3; completion_source=model_tool_call' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'accept' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 336 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 18% (81 of 462 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 345 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 17% (81 of 471 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 249 recorded, 167 did not verify their capability
-- long-task turns 1222: completed 381, placeholder DONE 404 (33%), answer repair 707 (58%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 220, stall_recovery 17, verifier_fallback 141, placeholder_recovered 3
+- long-task turns 1235: completed 390, placeholder DONE 405 (33%), answer repair 716 (58%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 226, stall_recovery 17, verifier_fallback 144, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

@@ -3476,3 +3476,18 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `model_tool_call` -- a + b, if a > b { a } else { b }, mut, 2, 0..3, 10.
   Article: tool-assisted completions 19 (28 calls, 1 unusable, 2 task-filled).
   418 lib, 14 http, 6 integration tests green.
+
+## Wave 260 -- the remaining eight tasks are measured
+
+- Ran the eight configured tasks. Six routed through their tools on step 1:
+  avg-three 4, repeat-word ababab, min-of-three 4, trim-space hi, censor-digits
+  a*b*, count-char 3 (after a tool fix). Two tool-less tasks measured the
+  worker itself: odd-one-out ended in the verifier fallback after a wrong
+  first claim ("all three even"), and yesterday answered Tuesday instead of
+  Monday and was rejected.
+- Tool defect found: `count_char` read the quote from a quoted letter
+  ('a') as the search character. It now strips quotes; the test table gained
+  the quoted form. Rerun completed as `model_tool_call`.
+- Article: tool-assisted completions 25 (37 calls, 1 unusable, 3 task-filled).
+  The scaffold now covers 16 of 18 measured held-out tasks; the two plain
+  reasoning tasks still fail without it, which is the honest capability line.
