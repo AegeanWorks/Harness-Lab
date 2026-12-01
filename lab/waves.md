@@ -3245,3 +3245,14 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Article: reverse-text 0 model completions / 1 assisted, ground truth 1
   verdict / 0 matches. The same substitution habit as uppercase appears on a
   new task, which supports the capability reading over a task-specific one.
+
+## Wave 242 -- reverse-text rejects twice
+
+- Autopilot 2 cycles on reverse-text with the bridge judge. Both cycles the
+  worker answered "Harnessed" and then <rem> placeholder noise; ground truth
+  rejected both (expected ssenrah) and the judge rejected both (1/10). Cycle
+  1 committed ed4458a; cycle 2 stopped on two consecutive rejects and the
+  verifier supplied ssenrah via fallback.
+- The repeat is stable across cycles, so this is a capability limit, not a
+  sampling fluke. Article: reverse-text 0 model completions / 3 assisted,
+  ground truth 3 verdicts / 0 matches.
