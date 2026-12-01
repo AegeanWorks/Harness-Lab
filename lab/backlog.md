@@ -1,10 +1,10 @@
 # Autopilot backlog -- cycle 1 (accept)
 
-Judge reason: Correct routing and the verified tool result.
+Judge reason: Correct call and a verified result.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
 ## Evidence
 
-- ground_truth_judgement verdict=accept; tool_call result [2, 4, 6]
+- tool_call result r; completion_source=model_tool_call
 

@@ -1,10 +1,10 @@
-# Evolving harness: model comparison
+# Autopilot cycle 1 -- accept
 
 ## Method
 
 Each round shows a task brief and the current harness inventory to a model, records the functions it declares, synthesizes those functions, then asks for its answer. Probe, evolve, answer and total milliseconds are measured by the shell and appended to an audit log. Benchmarks below are derived from that log, not from a second run.
 
-Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
+Tasks used: third-char, word-count, is-palindrome, double-list, clamp-value, reverse-text
 
 ## Results
 
@@ -145,6 +145,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle1-25956-1795964378051) | 2 | not measured | 14494 (2/2) | 14494 (2/2) | 14472 (2/2) | 14517 (2/2) |
 | llama (cycle1-25964-1796103174693) | 3 | not measured | 16488 (3/3) | 15954 (3/3) | 13249 (3/3) | 20263 (3/3) |
 | llama (cycle1-25988-1795993940761) | 1 | not measured | 6094 (1/1) | 6094 (1/1) | 6094 (1/1) | 6094 (1/1) |
+| llama (cycle1-26012-1796105119356) | 1 | not measured | 9177 (1/1) | 9177 (1/1) | 9177 (1/1) | 9177 (1/1) |
 | llama (cycle1-26024-1796095416615) | 2 | not measured | 5004 (2/2) | 5004 (2/2) | 4592 (2/2) | 5417 (2/2) |
 | llama (cycle1-26112-1796069589699) | 1 | not measured | 19698 (1/1) | 19698 (1/1) | 19698 (1/1) | 19698 (1/1) |
 | alpha (fixture) (cycle1-26192-1795901647725) | 1 | not measured | 2 (1/1) | 2 (1/1) | 2 (1/1) | 2 (1/1) |
@@ -447,6 +448,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | cycle1-25956-1795964378051 | 2 | 23 | 14472 | 14494 | 14517 |
 | llama | cycle1-25964-1796103174693 | 3 | 3507 | 13249 | 15954 | 20263 |
 | llama | cycle1-25988-1795993940761 | 1 | n=1 | 6094 | 6094 | 6094 |
+| llama | cycle1-26012-1796105119356 | 1 | n=1 | 9177 | 9177 | 9177 |
 | llama | cycle1-26024-1796095416615 | 2 | 413 | 4592 | 5004 | 5417 |
 | llama | cycle1-26112-1796069589699 | 1 | n=1 | 19698 | 19698 | 19698 |
 | alpha (fixture) | cycle1-26192-1795901647725 | 1 | n=1 | 2 | 2 | 2 |
@@ -614,7 +616,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 265; fixture/demo arms: 32
+- real-model arms: 266; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
@@ -627,12 +629,12 @@ No before/after pair was recorded for the same model and task set, so no change 
 - The model second judge is advisory: matched ground truth 6 of 74 compared (8%).
 - second judge: false accepts: 52; false rejects: 0; unparsed: 4
 - second judge compared 74 verdicts: 11 agreements, 7 disagreements
-- ground-truth verdicts: 90; second judge matched: 6 (7%)
+- ground-truth verdicts: 91; second judge matched: 6 (7%)
 
 ## Worker capability
 
 - model completions: 221; harness-assisted completions: 139
-- tool-assisted completions: 5 (8 calls, 1 unusable)
+- tool-assisted completions: 6 (9 calls, 1 unusable)
 - worker answers against ground truth: 11 correct, 0 wrong
 - worker success rate: 100% (11/11)
 - tasks with no unassisted worker answer: 5 of 13
@@ -668,7 +670,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | max-of-two | 3 | 0 (0%) |
 | reverse-text | 5 | 0 (0%) |
 | sum-pair | 4 | 0 (0%) |
-| third-char | 11 | 0 (0%) |
+| third-char | 12 | 0 (0%) |
 | uppercase | 1 | 0 (0%) |
 | word-count | 11 | 0 (0%) |
 
@@ -679,7 +681,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 698 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9556 |
+| llama | 699 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9555 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2479,6 +2481,10 @@ Shared across models: add
   - VERDICT REASON The worker wrote CALL reverse_text with no argument, so no call ran and the verifier supplied ssenrah.
   - SCORE REASON The required argument is missing.
   - EVIDENCE task_step.raw shows "CALL reverse_text" only
+- conversation conv-26012-1796105119391-judge | subject llama | judge bridge | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called third_char with the task word; the harness returned r on the first step.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result r; completion_source=model_tool_call
 
 
 ## Autonomous sessions
@@ -3012,6 +3018,7 @@ Shared across models: add
 | 1 | tests/autopilot_cycle_273_bench.rs | true | false | 2400 |
 | 1 | tests/autopilot_cycle_274_bench.rs | true | false | 17930 |
 | 1 | tests/autopilot_cycle_275_bench.rs | true | false | 1341 |
+| 1 | tests/autopilot_cycle_276_bench.rs | true | false | 1342 |
 
 ## Wave trend
 
@@ -4214,6 +4221,7 @@ Shared across models: add
 - round 1200 (llama / clamp-value): 0 malformed NEED line(s): 
 - round 1201 (llama / reverse-text): 0 malformed NEED line(s): 
 - round 1202 (llama / reverse-text): 0 malformed NEED line(s): 
+- round 1203 (llama / third-char): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 80 long task(s) ended without DONE -- check the turn budget or the task prompt
 - 274 answer(s) failed verification against the task's expected result
@@ -4317,10 +4325,11 @@ Shared across models: add
 - AI review cites unverifiable evidence 'task_step.raw shows "CALL reverse_text" three times' -- not present in the log
 - AI review cites unverifiable evidence 'tool_call result 10; completion_source=model_tool_call' -- not present in the log
 - AI review cites unverifiable evidence 'task_step.raw shows "CALL reverse_text" only' -- not present in the log
-- judge repeated the same verdict/capability pair 320 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 18% (80 of 445 sessions) -- raise max_steps or shorten the task
-- generated tests: 7 failed of 247 recorded, 165 did not verify their capability
-- long-task turns 1202: completed 365, placeholder DONE 404 (34%), answer repair 705 (59%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 206, stall_recovery 17, verifier_fallback 139, placeholder_recovered 3
+- AI review cites unverifiable evidence 'tool_call result r; completion_source=model_tool_call' -- not present in the log
+- judge repeated the same verdict/capability pair 321 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 18% (80 of 446 sessions) -- raise max_steps or shorten the task
+- generated tests: 7 failed of 248 recorded, 166 did not verify their capability
+- long-task turns 1203: completed 366, placeholder DONE 404 (34%), answer repair 705 (59%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 207, stall_recovery 17, verifier_fallback 139, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
