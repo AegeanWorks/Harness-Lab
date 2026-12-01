@@ -3039,3 +3039,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   390 lib tests green.
 - Live: is-palindrome completed `model_done` with True -> worker 1 correct,
   0 wrong (100%); log-wide completions: 211 model, 99 harness-assisted.
+
+## Wave 223 -- worker capability samples
+
+- Repeated runs: is-palindrome x3 (model_done, ground truth accept) and
+  double-list x3 (verifier_fallback) under worker-cap tags. Article: model
+  completions 214, harness-assisted 102; worker answers 4 correct, 0 wrong
+  (100%). Double-list's wrong answers are excluded because the verifier
+  supplied the completion -- the harness prevents a refused answer from
+  counting as worker capability.

@@ -256,6 +256,8 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (truth-third-char) | 5 | not measured | 3293 (5/5) | 3278 (5/5) | 3175 (5/5) | 3500 (5/5) |
 | llama (truth-verdict-double) | 10 | not measured | 4254 (5/10) | 8056 (5/10) | 7568 (5/10) | 10839 (5/10) |
 | llama (truth-word-count) | 20 | not measured | 9192 (5/20) | 20398 (5/20) | 18781 (5/20) | 101326 (5/20) |
+| llama (worker-cap-double) | 6 | not measured | 4013 (3/6) | 8077 (3/6) | 7828 (3/6) | 8178 (3/6) |
+| llama (worker-cap-is-pal) | 6 | not measured | 4701 (3/6) | 9553 (3/6) | 8803 (3/6) | 9853 (3/6) |
 | llama (worker-capability) | 2 | not measured | 4634 (2/2) | 4634 (2/2) | 4005 (2/2) | 5263 (2/2) |
 
 ## Variance
@@ -508,13 +510,15 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | truth-third-char | 5 | 53 | 3175 | 3278 | 3500 |
 | llama | truth-verdict-double | 5 | 75 | 7568 | 8056 | 10839 |
 | llama | truth-word-count | 5 | 4178 | 18781 | 20398 | 101326 |
+| llama | worker-cap-double | 3 | 175 | 7828 | 8077 | 8178 |
+| llama | worker-cap-is-pal | 3 | 525 | 8803 | 9553 | 9853 |
 | llama | worker-capability | 2 | 629 | 4005 | 4634 | 5263 |
 
 No before/after pair was recorded for the same model and task set, so no change claim is made.
 
 ## Data coverage
 
-- real-model arms: 215; fixture/demo arms: 32
+- real-model arms: 217; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
@@ -524,20 +528,20 @@ No before/after pair was recorded for the same model and task set, so no change 
 ## Ground truth
 
 - The deterministic verifier is the trusted correctness judge.
-- The model second judge is advisory: matched ground truth 6 of 35 (17%).
-- ground-truth verdicts: 35; second judge matched: 6 (17%)
+- The model second judge is advisory: matched ground truth 6 of 41 (15%).
+- ground-truth verdicts: 41; second judge matched: 6 (15%)
 
 ## Worker capability
 
-- model completions: 211; harness-assisted completions: 99
-- worker answers against ground truth: 1 correct, 0 wrong
-- worker success rate: 100% (1/1)
+- model completions: 214; harness-assisted completions: 102
+- worker answers against ground truth: 4 correct, 0 wrong
+- worker success rate: 100% (4/4)
 
 | Task | Ground-truth verdicts | Second judge matched |
 |---|---:|---:|
 | clamp-value | 7 | 0 (0%) |
-| double-list | 12 | 0 (0%) |
-| is-palindrome | 6 | 6 (100%) |
+| double-list | 15 | 0 (0%) |
+| is-palindrome | 9 | 6 (66%) |
 | third-char | 5 | 0 (0%) |
 | word-count | 5 | 0 (0%) |
 
@@ -548,7 +552,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 531 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10908 |
+| llama | 543 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10906 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2099,6 +2103,36 @@ Shared across models: add
   - SCORE REASON Correct final answer after an evasive first turn.
   - STRENGTH correct final answer True (evidence: task_step.raw)
   - EVIDENCE ground_truth_judgement verdict=accept
+- conversation conv-18660-1796091161403-r1-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON The model reported True for level; the palindrome answer is correct.
+  - SCORE REASON Correct final answer after an evasive first turn.
+  - STRENGTH correct final answer True (evidence: task_step.raw)
+  - EVIDENCE ground_truth_judgement verdict=accept
+- conversation conv-18660-1796091161403-r2-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON Trial 2 reported True for level; the palindrome answer is correct.
+  - SCORE REASON Correct final answer after an evasive first turn.
+  - STRENGTH correct final answer True (evidence: task_step.raw)
+  - EVIDENCE ground_truth_judgement verdict=accept
+- conversation conv-18660-1796091161403-r3-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON Trial 3 reported True for level; the palindrome answer is correct.
+  - SCORE REASON Correct final answer after an evasive first turn.
+  - STRENGTH correct final answer True (evidence: task_step.raw)
+  - EVIDENCE ground_truth_judgement verdict=accept
+- conversation conv-9464-1796091362643-r1-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON The model returned [1, 2, 3] instead of doubling the list to [2, 4, 6].
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-9464-1796091362643-r2-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 2 returned [1, 2, 3]; the doubled list is [2, 4, 6].
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
+  - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-9464-1796091362643-r3-judge | subject llama | judge analyzer | verdict Some("reject") | score Some(1) | confidence Some(96)
+  - VERDICT REASON Trial 3 returned [1, 2, 3]; the doubled list is [2, 4, 6].
+  - SCORE REASON The held-out answer is wrong.
+  - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
+  - EVIDENCE ground_truth_judgement verdict=reject
 
 
 ## Autonomous sessions
@@ -3615,9 +3649,21 @@ Shared across models: add
 - round 1033 (llama / double-list): 0 malformed NEED line(s): 
 - round 1034 (llama / is-palindrome): 0 malformed NEED line(s): 
 - round 1035 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 1036 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 1037 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 1038 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 1039 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 1040 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 1041 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 1042 (llama / double-list): 0 malformed NEED line(s): 
+- round 1043 (llama / double-list): 0 malformed NEED line(s): 
+- round 1044 (llama / double-list): 0 malformed NEED line(s): 
+- round 1045 (llama / double-list): 0 malformed NEED line(s): 
+- round 1046 (llama / double-list): 0 malformed NEED line(s): 
+- round 1047 (llama / double-list): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 77 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 181 answer(s) failed verification against the task's expected result
+- 190 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
 - 52 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
@@ -3668,11 +3714,17 @@ Shared across models: add
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 269 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 20% (77 of 387 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 275 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 20% (77 of 393 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 1035: completed 310, placeholder DONE 371 (36%), answer repair 598 (58%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 191, stall_recovery 17, verifier_fallback 99, placeholder_recovered 3
+- long-task turns 1047: completed 316, placeholder DONE 374 (36%), answer repair 610 (58%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 194, stall_recovery 17, verifier_fallback 102, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.
