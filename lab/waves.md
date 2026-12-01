@@ -3148,3 +3148,13 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `autopilot_satisfied`, commit bf1c567. Article: is-palindrome 16 model
   completions / 6 assisted, ground truth 10 verdicts / 6 matches (60%).
   The accept side of the cycle record stays sampled alongside the rejects.
+
+## Wave 234 -- double-list rejects twice; the verifier supplies the list
+
+- Autopilot 2 cycles on double-list with the bridge judge. Both cycles the
+  worker returned the input [1, 2, 3]; ground truth rejected both and the
+  judge rejected both (1/10). Cycle 1 committed 78565f4; cycle 2 stopped on
+  two consecutive rejects, and the verifier supplied [2, 4, 6] via fallback.
+- No prompt fix applied: the defect is the transformation itself, not the
+  output shape, so the brief is left untouched. Article: double-list 2 model
+  completions / 28 assisted, ground truth 17 verdicts / 0 matches.
