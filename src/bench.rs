@@ -1067,18 +1067,39 @@ impl BenchmarkReport {
             out.push_str("No ground-truth verdicts recorded yet.\n");
         } else {
             out.push_str("- The deterministic verifier is the trusted correctness judge.\n");
+            let compared = self.analysis.judge_agreements
+                + self.analysis.judge_disagreements
+                + self.analysis.judge_false_accepts
+                + self.analysis.judge_false_rejects
+                + self.analysis.judge_unparsed;
+            let advisory_denominator = if compared > 0 {
+                compared
+            } else {
+                self.analysis.ground_truth_judged
+            };
+            let compared_note = if compared > 0 { " compared" } else { "" };
             out.push_str(&format!(
-                "- The model second judge is advisory: matched ground truth {} of {} ({:.0}%).\n",
+                "- The model second judge is advisory: matched ground truth {} of {}{} ({:.0}%).\n",
                 self.analysis.judge_truth_matches,
-                self.analysis.ground_truth_judged,
+                advisory_denominator,
+                compared_note,
                 self.analysis.judge_truth_matches as f64 * 100.0
-                    / self.analysis.ground_truth_judged as f64
+                    / advisory_denominator.max(1) as f64
             ));
             out.push_str(&format!(
                 "- second judge: false accepts: {}; false rejects: {}; unparsed: {}\n",
                 self.analysis.judge_false_accepts,
                 self.analysis.judge_false_rejects,
                 self.analysis.judge_unparsed
+            ));
+            let compared = self.analysis.judge_agreements
+                + self.analysis.judge_disagreements
+                + self.analysis.judge_false_accepts
+                + self.analysis.judge_false_rejects
+                + self.analysis.judge_unparsed;
+            out.push_str(&format!(
+                "- second judge compared {} verdicts: {} agreements, {} disagreements\n",
+                compared, self.analysis.judge_agreements, self.analysis.judge_disagreements
             ));
             out.push_str(&format!(
                 "- ground-truth verdicts: {}; second judge matched: {} ({:.0}%)\n",
@@ -2871,6 +2892,48 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn advisory_match_rate_uses_the_compared_denominator() {
+        let mut analysis = Analysis::default();
+        analysis.ground_truth_judged = 20;
+        analysis.judge_truth_matches = 5;
+        analysis.judge_agreements = 5;
+        analysis.judge_false_accepts = 3;
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Judge", &[]);
+        assert!(
+            article.contains("matched ground truth 5 of 8 compared"),
+            "{}",
+            article
+        );
+    }
+
+    #[test]
+    fn article_reconciles_the_second_judge_denominator() {
+        let mut analysis = Analysis::default();
+        analysis.ground_truth_judged = 20;
+        analysis.judge_truth_matches = 5;
+        analysis.judge_agreements = 5;
+        analysis.judge_disagreements = 1;
+        analysis.judge_false_accepts = 3;
+        analysis.judge_false_rejects = 1;
+        analysis.judge_unparsed = 2;
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Judge", &[]);
+        assert!(
+            article.contains("second judge compared 12 verdicts"),
+            "{}",
+            article
+        );
+        assert!(article.contains("5 agreements"), "{}", article);
     }
 
     #[test]

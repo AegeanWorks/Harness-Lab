@@ -3364,3 +3364,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Article: clamp-value 0 model completions / 22 assisted, ground truth 9
   verdicts / 0 second-judge matches. Same outcome as wave 237 at 9 steps, so
   the budget is not the binding constraint -- the bound check is.
+
+## Wave 253 -- the advisory rate uses the compared denominator
+
+- Report: "matched ground truth 6 of 79 (8%)" divided by every ground-truth
+  verdict, including 5 the second judge never saw, so the counts did not
+  reconcile with the false accepts and unparsed lines. Failing-first tests
+  article_reconciles_the_second_judge_denominator and
+  advisory_match_rate_uses_the_compared_denominator were red; the article now
+  publishes the compared denominator and uses it for the advisory rate.
+- Published: matched ground truth 6 of 74 compared (8%); 52 false accepts, 0
+  false rejects, 4 unparsed; compared 74 verdicts: 11 agreements, 7
+  disagreements. The remaining 5 ground-truth verdicts had no second-judge
+  opinion. 403 lib tests green.
