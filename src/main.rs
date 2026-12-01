@@ -1072,13 +1072,19 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         // Deterministic ground-truth opinion from the task brief: the model's
         // last own answer compared with the expected result.
         let ground_truth = expected_answer.as_deref().map(|oracle| {
-            let last_reply = transcript
-                .last()
-                .map(|(_, reply)| reply.as_str())
-                .unwrap_or("");
-            let observed = harness_lab::answer::extract_result(last_reply)
+            // Judge the model's own answer: the completion summary unless the
+            // harness supplied it through the verifier fallback.
+            let answer_text = if completion_source == "verifier_fallback" {
+                transcript
+                    .last()
+                    .map(|(_, reply)| reply.as_str())
+                    .unwrap_or("")
+            } else {
+                summary.as_str()
+            };
+            let observed = harness_lab::answer::extract_result(answer_text)
                 .filter(|value| !value.trim().is_empty())
-                .unwrap_or_else(|| last_reply.to_string());
+                .unwrap_or_else(|| answer_text.to_string());
             let verdict = harness_lab::verify::ground_truth_verdict(&observed, oracle);
             (observed, verdict)
         });

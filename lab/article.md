@@ -226,6 +226,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (cycle3-21552-1795934620674) | 2 | not measured | 18121 (2/2) | 18121 (2/2) | 17319 (2/2) | 18923 (2/2) |
 | llama (ground-truth-double) | 2 | not measured | 12682 (2/2) | 12682 (2/2) | 6509 (2/2) | 18856 (2/2) |
 | llama (ground-truth-double5) | 10 | not measured | 10069 (5/10) | 14790 (5/10) | 10478 (5/10) | 36079 (5/10) |
+| llama (ground-truth-palindrome) | 10 | not measured | 5306 (5/10) | 9792 (5/10) | 9738 (5/10) | 13885 (5/10) |
 | llama (heldout-clamp) | 14 | not measured | 4779 (5/14) | 9596 (5/14) | 8478 (5/14) | 11204 (5/14) |
 | llama (heldout-double-list) | 12 | not measured | 8113 (5/12) | 15422 (5/12) | 9637 (5/12) | 46316 (5/12) |
 | llama (heldout-is-palindrome) | 31 | not measured | 7811 (5/31) | 48517 (5/31) | 31350 (5/31) | 74062 (5/31) |
@@ -469,6 +470,7 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | cycle3-21552-1795934620674 | 2 | 802 | 17319 | 18121 | 18923 |
 | llama | ground-truth-double | 2 | 6173 | 6509 | 12682 | 18856 |
 | llama | ground-truth-double5 | 5 | 14019 | 10478 | 14790 | 36079 |
+| llama | ground-truth-palindrome | 5 | 147 | 9738 | 9792 | 13885 |
 | llama | heldout-clamp | 5 | 1555 | 8478 | 9596 | 11204 |
 | llama | heldout-double-list | 5 | 5930 | 9637 | 15422 | 46316 |
 | llama | heldout-is-palindrome | 5 | 23572 | 31350 | 48517 | 74062 |
@@ -496,16 +498,16 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 206; fixture/demo arms: 32
+- real-model arms: 207; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
 
-- parsed second reviews: 5 agree, 36 disagree (29 false accepts); agreement 12% (5/41); unparsed: 4
+- parsed second reviews: 10 agree, 36 disagree (29 false accepts); agreement 22% (10/46); unparsed: 4
 
 ## Ground truth
 
-- ground-truth verdicts: 6; second judge matched: 0 (0%)
+- ground-truth verdicts: 11; second judge matched: 5 (45%)
 
 ## Docked models
 
@@ -514,7 +516,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 417 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10907 |
+| llama | 427 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 10906 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -1920,6 +1922,31 @@ Shared across models: add
   - SCORE REASON The held-out answer is wrong.
   - DEFECT [major] returned the original list -> expected the doubled list is [2, 4, 6]
   - EVIDENCE ground_truth_judgement verdict=reject
+- conversation conv-18772-1796085416467-r1-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON The model reported True for level; the palindrome answer is correct.
+  - SCORE REASON Correct final answer after an evasive first turn.
+  - STRENGTH correct final answer True (evidence: task_step.raw)
+  - EVIDENCE ground_truth_judgement verdict=accept
+- conversation conv-18772-1796085416467-r2-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON Trial 2 reported True for level; the palindrome answer is correct.
+  - SCORE REASON Correct final answer after an evasive first turn.
+  - STRENGTH correct final answer True (evidence: task_step.raw)
+  - EVIDENCE ground_truth_judgement verdict=accept
+- conversation conv-18772-1796085416467-r3-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON Trial 3 reported True for level; the palindrome answer is correct.
+  - SCORE REASON Correct final answer after an evasive first turn.
+  - STRENGTH correct final answer True (evidence: task_step.raw)
+  - EVIDENCE ground_truth_judgement verdict=accept
+- conversation conv-18772-1796085416467-r4-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON Trial 4 reported True for level; the palindrome answer is correct.
+  - SCORE REASON Correct final answer after an evasive first turn.
+  - STRENGTH correct final answer True (evidence: task_step.raw)
+  - EVIDENCE ground_truth_judgement verdict=accept
+- conversation conv-18772-1796085416467-r5-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(8) | confidence Some(90)
+  - VERDICT REASON Trial 5 reported True for level; the palindrome answer is correct.
+  - SCORE REASON Correct final answer after an evasive first turn.
+  - STRENGTH correct final answer True (evidence: task_step.raw)
+  - EVIDENCE ground_truth_judgement verdict=accept
 
 
 ## Autonomous sessions
@@ -3322,9 +3349,19 @@ Shared across models: add
 - round 919 (llama / double-list): 0 malformed NEED line(s): 
 - round 920 (llama / double-list): 0 malformed NEED line(s): 
 - round 921 (llama / double-list): 0 malformed NEED line(s): 
+- round 922 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 923 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 924 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 925 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 926 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 927 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 928 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 929 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 930 (llama / is-palindrome): 0 malformed NEED line(s): 
+- round 931 (llama / is-palindrome): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 77 long task(s) ended without DONE -- check the turn budget or the task prompt
-- 116 answer(s) failed verification against the task's expected result
+- 121 answer(s) failed verification against the task's expected result
 - 7 judge disagreement(s): the second judge profile reached a different verdict
 - 29 second-judge false accept(s): accepted an answer the verifier refused
 - AI review cites unverifiable evidence 'task_completed.source' -- not present in the log
@@ -3346,11 +3383,16 @@ Shared across models: add
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=reject' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
+- AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 240 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 22% (77 of 358 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 245 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 21% (77 of 363 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 221 recorded, 139 did not verify their capability
-- long-task turns 921: completed 281, placeholder DONE 334 (36%), answer repair 522 (57%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 185, stall_recovery 17, verifier_fallback 76, placeholder_recovered 3
+- long-task turns 931: completed 286, placeholder DONE 339 (36%), answer repair 527 (57%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 190, stall_recovery 17, verifier_fallback 76, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

@@ -2935,3 +2935,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `matches_ground_truth=false`. Ground-truth verdicts: 6; second judge
   matched 0 (0%). Parsed second reviews: 5 agree, 36 disagree (29 false
   accepts); agreement 12% (5/41); unparsed 4.
+
+## Wave 213 -- ground truth on is-palindrome: five matches
+
+- Verifier fix: boolean answers compare case-insensitively and yes/no map to
+  true/false, so `True` matches the brief's `true`; failing-first test
+  boolean_answers_are_case_insensitive_and_yes_no_is_an_alias was red. Ground
+  truth judges the completion summary unless the harness supplied it via
+  `verifier_fallback`.
+- Repeated run: is-palindrome x5 with the second judge. Every trial: worker
+  `True`, ground truth accept, primary accept, secondary accept -> five
+  `judge_agreement` with `matches_ground_truth=true`. Ground truth: 11
+  verdicts, 5 matches (45%). Parsed second reviews: 10 agree, 36 disagree
+  (29 false accepts); agreement 22% (10/46); unparsed 4.

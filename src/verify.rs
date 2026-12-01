@@ -115,6 +115,18 @@ pub fn answers_match(observed: &str, expected: &str) -> bool {
     if observed == expected {
         return true;
     }
+    // Boolean answers are case-insensitive and yes/no is a true/false alias.
+    let canonical_boolean = |text: &str| match text.trim().to_ascii_lowercase().as_str() {
+        "true" | "yes" => Some("true"),
+        "false" | "no" => Some("false"),
+        _ => None,
+    };
+    if let (Some(left), Some(right)) = (
+        canonical_boolean(observed),
+        canonical_boolean(expected),
+    ) {
+        return left == right;
+    }
     let numeric = |text: &str| {
         !text.is_empty()
             && text.chars().all(|ch| {
@@ -168,6 +180,14 @@ mod tests {
                 expected: "5".into(),
             })
         );
+    }
+
+    #[test]
+    fn boolean_answers_are_case_insensitive_and_yes_no_is_an_alias() {
+        assert!(answers_match("True", "true"));
+        assert!(answers_match("Yes", "true"));
+        assert!(answers_match("no", "false"));
+        assert!(!answers_match("HARNESS", "harness"));
     }
 
     #[test]
