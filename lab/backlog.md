@@ -1,12 +1,12 @@
 # Autopilot backlog -- cycle 1 (reject)
 
-Judge reason: The arithmetic is wrong.
+Judge reason: The requested output shape is absent.
 
 Generated from the AI review of the session. Every item cites the logged evidence.
 
 ## Fix defect
 
-- reported 11 as the larger value -- the larger value is 7
+- no labelled report line -- end with one labelled result line such as sum=5
 
 ## Evidence
 
