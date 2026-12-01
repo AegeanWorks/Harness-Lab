@@ -3090,3 +3090,11 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   stopped without a cycle commit or a fabricated verdict (Wave 172 behaviour).
   No review was produced, so no judge decision is recorded. The task needs a
   longer turn budget or a stronger worker.
+
+## Wave 229 -- format-report completes with verifier assistance
+
+- Autopilot run with `max_steps=7`: the worker finished in 7 turns but its
+  transcript was placeholder noise; the verifier supplied the labelled
+  `sum=5` via fallback. Ground truth rejected the worker answer, the judge
+  rejected 2/10, commit 87c3e28. The cycle is recorded as rejected, and the
+  next cycle would carry the label contract the judge requested.

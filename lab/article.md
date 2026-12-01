@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- reject
+# Evolving harness: model comparison
 
 ## Method
 
@@ -2465,6 +2465,7 @@ Shared across models: add
 | 1 | reject | The model answer is wrong; the correct value came from the verifier, not the model. | 0 | 0 | 35003 | 3 |  |
 | 1 | accept | Correct arithmetic and a clear final answer. | 0 | 0 | 2339 | 3 |  |
 | 1 | reject | The arithmetic is wrong. | 0 | 0 | 10999 | 3 |  |
+| 1 | reject | The requested output shape is absent. | 0 | 0 | 39017 | 3 |  |
 
 ## Generated test verification
 
@@ -2697,7 +2698,7 @@ Shared across models: add
 
 ## Wave trend
 
-251 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+252 waves: score 6 -> 2 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
