@@ -1096,6 +1096,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 "ground_truth_judgement",
                 &model,
                 vec![
+                    ("task_id".into(), Value::Str(task_id.clone())),
                     ("observed".into(), Value::Str(observed.clone())),
                     ("expected".into(), Value::Str(oracle.clone())),
                     ("verdict".into(), Value::Str(verdict.to_string())),
@@ -1249,6 +1250,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                         kind,
                         "autopilot",
                         vec![
+                            ("task_id".into(), Value::Str(task_id.clone())),
                             ("primary_model".into(), Value::Str(analyzer_model.clone())),
                             ("primary_verdict".into(), Value::Str(primary)),
                             ("secondary_model".into(), Value::Str(second_model.clone())),

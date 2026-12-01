@@ -2948,3 +2948,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   `judge_agreement` with `matches_ground_truth=true`. Ground truth: 11
   verdicts, 5 matches (45%). Parsed second reviews: 10 agree, 36 disagree
   (29 false accepts); agreement 22% (10/46); unparsed 4.
+
+## Wave 214 -- per-task ground-truth table
+
+- Data report: the ground-truth match rate was aggregate only. Ground-truth
+  and judge events now carry `task_id`; older events are attributed through
+  their conversation's `task_step`; the article publishes a per-task table.
+  Tests ground_truth_matches_are_attributed_per_task,
+  unlabelled_judge_events_are_attributed_through_their_conversation and
+  article_publishes_per_task_ground_truth_table cover it. 387 lib tests
+  green.
+- Published: double-list 7 verdicts, 0 matches (0%); is-palindrome 5
+  verdicts, 5 matches (100%). Earlier held-out tasks predate the ground-truth
+  judge.

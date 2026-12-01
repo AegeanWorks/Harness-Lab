@@ -143,6 +143,8 @@ pub struct Analysis {
     pub judge_false_accepts: usize,
     pub ground_truth_judged: usize,
     pub judge_truth_matches: usize,
+    /// task id -> (ground-truth verdicts, second-judge matches).
+    pub ground_truth_by_task: BTreeMap<String, (usize, usize)>,
     pub cap_rate: f64,
 }
 
@@ -178,6 +180,27 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut judge_false_accepts = 0usize;
     let mut ground_truth_judged = 0usize;
     let mut judge_truth_matches = 0usize;
+    let mut ground_truth_by_task: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    // Older judgement events have no task_id; their conversation still maps
+    // to the task through the task_step that produced it.
+    let mut conversation_task: BTreeMap<String, String> = BTreeMap::new();
+    for line in lines {
+        if let (Some(conversation), Some(task)) =
+            (extract_str(line, "conversation"), extract_str(line, "task_id"))
+        {
+            if !conversation.is_empty() && !task.is_empty() {
+                conversation_task.insert(conversation, task);
+            }
+        }
+    }
+    let task_for = |line: &str| {
+        extract_str(line, "task_id")
+            .filter(|task| !task.is_empty())
+            .or_else(|| {
+                extract_str(line, "conversation")
+                    .and_then(|conversation| conversation_task.get(&conversation).cloned())
+            })
+    };
 
     for line in lines {
         let Some(round) = extract_num(line, "round") else {
@@ -191,7 +214,18 @@ pub fn analyze(lines: &[String]) -> Analysis {
         if line.contains("\"matches_ground_truth\":\"true\"") {
             judge_truth_matches += 1;
         }
+        if let Some(task) = task_for(line) {
+            if let Some(matches) = extract_str(line, "matches_ground_truth") {
+                let entry = ground_truth_by_task.entry(task).or_default();
+                if matches == "true" {
+                    entry.1 += 1;
+                }
+            }
+        }
         if kind == "ground_truth_judgement" {
+            if let Some(task) = task_for(line) {
+                ground_truth_by_task.entry(task).or_default().0 += 1;
+            }
             ground_truth_judged += 1;
             continue;
         }
@@ -739,6 +773,7 @@ pub fn analyze(lines: &[String]) -> Analysis {
         judge_false_accepts,
         ground_truth_judged,
         judge_truth_matches,
+        ground_truth_by_task,
         cap_rate,
     }
 }
@@ -1585,6 +1620,30 @@ mod tests {
             Some("reject".to_string())
         );
         assert_eq!(verdict_from_review("accept or reject, hard to say"), None);
+    }
+
+    #[test]
+    fn ground_truth_matches_are_attributed_per_task() {
+        let lines = vec![
+            r#"{"round":1,"kind":"ground_truth_judgement","payload":{"task_id":"is-palindrome","verdict":"accept"}}"#.to_string(),
+            r#"{"round":2,"kind":"judge_agreement","payload":{"task_id":"is-palindrome","matches_ground_truth":"true"}}"#.to_string(),
+            r#"{"round":3,"kind":"ground_truth_judgement","payload":{"task_id":"double-list","verdict":"reject"}}"#.to_string(),
+            r#"{"round":4,"kind":"judge_false_accept","payload":{"task_id":"double-list","matches_ground_truth":"false"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.ground_truth_by_task["is-palindrome"], (1, 1));
+        assert_eq!(analysis.ground_truth_by_task["double-list"], (1, 0));
+    }
+
+    #[test]
+    fn unlabelled_judge_events_are_attributed_through_their_conversation() {
+        let lines = vec![
+            r#"{"round":1,"kind":"task_step","payload":{"conversation":"c1","task_id":"third-char"}}"#.to_string(),
+            r#"{"round":2,"kind":"ground_truth_judgement","payload":{"conversation":"c1","verdict":"reject"}}"#.to_string(),
+            r#"{"round":3,"kind":"judge_false_accept","payload":{"conversation":"c1","matches_ground_truth":"false"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.ground_truth_by_task["third-char"], (1, 0));
     }
 
     #[test]

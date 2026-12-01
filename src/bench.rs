@@ -1053,6 +1053,21 @@ impl BenchmarkReport {
                     / self.analysis.ground_truth_judged as f64
             ));
         }
+        if !self.analysis.ground_truth_by_task.is_empty() {
+            out.push_str("\n| Task | Ground-truth verdicts | Second judge matched |\n");
+            out.push_str("|---|---:|---:|\n");
+            for (task, (judged, matched)) in &self.analysis.ground_truth_by_task {
+                let pct = if *judged > 0 {
+                    format!("{}%", matched * 100 / judged)
+                } else {
+                    "n/a".to_string()
+                };
+                out.push_str(&format!(
+                    "| {} | {} | {} ({}) |\n",
+                    task, judged, matched, pct
+                ));
+            }
+        }
         // Per-model ranking: capability/success first, then speed.
         let mut by_model: BTreeMap<String, Vec<&Arm>> = BTreeMap::new();
         for arm in &self.arms {
@@ -2767,6 +2782,21 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn article_publishes_per_task_ground_truth_table() {
+        let mut analysis = Analysis::default();
+        analysis.ground_truth_by_task.insert("is-palindrome".into(), (5, 5));
+        analysis.ground_truth_by_task.insert("double-list".into(), (5, 0));
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Truth", &[]);
+        assert!(article.contains("| Task | Ground-truth verdicts | Second judge matched |"), "{}", article);
+        assert!(article.contains("| is-palindrome | 5 | 5 (100%) |"), "{}", article);
+        assert!(article.contains("| double-list | 5 | 0 (0%) |"), "{}", article);
     }
 
     #[test]
