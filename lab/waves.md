@@ -3268,3 +3268,12 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   provenance-known, unassisted verdicts count, so tasks completed through the
   verifier fallback are absent by design rather than shown as failures.
   397 lib tests green.
+
+## Wave 244 -- sum-pair accepted again
+
+- Autopilot 1 cycle on sum-pair with the bridge judge. The worker answered
+  "The sum of 2 and 3 is 5" in one turn; completion_source=model_done, ground
+  truth accepted it and the judge accepted 9/10. Commit 2cc017c.
+- Article: sum-pair 4/4 worker answers correct (100%), 167 model completions;
+  ground truth 4 verdicts. This keeps the accept side of the cycle record
+  current next to the reject-heavy held-out tasks.

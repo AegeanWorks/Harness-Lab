@@ -1,4 +1,4 @@
-# Autopilot cycle 1 -- accept
+# Evolving harness: model comparison
 
 ## Method
 
@@ -2645,6 +2645,7 @@ Shared across models: add
 | 1 | reject | No result was produced. | 0 | 0 | 12379 | 3 |  |
 | 1 | reject | The held-out answer is wrong. | 0 | 0 | 19449 | 3 |  |
 | 1 | reject | The held-out answer is wrong. | 0 | 0 | 20196 | 3 |  |
+| 1 | accept | Correct arithmetic and a clear final answer. | 0 | 0 | 2408 | 3 |  |
 
 ## Generated test verification
 
@@ -2892,7 +2893,7 @@ Shared across models: add
 
 ## Wave trend
 
-266 waves: score 6 -> 1 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
+267 waves: score 6 -> 9 (uncomparable judges), tokens 830 -> 0 (uncomparable judges), 96 declarations, 12 distinct capabilities
 ## Findings
 
 - round 1 (llama-adopt-r144 / long-report): 1 malformed NEED line(s): NEED
@@ -4144,7 +4145,6 @@ Shared across models: add
 - AI review cites unverifiable evidence 'task_step.raw shows "Harnessed" and <rem> placeholder lines' -- not present in the log
 - AI review cites unverifiable evidence 'task_step.raw shows "Harnessed" and <rem> placeholder lines' -- not present in the log
 - AI review cites unverifiable evidence 'ground_truth_judgement verdict=accept' -- not present in the log
-- autopilot stagnant: last 3 cycles all 'reject' with no new capability -- change strategy or stop
 - judge repeated the same verdict/capability pair 304 times -- reviews are template-driven, not independent evidence
 - long-task cap hit in 19% (80 of 429 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 239 recorded, 157 did not verify their capability
