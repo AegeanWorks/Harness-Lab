@@ -1,1 +1,1 @@
-{"cycle":1,"verdict":"reject","review_reason":"The bound was never applied.","keep_last":3,"max_steps":9,"score":1,"score_delta":0,"confidence":97,"prompt_tokens":0,"completion_tokens":0,"call_ms":67941,"added":[]}
+{"cycle":1,"verdict":"reject","review_reason":"The held-out answer is wrong.","keep_last":3,"max_steps":9,"score":1,"score_delta":0,"confidence":96,"prompt_tokens":0,"completion_tokens":0,"call_ms":7945,"added":[]}
