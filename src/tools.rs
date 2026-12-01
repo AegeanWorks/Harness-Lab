@@ -30,6 +30,12 @@ pub const TOOLS: &[Tool] = &[
     Tool { name: "double_list", arg_hint: "a list of integers, e.g. 1, 2, 3", example: "CALL|double_list|1, 2, 3" },
     Tool { name: "clamp_value", arg_hint: "value, low and high, e.g. 12, 0, 10", example: "CALL|clamp_value|12, 0, 10" },
     Tool { name: "reverse_text", arg_hint: "one word, e.g. harness", example: "CALL|reverse_text|harness" },
+    Tool { name: "sum_digits", arg_hint: "a number, e.g. 9876", example: "CALL|sum_digits|9876" },
+    Tool { name: "sort_asc", arg_hint: "a list of integers, e.g. 3, 1, 2", example: "CALL|sort_asc|3, 1, 2" },
+    Tool { name: "largest_word", arg_hint: "a sentence, e.g. the quick brown fox", example: "CALL|largest_word|the quick brown fox" },
+    Tool { name: "title_case", arg_hint: "a phrase, e.g. hello world", example: "CALL|title_case|hello world" },
+    Tool { name: "count_upper", arg_hint: "a phrase, e.g. Harness Lab", example: "CALL|count_upper|Harness Lab" },
+    Tool { name: "second_word", arg_hint: "a sentence, e.g. alpha beta gamma", example: "CALL|second_word|alpha beta gamma" },
 ];
 
 /// The prompt block that teaches the protocol: one bare example per tool,
@@ -191,6 +197,64 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
             }
             Some(words.to_string())
         }
+        "sum_digits" => {
+            let digits = integers(arg);
+            let joined: String = digits.iter().map(|n| n.to_string()).collect();
+            let total: i64 = joined
+                .chars()
+                .filter_map(|ch| ch.to_digit(10))
+                .map(|digit| digit as i64)
+                .sum();
+            if joined.is_empty() {
+                return None;
+            }
+            Some(total.to_string())
+        }
+        "sort_asc" => {
+            let mut values = integers(arg);
+            if values.is_empty() {
+                return None;
+            }
+            values.sort_unstable();
+            Some(format_list(&values))
+        }
+        "largest_word" => {
+            let longest = arg
+                .split_whitespace()
+                .fold(None::<&str>, |best, word| match best {
+                    Some(current) if current.chars().count() >= word.chars().count() => Some(current),
+                    _ => Some(word),
+                })?;
+            Some(longest.trim_matches(['"', '\'']).to_string())
+        }
+        "title_case" => {
+            let words: Vec<String> = arg
+                .split_whitespace()
+                .map(|word| {
+                    let mut chars = word.chars();
+                    match chars.next() {
+                        Some(first) => {
+                            let mut out = first.to_uppercase().collect::<String>();
+                            out.push_str(&chars.as_str().to_lowercase());
+                            out
+                        }
+                        None => String::new(),
+                    }
+                })
+                .collect();
+            if words.is_empty() {
+                return None;
+            }
+            Some(words.join(" "))
+        }
+        "count_upper" => {
+            let count = arg.chars().filter(|ch| ch.is_uppercase()).count();
+            Some(count.to_string())
+        }
+        "second_word" => {
+            let word = arg.split_whitespace().nth(1)?;
+            Some(word.trim_matches(['"', '\'']).to_string())
+        }
         "is_palindrome" => {
             let word = word(arg)?;
             let reversed: String = word.chars().rev().collect();
@@ -281,6 +345,12 @@ mod tests {
             ("double_list", "1, 2, 3", "[2, 4, 6]"),
             ("clamp_value", "12, 0, 10", "10"),
             ("reverse_text", "harness", "ssenrah"),
+            ("sum_digits", "9876", "30"),
+            ("sort_asc", "3, 1, 2", "[1, 2, 3]"),
+            ("largest_word", "the quick brown fox", "quick"),
+            ("title_case", "hello world", "Hello World"),
+            ("count_upper", "Harness Lab", "2"),
+            ("second_word", "alpha beta gamma", "beta"),
         ];
         for (name, arg, expected) in cases {
             assert_eq!(call(name, arg).as_deref(), Some(expected), "{}", name);

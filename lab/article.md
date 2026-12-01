@@ -275,10 +275,16 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama (heldout-third-char) | 5 | not measured | 4501 (5/5) | 4875 (5/5) | 3358 (5/5) | 5757 (5/5) |
 | llama (heldout-word-count) | 20 | not measured | 5461 (5/20) | 21679 (5/20) | 19802 (5/20) | 24369 (5/20) |
 | llama (hint-clamp-value) | 1 | not measured | 7824 (1/1) | 7824 (1/1) | 7824 (1/1) | 7824 (1/1) |
+| llama (hint-count-uppercase) | 1 | not measured | 10267 (1/1) | 10267 (1/1) | 10267 (1/1) | 10267 (1/1) |
 | llama (hint-double-list) | 1 | not measured | 8327 (1/1) | 8327 (1/1) | 8327 (1/1) | 8327 (1/1) |
 | llama (hint-is-palindrome) | 1 | not measured | 7556 (1/1) | 7556 (1/1) | 7556 (1/1) | 7556 (1/1) |
+| llama (hint-largest-word) | 1 | not measured | 10887 (1/1) | 10887 (1/1) | 10887 (1/1) | 10887 (1/1) |
 | llama (hint-reverse-text) | 2 | not measured | 7532 (2/2) | 7532 (2/2) | 7115 (2/2) | 7949 (2/2) |
+| llama (hint-second-word) | 1 | not measured | 8208 (1/1) | 8208 (1/1) | 8208 (1/1) | 8208 (1/1) |
+| llama (hint-sort-asc) | 1 | not measured | 7893 (1/1) | 7893 (1/1) | 7893 (1/1) | 7893 (1/1) |
+| llama (hint-sum-digits) | 1 | not measured | 7059 (1/1) | 7059 (1/1) | 7059 (1/1) | 7059 (1/1) |
 | llama (hint-third-char) | 1 | not measured | 9554 (1/1) | 9554 (1/1) | 9554 (1/1) | 9554 (1/1) |
+| llama (hint-title-case) | 1 | not measured | 7063 (1/1) | 7063 (1/1) | 7063 (1/1) | 7063 (1/1) |
 | llama (hint-word-count) | 1 | not measured | 13116 (1/1) | 13116 (1/1) | 13116 (1/1) | 13116 (1/1) |
 | llama (hint2-clamp-value) | 1 | not measured | 10012 (1/1) | 10012 (1/1) | 10012 (1/1) | 10012 (1/1) |
 | llama (hint2-reverse-text) | 2 | not measured | 7435 (2/2) | 7435 (2/2) | 6885 (2/2) | 7986 (2/2) |
@@ -579,10 +585,16 @@ Tasks used: sum-pair, format-report, filter-evens, uppercase, max-of-two
 | llama | heldout-third-char | 5 | 1305 | 3358 | 4875 | 5757 |
 | llama | heldout-word-count | 5 | 757 | 19802 | 21679 | 24369 |
 | llama | hint-clamp-value | 1 | n=1 | 7824 | 7824 | 7824 |
+| llama | hint-count-uppercase | 1 | n=1 | 10267 | 10267 | 10267 |
 | llama | hint-double-list | 1 | n=1 | 8327 | 8327 | 8327 |
 | llama | hint-is-palindrome | 1 | n=1 | 7556 | 7556 | 7556 |
+| llama | hint-largest-word | 1 | n=1 | 10887 | 10887 | 10887 |
 | llama | hint-reverse-text | 2 | 417 | 7115 | 7532 | 7949 |
+| llama | hint-second-word | 1 | n=1 | 8208 | 8208 | 8208 |
+| llama | hint-sort-asc | 1 | n=1 | 7893 | 7893 | 7893 |
+| llama | hint-sum-digits | 1 | n=1 | 7059 | 7059 | 7059 |
 | llama | hint-third-char | 1 | n=1 | 9554 | 9554 | 9554 |
+| llama | hint-title-case | 1 | n=1 | 7063 | 7063 | 7063 |
 | llama | hint-word-count | 1 | n=1 | 13116 | 13116 | 13116 |
 | llama | hint2-clamp-value | 1 | n=1 | 10012 | 10012 | 10012 |
 | llama | hint2-reverse-text | 2 | 551 | 6885 | 7435 | 7986 |
@@ -618,7 +630,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 
 ## Data coverage
 
-- real-model arms: 267; fixture/demo arms: 32
+- real-model arms: 273; fixture/demo arms: 32
 - real before/after pairs: 0; fixture legs excluded from verdicts: 32
 
 ## Judge agreement
@@ -631,12 +643,12 @@ No before/after pair was recorded for the same model and task set, so no change 
 - The model second judge is advisory: matched ground truth 6 of 74 compared (8%).
 - second judge: false accepts: 52; false rejects: 0; unparsed: 4
 - second judge compared 74 verdicts: 11 agreements, 7 disagreements
-- ground-truth verdicts: 92; second judge matched: 6 (7%)
+- ground-truth verdicts: 98; second judge matched: 6 (6%)
 
 ## Worker capability
 
 - model completions: 221; harness-assisted completions: 139
-- tool-assisted completions: 7 (10 calls, 1 unusable, 1 task-filled)
+- tool-assisted completions: 13 (16 calls, 1 unusable, 1 task-filled)
 - worker answers against ground truth: 11 correct, 0 wrong
 - worker success rate: 100% (11/11)
 - tasks with no unassisted worker answer: 5 of 13
@@ -665,14 +677,20 @@ No before/after pair was recorded for the same model and task set, so no change 
 | Task | Ground-truth verdicts | Second judge matched |
 |---|---:|---:|
 | clamp-value | 11 | 0 (0%) |
+| count-uppercase | 1 | 0 (0%) |
 | double-list | 22 | 0 (0%) |
 | filter-evens | 2 | 0 (0%) |
 | format-report | 8 | 0 (0%) |
 | is-palindrome | 12 | 6 (50%) |
+| largest-word | 1 | 0 (0%) |
 | max-of-two | 3 | 0 (0%) |
 | reverse-text | 6 | 0 (0%) |
+| second-word | 1 | 0 (0%) |
+| sort-asc | 1 | 0 (0%) |
+| sum-digits | 1 | 0 (0%) |
 | sum-pair | 4 | 0 (0%) |
 | third-char | 12 | 0 (0%) |
+| title-case | 1 | 0 (0%) |
 | uppercase | 1 | 0 (0%) |
 | word-count | 11 | 0 (0%) |
 
@@ -683,7 +701,7 @@ No before/after pair was recorded for the same model and task set, so no change 
 | alpha (fixture) | 62 | 100% (25/25) | 0% (0/25) | 100% (25/25) | 2 |
 | prompt-check | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 70 |
 | beta (fixture) | 5 | 100% (5/5) | 0% (0/5) | 100% (5/5) | 73 |
-| llama | 700 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9554 |
+| llama | 706 | 80% (4/5) | 0% (0/5) | 100% (5/5) | 9553 |
 | strict-need-fixture (fixture) | 2 | 50% (1/2) | 0% (0/2) | 100% (2/2) | 107 |
 | llama-adopt-r144 | 383 | not measured | not measured | not measured | 1073 |
 | qwen | 43 | not measured | not measured | not measured | 12717 |
@@ -2492,6 +2510,30 @@ Shared across models: add
   - SCORE REASON Correct tool choice with a task-filled argument and a verified result.
   - STRENGTH named the right operation (evidence: task_step.raw step 1: CALL reverse_text)
   - EVIDENCE tool_call arg_source=task result ssenrah; completion_source=model_tool_call
+- conversation conv-21216-1796106555792-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called sum_digits on the task number; the harness returned 30.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result 30; completion_source=model_tool_call
+- conversation conv-24896-1796106582960-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called sort_asc with the task list; the harness returned [1, 2, 3].
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result [1, 2, 3]; completion_source=model_tool_call
+- conversation conv-26532-1796106611341-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called largest_word on the task sentence; the harness returned quick.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result quick; completion_source=model_tool_call
+- conversation conv-10256-1796106639099-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called title_case on the task phrase; the harness returned Hello World.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result Hello World; completion_source=model_tool_call
+- conversation conv-25392-1796106667491-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called count_upper on the task phrase; the harness returned 2.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result 2; completion_source=model_tool_call
+- conversation conv-13868-1796106695926-judge | subject llama | judge analyzer | verdict Some("accept") | score Some(9) | confidence Some(94)
+  - VERDICT REASON The worker called second_word on the task sentence; the harness returned beta.
+  - SCORE REASON Correct call and a verified result.
+  - EVIDENCE tool_call result beta; completion_source=model_tool_call
 
 
 ## Autonomous sessions
@@ -4233,6 +4275,12 @@ Shared across models: add
 - round 1202 (llama / reverse-text): 0 malformed NEED line(s): 
 - round 1203 (llama / third-char): 0 malformed NEED line(s): 
 - round 1204 (llama / reverse-text): 0 malformed NEED line(s): 
+- round 1205 (llama / sum-digits): 0 malformed NEED line(s): 
+- round 1206 (llama / sort-asc): 0 malformed NEED line(s): 
+- round 1207 (llama / largest-word): 0 malformed NEED line(s): 
+- round 1208 (llama / title-case): 0 malformed NEED line(s): 
+- round 1209 (llama / count-uppercase): 0 malformed NEED line(s): 
+- round 1210 (llama / second-word): 0 malformed NEED line(s): 
 - slowest round: 646 at 115130ms (llama / sum-pair)
 - 80 long task(s) ended without DONE -- check the turn budget or the task prompt
 - 274 answer(s) failed verification against the task's expected result
@@ -4338,11 +4386,17 @@ Shared across models: add
 - AI review cites unverifiable evidence 'task_step.raw shows "CALL reverse_text" only' -- not present in the log
 - AI review cites unverifiable evidence 'tool_call result r; completion_source=model_tool_call' -- not present in the log
 - AI review cites unverifiable evidence 'tool_call arg_source=task result ssenrah; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result 30; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result [1, 2, 3]; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result quick; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result Hello World; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result 2; completion_source=model_tool_call' -- not present in the log
+- AI review cites unverifiable evidence 'tool_call result beta; completion_source=model_tool_call' -- not present in the log
 - autopilot stagnant: last 3 cycles all 'accept' with no new capability -- change strategy or stop
-- judge repeated the same verdict/capability pair 322 times -- reviews are template-driven, not independent evidence
-- long-task cap hit in 18% (80 of 447 sessions) -- raise max_steps or shorten the task
+- judge repeated the same verdict/capability pair 328 times -- reviews are template-driven, not independent evidence
+- long-task cap hit in 18% (80 of 453 sessions) -- raise max_steps or shorten the task
 - generated tests: 7 failed of 249 recorded, 167 did not verify their capability
-- long-task turns 1204: completed 367, placeholder DONE 404 (34%), answer repair 706 (59%) -- tighten the DONE prompt or repair rule
-- completion sources: model_done 208, stall_recovery 17, verifier_fallback 139, placeholder_recovered 3
+- long-task turns 1210: completed 373, placeholder DONE 404 (33%), answer repair 707 (58%) -- tighten the DONE prompt or repair rule
+- completion sources: model_done 214, stall_recovery 17, verifier_fallback 139, placeholder_recovered 3
 
 Reproduce with `harness-lab demo --dir <lab> --model <name>`, then `harness-lab benchmark --dir <lab>` and `harness-lab article --dir <lab> --out article.md`.

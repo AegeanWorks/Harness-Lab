@@ -3444,3 +3444,17 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
 - Article: tool-assisted completions 7 (10 calls, 1 unusable, 1 task-filled).
   Split by scaffold share: six tasks routed by the worker, one with the
   argument filled by the harness.
+
+## Wave 258 -- six more held-out tasks, all routed
+
+- Breadth: `lab/tasks-heldout.txt` doubled to twelve tasks with sum-digits,
+  sort-asc, largest-word, title-case, count-uppercase and second-word, each
+  with its own NEED contract and sample answer. Six matching tool operations
+  were added (`sum_digits`, `sort_asc`, `largest_word`, `title_case`,
+  `count_upper`, `second_word`) and the tools test table covers all twelve.
+- Live matrix with `--tool-hint`, one judge review per task: every new task
+  copied its exact call on step 1 and completed as `model_tool_call` --
+  sum-digits 30, sort-asc [1, 2, 3], largest-word quick, title-case
+  Hello World, count-uppercase 2, second-word beta. All six judged accept.
+- Article: tool-assisted completions 13 (16 calls, 1 unusable, 1 task-filled)
+  across twelve held-out tasks. 417 lib, 14 http, 6 integration tests green.
