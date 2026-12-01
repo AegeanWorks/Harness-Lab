@@ -3377,3 +3377,20 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   false rejects, 4 unparsed; compared 74 verdicts: 11 agreements, 7
   disagreements. The remaining 5 ground-truth verdicts had no second-judge
   opinion. 403 lib tests green.
+
+## Wave 254 -- deterministic tool calls exist
+
+- Feature: `src/tools.rs` holds eleven compiled-in operations (add, max,
+  format, filter, uppercase, third_char, word_count, palindrome, double_list,
+  clamp, reverse) behind one line, `CALL|<name>|<argument>`. `multi --tools`
+  appends the catalogue to the task prompt; a call is executed, logged as
+  `tool_call`, and the result still has to pass the verifier, completing with
+  `completion_source=model_tool_call`. Autopilot forwards `--tools`.
+- Tests: five tool tests, a tool-completion analysis test, an article counter
+  test and an http test that completes a task through a verified call. 410
+  lib, 16 evidence, 12 http and 6 integration tests green.
+- First real run (double-list + tools): the worker copied the catalogue
+  including its hints (`CALL|add|2 and 3 (two integers, e.g. 2 and 3)`),
+  called the wrong operation, and the verifier rejected it. Article:
+  tool-assisted completions 0 (1 call, 0 unusable). The mechanism works; the
+  catalogue wording does not yet route a 135M model.

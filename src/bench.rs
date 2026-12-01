@@ -1115,6 +1115,12 @@ impl BenchmarkReport {
             self.analysis.model_completions, self.analysis.assisted_completions
         ));
         out.push_str(&format!(
+            "- tool-assisted completions: {} ({} calls, {} unusable)\n",
+            self.analysis.tool_completions,
+            self.analysis.tool_calls,
+            self.analysis.tool_call_failures
+        ));
+        out.push_str(&format!(
             "- worker answers against ground truth: {} correct, {} wrong\n",
             self.analysis.worker_correct, self.analysis.worker_wrong
         ));
@@ -2908,6 +2914,24 @@ mod tests {
         let article = report.render_article("Judge", &[]);
         assert!(
             article.contains("matched ground truth 5 of 8 compared"),
+            "{}",
+            article
+        );
+    }
+
+    #[test]
+    fn article_reports_tool_assisted_completions() {
+        let mut analysis = Analysis::default();
+        analysis.tool_calls = 5;
+        analysis.tool_call_failures = 1;
+        analysis.tool_completions = 3;
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Tools", &[]);
+        assert!(
+            article.contains("tool-assisted completions: 3 (5 calls, 1 unusable)"),
             "{}",
             article
         );

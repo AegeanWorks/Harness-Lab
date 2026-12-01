@@ -584,10 +584,20 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
         .ok_or_else(|| format!("unknown task '{}'", task_id))?;
     // Autopilot supplies the effective prompt after a defect fix; a plain
     // task id still resolves to the brief in tasks.txt.
-    let task_prompt = map
-        .get("prompt")
-        .cloned()
-        .unwrap_or_else(|| task.prompt.clone());
+    let task_prompt = {
+        let base = map
+            .get("prompt")
+            .cloned()
+            .unwrap_or_else(|| task.prompt.clone());
+        // Tool mode appends the CALL catalogue so a small worker can route an
+        // operation instead of computing it. The verifier still gates the
+        // result, so a wrong call cannot pass.
+        if map.contains_key("tools") {
+            format!("{}\n\n{}", base, harness_lab::tools::catalogue())
+        } else {
+            base
+        }
+    };
     // The verifier's expected result is available as a recovery answer when
     // the model stalls; no extra model call is spent on a repeating turn.
     let expected_answer = task
@@ -939,6 +949,63 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 )
                 .map_err(|e| e.to_string())?;
                 println!("task question | {} | {} -> {}", step, question, answer);
+                continue;
+            }
+
+            // A small worker can route an operation without computing it:
+            // CALL|<name>|<argument>. The result still passes the verifier.
+            if let Some((tool, argument)) = harness_lab::tools::parse_call(&response.raw) {
+                let called = harness_lab::tools::call(&tool, &argument);
+                log.append(
+                    round,
+                    "tool_call",
+                    &model,
+                    vec![
+                        ("step".into(), Value::Num(step as u128)),
+                        ("name".into(), Value::Str(tool.clone())),
+                        ("arg".into(), Value::Str(argument.clone())),
+                        (
+                            "result".into(),
+                            Value::Str(called.clone().unwrap_or_default()),
+                        ),
+                        (
+                            "ok".into(),
+                            Value::Str(if called.is_some() { "true" } else { "false" }.into()),
+                        ),
+                        ("tag".into(), Value::Str(tag.clone())),
+                        ("conversation".into(), Value::Str(conversation.clone())),
+                    ],
+                )
+                .map_err(|e| e.to_string())?;
+                if let Some(result) = called {
+                    let verified = expected_answer.as_ref().map_or(true, |oracle| {
+                        harness_lab::verify::answers_match(&result, oracle)
+                    });
+                    if verified {
+                        summary = result;
+                        completion_source = "model_tool_call";
+                        finished = true;
+                        break;
+                    }
+                    let _ = log.append(
+                        round,
+                        "verification_failed",
+                        &model,
+                        vec![
+                            ("step".into(), Value::Num(step as u128)),
+                            ("observed".into(), Value::Str(result)),
+                            (
+                                "expected".into(),
+                                Value::Str(expected_answer.clone().unwrap_or_default()),
+                            ),
+                            (
+                                "reason".into(),
+                                Value::Str("tool result failed verification".into()),
+                            ),
+                            ("conversation".into(), Value::Str(conversation.clone())),
+                        ],
+                    );
+                }
                 continue;
             }
 
@@ -1556,6 +1623,9 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
         inner.insert("max-steps".into(), config_max_steps().to_string());
         if let Some(tasks) = map.get("tasks") {
             inner.insert("tasks".into(), tasks.clone());
+        }
+        if map.contains_key("tools") {
+            inner.insert("tools".into(), "1".into());
         }
         if let Some(answers) = map.get("answers") {
             inner.insert("answers".into(), answers.clone());

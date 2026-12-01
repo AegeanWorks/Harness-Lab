@@ -115,6 +115,8 @@ fn start_mock() -> Mock {
                         &format!("value {}", count) as &str
                     } else if request.contains("Your previous reply did not declare") {
                         "NEED|add|fn() -> i64|5|sum"
+                    } else if request.contains("TOOL-CALL") {
+                        "CALL|add|2 and 3"
                     } else if request.contains("You are working on this task")
                         && request.contains("NEVER-FINISH")
                     {
@@ -663,6 +665,60 @@ fn multi_refuses_a_completion_that_fails_verification() {
     );
     assert!(raw.contains("\"expected\":\"2\""), "{}", raw);
     assert!(raw.contains("\"completion_source\":\"verifier_fallback\""), "{}", raw);
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_tool_call_completes_the_task_with_a_verified_result() {
+    let dir = std::env::temp_dir().join(format!("harness-tools-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let mock = start_mock();
+    let bin = env!("CARGO_BIN_EXE_harness-lab");
+    let d = dir.to_string_lossy().to_string();
+    let endpoint = format!("http://127.0.0.1:{}", mock.port);
+    let tasks = dir.join("tasks.txt");
+    fs::write(
+        &tasks,
+        "sum-pair	TOOL-CALL add two integers and report the sum of 2 and 3	NEED|add|fn(a: i64, b: i64) -> i64|a + b|add two integers	answer: add(2, 3) = 5
+",
+    )
+    .unwrap();
+    run(bin, &["init", "--dir", &d]);
+    let tasks_arg = tasks.to_string_lossy().to_string();
+    let out = run(
+        bin,
+        &[
+            "multi",
+            "--dir",
+            &d,
+            "--endpoint",
+            &endpoint,
+            "--api",
+            "ollama",
+            "--models",
+            "alpha",
+            "--tasks",
+            &tasks_arg,
+            "--task",
+            "sum-pair",
+            "--judge-command",
+            "cmd /c echo.",
+            "--tools",
+            "--max-steps",
+            "3",
+        ],
+    );
+    assert!(out.contains("task done"), "task never finished: {}", out);
+    let raw = run(bin, &["report", "--dir", &d, "--json"]);
+    assert!(raw.contains("\"kind\":\"tool_call\""), "{}", raw);
+    assert!(raw.contains("\"name\":\"add\""), "{}", raw);
+    assert!(raw.contains("\"result\":\"5\""), "{}", raw);
+    assert!(
+        raw.contains("\"completion_source\":\"model_tool_call\""),
+        "{}",
+        raw
+    );
     fs::remove_dir_all(&dir).unwrap();
 }
 

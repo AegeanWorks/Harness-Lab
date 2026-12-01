@@ -153,6 +153,10 @@ pub struct Analysis {
     /// Unassisted worker answers that matched / missed ground truth.
     pub worker_correct: usize,
     pub worker_wrong: usize,
+    /// Tool-call events, unusable arguments, and verified tool completions.
+    pub tool_calls: usize,
+    pub tool_call_failures: usize,
+    pub tool_completions: usize,
     /// task id -> (model completions, verifier-assisted completions).
     pub completion_by_task: BTreeMap<String, (usize, usize)>,
     /// task id -> (unassisted correct answers, unassisted wrong answers).
@@ -198,6 +202,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut assisted_completions = 0usize;
     let mut worker_correct = 0usize;
     let mut worker_wrong = 0usize;
+    let mut tool_calls = 0usize;
+    let mut tool_call_failures = 0usize;
+    let mut tool_completions = 0usize;
     let mut completion_by_task: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut worker_by_task: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     // Older judgement events have no task_id; their conversation still maps
@@ -226,7 +233,18 @@ pub fn analyze(lines: &[String]) -> Analysis {
             continue;
         };
         let kind = extract_str(line, "kind").unwrap_or_default();
+        if kind == "tool_call" {
+            tool_calls += 1;
+            if extract_str(line, "ok").as_deref() == Some("false") {
+                tool_call_failures += 1;
+            }
+            continue;
+        }
         if kind == "task_completed" {
+            if extract_str(line, "completion_source").as_deref() == Some("model_tool_call") {
+                tool_completions += 1;
+                continue;
+            }
             let assisted = extract_str(line, "completion_source").as_deref()
                 == Some("verifier_fallback");
             if assisted {
@@ -267,7 +285,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
             // Only a recorded, unassisted completion counts for worker
             // capability; older events have no provenance and are unknown.
             match extract_str(line, "completion_source").as_deref() {
-                Some("verifier_fallback") | None => {}
+                // Harness-supplied and harness-executed answers are not
+                // unassisted worker capability.
+                Some("verifier_fallback") | Some("model_tool_call") | None => {}
                 Some(_) => {
                     let correct = match extract_str(line, "verdict").as_deref() {
                         Some("accept") => {
@@ -846,6 +866,9 @@ pub fn analyze(lines: &[String]) -> Analysis {
         assisted_completions,
         worker_correct,
         worker_wrong,
+        tool_calls,
+        tool_call_failures,
+        tool_completions,
         completion_by_task,
         worker_by_task,
         cap_rate,
@@ -1673,6 +1696,22 @@ mod tests {
             payload,
         }
         .to_json()
+    }
+
+    #[test]
+    fn tool_calls_are_counted_and_excluded_from_worker_capability() {
+        let lines = vec![
+            r#"{"round":1,"kind":"tool_call","payload":{"name":"add","ok":"true","result":"5"}}"#.to_string(),
+            r#"{"round":1,"kind":"tool_call","payload":{"name":"nope","ok":"false"}}"#.to_string(),
+            r#"{"round":1,"kind":"task_completed","payload":{"task_id":"sum-pair","completion_source":"model_tool_call"}}"#.to_string(),
+            r#"{"round":1,"kind":"ground_truth_judgement","payload":{"task_id":"sum-pair","verdict":"accept","completion_source":"model_tool_call"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.tool_calls, 2);
+        assert_eq!(analysis.tool_call_failures, 1);
+        assert_eq!(analysis.tool_completions, 1);
+        assert_eq!(analysis.model_completions, 0);
+        assert_eq!(analysis.worker_correct, 0);
     }
 
     #[test]
