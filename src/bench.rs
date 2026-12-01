@@ -1061,6 +1061,26 @@ impl BenchmarkReport {
                     / self.analysis.ground_truth_judged as f64
             ));
         }
+        out.push_str("\n## Worker capability\n\n");
+        out.push_str(&format!(
+            "- model completions: {}; harness-assisted completions: {}\n",
+            self.analysis.model_completions, self.analysis.assisted_completions
+        ));
+        out.push_str(&format!(
+            "- worker answers against ground truth: {} correct, {} wrong\n",
+            self.analysis.worker_correct, self.analysis.worker_wrong
+        ));
+        let worker_judged = self.analysis.worker_correct + self.analysis.worker_wrong;
+        if worker_judged == 0 {
+            out.push_str("- worker success rate: no unassisted verdicts yet\n");
+        } else {
+            out.push_str(&format!(
+                "- worker success rate: {:.0}% ({}/{})\n",
+                self.analysis.worker_correct as f64 * 100.0 / worker_judged as f64,
+                self.analysis.worker_correct,
+                worker_judged
+            ));
+        }
         if !self.analysis.ground_truth_by_task.is_empty() {
             out.push_str("\n| Task | Ground-truth verdicts | Second judge matched |\n");
             out.push_str("|---|---:|---:|\n");
@@ -2790,6 +2810,32 @@ mod tests {
         assert!(!needs_remasure(Verdict::Adopt));
         assert!(!needs_remasure(Verdict::Reject));
         assert!(!needs_remasure(Verdict::Tradeoff));
+    }
+
+    #[test]
+    fn article_separates_worker_capability_from_harness_assistance() {
+        let mut analysis = Analysis::default();
+        analysis.model_completions = 3;
+        analysis.assisted_completions = 7;
+        analysis.worker_correct = 1;
+        analysis.worker_wrong = 2;
+        let report = BenchmarkReport {
+            arms: vec![],
+            analysis,
+        };
+        let article = report.render_article("Workers", &[]);
+        assert!(article.contains("## Worker capability"), "{}", article);
+        assert!(
+            article.contains("model completions: 3; harness-assisted completions: 7"),
+            "{}",
+            article
+        );
+        assert!(
+            article.contains("worker answers against ground truth: 1 correct, 2 wrong"),
+            "{}",
+            article
+        );
+        assert!(article.contains("worker success rate: 33% (1/3)"), "{}", article);
     }
 
     #[test]

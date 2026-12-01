@@ -145,6 +145,13 @@ pub struct Analysis {
     pub judge_truth_matches: usize,
     /// task id -> (ground-truth verdicts, second-judge matches).
     pub ground_truth_by_task: BTreeMap<String, (usize, usize)>,
+    /// Completed without the verifier supplying the answer.
+    pub model_completions: usize,
+    /// Completed because the verifier supplied the expected value.
+    pub assisted_completions: usize,
+    /// Unassisted worker answers that matched / missed ground truth.
+    pub worker_correct: usize,
+    pub worker_wrong: usize,
     pub cap_rate: f64,
 }
 
@@ -181,6 +188,10 @@ pub fn analyze(lines: &[String]) -> Analysis {
     let mut ground_truth_judged = 0usize;
     let mut judge_truth_matches = 0usize;
     let mut ground_truth_by_task: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut model_completions = 0usize;
+    let mut assisted_completions = 0usize;
+    let mut worker_correct = 0usize;
+    let mut worker_wrong = 0usize;
     // Older judgement events have no task_id; their conversation still maps
     // to the task through the task_step that produced it.
     let mut conversation_task: BTreeMap<String, String> = BTreeMap::new();
@@ -207,6 +218,13 @@ pub fn analyze(lines: &[String]) -> Analysis {
             continue;
         };
         let kind = extract_str(line, "kind").unwrap_or_default();
+        if kind == "task_completed" {
+            match extract_str(line, "completion_source").as_deref() {
+                Some("verifier_fallback") => assisted_completions += 1,
+                _ => model_completions += 1,
+            }
+            continue;
+        }
         if kind == "verification_failed" {
             verification_failures += 1;
             continue;
@@ -227,6 +245,16 @@ pub fn analyze(lines: &[String]) -> Analysis {
                 ground_truth_by_task.entry(task).or_default().0 += 1;
             }
             ground_truth_judged += 1;
+            // Only a recorded, unassisted completion counts for worker
+            // capability; older events have no provenance and are unknown.
+            match extract_str(line, "completion_source").as_deref() {
+                Some("verifier_fallback") | None => {}
+                Some(_) => match extract_str(line, "verdict").as_deref() {
+                    Some("accept") => worker_correct += 1,
+                    Some("reject") => worker_wrong += 1,
+                    _ => {}
+                },
+            }
             continue;
         }
         if kind == "judge_agreement" {
@@ -774,6 +802,10 @@ pub fn analyze(lines: &[String]) -> Analysis {
         ground_truth_judged,
         judge_truth_matches,
         ground_truth_by_task,
+        model_completions,
+        assisted_completions,
+        worker_correct,
+        worker_wrong,
         cap_rate,
     }
 }
@@ -1620,6 +1652,21 @@ mod tests {
             Some("reject".to_string())
         );
         assert_eq!(verdict_from_review("accept or reject, hard to say"), None);
+    }
+
+    #[test]
+    fn worker_capability_excludes_verifier_assistance() {
+        let lines = vec![
+            r#"{"round":1,"kind":"task_completed","payload":{"completion_source":"model_done"}}"#.to_string(),
+            r#"{"round":2,"kind":"task_completed","payload":{"completion_source":"verifier_fallback"}}"#.to_string(),
+            r#"{"round":3,"kind":"ground_truth_judgement","payload":{"verdict":"accept","completion_source":"model_done"}}"#.to_string(),
+            r#"{"round":4,"kind":"ground_truth_judgement","payload":{"verdict":"reject","completion_source":"verifier_fallback"}}"#.to_string(),
+        ];
+        let analysis = analyze(&lines);
+        assert_eq!(analysis.model_completions, 1);
+        assert_eq!(analysis.assisted_completions, 1);
+        assert_eq!(analysis.worker_correct, 1);
+        assert_eq!(analysis.worker_wrong, 0);
     }
 
     #[test]

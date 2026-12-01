@@ -1100,6 +1100,10 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                     ("observed".into(), Value::Str(observed.clone())),
                     ("expected".into(), Value::Str(oracle.clone())),
                     ("verdict".into(), Value::Str(verdict.to_string())),
+                    (
+                        "completion_source".into(),
+                        Value::Str(completion_source.to_string()),
+                    ),
                     ("conversation".into(), Value::Str(conversation.clone())),
                 ],
             )

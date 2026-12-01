@@ -3026,3 +3026,16 @@ before/after evidence in `lab/events.jsonl` and `lab/benchmark.json`.
   truth 5 of 34 (15%)". Failing-first test
   article_states_ground_truth_is_trusted_and_model_judge_advisory was red;
   388 lib tests and 16 evidence tests green.
+
+## Wave 222 -- worker capability separated from harness assistance
+
+- Report: article success rates could be inflated by verifier fallbacks. The
+  ground-truth event now records `completion_source`; analysis counts model
+  completions versus assisted completions and only unassisted,
+  provenance-known verdicts as worker capability; the article publishes a
+  `## Worker capability` section. Tests
+  worker_capability_excludes_verifier_assistance and
+  article_separates_worker_capability_from_harness_assistance cover it.
+  390 lib tests green.
+- Live: is-palindrome completed `model_done` with True -> worker 1 correct,
+  0 wrong (100%); log-wide completions: 211 model, 99 harness-assisted.
