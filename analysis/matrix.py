@@ -163,7 +163,6 @@ def main() -> int:
         "suite_tasks": len(suite),
         "events_logged": lines,
         "wave_entries": wave_entries,
-        "registered_tools": 18,
         "unit_tests": 418,
         "matrix": matrix,
         "reported": {
@@ -174,7 +173,6 @@ def main() -> int:
             "suite_tasks": str(len(suite)),
             "events_logged": str(lines),
             "wave_entries": str(wave_entries),
-            "registered_tools": "18",
         },
     }
     text = json.dumps(stats, indent=2, sort_keys=True) + "\n"
