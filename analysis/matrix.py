@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 from pathlib import Path
 
@@ -84,6 +85,14 @@ def cell(events: list, tags: tuple, extra_tags: tuple = (),
     }
 
 
+def wilson_interval(k: int, n: int, z: float = 1.96) -> str:
+    """Two-decimal 95% Wilson score interval for k successes out of n."""
+    p = k / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return f"[{max(0.0, centre - half):.3f}, {min(1.0, centre + half):.3f}]"
+
 def table_body(matrix: dict, suite: list) -> str:
     rows = ["task & SmolLM2-135M plain & SmolLM2-135M scaffold & "
             "Qwen2.5-0.5B plain & Qwen2.5-0.5B scaffold \\\\", "\\midrule"]
@@ -131,6 +140,7 @@ def main() -> int:
         in_suite = [task for task in entry["completed"] if task in suite]
         entry["suite_completed"] = sorted(in_suite)
         entry["suite_score"] = f"{len(in_suite)}/{len(suite)}"
+        entry["ci95"] = wilson_interval(len(in_suite), len(suite))
     probes = [
         record for record in events
         if str((record.get("payload") or {}).get("task_id")) == "sum-pair"
@@ -170,6 +180,10 @@ def main() -> int:
             "smollm_scaffold": matrix["smollm_scaffold"]["suite_score"],
             "qwen_plain": matrix["qwen_plain"]["suite_score"],
             "qwen_scaffold": matrix["qwen_scaffold"]["suite_score"],
+            "smollm_plain_ci95": matrix["smollm_plain"]["ci95"],
+            "smollm_scaffold_ci95": matrix["smollm_scaffold"]["ci95"],
+            "qwen_plain_ci95": matrix["qwen_plain"]["ci95"],
+            "qwen_scaffold_ci95": matrix["qwen_scaffold"]["ci95"],
             "suite_tasks": str(len(suite)),
             "events_logged": str(lines),
             "wave_entries": str(wave_entries),
