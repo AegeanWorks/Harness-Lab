@@ -148,8 +148,18 @@ Strict `NEED` validation rejects declarations with empty fields, a missing
 signature or a copied placeholder; such lines are reported as malformed and
 no longer count as protocol adherence. The article's wave trend reports
 distinct capabilities and only scores actually emitted by a judge.
-`lab/waves.md` is the append-only journal of these improvements, with the
-before/after evidence for each wave.
+`lab/waves.md` is the append-only journal of these improvements: each wave
+records its goal, change and the measurements taken at the time.
+
+## Reproducible scoring
+
+`python analysis/matrix.py` recomputes the scaffold/capability 2x2 from
+`lab/events.jsonl`: one score per task per cell using each task's latest logged
+outcome, counting only `model_done` (plain cells) or `model_tool_call`
+(scaffold cells) completions, with `verifier_fallback` never counted. It also
+prints 95% Wilson intervals and, with `--table`, the per-task table body used
+by the accompanying article. Run it from the repository root; pass `--events`
+to score a different audit log.
 
 ## Compile check
 
