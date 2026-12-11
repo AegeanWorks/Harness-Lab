@@ -124,8 +124,8 @@ fn run_bounded(args: &[String], seconds: u64) -> io::Result<(bool, String, Strin
     match harness_lab::wait::wait_with_output_bounded(child, Duration::from_secs(seconds))? {
         harness_lab::wait::Bounded::Finished(output) => Ok((
             output.status.success(),
-            String::from_utf8_lossy(&output.stdout).into_owned(),
-            String::from_utf8_lossy(&output.stderr).into_owned(),
+            String::from_utf8(output.stdout).unwrap_or_default(),
+            String::from_utf8(output.stderr).unwrap_or_default(),
         )),
         harness_lab::wait::Bounded::TimedOut => Err(io::Error::new(
             io::ErrorKind::TimedOut,

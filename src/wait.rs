@@ -1,8 +1,9 @@
 //! Shell helper: wait for a child process with a hard bound.
 //!
 //! A waiter thread drains stdout/stderr and waits for the child, so a full
-//! pipe cannot deadlock it. When the timeout elapses the process tree is
-//! terminated and the caller gets `TimedOut` instead of a hung harness.
+//! pipe cannot deadlock it. When the timeout elapses the process is terminated
+//! (its whole tree on Windows, direct children elsewhere) and the caller gets
+//! `TimedOut` instead of a hung harness.
 
 use std::io;
 use std::process::{Child, Output};
@@ -19,7 +20,8 @@ pub enum Bounded {
 }
 
 /// Wait for `child` to finish, collecting stdout and stderr, and terminate
-/// its process tree if it is still running after `timeout`.
+/// it if it is still running after `timeout` (the whole tree on Windows, the
+/// direct children elsewhere).
 pub fn wait_with_output_bounded(child: Child, timeout: Duration) -> io::Result<Bounded> {
     let pid = child.id();
     let (tx, rx) = mpsc::channel();
@@ -56,9 +58,16 @@ fn terminate_tree(pid: u32) -> io::Result<()> {
     }
 }
 
-/// Terminate a process and its children.
+/// Terminate a process and its direct children.
 #[cfg(not(windows))]
 fn terminate_tree(pid: u32) -> io::Result<()> {
+    // std cannot walk the whole tree; kill direct children first so they
+    // cannot keep the output pipes open.
+    let _ = std::process::Command::new("pkill")
+        .args(["-9", "-P", &pid.to_string()])
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status();
     let status = std::process::Command::new("kill")
         .args(["-9", &pid.to_string()])
         .stdout(std::process::Stdio::null())

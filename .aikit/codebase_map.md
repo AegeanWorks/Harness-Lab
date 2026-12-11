@@ -14,7 +14,7 @@
 - **Total Python Source Lines**: `666`
 - **Total Rust Types**: `107`
 - **Total Rust Public Functions**: `297`
-- **Total Rust Source Lines**: `27676`
+- **Total Rust Source Lines**: `27710`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`9` module(s)), rust (`50` module(s))
@@ -287,7 +287,7 @@
 > PURE minimal JSON string helpers for model responses. No dependencies,
 - **Functions**: `escape`, `string_field`, `string_fields`, `number_field`
 
-### `src/judge.rs` (202 lines)
+### `src/judge.rs` (203 lines)
 > IMPERATIVE SHELL: pluggable judges. A judge is the function an external
 - **Types**: `LiteralJudge`, `FileJudge`, `CommandJudge`, `StdinJudge`, `StdioAgentJudge`, `StdioAgentAnswerer`
 - **Functions**: `new`, `new`, `new`
@@ -316,11 +316,11 @@
 > PURE prompt construction. An agent must see the task and the current
 - **Functions**: `build_prompt`, `build_blind_prompt`, `build_analysis_prompt`, `build_analysis_prompt_with_draft`, `build_cold_start_review`, `build_second_judge_prompt`, `build_malformed_retry_prompt`, `build_retry_prompt`, `build_recovery_prompt`, `build_short_answer_prompt`, `build_continue_prompt`, `build_answer_prompt`, `cap_prompt`, `adapt_budget`, `apply_defect_fixes`
 
-### `src/quality.rs` (441 lines)
+### `src/quality.rs` (464 lines)
 > Shell-side quality gate: every named function added to `src/` must be
 - **Functions**: `orphaned_tests`, `untested_functions`, `lock_available`
 
-### `src/revision.rs` (204 lines)
+### `src/revision.rs` (205 lines)
 > Shell helper: a stable fingerprint of the harness source and its git
 - **Functions**: `retryable_git_error`, `retry_delay_ms`, `commit`, `current`
 
@@ -349,7 +349,7 @@
 - **Types**: `CallCheck`
 - **Functions**: `parse_check`, `render_runner`, `ground_truth_verdict`, `answers_match`
 
-### `src/wait.rs` (131 lines)
+### `src/wait.rs` (140 lines)
 > Shell helper: wait for a child process with a hard bound.
 - **Types**: `Bounded`
 - **Functions**: `wait_with_output_bounded`

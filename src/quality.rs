@@ -223,14 +223,19 @@ pub fn untested_functions(root: &Path) -> Vec<String> {
         }
     }
     let mut test_files: Vec<String> = Vec::new();
-    if let Ok(entries) = fs::read_dir(root.join("tests")) {
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if path.extension().and_then(|v| v.to_str()) == Some("rs") {
-                if let Ok(text) = fs::read_to_string(&path) {
-                    tests.push_str(&text);
-                    tests.push('\n');
-                    test_files.push(text);
+    let mut pending = vec![root.join("tests")];
+    while let Some(dir) = pending.pop() {
+        if let Ok(entries) = fs::read_dir(&dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    pending.push(path);
+                } else if path.extension().and_then(|v| v.to_str()) == Some("rs") {
+                    if let Ok(text) = fs::read_to_string(&path) {
+                        tests.push_str(&text);
+                        tests.push('\n');
+                        test_files.push(text);
+                    }
                 }
             }
         }
@@ -344,6 +349,24 @@ mod tests {
         let missing = untested_functions(&root);
         assert!(missing.contains(&"orphan".to_string()), "{:?}", missing);
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn suite_test_references_count_toward_the_gate() {
+        let root = std::env::temp_dir().join(format!("hl-quality-suite-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("src")).unwrap();
+        std::fs::create_dir_all(root.join("tests").join("suite")).unwrap();
+        std::fs::write(root.join("src/lib.rs"), "pub fn helper() {}\n").unwrap();
+        std::fs::write(root.join("tests/all.rs"), "mod suite;\n").unwrap();
+        std::fs::write(
+            root.join("tests").join("suite").join("a.rs"),
+            "#[test]\nfn uses_helper() { helper(); }\n",
+        )
+        .unwrap();
+        let missing = untested_functions(&root);
+        let _ = std::fs::remove_dir_all(&root);
+        assert!(!missing.contains(&"helper".to_string()), "{:?}", missing);
     }
 
     #[test]

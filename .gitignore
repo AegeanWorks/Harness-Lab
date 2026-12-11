@@ -6,3 +6,4 @@ __pycache__/
 .aikit/cache/
 .aikit/*.bak
 .aikit/reforge.reviews/
+.aikit/*.lock

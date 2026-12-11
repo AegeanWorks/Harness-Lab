@@ -42,7 +42,8 @@ fn git(args: &[&str]) -> Option<String> {
     if !output.status.success() {
         return None;
     }
-    Some(String::from_utf8_lossy(&output.stdout).trim().to_string())
+    let text = String::from_utf8(output.stdout).ok()?;
+    Some(text.trim().to_string())
 }
 
 /// A transient index lock means no staging happened; retry is safe.
@@ -72,9 +73,9 @@ fn git_with_stderr(args: &[&str], timeout_secs: u64) -> Result<String, String> {
         crate::wait::Bounded::TimedOut => return Err("git timed out".to_string()),
     };
     if !output.status.success() {
-        return Err(String::from_utf8_lossy(&output.stderr).trim().to_string());
+        return Err(String::from_utf8(output.stderr).unwrap_or_default().trim().to_string());
     }
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+    Ok(String::from_utf8(output.stdout).unwrap_or_default().trim().to_string())
 }
 
 /// Backoff between retries. A concurrent git process can hold the index lock

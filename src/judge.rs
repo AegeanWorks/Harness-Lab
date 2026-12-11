@@ -94,7 +94,8 @@ impl Judge for CommandJudge {
         if !output.status.success() {
             return Err(format!("judge '{}' exited with {}", program, output.status));
         }
-        Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+        String::from_utf8(output.stdout)
+            .map_err(|error| format!("judge produced invalid UTF-8: {}", error))
     }
 }
 
