@@ -48,17 +48,22 @@ def source(record: dict) -> str:
 
 def load_events(path: Path) -> tuple:
     events = []
-    task_filled_tags = set()
+    # Routed completions, keyed by completion seq: a completion is routed
+    # when the last tool_call under its tag had arg_source="task".
+    routed_seqs = set()
+    last_source_by_tag = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         record = json.loads(line)
         payload = record.get("payload") or {}
-        if record.get("kind") == "tool_call" and payload.get("arg_source") == "task":
-            task_filled_tags.add(tag_of(payload))
+        if record.get("kind") == "tool_call":
+            last_source_by_tag[tag_of(payload)] = payload.get("arg_source")
         if record.get("kind") == "task_completed":
+            if last_source_by_tag.get(tag_of(payload)) == "task":
+                routed_seqs.add(int(record.get("seq", 0)))
             events.append(record)
-    return events, task_filled_tags
+    return events, routed_seqs
 
 
 def latest_per_task(events: list) -> dict:
@@ -89,13 +94,15 @@ def cell(events: list, tags: tuple, extra_tags: tuple = (),
         task for task, record in latest.items() if source(record) in accept)
     strict = sorted(
         task for task in completed
-        if tag_of(latest[task].get("payload") or {}) not in task_filled)
+        if int(latest[task].get("seq", 0)) not in task_filled)
     return {
         "tasks": sorted(latest),
         "completed": completed,
         "strict": strict,
         "sources": {task: source(record) for task, record in latest.items()},
         "tags": {task: tag_of(record.get("payload") or {})
+                 for task, record in latest.items()},
+        "seqs": {task: int(record.get("seq", 0))
                  for task, record in latest.items()},
         "score": f"{len(completed)}/{len(latest)}",
         "strict_score": f"{len(strict)}/{len(latest)}",
@@ -121,7 +128,7 @@ def table_body(matrix: dict, suite: list, task_filled=()) -> str:
             outcome = matrix[column]["sources"].get(task)
             symbol = SYMBOLS.get(outcome, "-")
             if (outcome == "model_tool_call"
-                    and matrix[column]["tags"].get(task) in task_filled):
+                    and matrix[column]["seqs"].get(task) in task_filled):
                 symbol = "T$^{*}$"
             cells.append(symbol)
         rows.append(" & ".join([task] + cells) + " \\\\")
@@ -180,7 +187,7 @@ def main() -> int:
     first_strict = sorted(
         task for task, record in first.items()
         if task in suite and source(record) == "model_tool_call"
-        and tag_of(record.get("payload") or {}) not in task_filled)
+        and int(record.get("seq", 0)) not in task_filled)
 
     probes = [
         record for record in events
