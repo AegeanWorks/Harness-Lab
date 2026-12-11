@@ -3,11 +3,10 @@
 //! uncommitted revision is caching, not an improvement (G-021).
 
 use std::fs;
-use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// Single source of truth for bounded git calls in the autopilot shell.
 pub const GIT_TIMEOUT_SECS: u64 = 10;
@@ -24,34 +23,26 @@ fn root() -> &'static Path {
 
 /// Run git with a bounded wait, never hanging the harness on a stuck command.
 fn git(args: &[&str]) -> Option<String> {
-    let mut child = Command::new("git")
+    let child = Command::new("git")
         .args(args)
         .current_dir(root())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
         .ok()?;
-    let mut output = child.stdout.take()?;
-    let deadline = Instant::now() + Duration::from_secs(GIT_TIMEOUT_SECS);
-    let status = loop {
-        match child.try_wait() {
-            Ok(Some(status)) => break status,
-            Ok(None) => {
-                if Instant::now() >= deadline {
-                    let _ = child.kill();
-                    return None;
-                }
-                thread::sleep(Duration::from_millis(10));
-            }
-            Err(_) => return None,
-        }
+    let output = match crate::wait::wait_with_output_bounded(
+        child,
+        Duration::from_secs(GIT_TIMEOUT_SECS),
+    )
+    .ok()?
+    {
+        crate::wait::Bounded::Finished(output) => output,
+        crate::wait::Bounded::TimedOut => return None,
     };
-    if !status.success() {
+    if !output.status.success() {
         return None;
     }
-    let mut text = String::new();
-    output.read_to_string(&mut text).ok()?;
-    Some(text.trim().to_string())
+    Some(String::from_utf8_lossy(&output.stdout).trim().to_string())
 }
 
 /// A transient index lock means no staging happened; retry is safe.
@@ -64,39 +55,26 @@ pub fn retryable_git_error(stderr: &str) -> bool {
 
 /// Like `git`, but capture stderr so a caller can classify the failure.
 fn git_with_stderr(args: &[&str], timeout_secs: u64) -> Result<String, String> {
-    let mut child = Command::new("git")
+    let child = Command::new("git")
         .args(args)
         .current_dir(root())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|error| error.to_string())?;
-    let deadline = Instant::now() + Duration::from_secs(timeout_secs);
-    let status = loop {
-        match child.try_wait() {
-            Ok(Some(status)) => break status,
-            Ok(None) => {
-                if Instant::now() >= deadline {
-                    let _ = child.kill();
-                    return Err("git timed out".to_string());
-                }
-                thread::sleep(Duration::from_millis(10));
-            }
-            Err(error) => return Err(error.to_string()),
-        }
+    let output = match crate::wait::wait_with_output_bounded(
+        child,
+        Duration::from_secs(timeout_secs),
+    )
+    .map_err(|error| error.to_string())?
+    {
+        crate::wait::Bounded::Finished(output) => output,
+        crate::wait::Bounded::TimedOut => return Err("git timed out".to_string()),
     };
-    let mut errors = String::new();
-    if let Some(mut stderr) = child.stderr.take() {
-        let _ = stderr.read_to_string(&mut errors);
+    if !output.status.success() {
+        return Err(String::from_utf8_lossy(&output.stderr).trim().to_string());
     }
-    if !status.success() {
-        return Err(errors.trim().to_string());
-    }
-    let mut text = String::new();
-    if let Some(mut stdout) = child.stdout.take() {
-        let _ = stdout.read_to_string(&mut text);
-    }
-    Ok(text.trim().to_string())
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
 }
 
 /// Backoff between retries. A concurrent git process can hold the index lock

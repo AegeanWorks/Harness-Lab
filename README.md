@@ -14,6 +14,35 @@ Rust, standard library only, GNU toolchain (`rust-toolchain.toml`). No
 dependency on `anvil`. Rules for agents live in `.aikit/guidelines.md`
 (G-001..G-028). Start every agent session with `cargo run -- help`.
 
+## Cold-Start Quick Reference
+
+- **Runtime Prerequisites**: Rust 1.85 with the `stable-x86_64-pc-windows-gnu` toolchain pinned by `rust-toolchain.toml`; Python 3.10 or newer only for `analysis/matrix.py`.
+- **Canonical Regression Shield Gate**:
+```bash
+cargo +stable-x86_64-pc-windows-gnu test
+```
+
+## What's Inside
+
+```text
+├── .aikit/ <- project rules, ADRs and cockpit state
+├── .gitignore
+├── AGENTS.md <- judge role and default working mode
+├── analysis/ <- reproducible scoring scripts and their tests
+├── autopilot_state.json <- last autonomous cycle snapshot
+├── Cargo.lock
+├── Cargo.toml
+├── docs/ <- full guideline rationale
+├── harness_config.json
+├── lab/ <- append-only evidence and experiment files
+├── LICENSE
+├── README.md
+├── rust-toolchain.toml
+├── src/ <- pure core plus imperative shell
+├── tasks.txt <- built-in task briefs
+└── tests/ <- architecture, integration, HTTP and generated bench tests
+```
+
 ## The non-negotiable measurement loop (G-013, G-014)
 
 Every harness change is bracketed:
@@ -89,7 +118,7 @@ seconds. `--conversation` overrides the generated conversation id.
 
 - **Functional core** (`core.rs`, `state.rs`, `needs.rs`, `json.rs`,
   `prompt.rs`, `harness.rs`, `bench.rs`, `analyze.rs`): pure; no fs/env/
-  process/net/clock. `tests/architecture.rs` enforces it.
+  process/net/clock. `tests/suite/architecture.rs` enforces it.
 - **Imperative shell** (`round.rs`, `http.rs`, `main.rs`): model calls, clock,
   registry mutation, log writes, CLI.
 - **Explicit state machines**: round (`Idle -> Probing -> Evolving ->
@@ -103,7 +132,7 @@ seconds. `--conversation` overrides the generated conversation id.
 
 | Question | Where it is satisfied |
 |---|---|
-| Can core business logic run without DB/network/filesystem/UI? | `src/core.rs`, `needs.rs`, `json.rs`, `prompt.rs`, `bench.rs`, `analyze.rs` are pure; `tests/architecture.rs` scans them for `std::fs/env/process/net/time`. |
+| Can core business logic run without DB/network/filesystem/UI? | `src/core.rs`, `needs.rs`, `json.rs`, `prompt.rs`, `bench.rs`, `analyze.rs` are pure; `tests/suite/architecture.rs` scans them for `std::fs/env/process/net/time`. |
 | Can important decisions be tested with ordinary input/output tests? | 41 unit tests on pure functions (protocol parsing, deltas, median, verdicts, AI review). |
 | Are side effects visible at architectural boundaries? | `src/round.rs` owns model calls, clock, registry mutation and evidence writes; `src/main.rs` owns files and CLI. |
 | Are dependencies explicit, not hidden? | `run_round` receives adapter, sink and synthesizer as parameters; no globals. |
@@ -132,10 +161,10 @@ src/events.rs         append-only fsynced JSONL log
 src/analyze.rs        findings, AI-review parsing and rendering
 src/bench.rs          median, arms, before/after verdicts, article renderer
 src/main.rs           CLI edge
-tests/http.rs         real-socket sweep and blind tests
-tests/architecture.rs purity enforcement
-tests/bench.rs        benchmark artifacts
-tests/integration.rs  CLI round flows
+tests/suite/http.rs         real-socket sweep and blind tests
+tests/suite/architecture.rs purity enforcement
+tests/suite/bench.rs        benchmark artifacts
+tests/suite/integration.rs  CLI round flows
 ```
 
 ## Autonomous waves

@@ -2197,15 +2197,29 @@ fn cmd_autopilot_inner(map: &HashMap<String, String>) -> Result<(), String> {
             evidence_snapshot,
             capability_assertions
         );
-        let test_file = format!("tests/{}.rs", test_name);
-        fs::write(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(&test_file), test_source)
-            .map_err(|e| e.to_string())?;
+        let test_file = format!("tests/suite/{}.rs", test_name);
+        let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        fs::write(manifest.join(&test_file), test_source).map_err(|e| e.to_string())?;
+        let modules_file = manifest.join("tests/suite/mod.rs");
+        let modules = fs::read_to_string(&modules_file).map_err(|e| e.to_string())?;
+        let declaration = format!("mod {};", test_name);
+        if !modules.lines().any(|line| line.trim() == declaration) {
+            use std::io::Write as _;
+            let mut file = fs::OpenOptions::new()
+                .append(true)
+                .open(&modules_file)
+                .map_err(|e| e.to_string())?;
+            if !modules.ends_with('\n') {
+                writeln!(file).map_err(|e| e.to_string())?;
+            }
+            writeln!(file, "{}", declaration).map_err(|e| e.to_string())?;
+        }
 
         // Self-verification: the generated benchmark test must pass before the
         // cycle is committed as evidence.
         let test_started = Instant::now();
         let test_output = ProcessCommand::new("cargo")
-            .args(["test", "--test", &test_name])
+            .args(["test", "--test", "all", &test_name])
             .current_dir(env!("CARGO_MANIFEST_DIR"))
             .output()
             .map_err(|e| format!("cannot run generated test: {}", e))?;

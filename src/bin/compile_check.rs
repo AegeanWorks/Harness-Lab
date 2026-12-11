@@ -6,11 +6,10 @@
 
 use std::collections::BTreeSet;
 use std::fs;
-use std::io::{self, Read};
+use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::thread;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use harness_lab::events::EventLog;
 use harness_lab::harness::{conformance_errors, contract_for, render_module, FunctionRegistry, FunctionSpec};
@@ -117,34 +116,21 @@ fn extract_raw_probe(line: &str) -> Option<String> {
 /// Run a subprocess with a bounded wait so a stuck compiler cannot hang the
 /// capability check.
 fn run_bounded(args: &[String], seconds: u64) -> io::Result<(bool, String, String)> {
-    let mut child = Command::new(&args[0])
+    let child = Command::new(&args[0])
         .args(&args[1..])
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()?;
-    let deadline = Instant::now() + Duration::from_secs(seconds);
-    loop {
-        match child.try_wait()? {
-            Some(status) => {
-                let mut output = String::new();
-                let mut errors = String::new();
-                if let Some(mut stdout) = child.stdout.take() {
-                    let _ = stdout.read_to_string(&mut output);
-                }
-                if let Some(mut stderr) = child.stderr.take() {
-                    let _ = stderr.read_to_string(&mut errors);
-                }
-                return Ok((status.success(), output, errors));
-            }
-            None if Instant::now() >= deadline => {
-                let _ = child.kill();
-                return Err(io::Error::new(
-                    io::ErrorKind::TimedOut,
-                    "subprocess timed out",
-                ));
-            }
-            None => thread::sleep(Duration::from_millis(10)),
-        }
+    match harness_lab::wait::wait_with_output_bounded(child, Duration::from_secs(seconds))? {
+        harness_lab::wait::Bounded::Finished(output) => Ok((
+            output.status.success(),
+            String::from_utf8_lossy(&output.stdout).into_owned(),
+            String::from_utf8_lossy(&output.stderr).into_owned(),
+        )),
+        harness_lab::wait::Bounded::TimedOut => Err(io::Error::new(
+            io::ErrorKind::TimedOut,
+            "subprocess timed out",
+        )),
     }
 }
 

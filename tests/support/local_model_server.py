@@ -63,7 +63,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def log_message(self, *_args):
-        pass
+        # Request logging is noise for these single-purpose test servers.
+        return
 
 
 if __name__ == "__main__":

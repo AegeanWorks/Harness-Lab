@@ -5,7 +5,7 @@ use std::path::Path;
 
 #[test]
 fn generated_benchmarks_do_not_embed_hash_stub_evidence() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join("suite");
     for entry in std::fs::read_dir(root).expect("tests directory") {
         let path = entry.expect("entry").path();
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
@@ -25,7 +25,7 @@ fn generated_benchmarks_do_not_embed_hash_stub_evidence() {
 
 #[test]
 fn generated_benchmark_with_no_capability_does_not_claim_verification() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join("suite");
     let mut checked = 0;
     for entry in std::fs::read_dir(root).expect("tests directory") {
         let path = entry.expect("entry").path();
@@ -48,7 +48,7 @@ fn generated_benchmark_with_no_capability_does_not_claim_verification() {
 
 #[test]
 fn generated_benchmarks_do_not_read_live_log() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join("suite");
     let mut checked = 0;
     for entry in std::fs::read_dir(root).expect("tests directory") {
         let path = entry.expect("entry").path();

@@ -74,7 +74,7 @@ pub fn task_call(need_line: &str, sample_answer: &str) -> Option<String> {
     let text = sample_answer.trim();
     let after = text.strip_prefix("answer:")?.trim();
     let open = after.find('(')?;
-    let close = after.rfind(')')?;
+    let close = after.split(" = ").next().and_then(|head| head.rfind(')'))?;
     if close <= open {
         return None;
     }
@@ -103,8 +103,12 @@ pub fn parse_call(raw: &str) -> Option<(String, String)> {
             continue;
         };
         let mut parts = rest.splitn(2, '|');
-        let name = parts.next()?.trim();
-        let arg = parts.next()?.trim().trim_end_matches(['`', '"', '\'']).trim();
+        let Some(name) = parts.next().map(str::trim) else {
+            continue;
+        };
+        let Some(arg) = parts.next().map(|a| a.trim().trim_end_matches(['`', '"', '\'']).trim()) else {
+            continue;
+        };
         if name.is_empty() || arg.is_empty() {
             continue;
         }
@@ -118,8 +122,12 @@ pub fn parse_call(raw: &str) -> Option<(String, String)> {
             continue;
         };
         let mut parts = rest.splitn(2, char::is_whitespace);
-        let name = parts.next()?.trim();
-        let arg = parts.next()?.trim().trim_end_matches(['`', '"', '\'']).trim();
+        let Some(name) = parts.next().map(str::trim) else {
+            continue;
+        };
+        let Some(arg) = parts.next().map(|a| a.trim().trim_end_matches(['`', '"', '\'']).trim()) else {
+            continue;
+        };
         if name.is_empty() || arg.is_empty() {
             continue;
         }
@@ -494,6 +502,11 @@ mod tests {
                 "answer: third_char(\"harness\") = r",
                 "CALL|third_char|harness",
             ),
+            (
+                "NEED|format_result|fn(label: &str, value: i64) -> String|format!(\"{label}={value}\")|format a labelled result",
+                "answer: format_result(\"sum\", 5) = sum=(5)",
+                "CALL|format_result|sum, 5",
+            ),
         ];
         for (need, sample, expected) in cases {
             assert_eq!(task_call(need, sample).as_deref(), Some(expected));
@@ -528,6 +541,11 @@ mod tests {
             Some(("add".to_string(), "2 and 3".to_string()))
         );
         assert!(parse_call("CALL reverse_text").is_none());
+        // A malformed first spaced call must not hide a valid later line.
+        assert_eq!(
+            parse_call("CALL reverse_text\nCALL add 2 and 3"),
+            Some(("add".to_string(), "2 and 3".to_string()))
+        );
     }
 
     #[test]
@@ -547,6 +565,11 @@ mod tests {
         );
         assert!(parse_call("no call here").is_none());
         assert!(parse_call("CALL|add|").is_none());
+        // A pipe call with no argument must not hide a valid later line.
+        assert_eq!(
+            parse_call("CALL|broken\nCALL|add|2 and 3"),
+            Some(("add".to_string(), "2 and 3".to_string()))
+        );
     }
 
     #[test]

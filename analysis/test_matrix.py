@@ -82,5 +82,10 @@ class StrictClassificationTest(unittest.TestCase):
         self.assertIn("beta & - & T$^{*}$ &", rows)
 
 
+class WilsonIntervalTest(unittest.TestCase):
+    def test_zero_tasks_gives_the_full_range_not_a_crash(self):
+        self.assertEqual(MATRIX.wilson_interval(0, 0), "[0.000, 1.000]")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -3,3 +3,4 @@
 /lab-*/
 *.tmp
 __pycache__/
+.aikit/cache/

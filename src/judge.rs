@@ -3,10 +3,9 @@
 //! another process, or the operator on stdin.
 
 use std::fs;
-use std::io::{BufRead, Read, Write};
+use std::io::{BufRead, Write};
 use std::process::{Command, Stdio};
-use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::ports::{Answerer, Judge};
 
@@ -81,31 +80,21 @@ impl Judge for CommandJudge {
                 .write_all(prompt.as_bytes())
                 .map_err(|e| format!("judge stdin failed: {}", e))?;
         }
-        let deadline = Instant::now() + Duration::from_secs(self.timeout_secs.max(1));
-        let status = loop {
-            match child.try_wait() {
-                Ok(Some(status)) => break status,
-                Ok(None) => {
-                    if Instant::now() >= deadline {
-                        let _ = child.kill();
-                        return Err(format!("judge '{}' timed out", program));
-                    }
-                    thread::sleep(Duration::from_millis(20));
-                }
-                Err(error) => return Err(format!("judge wait failed: {}", error)),
+        let output = match crate::wait::wait_with_output_bounded(
+            child,
+            Duration::from_secs(self.timeout_secs.max(1)),
+        )
+        .map_err(|e| format!("judge wait failed: {}", e))?
+        {
+            crate::wait::Bounded::Finished(output) => output,
+            crate::wait::Bounded::TimedOut => {
+                return Err(format!("judge '{}' timed out", program));
             }
         };
-        if !status.success() {
-            return Err(format!("judge '{}' exited with {}", program, status));
+        if !output.status.success() {
+            return Err(format!("judge '{}' exited with {}", program, output.status));
         }
-        let mut output = String::new();
-        child
-            .stdout
-            .take()
-            .ok_or_else(|| "judge produced no stdout".to_string())?
-            .read_to_string(&mut output)
-            .map_err(|e| e.to_string())?;
-        Ok(output)
+        Ok(String::from_utf8_lossy(&output.stdout).into_owned())
     }
 }
 

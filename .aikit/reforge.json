@@ -3,7 +3,57 @@
   "audited_commits": [
     "43c6e6c453e75e5ae47b991ba6718c89b6a7d3b9",
     "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-    "69a446063b92c03f9aff917a2e593bed2c3ff405"
+    "69a446063b92c03f9aff917a2e593bed2c3ff405",
+    "048ed988a754074f6833b932ab698af90f862ef7",
+    "620599f2fe1ad38e7e6dee0b2b2fdfac043807db",
+    "7e3b7d80f1cf8b54650c1ed034684098c8b807ca",
+    "2652579fba657f84cf68a784841d3e24fa9e56c8",
+    "47e4288c7d26a2df0a9c1e1f853f2b5bcea68573",
+    "4c2ca77142704af11afd29da1b0f8746d3c5bc31",
+    "b664b8aefd90cc7bca763475b86918bc9f07f6c0",
+    "fe6b6c3c0febc598675d325feae06356daa86f02",
+    "5a5d3695efd1496446f4da4aa21cc85ef69ec904",
+    "64850d5aab7e4c0cc7fd9594292f4dd0f6bb88b8",
+    "5e0820dbb9f8a2a7310af16e3bf91ea244053e96",
+    "563d12de41e39b003366befbb9c1dade72e3d0d9",
+    "ba199f04d66df66b0ea042f93956c99acfa8ea86",
+    "57c8f6908c17f63476246f5ee5bdb0def8221519",
+    "1c465a0025e8cefea53f39c14052b895fbf92236",
+    "cdd82b75f9a9f3c79f14202110d6948f54485b6c",
+    "2ca60377dd5161057bf294e4ed16a1305168606e",
+    "af46f671ea6998a2c9def590f5b7a557774cdc0a",
+    "e5cbfd0ad7292bb29d08ce1cbf27a9e75b74d2ef",
+    "25428ee91c1fafea0923e824eb0d829e72853d30",
+    "07d819dd0c0e0ecc5206105770c27d208cdd221a",
+    "6fed3bc80dee2221ef45763677f8b85bc5caf2ce",
+    "fd6dce6223a05652084da63d7110eb3fc41090c2",
+    "4834acac8deb92e669a59d993bedd914c16f1ae7",
+    "2e7cdae7bf0ea60fcfb2cbf2b44dc3c05003c2fe",
+    "2bc8e8cd0ba35e7b2b57f45251709a7fbac3f9c3",
+    "7db99a7ce920048316c9389f5866e5d2d9bfe504",
+    "18fe2423cac7409ca5557a0f90240c877d0ccc5d",
+    "fde2fcdfeba0be5df0d871312caeb467f378a20f",
+    "b08148371b06d8c18cf65a3ace86996fdf395f52",
+    "81715647b0d9832a0b5e244566c4f33149d1b24a",
+    "19e5a39ad7b1589c5599bab570bdb1328dbda5f1",
+    "fbc87807ca77a785481dbb61835c7de2b7872b95",
+    "0597109e995dc9da5ebb911c091148e1f09cfcf5",
+    "0530b3e16c76afca18b205979ba82efd47bf9904",
+    "2cc017c5f1f72ec214bab240f8ba1a8691cda361",
+    "90069b1527d59cdce6d5eedb6cd4768f62c0cdd1",
+    "9a83ad8d5ca09c932e86600aa2831deb9fe00ebc",
+    "ed4458a35104f22bc9b4c2bf06da5ded6831588d",
+    "e3a790e83227fd5ea9b6e4188fd35e4eccc06331",
+    "21c2808720c96780c42837a6edfef4dda747626d",
+    "16c48cc13cff64a7bd7220ea36a336bd33fcbfa8",
+    "282102f2f01c36b127906a41a461fd7b2a194be9",
+    "7fb6ca5301f18e7b6615f3278938bb4c4417a536",
+    "45cbf69bc26bf5da3ac604f4bbbf88ca4f7b1d65",
+    "b53298f5402723318f300d8335cbd36973ab0220",
+    "8fc836c6734272d84ea484910a5972ae1786e786",
+    "c3095ea0fdfc69203d0681bfb1a1bf0d086bdace",
+    "2923af2e0ab1693d69f4493e03b229d85d17f356",
+    "1809dd01dc73c4702eabe54eba5263625fbb2c45"
   ],
   "history": [],
   "last_audit": {
@@ -25,11 +75,309 @@
         "date": "2026-12-11T01:11:55+03:00",
         "sha": "69a446063b92c03f9aff917a2e593bed2c3ff405",
         "subject": "docs(readme): point to the reproducible scoring script and correct the wave-evidence claim"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-10T14:14:55+03:00",
+        "sha": "048ed988a754074f6833b932ab698af90f862ef7",
+        "subject": "feat(analysis): report 95% Wilson intervals for each cell"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-10T11:55:06+03:00",
+        "sha": "620599f2fe1ad38e7e6dee0b2b2fdfac043807db",
+        "subject": "fix(analysis): drop the unmeasured tool-registry count from the stats"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-10T10:13:04+03:00",
+        "sha": "7e3b7d80f1cf8b54650c1ed034684098c8b807ca",
+        "subject": "feat(analysis): recompute the scaffold/capability 2x2 from the audit log"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T13:18:59+03:00",
+        "sha": "2652579fba657f84cf68a784841d3e24fa9e56c8",
+        "subject": "docs(lab): wave 264 qwen05 scaffold cell inverts the size story"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T12:33:53+03:00",
+        "sha": "47e4288c7d26a2df0a9c1e1f853f2b5bcea68573",
+        "subject": "docs(lab): wave 263 qwen05 plain bracket"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T10:54:06+03:00",
+        "sha": "4c2ca77142704af11afd29da1b0f8746d3c5bc31",
+        "subject": "docs(lab): wave 262 plain bracket shows the scaffold delta"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T10:00:12+03:00",
+        "sha": "b664b8aefd90cc7bca763475b86918bc9f07f6c0",
+        "subject": "feat(tools): reasoning operations for the tool-less tasks"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T09:53:53+03:00",
+        "sha": "fe6b6c3c0febc598675d325feae06356daa86f02",
+        "subject": "feat(lab): measure the remaining held-out tasks"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T09:42:49+03:00",
+        "sha": "5a5d3695efd1496446f4da4aa21cc85ef69ec904",
+        "subject": "feat(lab): code and bug tasks with a sample-answer parse fix"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T09:33:09+03:00",
+        "sha": "64850d5aab7e4c0cc7fd9594292f4dd0f6bb88b8",
+        "subject": "feat(lab): six more held-out tasks with tool operations"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T09:12:14+03:00",
+        "sha": "5e0820dbb9f8a2a7310af16e3bf91ea244053e96",
+        "subject": "feat(tools): fill a missing argument from the task contract"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T09:11:32+03:00",
+        "sha": "563d12de41e39b003366befbb9c1dade72e3d0d9",
+        "subject": "autopilot(cycle 1): accept -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T09:06:35+03:00",
+        "sha": "ba199f04d66df66b0ea042f93956c99acfa8ea86",
+        "subject": "docs(lab): autopilot tool-hint cycle accept"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T09:06:08+03:00",
+        "sha": "57c8f6908c17f63476246f5ee5bdb0def8221519",
+        "subject": "autopilot(cycle 1): accept -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T09:05:08+03:00",
+        "sha": "1c465a0025e8cefea53f39c14052b895fbf92236",
+        "subject": "feat(tools): tool matrix completes five of six held-out tasks"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T08:53:43+03:00",
+        "sha": "cdd82b75f9a9f3c79f14202110d6948f54485b6c",
+        "subject": "feat(tools): single-line call hint completes a task"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T08:52:02+03:00",
+        "sha": "2ca60377dd5161057bf294e4ed16a1305168606e",
+        "subject": "autopilot(cycle 1): accept -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T08:49:12+03:00",
+        "sha": "af46f671ea6998a2c9def590f5b7a557774cdc0a",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T08:42:52+03:00",
+        "sha": "e5cbfd0ad7292bb29d08ce1cbf27a9e75b74d2ef",
+        "subject": "feat(tools): deterministic CALL operations for small workers"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T08:38:53+03:00",
+        "sha": "25428ee91c1fafea0923e824eb0d829e72853d30",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:25:01+03:00",
+        "sha": "07d819dd0c0e0ecc5206105770c27d208cdd221a",
+        "subject": "feat(article): reconcile the second-judge denominator"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:23:00+03:00",
+        "sha": "6fed3bc80dee2221ef45763677f8b85bc5caf2ce",
+        "subject": "docs(lab): wave 252 clamp-value rejects again"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:21:57+03:00",
+        "sha": "fd6dce6223a05652084da63d7110eb3fc41090c2",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:17:48+03:00",
+        "sha": "4834acac8deb92e669a59d993bedd914c16f1ae7",
+        "subject": "docs(lab): wave 251 format-report still copies placeholders"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:16:49+03:00",
+        "sha": "2e7cdae7bf0ea60fcfb2cbf2b44dc3c05003c2fe",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:14:34+03:00",
+        "sha": "2bc8e8cd0ba35e7b2b57f45251709a7fbac3f9c3",
+        "subject": "docs(lab): wave 250 double-list rejects again"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:13:41+03:00",
+        "sha": "7db99a7ce920048316c9389f5866e5d2d9bfe504",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:12:11+03:00",
+        "sha": "18fe2423cac7409ca5557a0f90240c877d0ccc5d",
+        "subject": "feat(bench): carry the analysis counters in benchmark.json"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:09:06+03:00",
+        "sha": "fde2fcdfeba0be5df0d871312caeb467f378a20f",
+        "subject": "docs(lab): wave 248 word-count rejects again"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:08:05+03:00",
+        "sha": "b08148371b06d8c18cf65a3ace86996fdf395f52",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:06:35+03:00",
+        "sha": "81715647b0d9832a0b5e244566c4f33149d1b24a",
+        "subject": "feat(judge): measure the second judge's error direction"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:04:57+03:00",
+        "sha": "19e5a39ad7b1589c5599bab570bdb1328dbda5f1",
+        "subject": "docs(lab): wave 246 is-palindrome accepted again"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:04:00+03:00",
+        "sha": "fbc87807ca77a785481dbb61835c7de2b7872b95",
+        "subject": "autopilot(cycle 1): accept -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:02:38+03:00",
+        "sha": "0597109e995dc9da5ebb911c091148e1f09cfcf5",
+        "subject": "feat(article): state the worker-rate denominator"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:01:28+03:00",
+        "sha": "0530b3e16c76afca18b205979ba82efd47bf9904",
+        "subject": "docs(lab): wave 244 sum-pair accepted again"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T07:00:35+03:00",
+        "sha": "2cc017c5f1f72ec214bab240f8ba1a8691cda361",
+        "subject": "autopilot(cycle 1): accept -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:58:59+03:00",
+        "sha": "90069b1527d59cdce6d5eedb6cd4768f62c0cdd1",
+        "subject": "feat(article): per-task worker success table"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:57:49+03:00",
+        "sha": "9a83ad8d5ca09c932e86600aa2831deb9fe00ebc",
+        "subject": "docs(lab): wave 242 reverse-text rejects twice"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:55:12+03:00",
+        "sha": "ed4458a35104f22bc9b4c2bf06da5ded6831588d",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:52:51+03:00",
+        "sha": "e3a790e83227fd5ea9b6e4188fd35e4eccc06331",
+        "subject": "docs(lab): wave 241 sixth held-out task reverse-text"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:51:47+03:00",
+        "sha": "21c2808720c96780c42837a6edfef4dda747626d",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:49:52+03:00",
+        "sha": "16c48cc13cff64a7bd7220ea36a336bd33fcbfa8",
+        "subject": "docs(lab): wave 240 filter-evens restates the task"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:48:11+03:00",
+        "sha": "282102f2f01c36b127906a41a461fd7b2a194be9",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:46:38+03:00",
+        "sha": "7fb6ca5301f18e7b6615f3278938bb4c4417a536",
+        "subject": "docs(lab): wave 239 uppercase substitution"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:45:41+03:00",
+        "sha": "45cbf69bc26bf5da3ac604f4bbbf88ca4f7b1d65",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:42:47+03:00",
+        "sha": "b53298f5402723318f300d8335cbd36973ab0220",
+        "subject": "docs(lab): wave 238 third-char rejects twice"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:41:02+03:00",
+        "sha": "8fc836c6734272d84ea484910a5972ae1786e786",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:39:18+03:00",
+        "sha": "c3095ea0fdfc69203d0681bfb1a1bf0d086bdace",
+        "subject": "feat(autopilot): judge sessions whose step budget runs out"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:38:08+03:00",
+        "sha": "2923af2e0ab1693d69f4493e03b229d85d17f356",
+        "subject": "autopilot(cycle 1): reject -- keep_last=3"
+      },
+      {
+        "author": "AegeanWorks",
+        "date": "2026-12-01T06:30:41+03:00",
+        "sha": "1809dd01dc73c4702eabe54eba5263625fbb2c45",
+        "subject": "docs(lab): wave 236 clamp-value exhausts the step budget"
       }
     ],
-    "counts": {
-      "review": 16
-    },
+    "counts": {},
     "delivery": {
       "commit": "",
       "empty": true,
@@ -38,597 +386,121 @@
       "short": "",
       "timestamp": null
     },
-    "findings": [
-      {
-        "category": "review",
-        "code": "review",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#2",
-        "interaction": "",
-        "introduced": true,
-        "line": 57,
-        "message": "load_events marks a whole tag as task-filled when any tool_call under it had arg_source=task, so strict/routed classification follows the tag instead of the completing call. A later model-sourced completion under the same tag is wrongly counted routed (the log already has a tag carrying both sources: code-off-by-one). Key routed completions by completion seq, using the last tool_call seen under ea",
-        "patch_new": "    events = []\n    # Routed completions, keyed by completion seq: a completion is routed\n    # when the last tool_call under its tag had arg_source=\"task\".\n    routed_seqs = set()\n    last_source_by_tag = {}\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\":\n            last_source_by_tag[tag_of(payload)] = payload.get(\"arg_source\")\n        if record.get(\"kind\") == \"task_completed\":\n            if last_source_by_tag.get(tag_of(payload)) == \"task\":\n                routed_seqs.add(int(record.get(\"seq\", 0)))\n            events.append(record)\n    return events, routed_seqs",
-        "patch_old": "    events = []\n    task_filled_tags = set()\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":\n            task_filled_tags.add(tag_of(payload))\n        if record.get(\"kind\") == \"task_completed\":\n            events.append(record)\n    return events, task_filled_tags",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-cell-strict-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#3",
-        "interaction": "",
-        "introduced": true,
-        "line": 92,
-        "message": "cell() excludes a completed task from strict when its latest completion's tag appears anywhere in the task-filled tag set, even if that completing call was model-sourced. With seq-keyed routed completions from load_events, strict must test the completion seq, and the cell must expose per-task seqs for the table renderer.",
-        "patch_new": "    strict = sorted(\n        task for task in completed\n        if int(latest[task].get(\"seq\", 0)) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},\n        \"seqs\": {task: int(record.get(\"seq\", 0))\n                 for task, record in latest.items()},",
-        "patch_old": "    strict = sorted(\n        task for task in completed\n        if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-table-star-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "and matrix[column][\"tags\"].get(task) in task_filled):",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#4",
-        "interaction": "",
-        "introduced": true,
-        "line": 124,
-        "message": "table_body stars a scaffold cell as T* when the task's tag is in the task-filled tag set, so the printed table inherits the same tag-level misclassification as the strict score. Star by the latest completion's seq instead, matching the per-completing-call definition.",
-        "patch_new": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"seqs\"].get(task) in task_filled):",
-        "patch_old": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"tags\"].get(task) in task_filled):",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-first-attempt-strict-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#6",
-        "interaction": "",
-        "introduced": true,
-        "line": 183,
-        "message": "The first-attempt strict score excludes a task when its first completion's tag is in the tag-level task-filled set, reintroducing the same flaw for the earliest-attempt accounting. Test the first completion's own seq against the routed seq set.",
-        "patch_new": "        if task in suite and source(record) == \"model_tool_call\"\n        and int(record.get(\"seq\", 0)) not in task_filled)",
-        "patch_old": "        if task in suite and source(record) == \"model_tool_call\"\n        and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#2",
-        "interaction": "",
-        "introduced": true,
-        "line": 57,
-        "message": "load_events marks a whole tag as task-filled when any tool_call under it had arg_source=task, so strict/routed classification follows the tag instead of the completing call. A later model-sourced completion under the same tag is wrongly counted routed (the log already has a tag carrying both sources: code-off-by-one). Key routed completions by completion seq, using the last tool_call seen under ea",
-        "patch_new": "    events = []\n    # Routed completions, keyed by completion seq: a completion is routed\n    # when the last tool_call under its tag had arg_source=\"task\".\n    routed_seqs = set()\n    last_source_by_tag = {}\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\":\n            last_source_by_tag[tag_of(payload)] = payload.get(\"arg_source\")\n        if record.get(\"kind\") == \"task_completed\":\n            if last_source_by_tag.get(tag_of(payload)) == \"task\":\n                routed_seqs.add(int(record.get(\"seq\", 0)))\n            events.append(record)\n    return events, routed_seqs",
-        "patch_old": "    events = []\n    task_filled_tags = set()\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":\n            task_filled_tags.add(tag_of(payload))\n        if record.get(\"kind\") == \"task_completed\":\n            events.append(record)\n    return events, task_filled_tags",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-cell-strict-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#3",
-        "interaction": "",
-        "introduced": true,
-        "line": 92,
-        "message": "cell() excludes a completed task from strict when its latest completion's tag appears anywhere in the task-filled tag set, even if that completing call was model-sourced. With seq-keyed routed completions from load_events, strict must test the completion seq, and the cell must expose per-task seqs for the table renderer.",
-        "patch_new": "    strict = sorted(\n        task for task in completed\n        if int(latest[task].get(\"seq\", 0)) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},\n        \"seqs\": {task: int(record.get(\"seq\", 0))\n                 for task, record in latest.items()},",
-        "patch_old": "    strict = sorted(\n        task for task in completed\n        if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-table-star-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "and matrix[column][\"tags\"].get(task) in task_filled):",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#4",
-        "interaction": "",
-        "introduced": true,
-        "line": 124,
-        "message": "table_body stars a scaffold cell as T* when the task's tag is in the task-filled tag set, so the printed table inherits the same tag-level misclassification as the strict score. Star by the latest completion's seq instead, matching the per-completing-call definition.",
-        "patch_new": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"seqs\"].get(task) in task_filled):",
-        "patch_old": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"tags\"].get(task) in task_filled):",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-first-attempt-strict-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#6",
-        "interaction": "",
-        "introduced": true,
-        "line": 183,
-        "message": "The first-attempt strict score excludes a task when its first completion's tag is in the tag-level task-filled set, reintroducing the same flaw for the earliest-attempt accounting. Test the first completion's own seq against the routed seq set.",
-        "patch_new": "        if task in suite and source(record) == \"model_tool_call\"\n        and int(record.get(\"seq\", 0)) not in task_filled)",
-        "patch_old": "        if task in suite and source(record) == \"model_tool_call\"\n        and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#2",
-        "interaction": "",
-        "introduced": true,
-        "line": 57,
-        "message": "load_events marks a whole tag as task-filled when any tool_call under it had arg_source=task, so strict/routed classification follows the tag instead of the completing call. A later model-sourced completion under the same tag is wrongly counted routed (the log already has a tag carrying both sources: code-off-by-one). Key routed completions by completion seq, using the last tool_call seen under ea",
-        "patch_new": "    events = []\n    # Routed completions, keyed by completion seq: a completion is routed\n    # when the last tool_call under its tag had arg_source=\"task\".\n    routed_seqs = set()\n    last_source_by_tag = {}\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\":\n            last_source_by_tag[tag_of(payload)] = payload.get(\"arg_source\")\n        if record.get(\"kind\") == \"task_completed\":\n            if last_source_by_tag.get(tag_of(payload)) == \"task\":\n                routed_seqs.add(int(record.get(\"seq\", 0)))\n            events.append(record)\n    return events, routed_seqs",
-        "patch_old": "    events = []\n    task_filled_tags = set()\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":\n            task_filled_tags.add(tag_of(payload))\n        if record.get(\"kind\") == \"task_completed\":\n            events.append(record)\n    return events, task_filled_tags",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-cell-strict-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#3",
-        "interaction": "",
-        "introduced": true,
-        "line": 92,
-        "message": "cell() excludes a completed task from strict when its latest completion's tag appears anywhere in the task-filled tag set, even if that completing call was model-sourced. With seq-keyed routed completions from load_events, strict must test the completion seq, and the cell must expose per-task seqs for the table renderer.",
-        "patch_new": "    strict = sorted(\n        task for task in completed\n        if int(latest[task].get(\"seq\", 0)) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},\n        \"seqs\": {task: int(record.get(\"seq\", 0))\n                 for task, record in latest.items()},",
-        "patch_old": "    strict = sorted(\n        task for task in completed\n        if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-table-star-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "and matrix[column][\"tags\"].get(task) in task_filled):",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#4",
-        "interaction": "",
-        "introduced": true,
-        "line": 124,
-        "message": "table_body stars a scaffold cell as T* when the task's tag is in the task-filled tag set, so the printed table inherits the same tag-level misclassification as the strict score. Star by the latest completion's seq instead, matching the per-completing-call definition.",
-        "patch_new": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"seqs\"].get(task) in task_filled):",
-        "patch_old": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"tags\"].get(task) in task_filled):",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-first-attempt-strict-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#6",
-        "interaction": "",
-        "introduced": true,
-        "line": 183,
-        "message": "The first-attempt strict score excludes a task when its first completion's tag is in the tag-level task-filled set, reintroducing the same flaw for the earliest-attempt accounting. Test the first completion's own seq against the routed seq set.",
-        "patch_new": "        if task in suite and source(record) == \"model_tool_call\"\n        and int(record.get(\"seq\", 0)) not in task_filled)",
-        "patch_old": "        if task in suite and source(record) == \"model_tool_call\"\n        and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#2",
-        "interaction": "",
-        "introduced": true,
-        "line": 57,
-        "message": "load_events marks a whole tag as task-filled when any tool_call under it had arg_source=task, so strict/routed classification follows the tag instead of the completing call. A later model-sourced completion under the same tag is wrongly counted routed (the log already has a tag carrying both sources: code-off-by-one). Key routed completions by completion seq, using the last tool_call seen under ea",
-        "patch_new": "    events = []\n    # Routed completions, keyed by completion seq: a completion is routed\n    # when the last tool_call under its tag had arg_source=\"task\".\n    routed_seqs = set()\n    last_source_by_tag = {}\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\":\n            last_source_by_tag[tag_of(payload)] = payload.get(\"arg_source\")\n        if record.get(\"kind\") == \"task_completed\":\n            if last_source_by_tag.get(tag_of(payload)) == \"task\":\n                routed_seqs.add(int(record.get(\"seq\", 0)))\n            events.append(record)\n    return events, routed_seqs",
-        "patch_old": "    events = []\n    task_filled_tags = set()\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":\n            task_filled_tags.add(tag_of(payload))\n        if record.get(\"kind\") == \"task_completed\":\n            events.append(record)\n    return events, task_filled_tags",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-cell-strict-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#3",
-        "interaction": "",
-        "introduced": true,
-        "line": 92,
-        "message": "cell() excludes a completed task from strict when its latest completion's tag appears anywhere in the task-filled tag set, even if that completing call was model-sourced. With seq-keyed routed completions from load_events, strict must test the completion seq, and the cell must expose per-task seqs for the table renderer.",
-        "patch_new": "    strict = sorted(\n        task for task in completed\n        if int(latest[task].get(\"seq\", 0)) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},\n        \"seqs\": {task: int(record.get(\"seq\", 0))\n                 for task, record in latest.items()},",
-        "patch_old": "    strict = sorted(\n        task for task in completed\n        if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-table-star-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "and matrix[column][\"tags\"].get(task) in task_filled):",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#4",
-        "interaction": "",
-        "introduced": true,
-        "line": 124,
-        "message": "table_body stars a scaffold cell as T* when the task's tag is in the task-filled tag set, so the printed table inherits the same tag-level misclassification as the strict score. Star by the latest completion's seq instead, matching the per-completing-call definition.",
-        "patch_new": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"seqs\"].get(task) in task_filled):",
-        "patch_old": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"tags\"].get(task) in task_filled):",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      },
-      {
-        "category": "review",
-        "code": "review-first-attempt-strict-uses-tag-set",
-        "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "evidence": "and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-        "fixable": true,
-        "hunk": "f7e5ba5ee102:analysis/matrix.py#6",
-        "interaction": "",
-        "introduced": true,
-        "line": 183,
-        "message": "The first-attempt strict score excludes a task when its first completion's tag is in the tag-level task-filled set, reintroducing the same flaw for the earliest-attempt accounting. Test the first completion's own seq against the routed seq set.",
-        "patch_new": "        if task in suite and source(record) == \"model_tool_call\"\n        and int(record.get(\"seq\", 0)) not in task_filled)",
-        "patch_old": "        if task in suite and source(record) == \"model_tool_call\"\n        and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-        "path": "analysis/matrix.py",
-        "repaired": true,
-        "reproducible": false,
-        "severity": "medium",
-        "source": "review",
-        "symbol": ""
-      }
-    ],
+    "findings": [],
     "gates": {},
     "new_commits": [
+      "048ed988a754074f6833b932ab698af90f862ef7",
+      "620599f2fe1ad38e7e6dee0b2b2fdfac043807db",
+      "7e3b7d80f1cf8b54650c1ed034684098c8b807ca",
+      "2652579fba657f84cf68a784841d3e24fa9e56c8",
+      "47e4288c7d26a2df0a9c1e1f853f2b5bcea68573",
+      "4c2ca77142704af11afd29da1b0f8746d3c5bc31",
+      "b664b8aefd90cc7bca763475b86918bc9f07f6c0",
+      "fe6b6c3c0febc598675d325feae06356daa86f02",
+      "5a5d3695efd1496446f4da4aa21cc85ef69ec904",
+      "64850d5aab7e4c0cc7fd9594292f4dd0f6bb88b8",
+      "5e0820dbb9f8a2a7310af16e3bf91ea244053e96",
+      "563d12de41e39b003366befbb9c1dade72e3d0d9",
+      "ba199f04d66df66b0ea042f93956c99acfa8ea86",
+      "57c8f6908c17f63476246f5ee5bdb0def8221519",
+      "1c465a0025e8cefea53f39c14052b895fbf92236",
+      "cdd82b75f9a9f3c79f14202110d6948f54485b6c",
+      "2ca60377dd5161057bf294e4ed16a1305168606e",
+      "af46f671ea6998a2c9def590f5b7a557774cdc0a",
+      "e5cbfd0ad7292bb29d08ce1cbf27a9e75b74d2ef",
+      "25428ee91c1fafea0923e824eb0d829e72853d30",
+      "07d819dd0c0e0ecc5206105770c27d208cdd221a",
+      "6fed3bc80dee2221ef45763677f8b85bc5caf2ce",
+      "fd6dce6223a05652084da63d7110eb3fc41090c2",
+      "4834acac8deb92e669a59d993bedd914c16f1ae7",
+      "2e7cdae7bf0ea60fcfb2cbf2b44dc3c05003c2fe",
+      "2bc8e8cd0ba35e7b2b57f45251709a7fbac3f9c3",
+      "7db99a7ce920048316c9389f5866e5d2d9bfe504",
+      "18fe2423cac7409ca5557a0f90240c877d0ccc5d",
+      "fde2fcdfeba0be5df0d871312caeb467f378a20f",
+      "b08148371b06d8c18cf65a3ace86996fdf395f52",
+      "81715647b0d9832a0b5e244566c4f33149d1b24a",
+      "19e5a39ad7b1589c5599bab570bdb1328dbda5f1",
+      "fbc87807ca77a785481dbb61835c7de2b7872b95",
+      "0597109e995dc9da5ebb911c091148e1f09cfcf5",
+      "0530b3e16c76afca18b205979ba82efd47bf9904",
+      "2cc017c5f1f72ec214bab240f8ba1a8691cda361",
+      "90069b1527d59cdce6d5eedb6cd4768f62c0cdd1",
+      "9a83ad8d5ca09c932e86600aa2831deb9fe00ebc",
+      "ed4458a35104f22bc9b4c2bf06da5ded6831588d",
+      "e3a790e83227fd5ea9b6e4188fd35e4eccc06331",
+      "21c2808720c96780c42837a6edfef4dda747626d",
+      "16c48cc13cff64a7bd7220ea36a336bd33fcbfa8",
+      "282102f2f01c36b127906a41a461fd7b2a194be9",
+      "7fb6ca5301f18e7b6615f3278938bb4c4417a536",
+      "45cbf69bc26bf5da3ac604f4bbbf88ca4f7b1d65",
+      "b53298f5402723318f300d8335cbd36973ab0220",
+      "8fc836c6734272d84ea484910a5972ae1786e786",
+      "c3095ea0fdfc69203d0681bfb1a1bf0d086bdace",
+      "2923af2e0ab1693d69f4493e03b229d85d17f356",
+      "1809dd01dc73c4702eabe54eba5263625fbb2c45"
+    ],
+    "prior_commits": [
       "43c6e6c453e75e5ae47b991ba6718c89b6a7d3b9",
       "f7e5ba5ee102c351c214a62a480e39a70e4de928",
       "69a446063b92c03f9aff917a2e593bed2c3ff405"
     ],
-    "prior_commits": [],
-    "repairs": [
-      {
-        "applied": true,
-        "code": "review-first-attempt-strict-uses-tag-set",
-        "line": 183,
-        "path": "analysis/matrix.py",
-        "summary": "already repaired by hand: The first-attempt strict score excludes a task when its first completion's tag i",
-        "test_name": ""
-      },
-      {
-        "applied": true,
-        "code": "review-first-attempt-strict-uses-tag-set",
-        "line": 183,
-        "path": "analysis/matrix.py",
-        "summary": "already repaired by hand: The first-attempt strict score excludes a task when its first completion's tag i",
-        "test_name": ""
-      },
-      {
-        "applied": true,
-        "code": "review-table-star-uses-tag-set",
-        "line": 124,
-        "path": "analysis/matrix.py",
-        "summary": "already repaired by hand: table_body stars a scaffold cell as T* when the task's tag is in the task-filled",
-        "test_name": ""
-      },
-      {
-        "applied": true,
-        "code": "review-table-star-uses-tag-set",
-        "line": 124,
-        "path": "analysis/matrix.py",
-        "summary": "already repaired by hand: table_body stars a scaffold cell as T* when the task's tag is in the task-filled",
-        "test_name": ""
-      },
-      {
-        "applied": true,
-        "code": "review-cell-strict-uses-tag-set",
-        "line": 92,
-        "path": "analysis/matrix.py",
-        "summary": "already repaired by hand: cell() excludes a completed task from strict when its latest completion's tag ap",
-        "test_name": ""
-      },
-      {
-        "applied": true,
-        "code": "review-cell-strict-uses-tag-set",
-        "line": 92,
-        "path": "analysis/matrix.py",
-        "summary": "already repaired by hand: cell() excludes a completed task from strict when its latest completion's tag ap",
-        "test_name": ""
-      },
-      {
-        "applied": true,
-        "code": "review",
-        "line": 57,
-        "path": "analysis/matrix.py",
-        "summary": "already repaired by hand: load_events marks a whole tag as task-filled when any tool_call under it had arg",
-        "test_name": ""
-      },
-      {
-        "applied": true,
-        "code": "review",
-        "line": 57,
-        "path": "analysis/matrix.py",
-        "summary": "already repaired by hand: load_events marks a whole tag as task-filled when any tool_call under it had arg",
-        "test_name": ""
-      },
-      {
-        "applied": true,
-        "code": "review-first-attempt-strict-uses-tag-set",
-        "line": 183,
-        "path": "analysis/matrix.py",
-        "summary": "applied review suggestion: The first-attempt strict score excludes a task when its first completion's tag i",
-        "test_name": ""
-      },
-      {
-        "applied": true,
-        "code": "review-table-star-uses-tag-set",
-        "line": 124,
-        "path": "analysis/matrix.py",
-        "summary": "applied review suggestion: table_body stars a scaffold cell as T* when the task's tag is in the task-filled",
-        "test_name": ""
-      },
-      {
-        "applied": true,
-        "code": "review-cell-strict-uses-tag-set",
-        "line": 92,
-        "path": "analysis/matrix.py",
-        "summary": "applied review suggestion: cell() excludes a completed task from strict when its latest completion's tag ap",
-        "test_name": ""
-      },
-      {
-        "applied": true,
-        "code": "review",
-        "line": 57,
-        "path": "analysis/matrix.py",
-        "summary": "applied review suggestion: load_events marks a whole tag as task-filled when any tool_call under it had arg",
-        "test_name": ""
-      }
-    ],
+    "repairs": [],
     "review": {
-      "attestations": [
-        {
-          "id": "69a446063b92:README.md#1",
-          "note": "Checked the new reproducible-scoring paragraph against matrix.py: latest-outcome-per-task, verifier_fallback exclusion, Wilson output, --table and --events all match the code now in tree; the waves.md sentence no longer overclaims per-wave before/after evidence.",
-          "quote": "`lab/events.jsonl`: one score per task per cell using each task's latest logged"
-        },
-        {
-          "id": "f7e5ba5ee102:analysis/matrix.py#1",
-          "note": "Read the rewritten module docstring against the README wording added later in this stage: strict versus routed definitions agree, and the arg_source=task logging claim matches the tool_call payload fields present in lab/events.jsonl.",
-          "quote": "itself).  A scaffold cell counts ``model_tool_call`` completions, reported two"
-        },
-        {
-          "id": "f7e5ba5ee102:analysis/matrix.py#2",
-          "note": "Traced load_events end to end and sampled tool_call payloads from the real log: they carry tag and arg_source but no task_id, so the tag set built here cannot identify which completion a task-filled call actually completed (recorded as a finding).",
-          "quote": "        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":"
-        },
-        {
-          "id": "f7e5ba5ee102:analysis/matrix.py#3",
-          "note": "Verified the select() extraction preserves the previous tag-prefix and extra-tag filtering, and the interval docstring now matches the three-decimal formatting already in the f-string; the strict list beside it still consults the tag set (finding attached).",
-          "quote": "    \"\"\"Three-decimal 95% Wilson score interval for k successes out of n.\"\"\""
-        },
-        {
-          "id": "f7e5ba5ee102:analysis/matrix.py#4",
-          "note": "Followed the T* marking through table_body: it keys solely off the task's tag, so a model-sourced latest completion under a once-task-filled tag would still print starred (finding attached).",
-          "quote": "                    and matrix[column][\"tags\"].get(task) in task_filled):"
-        },
-        {
-          "id": "f7e5ba5ee102:analysis/matrix.py#5",
-          "note": "Confirmed plain cells are built without passing task_filled (their strict list equals model_done completions) while both scaffold cells share the one routed collection returned by load_events; no other callers of load_events exist in the tree.",
-          "quote": "            accept=(\"model_tool_call\",), task_filled=task_filled),"
-        },
-        {
-          "id": "f7e5ba5ee102:analysis/matrix.py#6",
-          "note": "Checked suite derivation (tasks attempted by the Qwen scaffold cell) and the earliest-seq first-attempt pass; the routed test inside that pass has the same tag-level flaw as the cell scores (finding attached).",
-          "quote": "    # First-attempt strict score for the 135M scaffold cell: the earliest"
-        },
-        {
-          "id": "f7e5ba5ee102:analysis/matrix.py#7",
-          "note": "Ran the script before reviewing this hunk: schema 2 stats now report strict counts from suite_strict while routed counts stay separate, and the scoring_rule string describes that split without claiming verifier completions count.",
-          "quote": "        \"smollm_scaffold_routed\": len(matrix[\"smollm_scaffold\"][\"suite_completed\"]),"
-        },
-        {
-          "id": "f7e5ba5ee102:analysis/matrix.py#8",
-          "note": "Compared the reported block with the matrix numbers from a live run: strict scores, routed scores, first-attempt score and all four intervals are emitted, with suite size and event count still present for reconciliation.",
-          "quote": "            \"smollm_scaffold_routed\": matrix[\"smollm_scaffold\"][\"suite_score\"],"
-        },
-        {
-          "id": "f7e5ba5ee102:analysis/matrix.py#9",
-          "note": "Printed the --table output for the current log while reviewing: the star appears for repeat-word, reverse-text and Qwen min-of-three, consistent with their task-filled completing calls in the log.",
-          "quote": "        print(table_body(matrix, suite, task_filled))"
-        },
-        {
-          "id": "43c6e6c453e7:README.md#1",
-          "note": "Final README paragraph states the strict/routed split the same way the matrix docstring does, and adds no new numeric claim that the script output would contradict.",
-          "quote": "(scaffold cells) completions, with `verifier_fallback` never counted. Scaffold"
-        }
-      ],
-      "coverage": {
-        "carried": [],
-        "invalid": [],
-        "missing": [],
-        "reported": 11,
-        "total": 11,
-        "unknown": []
-      },
+      "attestations": [],
       "files": [
-        "README.md",
-        "analysis/matrix.py"
+        "analysis/matrix.py",
+        "lab/article.md",
+        "lab/benchmark.json",
+        "lab/events.jsonl",
+        "lab/waves.md",
+        "src/tools.rs",
+        "lab/tasks-heldout.txt",
+        "src/tasks.rs",
+        "src/analyze.rs",
+        "src/bench.rs",
+        "src/main.rs",
+        "tests/http.rs",
+        "autopilot_state.json",
+        "lab/backlog.md",
+        "tests/autopilot_cycle_277_bench.rs",
+        "tests/autopilot_cycle_276_bench.rs",
+        "tests/autopilot_cycle_275_bench.rs",
+        "tests/autopilot_cycle_274_bench.rs",
+        "src/lib.rs",
+        "tests/autopilot_cycle_273_bench.rs",
+        "lab/rollback.md",
+        "tests/autopilot_cycle_272_bench.rs",
+        "tests/autopilot_cycle_271_bench.rs",
+        "tests/autopilot_cycle_270_bench.rs",
+        "lab/clean-bracket/benchmark.json",
+        "lab/recheck-bracket/benchmark.json",
+        "lab/reports/heldout/qwen/benchmark.json",
+        "lab/tokenbudget2/benchmark.json",
+        "tests/autopilot_cycle_269_bench.rs",
+        "tests/autopilot_cycle_268_bench.rs",
+        "tests/autopilot_cycle_267_bench.rs",
+        "tests/autopilot_cycle_266_bench.rs",
+        "tests/autopilot_cycle_265_bench.rs",
+        "tests/autopilot_cycle_264_bench.rs",
+        "tests/autopilot_cycle_263_bench.rs",
+        "tests/autopilot_cycle_262_bench.rs",
+        "tests/autopilot_cycle_261_bench.rs",
+        "harness_config.json"
       ],
-      "findings": [
-        {
-          "category": "review",
-          "code": "review",
-          "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-          "evidence": "if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":",
-          "fixable": true,
-          "hunk": "f7e5ba5ee102:analysis/matrix.py#2",
-          "interaction": "",
-          "introduced": true,
-          "line": 57,
-          "message": "load_events marks a whole tag as task-filled when any tool_call under it had arg_source=task, so strict/routed classification follows the tag instead of the completing call. A later model-sourced completion under the same tag is wrongly counted routed (the log already has a tag carrying both sources: code-off-by-one). Key routed completions by completion seq, using the last tool_call seen under ea",
-          "patch_new": "    events = []\n    # Routed completions, keyed by completion seq: a completion is routed\n    # when the last tool_call under its tag had arg_source=\"task\".\n    routed_seqs = set()\n    last_source_by_tag = {}\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\":\n            last_source_by_tag[tag_of(payload)] = payload.get(\"arg_source\")\n        if record.get(\"kind\") == \"task_completed\":\n            if last_source_by_tag.get(tag_of(payload)) == \"task\":\n                routed_seqs.add(int(record.get(\"seq\", 0)))\n            events.append(record)\n    return events, routed_seqs",
-          "patch_old": "    events = []\n    task_filled_tags = set()\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":\n            task_filled_tags.add(tag_of(payload))\n        if record.get(\"kind\") == \"task_completed\":\n            events.append(record)\n    return events, task_filled_tags",
-          "path": "analysis/matrix.py",
-          "repaired": false,
-          "reproducible": false,
-          "severity": "medium",
-          "source": "review",
-          "symbol": ""
-        },
-        {
-          "category": "review",
-          "code": "review-cell-strict-uses-tag-set",
-          "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-          "evidence": "if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)",
-          "fixable": true,
-          "hunk": "f7e5ba5ee102:analysis/matrix.py#3",
-          "interaction": "",
-          "introduced": true,
-          "line": 92,
-          "message": "cell() excludes a completed task from strict when its latest completion's tag appears anywhere in the task-filled tag set, even if that completing call was model-sourced. With seq-keyed routed completions from load_events, strict must test the completion seq, and the cell must expose per-task seqs for the table renderer.",
-          "patch_new": "    strict = sorted(\n        task for task in completed\n        if int(latest[task].get(\"seq\", 0)) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},\n        \"seqs\": {task: int(record.get(\"seq\", 0))\n                 for task, record in latest.items()},",
-          "patch_old": "    strict = sorted(\n        task for task in completed\n        if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},",
-          "path": "analysis/matrix.py",
-          "repaired": false,
-          "reproducible": false,
-          "severity": "medium",
-          "source": "review",
-          "symbol": ""
-        },
-        {
-          "category": "review",
-          "code": "review-table-star-uses-tag-set",
-          "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-          "evidence": "and matrix[column][\"tags\"].get(task) in task_filled):",
-          "fixable": true,
-          "hunk": "f7e5ba5ee102:analysis/matrix.py#4",
-          "interaction": "",
-          "introduced": true,
-          "line": 124,
-          "message": "table_body stars a scaffold cell as T* when the task's tag is in the task-filled tag set, so the printed table inherits the same tag-level misclassification as the strict score. Star by the latest completion's seq instead, matching the per-completing-call definition.",
-          "patch_new": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"seqs\"].get(task) in task_filled):",
-          "patch_old": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"tags\"].get(task) in task_filled):",
-          "path": "analysis/matrix.py",
-          "repaired": false,
-          "reproducible": false,
-          "severity": "medium",
-          "source": "review",
-          "symbol": ""
-        },
-        {
-          "category": "review",
-          "code": "review-first-attempt-strict-uses-tag-set",
-          "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-          "evidence": "and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-          "fixable": true,
-          "hunk": "f7e5ba5ee102:analysis/matrix.py#6",
-          "interaction": "",
-          "introduced": true,
-          "line": 183,
-          "message": "The first-attempt strict score excludes a task when its first completion's tag is in the tag-level task-filled set, reintroducing the same flaw for the earliest-attempt accounting. Test the first completion's own seq against the routed seq set.",
-          "patch_new": "        if task in suite and source(record) == \"model_tool_call\"\n        and int(record.get(\"seq\", 0)) not in task_filled)",
-          "patch_old": "        if task in suite and source(record) == \"model_tool_call\"\n        and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-          "path": "analysis/matrix.py",
-          "repaired": false,
-          "reproducible": false,
-          "severity": "medium",
-          "source": "review",
-          "symbol": ""
-        }
-      ],
-      "packet": ".aikit/reforge.reviews/stage-run-1-1-43c6e6c453e7.md",
+      "findings": [],
+      "packet": ".aikit/reforge.reviews/stage-run-1-2-048ed988a754.md",
       "redacted": 0,
       "rejected": [],
-      "status": "reviewed"
+      "status": "unreviewed"
     },
-    "reviewed": 2,
+    "reviewed": 38,
     "run": "run-1",
     "skipped": [],
-    "stage": 1,
+    "stage": 2,
     "tests": {},
-    "timestamp": "2026-12-11 18:41:17",
-    "window": 3
+    "timestamp": "2026-12-11 20:42:08",
+    "window": 53
   },
   "last_run": "run-1",
   "next_run_id": 2,
@@ -637,7 +509,57 @@
       "audited_commits": [
         "43c6e6c453e75e5ae47b991ba6718c89b6a7d3b9",
         "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-        "69a446063b92c03f9aff917a2e593bed2c3ff405"
+        "69a446063b92c03f9aff917a2e593bed2c3ff405",
+        "048ed988a754074f6833b932ab698af90f862ef7",
+        "620599f2fe1ad38e7e6dee0b2b2fdfac043807db",
+        "7e3b7d80f1cf8b54650c1ed034684098c8b807ca",
+        "2652579fba657f84cf68a784841d3e24fa9e56c8",
+        "47e4288c7d26a2df0a9c1e1f853f2b5bcea68573",
+        "4c2ca77142704af11afd29da1b0f8746d3c5bc31",
+        "b664b8aefd90cc7bca763475b86918bc9f07f6c0",
+        "fe6b6c3c0febc598675d325feae06356daa86f02",
+        "5a5d3695efd1496446f4da4aa21cc85ef69ec904",
+        "64850d5aab7e4c0cc7fd9594292f4dd0f6bb88b8",
+        "5e0820dbb9f8a2a7310af16e3bf91ea244053e96",
+        "563d12de41e39b003366befbb9c1dade72e3d0d9",
+        "ba199f04d66df66b0ea042f93956c99acfa8ea86",
+        "57c8f6908c17f63476246f5ee5bdb0def8221519",
+        "1c465a0025e8cefea53f39c14052b895fbf92236",
+        "cdd82b75f9a9f3c79f14202110d6948f54485b6c",
+        "2ca60377dd5161057bf294e4ed16a1305168606e",
+        "af46f671ea6998a2c9def590f5b7a557774cdc0a",
+        "e5cbfd0ad7292bb29d08ce1cbf27a9e75b74d2ef",
+        "25428ee91c1fafea0923e824eb0d829e72853d30",
+        "07d819dd0c0e0ecc5206105770c27d208cdd221a",
+        "6fed3bc80dee2221ef45763677f8b85bc5caf2ce",
+        "fd6dce6223a05652084da63d7110eb3fc41090c2",
+        "4834acac8deb92e669a59d993bedd914c16f1ae7",
+        "2e7cdae7bf0ea60fcfb2cbf2b44dc3c05003c2fe",
+        "2bc8e8cd0ba35e7b2b57f45251709a7fbac3f9c3",
+        "7db99a7ce920048316c9389f5866e5d2d9bfe504",
+        "18fe2423cac7409ca5557a0f90240c877d0ccc5d",
+        "fde2fcdfeba0be5df0d871312caeb467f378a20f",
+        "b08148371b06d8c18cf65a3ace86996fdf395f52",
+        "81715647b0d9832a0b5e244566c4f33149d1b24a",
+        "19e5a39ad7b1589c5599bab570bdb1328dbda5f1",
+        "fbc87807ca77a785481dbb61835c7de2b7872b95",
+        "0597109e995dc9da5ebb911c091148e1f09cfcf5",
+        "0530b3e16c76afca18b205979ba82efd47bf9904",
+        "2cc017c5f1f72ec214bab240f8ba1a8691cda361",
+        "90069b1527d59cdce6d5eedb6cd4768f62c0cdd1",
+        "9a83ad8d5ca09c932e86600aa2831deb9fe00ebc",
+        "ed4458a35104f22bc9b4c2bf06da5ded6831588d",
+        "e3a790e83227fd5ea9b6e4188fd35e4eccc06331",
+        "21c2808720c96780c42837a6edfef4dda747626d",
+        "16c48cc13cff64a7bd7220ea36a336bd33fcbfa8",
+        "282102f2f01c36b127906a41a461fd7b2a194be9",
+        "7fb6ca5301f18e7b6615f3278938bb4c4417a536",
+        "45cbf69bc26bf5da3ac604f4bbbf88ca4f7b1d65",
+        "b53298f5402723318f300d8335cbd36973ab0220",
+        "8fc836c6734272d84ea484910a5972ae1786e786",
+        "c3095ea0fdfc69203d0681bfb1a1bf0d086bdace",
+        "2923af2e0ab1693d69f4493e03b229d85d17f356",
+        "1809dd01dc73c4702eabe54eba5263625fbb2c45"
       ],
       "base_head": "43c6e6c453e75e5ae47b991ba6718c89b6a7d3b9",
       "created": "2026-12-11 18:41:00",
@@ -667,12 +589,11 @@
             "review": 16
           },
           "delivery": {
-            "commit": "",
-            "empty": true,
+            "commit": "c8045e9766490bffdfab51e76a82df329a9cb5be",
+            "empty": false,
             "push_error": null,
             "pushed": false,
-            "short": "",
-            "timestamp": null
+            "short": "c8045e9"
           },
           "findings": [
             {
@@ -1265,6 +1186,452 @@
           "tests": {},
           "timestamp": "2026-12-11 18:41:17",
           "window": 3
+        },
+        {
+          "commits": [
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-11T17:16:16+03:00",
+              "sha": "43c6e6c453e75e5ae47b991ba6718c89b6a7d3b9",
+              "subject": "docs(readme): describe strict and routed scaffold scoring"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-11T16:51:59+03:00",
+              "sha": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
+              "subject": "feat(analysis): report strict and routed scaffold scores"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-11T01:11:55+03:00",
+              "sha": "69a446063b92c03f9aff917a2e593bed2c3ff405",
+              "subject": "docs(readme): point to the reproducible scoring script and correct the wave-evidence claim"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-10T14:14:55+03:00",
+              "sha": "048ed988a754074f6833b932ab698af90f862ef7",
+              "subject": "feat(analysis): report 95% Wilson intervals for each cell"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-10T11:55:06+03:00",
+              "sha": "620599f2fe1ad38e7e6dee0b2b2fdfac043807db",
+              "subject": "fix(analysis): drop the unmeasured tool-registry count from the stats"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-10T10:13:04+03:00",
+              "sha": "7e3b7d80f1cf8b54650c1ed034684098c8b807ca",
+              "subject": "feat(analysis): recompute the scaffold/capability 2x2 from the audit log"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T13:18:59+03:00",
+              "sha": "2652579fba657f84cf68a784841d3e24fa9e56c8",
+              "subject": "docs(lab): wave 264 qwen05 scaffold cell inverts the size story"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T12:33:53+03:00",
+              "sha": "47e4288c7d26a2df0a9c1e1f853f2b5bcea68573",
+              "subject": "docs(lab): wave 263 qwen05 plain bracket"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T10:54:06+03:00",
+              "sha": "4c2ca77142704af11afd29da1b0f8746d3c5bc31",
+              "subject": "docs(lab): wave 262 plain bracket shows the scaffold delta"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T10:00:12+03:00",
+              "sha": "b664b8aefd90cc7bca763475b86918bc9f07f6c0",
+              "subject": "feat(tools): reasoning operations for the tool-less tasks"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T09:53:53+03:00",
+              "sha": "fe6b6c3c0febc598675d325feae06356daa86f02",
+              "subject": "feat(lab): measure the remaining held-out tasks"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T09:42:49+03:00",
+              "sha": "5a5d3695efd1496446f4da4aa21cc85ef69ec904",
+              "subject": "feat(lab): code and bug tasks with a sample-answer parse fix"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T09:33:09+03:00",
+              "sha": "64850d5aab7e4c0cc7fd9594292f4dd0f6bb88b8",
+              "subject": "feat(lab): six more held-out tasks with tool operations"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T09:12:14+03:00",
+              "sha": "5e0820dbb9f8a2a7310af16e3bf91ea244053e96",
+              "subject": "feat(tools): fill a missing argument from the task contract"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T09:11:32+03:00",
+              "sha": "563d12de41e39b003366befbb9c1dade72e3d0d9",
+              "subject": "autopilot(cycle 1): accept -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T09:06:35+03:00",
+              "sha": "ba199f04d66df66b0ea042f93956c99acfa8ea86",
+              "subject": "docs(lab): autopilot tool-hint cycle accept"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T09:06:08+03:00",
+              "sha": "57c8f6908c17f63476246f5ee5bdb0def8221519",
+              "subject": "autopilot(cycle 1): accept -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T09:05:08+03:00",
+              "sha": "1c465a0025e8cefea53f39c14052b895fbf92236",
+              "subject": "feat(tools): tool matrix completes five of six held-out tasks"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T08:53:43+03:00",
+              "sha": "cdd82b75f9a9f3c79f14202110d6948f54485b6c",
+              "subject": "feat(tools): single-line call hint completes a task"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T08:52:02+03:00",
+              "sha": "2ca60377dd5161057bf294e4ed16a1305168606e",
+              "subject": "autopilot(cycle 1): accept -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T08:49:12+03:00",
+              "sha": "af46f671ea6998a2c9def590f5b7a557774cdc0a",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T08:42:52+03:00",
+              "sha": "e5cbfd0ad7292bb29d08ce1cbf27a9e75b74d2ef",
+              "subject": "feat(tools): deterministic CALL operations for small workers"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T08:38:53+03:00",
+              "sha": "25428ee91c1fafea0923e824eb0d829e72853d30",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:25:01+03:00",
+              "sha": "07d819dd0c0e0ecc5206105770c27d208cdd221a",
+              "subject": "feat(article): reconcile the second-judge denominator"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:23:00+03:00",
+              "sha": "6fed3bc80dee2221ef45763677f8b85bc5caf2ce",
+              "subject": "docs(lab): wave 252 clamp-value rejects again"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:21:57+03:00",
+              "sha": "fd6dce6223a05652084da63d7110eb3fc41090c2",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:17:48+03:00",
+              "sha": "4834acac8deb92e669a59d993bedd914c16f1ae7",
+              "subject": "docs(lab): wave 251 format-report still copies placeholders"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:16:49+03:00",
+              "sha": "2e7cdae7bf0ea60fcfb2cbf2b44dc3c05003c2fe",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:14:34+03:00",
+              "sha": "2bc8e8cd0ba35e7b2b57f45251709a7fbac3f9c3",
+              "subject": "docs(lab): wave 250 double-list rejects again"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:13:41+03:00",
+              "sha": "7db99a7ce920048316c9389f5866e5d2d9bfe504",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:12:11+03:00",
+              "sha": "18fe2423cac7409ca5557a0f90240c877d0ccc5d",
+              "subject": "feat(bench): carry the analysis counters in benchmark.json"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:09:06+03:00",
+              "sha": "fde2fcdfeba0be5df0d871312caeb467f378a20f",
+              "subject": "docs(lab): wave 248 word-count rejects again"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:08:05+03:00",
+              "sha": "b08148371b06d8c18cf65a3ace86996fdf395f52",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:06:35+03:00",
+              "sha": "81715647b0d9832a0b5e244566c4f33149d1b24a",
+              "subject": "feat(judge): measure the second judge's error direction"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:04:57+03:00",
+              "sha": "19e5a39ad7b1589c5599bab570bdb1328dbda5f1",
+              "subject": "docs(lab): wave 246 is-palindrome accepted again"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:04:00+03:00",
+              "sha": "fbc87807ca77a785481dbb61835c7de2b7872b95",
+              "subject": "autopilot(cycle 1): accept -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:02:38+03:00",
+              "sha": "0597109e995dc9da5ebb911c091148e1f09cfcf5",
+              "subject": "feat(article): state the worker-rate denominator"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:01:28+03:00",
+              "sha": "0530b3e16c76afca18b205979ba82efd47bf9904",
+              "subject": "docs(lab): wave 244 sum-pair accepted again"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T07:00:35+03:00",
+              "sha": "2cc017c5f1f72ec214bab240f8ba1a8691cda361",
+              "subject": "autopilot(cycle 1): accept -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:58:59+03:00",
+              "sha": "90069b1527d59cdce6d5eedb6cd4768f62c0cdd1",
+              "subject": "feat(article): per-task worker success table"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:57:49+03:00",
+              "sha": "9a83ad8d5ca09c932e86600aa2831deb9fe00ebc",
+              "subject": "docs(lab): wave 242 reverse-text rejects twice"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:55:12+03:00",
+              "sha": "ed4458a35104f22bc9b4c2bf06da5ded6831588d",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:52:51+03:00",
+              "sha": "e3a790e83227fd5ea9b6e4188fd35e4eccc06331",
+              "subject": "docs(lab): wave 241 sixth held-out task reverse-text"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:51:47+03:00",
+              "sha": "21c2808720c96780c42837a6edfef4dda747626d",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:49:52+03:00",
+              "sha": "16c48cc13cff64a7bd7220ea36a336bd33fcbfa8",
+              "subject": "docs(lab): wave 240 filter-evens restates the task"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:48:11+03:00",
+              "sha": "282102f2f01c36b127906a41a461fd7b2a194be9",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:46:38+03:00",
+              "sha": "7fb6ca5301f18e7b6615f3278938bb4c4417a536",
+              "subject": "docs(lab): wave 239 uppercase substitution"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:45:41+03:00",
+              "sha": "45cbf69bc26bf5da3ac604f4bbbf88ca4f7b1d65",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:42:47+03:00",
+              "sha": "b53298f5402723318f300d8335cbd36973ab0220",
+              "subject": "docs(lab): wave 238 third-char rejects twice"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:41:02+03:00",
+              "sha": "8fc836c6734272d84ea484910a5972ae1786e786",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:39:18+03:00",
+              "sha": "c3095ea0fdfc69203d0681bfb1a1bf0d086bdace",
+              "subject": "feat(autopilot): judge sessions whose step budget runs out"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:38:08+03:00",
+              "sha": "2923af2e0ab1693d69f4493e03b229d85d17f356",
+              "subject": "autopilot(cycle 1): reject -- keep_last=3"
+            },
+            {
+              "author": "AegeanWorks",
+              "date": "2026-12-01T06:30:41+03:00",
+              "sha": "1809dd01dc73c4702eabe54eba5263625fbb2c45",
+              "subject": "docs(lab): wave 236 clamp-value exhausts the step budget"
+            }
+          ],
+          "counts": {},
+          "delivery": {
+            "commit": "",
+            "empty": true,
+            "push_error": null,
+            "pushed": false,
+            "short": "",
+            "timestamp": null
+          },
+          "findings": [],
+          "gates": {},
+          "new_commits": [
+            "048ed988a754074f6833b932ab698af90f862ef7",
+            "620599f2fe1ad38e7e6dee0b2b2fdfac043807db",
+            "7e3b7d80f1cf8b54650c1ed034684098c8b807ca",
+            "2652579fba657f84cf68a784841d3e24fa9e56c8",
+            "47e4288c7d26a2df0a9c1e1f853f2b5bcea68573",
+            "4c2ca77142704af11afd29da1b0f8746d3c5bc31",
+            "b664b8aefd90cc7bca763475b86918bc9f07f6c0",
+            "fe6b6c3c0febc598675d325feae06356daa86f02",
+            "5a5d3695efd1496446f4da4aa21cc85ef69ec904",
+            "64850d5aab7e4c0cc7fd9594292f4dd0f6bb88b8",
+            "5e0820dbb9f8a2a7310af16e3bf91ea244053e96",
+            "563d12de41e39b003366befbb9c1dade72e3d0d9",
+            "ba199f04d66df66b0ea042f93956c99acfa8ea86",
+            "57c8f6908c17f63476246f5ee5bdb0def8221519",
+            "1c465a0025e8cefea53f39c14052b895fbf92236",
+            "cdd82b75f9a9f3c79f14202110d6948f54485b6c",
+            "2ca60377dd5161057bf294e4ed16a1305168606e",
+            "af46f671ea6998a2c9def590f5b7a557774cdc0a",
+            "e5cbfd0ad7292bb29d08ce1cbf27a9e75b74d2ef",
+            "25428ee91c1fafea0923e824eb0d829e72853d30",
+            "07d819dd0c0e0ecc5206105770c27d208cdd221a",
+            "6fed3bc80dee2221ef45763677f8b85bc5caf2ce",
+            "fd6dce6223a05652084da63d7110eb3fc41090c2",
+            "4834acac8deb92e669a59d993bedd914c16f1ae7",
+            "2e7cdae7bf0ea60fcfb2cbf2b44dc3c05003c2fe",
+            "2bc8e8cd0ba35e7b2b57f45251709a7fbac3f9c3",
+            "7db99a7ce920048316c9389f5866e5d2d9bfe504",
+            "18fe2423cac7409ca5557a0f90240c877d0ccc5d",
+            "fde2fcdfeba0be5df0d871312caeb467f378a20f",
+            "b08148371b06d8c18cf65a3ace86996fdf395f52",
+            "81715647b0d9832a0b5e244566c4f33149d1b24a",
+            "19e5a39ad7b1589c5599bab570bdb1328dbda5f1",
+            "fbc87807ca77a785481dbb61835c7de2b7872b95",
+            "0597109e995dc9da5ebb911c091148e1f09cfcf5",
+            "0530b3e16c76afca18b205979ba82efd47bf9904",
+            "2cc017c5f1f72ec214bab240f8ba1a8691cda361",
+            "90069b1527d59cdce6d5eedb6cd4768f62c0cdd1",
+            "9a83ad8d5ca09c932e86600aa2831deb9fe00ebc",
+            "ed4458a35104f22bc9b4c2bf06da5ded6831588d",
+            "e3a790e83227fd5ea9b6e4188fd35e4eccc06331",
+            "21c2808720c96780c42837a6edfef4dda747626d",
+            "16c48cc13cff64a7bd7220ea36a336bd33fcbfa8",
+            "282102f2f01c36b127906a41a461fd7b2a194be9",
+            "7fb6ca5301f18e7b6615f3278938bb4c4417a536",
+            "45cbf69bc26bf5da3ac604f4bbbf88ca4f7b1d65",
+            "b53298f5402723318f300d8335cbd36973ab0220",
+            "8fc836c6734272d84ea484910a5972ae1786e786",
+            "c3095ea0fdfc69203d0681bfb1a1bf0d086bdace",
+            "2923af2e0ab1693d69f4493e03b229d85d17f356",
+            "1809dd01dc73c4702eabe54eba5263625fbb2c45"
+          ],
+          "prior_commits": [
+            "43c6e6c453e75e5ae47b991ba6718c89b6a7d3b9",
+            "f7e5ba5ee102c351c214a62a480e39a70e4de928",
+            "69a446063b92c03f9aff917a2e593bed2c3ff405"
+          ],
+          "repairs": [],
+          "review": {
+            "attestations": [],
+            "files": [
+              "analysis/matrix.py",
+              "lab/article.md",
+              "lab/benchmark.json",
+              "lab/events.jsonl",
+              "lab/waves.md",
+              "src/tools.rs",
+              "lab/tasks-heldout.txt",
+              "src/tasks.rs",
+              "src/analyze.rs",
+              "src/bench.rs",
+              "src/main.rs",
+              "tests/http.rs",
+              "autopilot_state.json",
+              "lab/backlog.md",
+              "tests/autopilot_cycle_277_bench.rs",
+              "tests/autopilot_cycle_276_bench.rs",
+              "tests/autopilot_cycle_275_bench.rs",
+              "tests/autopilot_cycle_274_bench.rs",
+              "src/lib.rs",
+              "tests/autopilot_cycle_273_bench.rs",
+              "lab/rollback.md",
+              "tests/autopilot_cycle_272_bench.rs",
+              "tests/autopilot_cycle_271_bench.rs",
+              "tests/autopilot_cycle_270_bench.rs",
+              "lab/clean-bracket/benchmark.json",
+              "lab/recheck-bracket/benchmark.json",
+              "lab/reports/heldout/qwen/benchmark.json",
+              "lab/tokenbudget2/benchmark.json",
+              "tests/autopilot_cycle_269_bench.rs",
+              "tests/autopilot_cycle_268_bench.rs",
+              "tests/autopilot_cycle_267_bench.rs",
+              "tests/autopilot_cycle_266_bench.rs",
+              "tests/autopilot_cycle_265_bench.rs",
+              "tests/autopilot_cycle_264_bench.rs",
+              "tests/autopilot_cycle_263_bench.rs",
+              "tests/autopilot_cycle_262_bench.rs",
+              "tests/autopilot_cycle_261_bench.rs",
+              "harness_config.json"
+            ],
+            "findings": [],
+            "packet": ".aikit/reforge.reviews/stage-run-1-2-048ed988a754.md",
+            "redacted": 0,
+            "rejected": [],
+            "status": "unreviewed"
+          },
+          "reviewed": 38,
+          "run": "run-1",
+          "skipped": [],
+          "stage": 2,
+          "tests": {},
+          "timestamp": "2026-12-11 20:42:08",
+          "window": 53
         }
       ],
       "id": "run-1",
@@ -1287,11 +1654,309 @@
             "date": "2026-12-11T01:11:55+03:00",
             "sha": "69a446063b92c03f9aff917a2e593bed2c3ff405",
             "subject": "docs(readme): point to the reproducible scoring script and correct the wave-evidence claim"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-10T14:14:55+03:00",
+            "sha": "048ed988a754074f6833b932ab698af90f862ef7",
+            "subject": "feat(analysis): report 95% Wilson intervals for each cell"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-10T11:55:06+03:00",
+            "sha": "620599f2fe1ad38e7e6dee0b2b2fdfac043807db",
+            "subject": "fix(analysis): drop the unmeasured tool-registry count from the stats"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-10T10:13:04+03:00",
+            "sha": "7e3b7d80f1cf8b54650c1ed034684098c8b807ca",
+            "subject": "feat(analysis): recompute the scaffold/capability 2x2 from the audit log"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T13:18:59+03:00",
+            "sha": "2652579fba657f84cf68a784841d3e24fa9e56c8",
+            "subject": "docs(lab): wave 264 qwen05 scaffold cell inverts the size story"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T12:33:53+03:00",
+            "sha": "47e4288c7d26a2df0a9c1e1f853f2b5bcea68573",
+            "subject": "docs(lab): wave 263 qwen05 plain bracket"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T10:54:06+03:00",
+            "sha": "4c2ca77142704af11afd29da1b0f8746d3c5bc31",
+            "subject": "docs(lab): wave 262 plain bracket shows the scaffold delta"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T10:00:12+03:00",
+            "sha": "b664b8aefd90cc7bca763475b86918bc9f07f6c0",
+            "subject": "feat(tools): reasoning operations for the tool-less tasks"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T09:53:53+03:00",
+            "sha": "fe6b6c3c0febc598675d325feae06356daa86f02",
+            "subject": "feat(lab): measure the remaining held-out tasks"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T09:42:49+03:00",
+            "sha": "5a5d3695efd1496446f4da4aa21cc85ef69ec904",
+            "subject": "feat(lab): code and bug tasks with a sample-answer parse fix"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T09:33:09+03:00",
+            "sha": "64850d5aab7e4c0cc7fd9594292f4dd0f6bb88b8",
+            "subject": "feat(lab): six more held-out tasks with tool operations"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T09:12:14+03:00",
+            "sha": "5e0820dbb9f8a2a7310af16e3bf91ea244053e96",
+            "subject": "feat(tools): fill a missing argument from the task contract"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T09:11:32+03:00",
+            "sha": "563d12de41e39b003366befbb9c1dade72e3d0d9",
+            "subject": "autopilot(cycle 1): accept -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T09:06:35+03:00",
+            "sha": "ba199f04d66df66b0ea042f93956c99acfa8ea86",
+            "subject": "docs(lab): autopilot tool-hint cycle accept"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T09:06:08+03:00",
+            "sha": "57c8f6908c17f63476246f5ee5bdb0def8221519",
+            "subject": "autopilot(cycle 1): accept -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T09:05:08+03:00",
+            "sha": "1c465a0025e8cefea53f39c14052b895fbf92236",
+            "subject": "feat(tools): tool matrix completes five of six held-out tasks"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T08:53:43+03:00",
+            "sha": "cdd82b75f9a9f3c79f14202110d6948f54485b6c",
+            "subject": "feat(tools): single-line call hint completes a task"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T08:52:02+03:00",
+            "sha": "2ca60377dd5161057bf294e4ed16a1305168606e",
+            "subject": "autopilot(cycle 1): accept -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T08:49:12+03:00",
+            "sha": "af46f671ea6998a2c9def590f5b7a557774cdc0a",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T08:42:52+03:00",
+            "sha": "e5cbfd0ad7292bb29d08ce1cbf27a9e75b74d2ef",
+            "subject": "feat(tools): deterministic CALL operations for small workers"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T08:38:53+03:00",
+            "sha": "25428ee91c1fafea0923e824eb0d829e72853d30",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:25:01+03:00",
+            "sha": "07d819dd0c0e0ecc5206105770c27d208cdd221a",
+            "subject": "feat(article): reconcile the second-judge denominator"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:23:00+03:00",
+            "sha": "6fed3bc80dee2221ef45763677f8b85bc5caf2ce",
+            "subject": "docs(lab): wave 252 clamp-value rejects again"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:21:57+03:00",
+            "sha": "fd6dce6223a05652084da63d7110eb3fc41090c2",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:17:48+03:00",
+            "sha": "4834acac8deb92e669a59d993bedd914c16f1ae7",
+            "subject": "docs(lab): wave 251 format-report still copies placeholders"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:16:49+03:00",
+            "sha": "2e7cdae7bf0ea60fcfb2cbf2b44dc3c05003c2fe",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:14:34+03:00",
+            "sha": "2bc8e8cd0ba35e7b2b57f45251709a7fbac3f9c3",
+            "subject": "docs(lab): wave 250 double-list rejects again"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:13:41+03:00",
+            "sha": "7db99a7ce920048316c9389f5866e5d2d9bfe504",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:12:11+03:00",
+            "sha": "18fe2423cac7409ca5557a0f90240c877d0ccc5d",
+            "subject": "feat(bench): carry the analysis counters in benchmark.json"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:09:06+03:00",
+            "sha": "fde2fcdfeba0be5df0d871312caeb467f378a20f",
+            "subject": "docs(lab): wave 248 word-count rejects again"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:08:05+03:00",
+            "sha": "b08148371b06d8c18cf65a3ace86996fdf395f52",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:06:35+03:00",
+            "sha": "81715647b0d9832a0b5e244566c4f33149d1b24a",
+            "subject": "feat(judge): measure the second judge's error direction"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:04:57+03:00",
+            "sha": "19e5a39ad7b1589c5599bab570bdb1328dbda5f1",
+            "subject": "docs(lab): wave 246 is-palindrome accepted again"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:04:00+03:00",
+            "sha": "fbc87807ca77a785481dbb61835c7de2b7872b95",
+            "subject": "autopilot(cycle 1): accept -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:02:38+03:00",
+            "sha": "0597109e995dc9da5ebb911c091148e1f09cfcf5",
+            "subject": "feat(article): state the worker-rate denominator"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:01:28+03:00",
+            "sha": "0530b3e16c76afca18b205979ba82efd47bf9904",
+            "subject": "docs(lab): wave 244 sum-pair accepted again"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T07:00:35+03:00",
+            "sha": "2cc017c5f1f72ec214bab240f8ba1a8691cda361",
+            "subject": "autopilot(cycle 1): accept -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:58:59+03:00",
+            "sha": "90069b1527d59cdce6d5eedb6cd4768f62c0cdd1",
+            "subject": "feat(article): per-task worker success table"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:57:49+03:00",
+            "sha": "9a83ad8d5ca09c932e86600aa2831deb9fe00ebc",
+            "subject": "docs(lab): wave 242 reverse-text rejects twice"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:55:12+03:00",
+            "sha": "ed4458a35104f22bc9b4c2bf06da5ded6831588d",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:52:51+03:00",
+            "sha": "e3a790e83227fd5ea9b6e4188fd35e4eccc06331",
+            "subject": "docs(lab): wave 241 sixth held-out task reverse-text"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:51:47+03:00",
+            "sha": "21c2808720c96780c42837a6edfef4dda747626d",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:49:52+03:00",
+            "sha": "16c48cc13cff64a7bd7220ea36a336bd33fcbfa8",
+            "subject": "docs(lab): wave 240 filter-evens restates the task"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:48:11+03:00",
+            "sha": "282102f2f01c36b127906a41a461fd7b2a194be9",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:46:38+03:00",
+            "sha": "7fb6ca5301f18e7b6615f3278938bb4c4417a536",
+            "subject": "docs(lab): wave 239 uppercase substitution"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:45:41+03:00",
+            "sha": "45cbf69bc26bf5da3ac604f4bbbf88ca4f7b1d65",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:42:47+03:00",
+            "sha": "b53298f5402723318f300d8335cbd36973ab0220",
+            "subject": "docs(lab): wave 238 third-char rejects twice"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:41:02+03:00",
+            "sha": "8fc836c6734272d84ea484910a5972ae1786e786",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:39:18+03:00",
+            "sha": "c3095ea0fdfc69203d0681bfb1a1bf0d086bdace",
+            "subject": "feat(autopilot): judge sessions whose step budget runs out"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:38:08+03:00",
+            "sha": "2923af2e0ab1693d69f4493e03b229d85d17f356",
+            "subject": "autopilot(cycle 1): reject -- keep_last=3"
+          },
+          {
+            "author": "AegeanWorks",
+            "date": "2026-12-01T06:30:41+03:00",
+            "sha": "1809dd01dc73c4702eabe54eba5263625fbb2c45",
+            "subject": "docs(lab): wave 236 clamp-value exhausts the step budget"
           }
         ],
-        "counts": {
-          "review": 16
-        },
+        "counts": {},
         "delivery": {
           "commit": "",
           "empty": true,
@@ -1300,609 +1965,133 @@
           "short": "",
           "timestamp": null
         },
-        "findings": [
-          {
-            "category": "review",
-            "code": "review",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#2",
-            "interaction": "",
-            "introduced": true,
-            "line": 57,
-            "message": "load_events marks a whole tag as task-filled when any tool_call under it had arg_source=task, so strict/routed classification follows the tag instead of the completing call. A later model-sourced completion under the same tag is wrongly counted routed (the log already has a tag carrying both sources: code-off-by-one). Key routed completions by completion seq, using the last tool_call seen under ea",
-            "patch_new": "    events = []\n    # Routed completions, keyed by completion seq: a completion is routed\n    # when the last tool_call under its tag had arg_source=\"task\".\n    routed_seqs = set()\n    last_source_by_tag = {}\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\":\n            last_source_by_tag[tag_of(payload)] = payload.get(\"arg_source\")\n        if record.get(\"kind\") == \"task_completed\":\n            if last_source_by_tag.get(tag_of(payload)) == \"task\":\n                routed_seqs.add(int(record.get(\"seq\", 0)))\n            events.append(record)\n    return events, routed_seqs",
-            "patch_old": "    events = []\n    task_filled_tags = set()\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":\n            task_filled_tags.add(tag_of(payload))\n        if record.get(\"kind\") == \"task_completed\":\n            events.append(record)\n    return events, task_filled_tags",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-cell-strict-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#3",
-            "interaction": "",
-            "introduced": true,
-            "line": 92,
-            "message": "cell() excludes a completed task from strict when its latest completion's tag appears anywhere in the task-filled tag set, even if that completing call was model-sourced. With seq-keyed routed completions from load_events, strict must test the completion seq, and the cell must expose per-task seqs for the table renderer.",
-            "patch_new": "    strict = sorted(\n        task for task in completed\n        if int(latest[task].get(\"seq\", 0)) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},\n        \"seqs\": {task: int(record.get(\"seq\", 0))\n                 for task, record in latest.items()},",
-            "patch_old": "    strict = sorted(\n        task for task in completed\n        if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-table-star-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "and matrix[column][\"tags\"].get(task) in task_filled):",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#4",
-            "interaction": "",
-            "introduced": true,
-            "line": 124,
-            "message": "table_body stars a scaffold cell as T* when the task's tag is in the task-filled tag set, so the printed table inherits the same tag-level misclassification as the strict score. Star by the latest completion's seq instead, matching the per-completing-call definition.",
-            "patch_new": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"seqs\"].get(task) in task_filled):",
-            "patch_old": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"tags\"].get(task) in task_filled):",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-first-attempt-strict-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#6",
-            "interaction": "",
-            "introduced": true,
-            "line": 183,
-            "message": "The first-attempt strict score excludes a task when its first completion's tag is in the tag-level task-filled set, reintroducing the same flaw for the earliest-attempt accounting. Test the first completion's own seq against the routed seq set.",
-            "patch_new": "        if task in suite and source(record) == \"model_tool_call\"\n        and int(record.get(\"seq\", 0)) not in task_filled)",
-            "patch_old": "        if task in suite and source(record) == \"model_tool_call\"\n        and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#2",
-            "interaction": "",
-            "introduced": true,
-            "line": 57,
-            "message": "load_events marks a whole tag as task-filled when any tool_call under it had arg_source=task, so strict/routed classification follows the tag instead of the completing call. A later model-sourced completion under the same tag is wrongly counted routed (the log already has a tag carrying both sources: code-off-by-one). Key routed completions by completion seq, using the last tool_call seen under ea",
-            "patch_new": "    events = []\n    # Routed completions, keyed by completion seq: a completion is routed\n    # when the last tool_call under its tag had arg_source=\"task\".\n    routed_seqs = set()\n    last_source_by_tag = {}\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\":\n            last_source_by_tag[tag_of(payload)] = payload.get(\"arg_source\")\n        if record.get(\"kind\") == \"task_completed\":\n            if last_source_by_tag.get(tag_of(payload)) == \"task\":\n                routed_seqs.add(int(record.get(\"seq\", 0)))\n            events.append(record)\n    return events, routed_seqs",
-            "patch_old": "    events = []\n    task_filled_tags = set()\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":\n            task_filled_tags.add(tag_of(payload))\n        if record.get(\"kind\") == \"task_completed\":\n            events.append(record)\n    return events, task_filled_tags",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-cell-strict-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#3",
-            "interaction": "",
-            "introduced": true,
-            "line": 92,
-            "message": "cell() excludes a completed task from strict when its latest completion's tag appears anywhere in the task-filled tag set, even if that completing call was model-sourced. With seq-keyed routed completions from load_events, strict must test the completion seq, and the cell must expose per-task seqs for the table renderer.",
-            "patch_new": "    strict = sorted(\n        task for task in completed\n        if int(latest[task].get(\"seq\", 0)) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},\n        \"seqs\": {task: int(record.get(\"seq\", 0))\n                 for task, record in latest.items()},",
-            "patch_old": "    strict = sorted(\n        task for task in completed\n        if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-table-star-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "and matrix[column][\"tags\"].get(task) in task_filled):",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#4",
-            "interaction": "",
-            "introduced": true,
-            "line": 124,
-            "message": "table_body stars a scaffold cell as T* when the task's tag is in the task-filled tag set, so the printed table inherits the same tag-level misclassification as the strict score. Star by the latest completion's seq instead, matching the per-completing-call definition.",
-            "patch_new": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"seqs\"].get(task) in task_filled):",
-            "patch_old": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"tags\"].get(task) in task_filled):",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-first-attempt-strict-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#6",
-            "interaction": "",
-            "introduced": true,
-            "line": 183,
-            "message": "The first-attempt strict score excludes a task when its first completion's tag is in the tag-level task-filled set, reintroducing the same flaw for the earliest-attempt accounting. Test the first completion's own seq against the routed seq set.",
-            "patch_new": "        if task in suite and source(record) == \"model_tool_call\"\n        and int(record.get(\"seq\", 0)) not in task_filled)",
-            "patch_old": "        if task in suite and source(record) == \"model_tool_call\"\n        and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#2",
-            "interaction": "",
-            "introduced": true,
-            "line": 57,
-            "message": "load_events marks a whole tag as task-filled when any tool_call under it had arg_source=task, so strict/routed classification follows the tag instead of the completing call. A later model-sourced completion under the same tag is wrongly counted routed (the log already has a tag carrying both sources: code-off-by-one). Key routed completions by completion seq, using the last tool_call seen under ea",
-            "patch_new": "    events = []\n    # Routed completions, keyed by completion seq: a completion is routed\n    # when the last tool_call under its tag had arg_source=\"task\".\n    routed_seqs = set()\n    last_source_by_tag = {}\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\":\n            last_source_by_tag[tag_of(payload)] = payload.get(\"arg_source\")\n        if record.get(\"kind\") == \"task_completed\":\n            if last_source_by_tag.get(tag_of(payload)) == \"task\":\n                routed_seqs.add(int(record.get(\"seq\", 0)))\n            events.append(record)\n    return events, routed_seqs",
-            "patch_old": "    events = []\n    task_filled_tags = set()\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":\n            task_filled_tags.add(tag_of(payload))\n        if record.get(\"kind\") == \"task_completed\":\n            events.append(record)\n    return events, task_filled_tags",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-cell-strict-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#3",
-            "interaction": "",
-            "introduced": true,
-            "line": 92,
-            "message": "cell() excludes a completed task from strict when its latest completion's tag appears anywhere in the task-filled tag set, even if that completing call was model-sourced. With seq-keyed routed completions from load_events, strict must test the completion seq, and the cell must expose per-task seqs for the table renderer.",
-            "patch_new": "    strict = sorted(\n        task for task in completed\n        if int(latest[task].get(\"seq\", 0)) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},\n        \"seqs\": {task: int(record.get(\"seq\", 0))\n                 for task, record in latest.items()},",
-            "patch_old": "    strict = sorted(\n        task for task in completed\n        if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-table-star-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "and matrix[column][\"tags\"].get(task) in task_filled):",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#4",
-            "interaction": "",
-            "introduced": true,
-            "line": 124,
-            "message": "table_body stars a scaffold cell as T* when the task's tag is in the task-filled tag set, so the printed table inherits the same tag-level misclassification as the strict score. Star by the latest completion's seq instead, matching the per-completing-call definition.",
-            "patch_new": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"seqs\"].get(task) in task_filled):",
-            "patch_old": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"tags\"].get(task) in task_filled):",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-first-attempt-strict-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#6",
-            "interaction": "",
-            "introduced": true,
-            "line": 183,
-            "message": "The first-attempt strict score excludes a task when its first completion's tag is in the tag-level task-filled set, reintroducing the same flaw for the earliest-attempt accounting. Test the first completion's own seq against the routed seq set.",
-            "patch_new": "        if task in suite and source(record) == \"model_tool_call\"\n        and int(record.get(\"seq\", 0)) not in task_filled)",
-            "patch_old": "        if task in suite and source(record) == \"model_tool_call\"\n        and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#2",
-            "interaction": "",
-            "introduced": true,
-            "line": 57,
-            "message": "load_events marks a whole tag as task-filled when any tool_call under it had arg_source=task, so strict/routed classification follows the tag instead of the completing call. A later model-sourced completion under the same tag is wrongly counted routed (the log already has a tag carrying both sources: code-off-by-one). Key routed completions by completion seq, using the last tool_call seen under ea",
-            "patch_new": "    events = []\n    # Routed completions, keyed by completion seq: a completion is routed\n    # when the last tool_call under its tag had arg_source=\"task\".\n    routed_seqs = set()\n    last_source_by_tag = {}\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\":\n            last_source_by_tag[tag_of(payload)] = payload.get(\"arg_source\")\n        if record.get(\"kind\") == \"task_completed\":\n            if last_source_by_tag.get(tag_of(payload)) == \"task\":\n                routed_seqs.add(int(record.get(\"seq\", 0)))\n            events.append(record)\n    return events, routed_seqs",
-            "patch_old": "    events = []\n    task_filled_tags = set()\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":\n            task_filled_tags.add(tag_of(payload))\n        if record.get(\"kind\") == \"task_completed\":\n            events.append(record)\n    return events, task_filled_tags",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-cell-strict-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#3",
-            "interaction": "",
-            "introduced": true,
-            "line": 92,
-            "message": "cell() excludes a completed task from strict when its latest completion's tag appears anywhere in the task-filled tag set, even if that completing call was model-sourced. With seq-keyed routed completions from load_events, strict must test the completion seq, and the cell must expose per-task seqs for the table renderer.",
-            "patch_new": "    strict = sorted(\n        task for task in completed\n        if int(latest[task].get(\"seq\", 0)) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},\n        \"seqs\": {task: int(record.get(\"seq\", 0))\n                 for task, record in latest.items()},",
-            "patch_old": "    strict = sorted(\n        task for task in completed\n        if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-table-star-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "and matrix[column][\"tags\"].get(task) in task_filled):",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#4",
-            "interaction": "",
-            "introduced": true,
-            "line": 124,
-            "message": "table_body stars a scaffold cell as T* when the task's tag is in the task-filled tag set, so the printed table inherits the same tag-level misclassification as the strict score. Star by the latest completion's seq instead, matching the per-completing-call definition.",
-            "patch_new": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"seqs\"].get(task) in task_filled):",
-            "patch_old": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"tags\"].get(task) in task_filled):",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          },
-          {
-            "category": "review",
-            "code": "review-first-attempt-strict-uses-tag-set",
-            "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-            "evidence": "and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-            "fixable": true,
-            "hunk": "f7e5ba5ee102:analysis/matrix.py#6",
-            "interaction": "",
-            "introduced": true,
-            "line": 183,
-            "message": "The first-attempt strict score excludes a task when its first completion's tag is in the tag-level task-filled set, reintroducing the same flaw for the earliest-attempt accounting. Test the first completion's own seq against the routed seq set.",
-            "patch_new": "        if task in suite and source(record) == \"model_tool_call\"\n        and int(record.get(\"seq\", 0)) not in task_filled)",
-            "patch_old": "        if task in suite and source(record) == \"model_tool_call\"\n        and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-            "path": "analysis/matrix.py",
-            "repaired": true,
-            "reproducible": false,
-            "severity": "medium",
-            "source": "review",
-            "symbol": ""
-          }
-        ],
+        "findings": [],
         "gates": {},
         "new_commits": [
+          "048ed988a754074f6833b932ab698af90f862ef7",
+          "620599f2fe1ad38e7e6dee0b2b2fdfac043807db",
+          "7e3b7d80f1cf8b54650c1ed034684098c8b807ca",
+          "2652579fba657f84cf68a784841d3e24fa9e56c8",
+          "47e4288c7d26a2df0a9c1e1f853f2b5bcea68573",
+          "4c2ca77142704af11afd29da1b0f8746d3c5bc31",
+          "b664b8aefd90cc7bca763475b86918bc9f07f6c0",
+          "fe6b6c3c0febc598675d325feae06356daa86f02",
+          "5a5d3695efd1496446f4da4aa21cc85ef69ec904",
+          "64850d5aab7e4c0cc7fd9594292f4dd0f6bb88b8",
+          "5e0820dbb9f8a2a7310af16e3bf91ea244053e96",
+          "563d12de41e39b003366befbb9c1dade72e3d0d9",
+          "ba199f04d66df66b0ea042f93956c99acfa8ea86",
+          "57c8f6908c17f63476246f5ee5bdb0def8221519",
+          "1c465a0025e8cefea53f39c14052b895fbf92236",
+          "cdd82b75f9a9f3c79f14202110d6948f54485b6c",
+          "2ca60377dd5161057bf294e4ed16a1305168606e",
+          "af46f671ea6998a2c9def590f5b7a557774cdc0a",
+          "e5cbfd0ad7292bb29d08ce1cbf27a9e75b74d2ef",
+          "25428ee91c1fafea0923e824eb0d829e72853d30",
+          "07d819dd0c0e0ecc5206105770c27d208cdd221a",
+          "6fed3bc80dee2221ef45763677f8b85bc5caf2ce",
+          "fd6dce6223a05652084da63d7110eb3fc41090c2",
+          "4834acac8deb92e669a59d993bedd914c16f1ae7",
+          "2e7cdae7bf0ea60fcfb2cbf2b44dc3c05003c2fe",
+          "2bc8e8cd0ba35e7b2b57f45251709a7fbac3f9c3",
+          "7db99a7ce920048316c9389f5866e5d2d9bfe504",
+          "18fe2423cac7409ca5557a0f90240c877d0ccc5d",
+          "fde2fcdfeba0be5df0d871312caeb467f378a20f",
+          "b08148371b06d8c18cf65a3ace86996fdf395f52",
+          "81715647b0d9832a0b5e244566c4f33149d1b24a",
+          "19e5a39ad7b1589c5599bab570bdb1328dbda5f1",
+          "fbc87807ca77a785481dbb61835c7de2b7872b95",
+          "0597109e995dc9da5ebb911c091148e1f09cfcf5",
+          "0530b3e16c76afca18b205979ba82efd47bf9904",
+          "2cc017c5f1f72ec214bab240f8ba1a8691cda361",
+          "90069b1527d59cdce6d5eedb6cd4768f62c0cdd1",
+          "9a83ad8d5ca09c932e86600aa2831deb9fe00ebc",
+          "ed4458a35104f22bc9b4c2bf06da5ded6831588d",
+          "e3a790e83227fd5ea9b6e4188fd35e4eccc06331",
+          "21c2808720c96780c42837a6edfef4dda747626d",
+          "16c48cc13cff64a7bd7220ea36a336bd33fcbfa8",
+          "282102f2f01c36b127906a41a461fd7b2a194be9",
+          "7fb6ca5301f18e7b6615f3278938bb4c4417a536",
+          "45cbf69bc26bf5da3ac604f4bbbf88ca4f7b1d65",
+          "b53298f5402723318f300d8335cbd36973ab0220",
+          "8fc836c6734272d84ea484910a5972ae1786e786",
+          "c3095ea0fdfc69203d0681bfb1a1bf0d086bdace",
+          "2923af2e0ab1693d69f4493e03b229d85d17f356",
+          "1809dd01dc73c4702eabe54eba5263625fbb2c45"
+        ],
+        "prior_commits": [
           "43c6e6c453e75e5ae47b991ba6718c89b6a7d3b9",
           "f7e5ba5ee102c351c214a62a480e39a70e4de928",
           "69a446063b92c03f9aff917a2e593bed2c3ff405"
         ],
-        "prior_commits": [],
-        "repairs": [
-          {
-            "applied": true,
-            "code": "review-first-attempt-strict-uses-tag-set",
-            "line": 183,
-            "path": "analysis/matrix.py",
-            "summary": "already repaired by hand: The first-attempt strict score excludes a task when its first completion's tag i",
-            "test_name": ""
-          },
-          {
-            "applied": true,
-            "code": "review-first-attempt-strict-uses-tag-set",
-            "line": 183,
-            "path": "analysis/matrix.py",
-            "summary": "already repaired by hand: The first-attempt strict score excludes a task when its first completion's tag i",
-            "test_name": ""
-          },
-          {
-            "applied": true,
-            "code": "review-table-star-uses-tag-set",
-            "line": 124,
-            "path": "analysis/matrix.py",
-            "summary": "already repaired by hand: table_body stars a scaffold cell as T* when the task's tag is in the task-filled",
-            "test_name": ""
-          },
-          {
-            "applied": true,
-            "code": "review-table-star-uses-tag-set",
-            "line": 124,
-            "path": "analysis/matrix.py",
-            "summary": "already repaired by hand: table_body stars a scaffold cell as T* when the task's tag is in the task-filled",
-            "test_name": ""
-          },
-          {
-            "applied": true,
-            "code": "review-cell-strict-uses-tag-set",
-            "line": 92,
-            "path": "analysis/matrix.py",
-            "summary": "already repaired by hand: cell() excludes a completed task from strict when its latest completion's tag ap",
-            "test_name": ""
-          },
-          {
-            "applied": true,
-            "code": "review-cell-strict-uses-tag-set",
-            "line": 92,
-            "path": "analysis/matrix.py",
-            "summary": "already repaired by hand: cell() excludes a completed task from strict when its latest completion's tag ap",
-            "test_name": ""
-          },
-          {
-            "applied": true,
-            "code": "review",
-            "line": 57,
-            "path": "analysis/matrix.py",
-            "summary": "already repaired by hand: load_events marks a whole tag as task-filled when any tool_call under it had arg",
-            "test_name": ""
-          },
-          {
-            "applied": true,
-            "code": "review",
-            "line": 57,
-            "path": "analysis/matrix.py",
-            "summary": "already repaired by hand: load_events marks a whole tag as task-filled when any tool_call under it had arg",
-            "test_name": ""
-          },
-          {
-            "applied": true,
-            "code": "review-first-attempt-strict-uses-tag-set",
-            "line": 183,
-            "path": "analysis/matrix.py",
-            "summary": "applied review suggestion: The first-attempt strict score excludes a task when its first completion's tag i",
-            "test_name": ""
-          },
-          {
-            "applied": true,
-            "code": "review-table-star-uses-tag-set",
-            "line": 124,
-            "path": "analysis/matrix.py",
-            "summary": "applied review suggestion: table_body stars a scaffold cell as T* when the task's tag is in the task-filled",
-            "test_name": ""
-          },
-          {
-            "applied": true,
-            "code": "review-cell-strict-uses-tag-set",
-            "line": 92,
-            "path": "analysis/matrix.py",
-            "summary": "applied review suggestion: cell() excludes a completed task from strict when its latest completion's tag ap",
-            "test_name": ""
-          },
-          {
-            "applied": true,
-            "code": "review",
-            "line": 57,
-            "path": "analysis/matrix.py",
-            "summary": "applied review suggestion: load_events marks a whole tag as task-filled when any tool_call under it had arg",
-            "test_name": ""
-          }
-        ],
+        "repairs": [],
         "review": {
-          "attestations": [
-            {
-              "id": "69a446063b92:README.md#1",
-              "note": "Checked the new reproducible-scoring paragraph against matrix.py: latest-outcome-per-task, verifier_fallback exclusion, Wilson output, --table and --events all match the code now in tree; the waves.md sentence no longer overclaims per-wave before/after evidence.",
-              "quote": "`lab/events.jsonl`: one score per task per cell using each task's latest logged"
-            },
-            {
-              "id": "f7e5ba5ee102:analysis/matrix.py#1",
-              "note": "Read the rewritten module docstring against the README wording added later in this stage: strict versus routed definitions agree, and the arg_source=task logging claim matches the tool_call payload fields present in lab/events.jsonl.",
-              "quote": "itself).  A scaffold cell counts ``model_tool_call`` completions, reported two"
-            },
-            {
-              "id": "f7e5ba5ee102:analysis/matrix.py#2",
-              "note": "Traced load_events end to end and sampled tool_call payloads from the real log: they carry tag and arg_source but no task_id, so the tag set built here cannot identify which completion a task-filled call actually completed (recorded as a finding).",
-              "quote": "        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":"
-            },
-            {
-              "id": "f7e5ba5ee102:analysis/matrix.py#3",
-              "note": "Verified the select() extraction preserves the previous tag-prefix and extra-tag filtering, and the interval docstring now matches the three-decimal formatting already in the f-string; the strict list beside it still consults the tag set (finding attached).",
-              "quote": "    \"\"\"Three-decimal 95% Wilson score interval for k successes out of n.\"\"\""
-            },
-            {
-              "id": "f7e5ba5ee102:analysis/matrix.py#4",
-              "note": "Followed the T* marking through table_body: it keys solely off the task's tag, so a model-sourced latest completion under a once-task-filled tag would still print starred (finding attached).",
-              "quote": "                    and matrix[column][\"tags\"].get(task) in task_filled):"
-            },
-            {
-              "id": "f7e5ba5ee102:analysis/matrix.py#5",
-              "note": "Confirmed plain cells are built without passing task_filled (their strict list equals model_done completions) while both scaffold cells share the one routed collection returned by load_events; no other callers of load_events exist in the tree.",
-              "quote": "            accept=(\"model_tool_call\",), task_filled=task_filled),"
-            },
-            {
-              "id": "f7e5ba5ee102:analysis/matrix.py#6",
-              "note": "Checked suite derivation (tasks attempted by the Qwen scaffold cell) and the earliest-seq first-attempt pass; the routed test inside that pass has the same tag-level flaw as the cell scores (finding attached).",
-              "quote": "    # First-attempt strict score for the 135M scaffold cell: the earliest"
-            },
-            {
-              "id": "f7e5ba5ee102:analysis/matrix.py#7",
-              "note": "Ran the script before reviewing this hunk: schema 2 stats now report strict counts from suite_strict while routed counts stay separate, and the scoring_rule string describes that split without claiming verifier completions count.",
-              "quote": "        \"smollm_scaffold_routed\": len(matrix[\"smollm_scaffold\"][\"suite_completed\"]),"
-            },
-            {
-              "id": "f7e5ba5ee102:analysis/matrix.py#8",
-              "note": "Compared the reported block with the matrix numbers from a live run: strict scores, routed scores, first-attempt score and all four intervals are emitted, with suite size and event count still present for reconciliation.",
-              "quote": "            \"smollm_scaffold_routed\": matrix[\"smollm_scaffold\"][\"suite_score\"],"
-            },
-            {
-              "id": "f7e5ba5ee102:analysis/matrix.py#9",
-              "note": "Printed the --table output for the current log while reviewing: the star appears for repeat-word, reverse-text and Qwen min-of-three, consistent with their task-filled completing calls in the log.",
-              "quote": "        print(table_body(matrix, suite, task_filled))"
-            },
-            {
-              "id": "43c6e6c453e7:README.md#1",
-              "note": "Final README paragraph states the strict/routed split the same way the matrix docstring does, and adds no new numeric claim that the script output would contradict.",
-              "quote": "(scaffold cells) completions, with `verifier_fallback` never counted. Scaffold"
-            }
-          ],
-          "coverage": {
-            "carried": [],
-            "invalid": [],
-            "missing": [],
-            "reported": 11,
-            "total": 11,
-            "unknown": []
-          },
+          "attestations": [],
           "files": [
-            "README.md",
-            "analysis/matrix.py"
+            "analysis/matrix.py",
+            "lab/article.md",
+            "lab/benchmark.json",
+            "lab/events.jsonl",
+            "lab/waves.md",
+            "src/tools.rs",
+            "lab/tasks-heldout.txt",
+            "src/tasks.rs",
+            "src/analyze.rs",
+            "src/bench.rs",
+            "src/main.rs",
+            "tests/http.rs",
+            "autopilot_state.json",
+            "lab/backlog.md",
+            "tests/autopilot_cycle_277_bench.rs",
+            "tests/autopilot_cycle_276_bench.rs",
+            "tests/autopilot_cycle_275_bench.rs",
+            "tests/autopilot_cycle_274_bench.rs",
+            "src/lib.rs",
+            "tests/autopilot_cycle_273_bench.rs",
+            "lab/rollback.md",
+            "tests/autopilot_cycle_272_bench.rs",
+            "tests/autopilot_cycle_271_bench.rs",
+            "tests/autopilot_cycle_270_bench.rs",
+            "lab/clean-bracket/benchmark.json",
+            "lab/recheck-bracket/benchmark.json",
+            "lab/reports/heldout/qwen/benchmark.json",
+            "lab/tokenbudget2/benchmark.json",
+            "tests/autopilot_cycle_269_bench.rs",
+            "tests/autopilot_cycle_268_bench.rs",
+            "tests/autopilot_cycle_267_bench.rs",
+            "tests/autopilot_cycle_266_bench.rs",
+            "tests/autopilot_cycle_265_bench.rs",
+            "tests/autopilot_cycle_264_bench.rs",
+            "tests/autopilot_cycle_263_bench.rs",
+            "tests/autopilot_cycle_262_bench.rs",
+            "tests/autopilot_cycle_261_bench.rs",
+            "harness_config.json"
           ],
-          "findings": [
-            {
-              "category": "review",
-              "code": "review",
-              "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-              "evidence": "if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":",
-              "fixable": true,
-              "hunk": "f7e5ba5ee102:analysis/matrix.py#2",
-              "interaction": "",
-              "introduced": true,
-              "line": 57,
-              "message": "load_events marks a whole tag as task-filled when any tool_call under it had arg_source=task, so strict/routed classification follows the tag instead of the completing call. A later model-sourced completion under the same tag is wrongly counted routed (the log already has a tag carrying both sources: code-off-by-one). Key routed completions by completion seq, using the last tool_call seen under ea",
-              "patch_new": "    events = []\n    # Routed completions, keyed by completion seq: a completion is routed\n    # when the last tool_call under its tag had arg_source=\"task\".\n    routed_seqs = set()\n    last_source_by_tag = {}\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\":\n            last_source_by_tag[tag_of(payload)] = payload.get(\"arg_source\")\n        if record.get(\"kind\") == \"task_completed\":\n            if last_source_by_tag.get(tag_of(payload)) == \"task\":\n                routed_seqs.add(int(record.get(\"seq\", 0)))\n            events.append(record)\n    return events, routed_seqs",
-              "patch_old": "    events = []\n    task_filled_tags = set()\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        record = json.loads(line)\n        payload = record.get(\"payload\") or {}\n        if record.get(\"kind\") == \"tool_call\" and payload.get(\"arg_source\") == \"task\":\n            task_filled_tags.add(tag_of(payload))\n        if record.get(\"kind\") == \"task_completed\":\n            events.append(record)\n    return events, task_filled_tags",
-              "path": "analysis/matrix.py",
-              "repaired": false,
-              "reproducible": false,
-              "severity": "medium",
-              "source": "review",
-              "symbol": ""
-            },
-            {
-              "category": "review",
-              "code": "review-cell-strict-uses-tag-set",
-              "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-              "evidence": "if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)",
-              "fixable": true,
-              "hunk": "f7e5ba5ee102:analysis/matrix.py#3",
-              "interaction": "",
-              "introduced": true,
-              "line": 92,
-              "message": "cell() excludes a completed task from strict when its latest completion's tag appears anywhere in the task-filled tag set, even if that completing call was model-sourced. With seq-keyed routed completions from load_events, strict must test the completion seq, and the cell must expose per-task seqs for the table renderer.",
-              "patch_new": "    strict = sorted(\n        task for task in completed\n        if int(latest[task].get(\"seq\", 0)) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},\n        \"seqs\": {task: int(record.get(\"seq\", 0))\n                 for task, record in latest.items()},",
-              "patch_old": "    strict = sorted(\n        task for task in completed\n        if tag_of(latest[task].get(\"payload\") or {}) not in task_filled)\n    return {\n        \"tasks\": sorted(latest),\n        \"completed\": completed,\n        \"strict\": strict,\n        \"sources\": {task: source(record) for task, record in latest.items()},\n        \"tags\": {task: tag_of(record.get(\"payload\") or {})\n                 for task, record in latest.items()},",
-              "path": "analysis/matrix.py",
-              "repaired": false,
-              "reproducible": false,
-              "severity": "medium",
-              "source": "review",
-              "symbol": ""
-            },
-            {
-              "category": "review",
-              "code": "review-table-star-uses-tag-set",
-              "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-              "evidence": "and matrix[column][\"tags\"].get(task) in task_filled):",
-              "fixable": true,
-              "hunk": "f7e5ba5ee102:analysis/matrix.py#4",
-              "interaction": "",
-              "introduced": true,
-              "line": 124,
-              "message": "table_body stars a scaffold cell as T* when the task's tag is in the task-filled tag set, so the printed table inherits the same tag-level misclassification as the strict score. Star by the latest completion's seq instead, matching the per-completing-call definition.",
-              "patch_new": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"seqs\"].get(task) in task_filled):",
-              "patch_old": "            if (outcome == \"model_tool_call\"\n                    and matrix[column][\"tags\"].get(task) in task_filled):",
-              "path": "analysis/matrix.py",
-              "repaired": false,
-              "reproducible": false,
-              "severity": "medium",
-              "source": "review",
-              "symbol": ""
-            },
-            {
-              "category": "review",
-              "code": "review-first-attempt-strict-uses-tag-set",
-              "commit": "f7e5ba5ee102c351c214a62a480e39a70e4de928",
-              "evidence": "and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-              "fixable": true,
-              "hunk": "f7e5ba5ee102:analysis/matrix.py#6",
-              "interaction": "",
-              "introduced": true,
-              "line": 183,
-              "message": "The first-attempt strict score excludes a task when its first completion's tag is in the tag-level task-filled set, reintroducing the same flaw for the earliest-attempt accounting. Test the first completion's own seq against the routed seq set.",
-              "patch_new": "        if task in suite and source(record) == \"model_tool_call\"\n        and int(record.get(\"seq\", 0)) not in task_filled)",
-              "patch_old": "        if task in suite and source(record) == \"model_tool_call\"\n        and tag_of(record.get(\"payload\") or {}) not in task_filled)",
-              "path": "analysis/matrix.py",
-              "repaired": false,
-              "reproducible": false,
-              "severity": "medium",
-              "source": "review",
-              "symbol": ""
-            }
-          ],
-          "packet": ".aikit/reforge.reviews/stage-run-1-1-43c6e6c453e7.md",
+          "findings": [],
+          "packet": ".aikit/reforge.reviews/stage-run-1-2-048ed988a754.md",
           "redacted": 0,
           "rejected": [],
-          "status": "reviewed"
+          "status": "unreviewed"
         },
-        "reviewed": 2,
+        "reviewed": 38,
         "run": "run-1",
         "skipped": [],
-        "stage": 1,
+        "stage": 2,
         "tests": {},
-        "timestamp": "2026-12-11 18:41:17",
-        "window": 3
+        "timestamp": "2026-12-11 20:42:08",
+        "window": 53
       },
-      "stage": 1,
+      "stage": 2,
       "start": 3,
       "status": "active",
-      "step": 3,
+      "step": 50,
       "stop": 0,
-      "total_commits": 818,
-      "updated": "2026-12-11 20:38:38",
-      "window": 3
+      "total_commits": 820,
+      "updated": "2026-12-11 20:42:08",
+      "window": 53
     }
   ],
   "schema": 2,
-  "stage": 1,
-  "window": 3
+  "stage": 2,
+  "window": 53
 }

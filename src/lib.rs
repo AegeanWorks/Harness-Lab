@@ -25,3 +25,4 @@ pub mod state;
 pub mod tasks;
 pub mod tools;
 pub mod verify;
+pub mod wait;

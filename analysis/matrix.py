@@ -1,4 +1,4 @@
-﻿"""Recompute the 2x2 scaffold/capability matrix from the lab audit log.
+"""Recompute the 2x2 scaffold/capability matrix from the lab audit log.
 
 Each cell is built from the task_completed events of one experimental
 condition.  A task counts once per cell, with its latest logged outcome.
@@ -111,6 +111,8 @@ def cell(events: list, tags: tuple, extra_tags: tuple = (),
 
 def wilson_interval(k: int, n: int, z: float = 1.96) -> str:
     """Three-decimal 95% Wilson score interval for k successes out of n."""
+    if n == 0:
+        return "[0.000, 1.000]"
     p = k / n
     denom = 1 + z * z / n
     centre = (p + z * z / (2 * n)) / denom
@@ -226,7 +228,6 @@ def main() -> int:
         "suite_tasks": len(suite),
         "events_logged": lines,
         "wave_entries": wave_entries,
-        "unit_tests": 418,
         "matrix": matrix,
         "reported": {
             "smollm_plain": matrix["smollm_plain"]["suite_strict_score"],
