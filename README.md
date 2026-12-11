@@ -156,10 +156,13 @@ records its goal, change and the measurements taken at the time.
 `python analysis/matrix.py` recomputes the scaffold/capability 2x2 from
 `lab/events.jsonl`: one score per task per cell using each task's latest logged
 outcome, counting only `model_done` (plain cells) or `model_tool_call`
-(scaffold cells) completions, with `verifier_fallback` never counted. It also
-prints 95% Wilson intervals and, with `--table`, the per-task table body used
-by the accompanying article. Run it from the repository root; pass `--events`
-to score a different audit log.
+(scaffold cells) completions, with `verifier_fallback` never counted. Scaffold
+cells are reported two ways: *strict*, where the completing call's arguments
+came from the worker (`arg_source=model`), and *routed*, where the harness
+filled a missing argument from the task's own contract (`arg_source=task`).
+The script also prints 95% Wilson intervals and, with `--table`, the per-task
+table body used by the accompanying article. Run it from the repository root;
+pass `--events` to score a different audit log.
 
 ## Compile check
 
