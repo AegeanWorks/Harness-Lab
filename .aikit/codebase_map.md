@@ -14,7 +14,7 @@
 - **Total Python Source Lines**: `666`
 - **Total Rust Types**: `107`
 - **Total Rust Public Functions**: `297`
-- **Total Rust Source Lines**: `27715`
+- **Total Rust Source Lines**: `27731`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`9` module(s)), rust (`50` module(s))
@@ -242,7 +242,7 @@
 ### `lab/generated_functions.rs` (6 lines)
 - **Functions**: `add`
 
-### `src/analyze.rs` (2574 lines)
+### `src/analyze.rs` (2578 lines)
 > Turn the raw audit log into before/after evidence and cross-model findings.
 - **Types**: `RoundAnalysis`, `ModelAnalysis`, `AiEntry`, `AutopilotCycle`, `SelfTest`, `Analysis`, `AiAnalysis`, `JudgeRelation`
 - **Functions**: `analyze`, `repeated_review_count`, `completion_source_counts`, `completion_metrics`, `missing_judge_blocks`, `previous_cycle_for_stagnation`, `fresh_cycle_line`, `cycle_in_session`, `repeated_wave`, `parse_ai_analysis`, `parse_score`, `review_verdict_usable`, `render`, `capability_evidence_lines`, `logged_capability_evidence`, `capability_declared`, `judge_event_kind`, `judge_relation`, `verdict_from_review`, `max_round`, `review_for_tag`, `review_or_draft`, `draft_review`, `repeated_defect_pairs`
@@ -251,7 +251,7 @@
 > PURE helpers for extracting a structured final result from an unstructured
 - **Functions**: `clean_answer`, `extract_result`, `model_stall_answer`, `self_reported_result`, `completion_source`, `is_substantive_summary`, `has_result`, `needs_repair`, `recover_summary`
 
-### `src/bench.rs` (3588 lines)
+### `src/bench.rs` (3598 lines)
 > PURE benchmark analysis. All inputs are log lines; no I/O, no clock.
 - **Types**: `Arm`, `Verdict`, `Comparison`, `BenchmarkReport`
 - **Functions**: `quantile`, `iqr`, `median`, `is_fixture_model`, `from_rounds`, `to_json`, `timing_is_measured`, `compare_arms`, `summarize`, `before_after`, `to_json`, `render_table`, `render_article`, `needs_remasure`, `trend_summary`
@@ -295,7 +295,7 @@
 ### `src/lib.rs` (28 lines)
 > Core of the evolving harness test bed.
 
-### `src/main.rs` (3149 lines)
+### `src/main.rs` (3151 lines)
 > CLI for the evolving harness test bed.
 
 ### `src/model.rs` (134 lines)

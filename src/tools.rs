@@ -156,7 +156,7 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
             if values.len() < 2 {
                 return None;
             }
-            Some((values[0] + values[1]).to_string())
+            Some(values[0].checked_add(values[1])?.to_string())
         }
         "max_of_two" => {
             let values = integers(arg);

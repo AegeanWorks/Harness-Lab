@@ -1183,13 +1183,14 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
             let observed = harness_lab::answer::extract_result(answer_text)
                 .filter(|value| !value.trim().is_empty())
                 .unwrap_or_else(|| answer_text.to_string());
-            log.append(
-                round,
-                "verification_failed",
-                &model,
-                vec![
-                    ("step".into(), Value::Num(max_steps as u128)),
-                    ("observed".into(), Value::Str(observed)),
+            if !harness_lab::verify::answers_match(&observed, &oracle) {
+                log.append(
+                    round,
+                    "verification_failed",
+                    &model,
+                    vec![
+                        ("step".into(), Value::Num(max_steps as u128)),
+                        ("observed".into(), Value::Str(observed)),
                     ("expected".into(), Value::Str(oracle.clone())),
                     (
                         "summary".into(),
@@ -1203,6 +1204,7 @@ fn cmd_multi(map: &HashMap<String, String>) -> Result<(), String> {
                 ],
             )
             .ok();
+            }
             log.append(
                 round,
                 "verifier_fallback",

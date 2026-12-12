@@ -2966,6 +2966,7 @@ mod tests {
         analysis.judge_false_accepts = 3;
         analysis.judge_false_rejects = 1;
         analysis.judge_unparsed = 2;
+        analysis.judge_unparsed = 2;
         let report = BenchmarkReport {
             arms: vec![],
             analysis,
@@ -2986,6 +2987,7 @@ mod tests {
         analysis.judge_truth_matches = 2;
         analysis.judge_false_accepts = 4;
         analysis.judge_false_rejects = 1;
+        analysis.judge_unparsed = 2;
         analysis.model_completions = 5;
         analysis.assisted_completions = 3;
         analysis.worker_correct = 2;
@@ -2997,8 +2999,15 @@ mod tests {
         };
         let json = report.to_json();
         assert!(json.contains("\"analysis\":{"), "{}", json);
-        assert!(json.contains("\"worker_correct\":2"), "{}", json);
+        assert!(json.contains("\"ground_truth_judged\":7"), "{}", json);
+        assert!(json.contains("\"judge_truth_matches\":2"), "{}", json);
+        assert!(json.contains("\"judge_false_accepts\":4"), "{}", json);
         assert!(json.contains("\"judge_false_rejects\":1"), "{}", json);
+        assert!(json.contains("\"judge_unparsed\":2"), "{}", json);
+        assert!(json.contains("\"model_completions\":5"), "{}", json);
+        assert!(json.contains("\"assisted_completions\":3"), "{}", json);
+        assert!(json.contains("\"worker_correct\":2"), "{}", json);
+        assert!(json.contains("\"worker_wrong\":1"), "{}", json);
         assert!(
             json.contains("\"worker_by_task\":{\"sum-pair\":[2,1]}"),
             "{}",
@@ -3013,6 +3022,7 @@ mod tests {
         analysis.judge_truth_matches = 2;
         analysis.judge_false_accepts = 3;
         analysis.judge_false_rejects = 1;
+        analysis.judge_unparsed = 2;
         analysis.judge_unparsed = 2;
         let report = BenchmarkReport {
             arms: vec![],

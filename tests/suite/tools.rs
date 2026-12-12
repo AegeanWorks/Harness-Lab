@@ -58,3 +58,18 @@ fn expected_answer_uses_the_last_equal_sign() {
     );
 }
 
+
+#[test]
+fn add_refuses_an_overflow() {
+    assert_eq!(call("add", "9223372036854775807, 1"), None);
+    assert_eq!(call("add", "2, 3"), Some("5".to_string()));
+}
+
+#[test]
+fn unverifiable_evidence_is_reported_once() {
+    let first = "{\"seq\":1,\"round\":1,\"kind\":\"ai_analysis\",\"model\":\"judge\",\"payload\":{\"subject\":\"one\",\"evidence\":[\"task_step.raw repeats 'is h'\"]}}";
+    let second = "{\"seq\":2,\"round\":1,\"kind\":\"ai_analysis\",\"model\":\"judge\",\"payload\":{\"subject\":\"two\",\"evidence\":[\"task_step.raw repeats 'is h'\"]}}";
+    let analysis = harness_lab::analyze::analyze(&[first.to_string(), second.to_string()]);
+    let hits = analysis.findings.iter().filter(|f| f.contains("unverifiable evidence")).count();
+    assert_eq!(hits, 1, "{:?}", analysis.findings);
+}

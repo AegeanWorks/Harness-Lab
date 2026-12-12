@@ -743,15 +743,19 @@ pub fn analyze(lines: &[String]) -> Analysis {
             judge_false_accepts
         ));
     }
+    let mut unverifiable: BTreeSet<&str> = BTreeSet::new();
     for entry in &ai_entries {
         for citation in &entry.review.evidence {
             if !crate::harness::evidence_supported(&lines, citation) {
-                findings.push(format!(
-                    "AI review cites unverifiable evidence '{}' -- not present in the log",
-                    citation
-                ));
+                unverifiable.insert(citation.as_str());
             }
         }
+    }
+    for citation in unverifiable {
+        findings.push(format!(
+            "AI review cites unverifiable evidence '{}' -- not present in the log",
+            citation
+        ));
     }
     if autopilot_cycles.len() >= 3 {
         let tail = &autopilot_cycles[autopilot_cycles.len() - 3..];
