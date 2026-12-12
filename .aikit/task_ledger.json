@@ -68,18 +68,6 @@
       ]
     },
     {
-      "agent": "reforge",
-      "description": "Reforge stage 3: run-1 stage 3: window 103, 50 commit(s), 25 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
-      "files_affected": [],
-      "operator_task": "harness-lab-reforge-history",
-      "phase": "reforge stage 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "reforge:run-1",
-      "timestamp": 1797074211.67428,
-      "timestamp_str": "2026-12-12 14:16:51"
-    },
-    {
       "agent": "commandcode:t3",
       "checklists": "passed",
       "description": "[2b/4] Stage 2 manual findings repaired: exhausted-budget verdict, add overflow, evidence dedupe, serialization assertions",
@@ -103,18 +91,6 @@
           "path": "projects/harness-lab"
         }
       ]
-    },
-    {
-      "agent": "reforge",
-      "description": "Reforge stage 3: stage 3 host review reviewed; run active; coverage 585/585",
-      "files_affected": [],
-      "operator_task": "harness-lab-reforge-history",
-      "phase": "reforge stage 3",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "reforge:run-1",
-      "timestamp": 1797076012.81,
-      "timestamp_str": "2026-12-12 14:46:52"
     },
     {
       "agent": "commandcode:t3",
@@ -309,6 +285,32 @@
       "task_id": "reforge:run-1",
       "timestamp": 1797080719.32261,
       "timestamp_str": "2026-12-12 16:05:19"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 11: run-1 stage 11: window 503, 50 commit(s), 48 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
+      "files_affected": [],
+      "operator_task": "harness-lab-reforge-history",
+      "phase": "reforge stage 11",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1797080795.04421,
+      "timestamp_str": "2026-12-12 16:06:35"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 12: run-1 stage 12: window 553, 50 commit(s), 99 file(s) reviewed (unreviewed), 2 finding(s), 0 repaired, empty — nothing to commit (defect=2)",
+      "files_affected": [
+        "tests/support/live_judge.py"
+      ],
+      "operator_task": "harness-lab-reforge-history",
+      "phase": "reforge stage 12",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1797085176.31702,
+      "timestamp_str": "2026-12-12 17:19:36"
     }
   ],
   "version": 1
