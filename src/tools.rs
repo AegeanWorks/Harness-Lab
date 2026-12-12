@@ -40,7 +40,7 @@ pub const TOOLS: &[Tool] = &[
     Tool { name: "repeat_word", arg_hint: "word and count, e.g. ab, 3", example: "CALL|repeat_word|ab, 3" },
     Tool { name: "count_char", arg_hint: "word and letter, e.g. banana, a", example: "CALL|count_char|banana, a" },
     Tool { name: "min_of_three", arg_hint: "three integers, e.g. 9, 4, 7", example: "CALL|min_of_three|9, 4, 7" },
-    Tool { name: "trim_space", arg_hint: "a phrase with spaces, e.g.   hi  ", example: "CALL|trim_space|  hi  " },
+    Tool { name: "trim_space", arg_hint: "a phrase with spaces, e.g. \"  hi  \"", example: "CALL|trim_space|\"  hi  \"" },
     Tool { name: "censor_digits", arg_hint: "a short string, e.g. a1b2", example: "CALL|censor_digits|a1b2" },
     Tool { name: "bug_add", arg_hint: "the function name, e.g. add", example: "CALL|bug_add|add" },
     Tool { name: "bug_max", arg_hint: "the function name, e.g. max", example: "CALL|bug_max|max" },
@@ -76,6 +76,9 @@ pub fn task_call(need_line: &str, sample_answer: &str) -> Option<String> {
     let open = after.find('(')?;
     let close = after.split(" = ").next().and_then(|head| head.rfind(')'))?;
     if close <= open {
+        return None;
+    }
+    if after[..open].trim() != need.name {
         return None;
     }
     let args = &after[open + 1..close];
@@ -141,7 +144,7 @@ pub fn parse_call(raw: &str) -> Option<(String, String)> {
 /// Whether a reply names the tool at all, as a token (so `reverse_text`
 /// matches `CALL reverse_text` but not `reverse_textual`).
 pub fn mentions_tool(raw: &str, name: &str) -> bool {
-    raw.to_ascii_lowercase().split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_')).any(|token| token == name)
+    let name = name.to_ascii_lowercase(); raw.to_ascii_lowercase().split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_')).any(|token| token == name.as_str())
 }
 
 /// Execute one operation. Unknown names and unusable arguments return None.
@@ -196,7 +199,8 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
             // exactly that range; three arguments carry their own bounds.
             let (low, high) = match values.len() {
                 1 => (0, 10),
-                _ => (values[1].min(values[2]), values[1].max(values[2])),
+                3.. => (values[1].min(values[2]), values[1].max(values[2])),
+                _ => return None,
             };
             Some(value.clamp(low, high).to_string())
         }
@@ -220,8 +224,7 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
             Some(words.to_string())
         }
         "sum_digits" => {
-            let digits = integers(arg);
-            let joined: String = digits.iter().map(|n| n.to_string()).collect();
+            let joined: String = arg.chars().filter(|ch| ch.is_ascii_digit()).collect();
             let total: i64 = joined
                 .chars()
                 .filter_map(|ch| ch.to_digit(10))
@@ -247,7 +250,7 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
                     Some(current) if current.chars().count() >= word.chars().count() => Some(current),
                     _ => Some(word),
                 })?;
-            Some(longest.trim_matches(['"', '\'']).to_string())
+            Some(longest.trim_matches(['"', '\'']).trim_end_matches(['.', ',', ':', ';']).to_string())
         }
         "title_case" => {
             let words: Vec<String> = arg
@@ -291,6 +294,7 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
             if times <= 0 {
                 return None;
             }
+            if times > 1000 { return None; }
             Some(word.repeat(times as usize))
         }
         "count_char" => {
@@ -379,7 +383,8 @@ pub fn call(name: &str, arg: &str) -> Option<String> {
 fn word(arg: &str) -> Option<String> {
     let cleaned = arg.trim().trim_matches(['"', '\'', '`']);
     let token = cleaned.split_whitespace().find(|part| !part.is_empty())?;
-    Some(token.trim_end_matches(['.', ',', ':', ';']).to_string())
+    let token = token.trim_end_matches(['.', ',', ':', ';']);
+    if token.is_empty() { None } else { Some(token.to_string()) }
 }
 
 /// Every integer in the argument, in order. A minus sign binds to the digits.

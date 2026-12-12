@@ -252,3 +252,5 @@ mod generated_benchmarks_are_hermetic;
 mod http;
 mod integration;
 mod live_judge;
+mod tools;
+

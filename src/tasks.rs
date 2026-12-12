@@ -41,7 +41,7 @@ pub fn expected_answer(sample: &str) -> Option<String> {
     // (a range like 0..=3), so split at the last separator, not the first '='.
     let (_, expected) = match text.rsplit_once(" = ") {
         Some(pair) => pair,
-        None => text.split_once('=')?,
+        None => text.rsplit_once('=')?,
     };
     let expected = expected.trim();
     if expected.is_empty() { None } else { Some(expected.to_string()) }

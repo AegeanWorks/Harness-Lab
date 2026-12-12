@@ -14,7 +14,7 @@
 - **Total Python Source Lines**: `666`
 - **Total Rust Types**: `107`
 - **Total Rust Public Functions**: `297`
-- **Total Rust Source Lines**: `27710`
+- **Total Rust Source Lines**: `27715`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`9` module(s)), rust (`50` module(s))
@@ -339,7 +339,7 @@
 - **Types**: `Task`
 - **Functions**: `expected_answer`, `parse_tasks`, `builtin_tasks`
 
-### `src/tools.rs` (595 lines)
+### `src/tools.rs` (600 lines)
 > Deterministic tool calls for small workers.
 - **Types**: `Tool`
 - **Functions**: `catalogue`, `task_call`, `parse_call`, `mentions_tool`, `call`
