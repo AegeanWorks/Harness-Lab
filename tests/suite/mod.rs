@@ -1,3 +1,4 @@
+mod analyze;
 mod architecture;
 mod autopilot_cycle_1_bench;
 mod autopilot_cycle_100_bench;

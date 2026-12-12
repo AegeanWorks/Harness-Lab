@@ -1102,11 +1102,13 @@ impl BenchmarkReport {
                 compared, self.analysis.judge_agreements, self.analysis.judge_disagreements
             ));
             out.push_str(&format!(
-                "- ground-truth verdicts: {}; second judge matched: {} ({:.0}%)\n",
+                "- ground-truth verdicts: {}; second judge matched: {} ({:.0}% of {}{})\n",
                 self.analysis.ground_truth_judged,
                 self.analysis.judge_truth_matches,
                 self.analysis.judge_truth_matches as f64 * 100.0
-                    / self.analysis.ground_truth_judged as f64
+                    / advisory_denominator.max(1) as f64,
+                advisory_denominator,
+                compared_note
             ));
         }
         out.push_str("\n## Worker capability\n\n");
@@ -2918,6 +2920,11 @@ mod tests {
             "{}",
             article
         );
+        assert!(
+            article.contains("second judge matched: 5 (62% of 8 compared)"),
+            "{}",
+            article
+        );
     }
 
     #[test]
@@ -3170,7 +3177,7 @@ mod tests {
         let article = report.render_article("Truth", &[]);
         assert!(article.contains("## Ground truth"), "{}", article);
         assert!(article.contains("ground-truth verdicts: 4"), "{}", article);
-        assert!(article.contains("second judge matched: 1 (25%)"), "{}", article);
+        assert!(article.contains("second judge matched: 1 (25% of 4)"), "{}", article);
     }
 
     #[test]

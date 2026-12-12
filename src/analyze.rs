@@ -1586,11 +1586,27 @@ pub fn verdict_from_review(review: &str) -> Option<String> {
     }) {
         return Some(verdict);
     }
-    // A second judge that wrote prose may still state exactly one verdict.
+    // A second judge that wrote prose may still state exactly one verdict. A
+    // keyword is only a verdict as a whole token, and a negated one ("cannot
+    // accept", "not reject") is not a verdict at all.
     let lower = review.to_ascii_lowercase();
+    let tokens: Vec<&str> = lower
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|token| !token.is_empty())
+        .collect();
+    let negated = |index: usize| {
+        let before = |n: usize| index.checked_sub(n).and_then(|at| tokens.get(at)).copied();
+        matches!(before(1), Some("not" | "never" | "no" | "cannot" | "without" | "dont" | "doesnt"))
+            || (before(1) == Some("t") && before(2) == Some("can"))
+    };
     let hits: Vec<&str> = ["accept", "reject", "revise"]
         .into_iter()
-        .filter(|keyword| lower.contains(keyword))
+        .filter(|keyword| {
+            tokens
+                .iter()
+                .enumerate()
+                .any(|(index, token)| token == keyword && !negated(index))
+        })
         .collect();
     (hits.len() == 1).then(|| hits[0].to_string())
 }
