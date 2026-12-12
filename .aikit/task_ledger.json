@@ -118,18 +118,6 @@
     },
     {
       "agent": "reforge",
-      "description": "Reforge stage 6: stage 6 host review reviewed; run active; coverage 360/360",
-      "files_affected": [],
-      "operator_task": "harness-lab-reforge-history",
-      "phase": "reforge stage 6",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "reforge:run-1",
-      "timestamp": 1797078451.87541,
-      "timestamp_str": "2026-12-12 15:27:31"
-    },
-    {
-      "agent": "reforge",
       "description": "Reforge stage 7: run-1 stage 7: window 303, 50 commit(s), 26 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
       "files_affected": [],
       "operator_task": "harness-lab-reforge-history",
@@ -311,6 +299,18 @@
       "task_id": "reforge:run-1",
       "timestamp": 1797092085.96426,
       "timestamp_str": "2026-12-12 19:14:45"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 18: run-1 stage 18: window 817, 14 commit(s), 35 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
+      "files_affected": [],
+      "operator_task": "harness-lab-reforge-history",
+      "phase": "reforge stage 18",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1797092697.48829,
+      "timestamp_str": "2026-12-12 19:24:57"
     }
   ],
   "version": 1
