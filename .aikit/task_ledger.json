@@ -126,18 +126,6 @@
     },
     {
       "agent": "reforge",
-      "description": "Reforge stage 8: run-1 stage 8: window 353, 50 commit(s), 26 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
-      "files_affected": [],
-      "operator_task": "harness-lab-reforge-history",
-      "phase": "reforge stage 8",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "reforge:run-1",
-      "timestamp": 1797078978.41337,
-      "timestamp_str": "2026-12-12 15:36:18"
-    },
-    {
-      "agent": "reforge",
       "description": "Reforge stage 8: stage 8 host review reviewed; run active; coverage 246/246",
       "files_affected": [],
       "operator_task": "harness-lab-reforge-history",
@@ -333,6 +321,17 @@
       "task_id": "harness-lab-reforge-history",
       "timestamp": 1797093127.6885,
       "timestamp_str": "2026-12-12 19:32:07"
+    },
+    {
+      "agent": "unidentified",
+      "chore": true,
+      "description": "fix the unmanaged open in the lab seed helper found by the stage 10 rule scan",
+      "phase": "chore",
+      "phase_num": 1,
+      "status": "completed",
+      "task_id": "chore-1797109581",
+      "timestamp": 1797109581.4207,
+      "timestamp_str": "2026-12-13 00:06:21"
     }
   ],
   "version": 1
