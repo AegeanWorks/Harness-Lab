@@ -19,18 +19,6 @@
   "checkpoints": [
     {
       "agent": "commandcode:t3",
-      "checklists": "passed",
-      "description": "[2/2] Review fixes verified: 4/4 gates passed; quality/wait tests green; map refreshed",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "harness-lab-review-fixes",
-      "timestamp": 1797021903.49967,
-      "timestamp_str": "2026-12-11 23:45:03"
-    },
-    {
-      "agent": "commandcode:t3",
       "delivery": {
         "forced": false,
         "roots": [
@@ -312,6 +300,18 @@
       "task_id": "reforge:run-1",
       "timestamp": 1797079702.87583,
       "timestamp_str": "2026-12-12 15:48:22"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 9: stage 9 host review reviewed; run active; coverage 216/216",
+      "files_affected": [],
+      "operator_task": "harness-lab-reforge-history",
+      "phase": "reforge stage 9",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1797080178.64793,
+      "timestamp_str": "2026-12-12 15:56:18"
     }
   ],
   "version": 1
