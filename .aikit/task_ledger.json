@@ -1,14 +1,14 @@
 {
   "active_task": {
-    "active_phase": 3,
+    "active_phase": 4,
     "continuations": [],
-    "last_phase": "phase 3",
-    "lease_until": 1797083337.54689,
+    "last_phase": "phase 4",
+    "lease_until": 1797100313.26062,
     "owner": "commandcode:t3",
     "started_by": "commandcode:t3",
     "status": "in_progress",
     "task_id": "harness-lab-reforge-history",
-    "updated_at": 1797076137.54689,
+    "updated_at": 1797093113.26062,
     "workspaces": [
       {
         "name": "harness-lab",
@@ -115,18 +115,6 @@
           "path": "projects/harness-lab"
         }
       ]
-    },
-    {
-      "agent": "reforge",
-      "description": "Reforge stage 7: run-1 stage 7: window 303, 50 commit(s), 26 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
-      "files_affected": [],
-      "operator_task": "harness-lab-reforge-history",
-      "phase": "reforge stage 7",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "reforge:run-1",
-      "timestamp": 1797078475.0438,
-      "timestamp_str": "2026-12-12 15:27:55"
     },
     {
       "agent": "reforge",
@@ -311,6 +299,27 @@
       "task_id": "reforge:run-1",
       "timestamp": 1797092697.48829,
       "timestamp_str": "2026-12-12 19:24:57"
+    },
+    {
+      "agent": "commandcode:t3",
+      "checklists": "passed",
+      "description": "[4/4] Reforge run-1 completed to the first commit: 18 stages, 5,179 attested hunks, findings repaired, 4/4 gates green",
+      "files_affected": [
+        ".aikit/reforge.json",
+        ".aikit/task_ledger.json"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "harness-lab-reforge-history",
+      "timestamp": 1797093113.26062,
+      "timestamp_str": "2026-12-12 19:31:53",
+      "workspaces": [
+        {
+          "name": "harness-lab",
+          "path": "projects/harness-lab"
+        }
+      ]
     }
   ],
   "version": 1
