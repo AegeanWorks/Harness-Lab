@@ -19,41 +19,6 @@
   "checkpoints": [
     {
       "agent": "commandcode:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'harness-lab-reforge-flake-fix' completed successfully.",
-      "head": "094d513480157eeb1e746f618d6f425944f3f87f",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "harness-lab-reforge-flake-fix",
-      "timestamp": 1797020517.72493,
-      "timestamp_str": "2026-12-11 23:21:57"
-    },
-    {
-      "agent": "commandcode:t3",
-      "description": "[1/2] Address the independent review: suite-aware check-tests scan, UTF-8 error semantics, Unix child termination",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Suite test references count toward check-tests again; invalid judge and git output fails as before; the Unix path kills direct children before the process.",
-        "mitigation": "A temp-tree regression test for the suite scan, targeted quality/wait tests, a map refresh, and the full four-gate check before commit",
-        "risks": "contract: quality scanner recurses into tests/; dependency: none; concurrency: none; state: .aikit/codebase_map.md must be regenerated",
-        "why": "The review found that check-tests still scanned only direct tests/*.rs after the consolidation, and that lossy UTF-8 decoding and Unix direct-PID kill changed prior semantics."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "0dde9ed63acc0b698fc77fb07730d599f26fc56733266aa5d9cd5b6afef4138a",
-      "status": "in_progress",
-      "task_id": "harness-lab-review-fixes",
-      "timestamp": 1797021591.94563,
-      "timestamp_str": "2026-12-11 23:39:51"
-    },
-    {
-      "agent": "commandcode:t3",
       "checklists": "passed",
       "description": "[2/2] Review fixes verified: 4/4 gates passed; quality/wait tests green; map refreshed",
       "files_affected": [],
@@ -323,6 +288,30 @@
       "task_id": "reforge:run-1",
       "timestamp": 1797078978.41337,
       "timestamp_str": "2026-12-12 15:36:18"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 8: stage 8 host review reviewed; run active; coverage 246/246",
+      "files_affected": [],
+      "operator_task": "harness-lab-reforge-history",
+      "phase": "reforge stage 8",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1797079679.62236,
+      "timestamp_str": "2026-12-12 15:47:59"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 9: run-1 stage 9: window 403, 50 commit(s), 27 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
+      "files_affected": [],
+      "operator_task": "harness-lab-reforge-history",
+      "phase": "reforge stage 9",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1797079702.87583,
+      "timestamp_str": "2026-12-12 15:48:22"
     }
   ],
   "version": 1
