@@ -19,48 +19,6 @@
   "checkpoints": [
     {
       "agent": "commandcode:t3",
-      "description": "[1/3] Gate hardening: verify the flake repair and uncommitted parser/analysis fixes, then make every delivery gate pass",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "One integration test target instead of 254 binaries, bounded waits instead of poll loops, a binding guideline file under the limit, and a README that answers a cold start; all four gates pass.",
-        "mitigation": "Full cargo test after the move (296 passed), hygiene and guidelines gates rerun, explicit path staging, and a final strict check before completion",
-        "risks": "contract: tests move to tests/suite/ and autopilot registers generated modules; dependency: none, std only; concurrency: single writer, reforge stage 2 has stopped; state: tests/suite/mod.rs, .aikit/cache ignored, ADR-002 recorded",
-        "why": "The flake fix was committed but aikit check failed on pre-existing hygiene and guideline debt, so the task could not be delivered; the surviving parser/analysis edits were unreviewed."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "53d5074634ebfd9ba62ef802f39c8dbf245a962bf28b9ee37660b96f6711a96b",
-      "status": "in_progress",
-      "task_id": "harness-lab-reforge-flake-fix",
-      "timestamp": 1797020417.02511,
-      "timestamp_str": "2026-12-11 23:20:17",
-      "workspaces": [
-        {
-          "name": "harness-lab",
-          "path": "projects/harness-lab"
-        }
-      ]
-    },
-    {
-      "agent": "commandcode:t3",
-      "checklists": "passed",
-      "description": "[3/3] Gates green: 4/4 (hygiene, guidelines, secrets, test); 296 integration + lib tests; commits 12c6fc1 and 094d513",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "harness-lab-reforge-flake-fix",
-      "timestamp": 1797020480.30943,
-      "timestamp_str": "2026-12-11 23:21:20",
-      "workspaces": [
-        {
-          "name": "harness-lab",
-          "path": "projects/harness-lab"
-        }
-      ]
-    },
-    {
-      "agent": "commandcode:t3",
       "delivery": {
         "forced": false,
         "roots": [
@@ -341,6 +299,30 @@
       "task_id": "reforge:run-1",
       "timestamp": 1797078475.0438,
       "timestamp_str": "2026-12-12 15:27:55"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 7: stage 7 host review reviewed; run active; coverage 289/289",
+      "files_affected": [],
+      "operator_task": "harness-lab-reforge-history",
+      "phase": "reforge stage 7",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1797078955.72134,
+      "timestamp_str": "2026-12-12 15:35:55"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 8: run-1 stage 8: window 353, 50 commit(s), 26 file(s) reviewed (unreviewed), 0 finding(s), 0 repaired, empty — nothing to commit",
+      "files_affected": [],
+      "operator_task": "harness-lab-reforge-history",
+      "phase": "reforge stage 8",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1797078978.41337,
+      "timestamp_str": "2026-12-12 15:36:18"
     }
   ],
   "version": 1
