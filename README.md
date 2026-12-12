@@ -2,6 +2,8 @@
 
 An evolving harness test bed. Two experimental conditions:
 
+> **Archived**: The history audit finished: reforge run-1 reviewed all 817 commits across 18 stages, so the experiment is closed and no further harness work is planned. (archived 2026-12-13). This project is read-only; its GitHub repository is archived.
+
 1. **Protocol-aware** — the agent sees the task *and the current function
    inventory*, declares needed functions as `NEED|...` lines, gets them
    synthesized, then answers. Every phase is measured and logged.

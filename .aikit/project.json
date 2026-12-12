@@ -1,6 +1,21 @@
 {
-  "schema": 1,
+  "archive_description": "[ARCHIVED] An evolving Rust harness test bed for protocol-aware and blind agent experiments.",
+  "archive_origin": "projects/harness-lab",
+  "archive_reason": "The history audit finished: reforge run-1 reviewed all 817 commits across 18 stages, so the experiment is closed and no further harness work is planned.",
+  "archive_repo": "AegeanWorks/Harness-Lab",
+  "archived": true,
+  "archived_at": "2026-12-13",
+  "gate_outputs": [],
+  "has_ui": false,
+  "map_coverage": "skip",
+  "mechanics_required": false,
+  "media_opt_out": true,
   "name": "harness-lab",
+  "python_min": null,
+  "review_required": false,
+  "schema": 1,
+  "scratch_paths": [],
+  "test_budget_ms": null,
   "test_command": "cargo +stable-x86_64-pc-windows-gnu test",
   "topics": [
     "rust",
@@ -8,16 +23,7 @@
     "benchmark",
     "agent-evaluation"
   ],
-  "ui_required": false,
-  "map_coverage": "skip",
-  "review_required": false,
-  "mechanics_required": false,
-  "test_budget_ms": null,
-  "python_min": null,
-  "scratch_paths": [],
-  "gate_outputs": [],
-  "media_opt_out": true,
-  "has_ui": false,
+  "ui_evidence": [],
   "ui_kind": "library",
-  "ui_evidence": []
+  "ui_required": false
 }
