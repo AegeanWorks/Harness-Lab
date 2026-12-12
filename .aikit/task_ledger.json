@@ -19,23 +19,6 @@
   "checkpoints": [
     {
       "agent": "commandcode:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'harness-lab-review-fixes' completed successfully.",
-      "head": "3b091ed8115ccd945ee627826d11b22eca456826",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "harness-lab-review-fixes",
-      "timestamp": 1797021921.77659,
-      "timestamp_str": "2026-12-11 23:45:21"
-    },
-    {
-      "agent": "commandcode:t3",
       "description": "[1/4] Plan: finish run-1 from stage 2 to the first commit, reviewing every packet and repairing findings",
       "files_affected": [],
       "impact_assessment": {
@@ -57,18 +40,6 @@
           "path": "projects/harness-lab"
         }
       ]
-    },
-    {
-      "agent": "reforge",
-      "description": "Reforge stage 2: stage 2 host review reviewed; run active; coverage 587/587",
-      "files_affected": [],
-      "operator_task": "harness-lab-reforge-history",
-      "phase": "reforge stage 2",
-      "phase_num": 3,
-      "status": "in_progress",
-      "task_id": "reforge:run-1",
-      "timestamp": 1797073886.55132,
-      "timestamp_str": "2026-12-12 14:11:26"
     },
     {
       "agent": "commandcode:t3",
@@ -312,6 +283,32 @@
       "task_id": "reforge:run-1",
       "timestamp": 1797080178.64793,
       "timestamp_str": "2026-12-12 15:56:18"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 10: run-1 stage 10: window 453, 50 commit(s), 47 file(s) reviewed (unreviewed), 1 finding(s), 0 repaired, empty — nothing to commit (reliability=1)",
+      "files_affected": [
+        "lab/seed_heldout.py"
+      ],
+      "operator_task": "harness-lab-reforge-history",
+      "phase": "reforge stage 10",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1797080223.42674,
+      "timestamp_str": "2026-12-12 15:57:03"
+    },
+    {
+      "agent": "reforge",
+      "description": "Reforge stage 10: stage 10 host review reviewed; run active; coverage 200/200",
+      "files_affected": [],
+      "operator_task": "harness-lab-reforge-history",
+      "phase": "reforge stage 10",
+      "phase_num": 3,
+      "status": "in_progress",
+      "task_id": "reforge:run-1",
+      "timestamp": 1797080719.32261,
+      "timestamp_str": "2026-12-12 16:05:19"
     }
   ],
   "version": 1
