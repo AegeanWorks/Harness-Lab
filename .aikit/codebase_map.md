@@ -7,17 +7,17 @@
 
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `9`
-- **Total Rust Modules**: `50`
+- **Total Rust Modules**: `26`
 - **Total Python Classes**: `5`
 - **Total Python Top-Level Functions**: `18`
 - **Total Python Class Methods**: `10`
 - **Total Python Source Lines**: `666`
-- **Total Rust Types**: `107`
-- **Total Rust Public Functions**: `297`
-- **Total Rust Source Lines**: `27754`
+- **Total Rust Types**: `55`
+- **Total Rust Public Functions**: `162`
+- **Total Rust Source Lines**: `17072`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`9` module(s)), rust (`50` module(s))
+- **Indexed**: python (`9` module(s)), rust (`26` module(s))
 - **Not indexed by this map**: none (all source languages are indexed)
 
 ---
@@ -133,111 +133,6 @@
 ---
 
 ## 🦀 Rust Modules
-
-### `lab/before-src/lab/generated_functions.rs` (6 lines)
-- **Functions**: `add`
-
-### `lab/before-src/src/analyze.rs` (1224 lines)
-> Turn the raw audit log into before/after evidence and cross-model findings.
-- **Types**: `RoundAnalysis`, `ModelAnalysis`, `AiEntry`, `AutopilotCycle`, `SelfTest`, `Analysis`, `AiAnalysis`
-- **Functions**: `analyze`, `repeated_review_count`, `completion_source_counts`, `completion_metrics`, `missing_judge_blocks`, `previous_cycle_for_stagnation`, `fresh_cycle_line`, `cycle_in_session`, `repeated_wave`, `parse_ai_analysis`, `parse_score`, `render`, `capability_evidence_lines`, `capability_declared`, `review_or_draft`, `draft_review`, `repeated_defect_pairs`
-
-### `lab/before-src/src/answer.rs` (347 lines)
-> PURE helpers for extracting a structured final result from an unstructured
-- **Functions**: `clean_answer`, `extract_result`, `model_stall_answer`, `self_reported_result`, `completion_source`, `is_substantive_summary`, `has_result`, `needs_repair`, `recover_summary`
-
-### `lab/before-src/src/bench.rs` (1044 lines)
-> PURE benchmark analysis. All inputs are log lines; no I/O, no clock.
-- **Types**: `Arm`, `Verdict`, `Comparison`, `BenchmarkReport`
-- **Functions**: `median`, `from_rounds`, `to_json`, `compare_arms`, `summarize`, `before_after`, `to_json`, `render_table`, `render_article`, `needs_remasure`, `trend_summary`
-
-### `lab/before-src/src/bin/compile_check.rs` (379 lines)
-> Compile-check the harness inventory recovered from the audit log.
-
-### `lab/before-src/src/core.rs` (567 lines)
-> FUNCTIONAL CORE — pure decisions only.
-- **Types**: `EventDraft`, `CoreError`, `Failure`, `ProbeInput`, `ProbePlan`, `FinishInput`, `RoundPlan`
-- **Functions**: `message`, `payload`, `revision_is_committed`, `echoes_task`, `probe_round`, `finish_round`
-
-### `lab/before-src/src/defaults.rs` (54 lines)
-> Zero-friction defaults: the local model and the agent-as-judge bridge.
-- **Functions**: `value_or`, `endpoint`, `api`, `models`, `task`
-
-### `lab/before-src/src/events.rs` (350 lines)
-> Append-only, durable JSONL audit log.
-- **Types**: `Value`, `Event`, `EventLog`
-- **Functions**: `to_json`, `escape`, `extract_num`, `extract_str`, `extract_list`, `to_json`, `open`, `append`, `seq`, `read_lines`
-
-### `lab/before-src/src/harness.rs` (933 lines)
-> The harness side: a registry of the functions currently available to an
-- **Types**: `FunctionSpec`, `FunctionRegistry`
-- **Functions**: `new`, `insert`, `from_need`, `get`, `names`, `snapshot`, `len`, `is_empty`, `compile_gate_args`, `verifiable_capabilities`, `withdrawals_on_compile_failure`, `new_capabilities`, `removal_candidates`, `apply_removals`, `count_task_completed`, `evidence_supported`, `compose_from_repeated_defect`, `conformance_errors`, `contract_for`, `compose_from_failure`, `render_signature`, `render_module`
-
-### `lab/before-src/src/http.rs` (283 lines)
-> IMPERATIVE SHELL: real HTTP model adapter. Standard library only.
-- **Types**: `Api`, `HttpAdapter`
-- **Functions**: `new`
-
-### `lab/before-src/src/json.rs` (196 lines)
-> PURE minimal JSON string helpers for model responses. No dependencies,
-- **Functions**: `escape`, `string_field`, `string_fields`, `number_field`
-
-### `lab/before-src/src/judge.rs` (213 lines)
-> IMPERATIVE SHELL: pluggable judges. A judge is the function an external
-- **Types**: `LiteralJudge`, `FileJudge`, `CommandJudge`, `StdinJudge`, `StdioAgentJudge`, `StdioAgentAnswerer`
-- **Functions**: `new`, `new`, `new`
-
-### `lab/before-src/src/lib.rs` (26 lines)
-> Core of the evolving harness test bed.
-
-### `lab/before-src/src/main.rs` (2622 lines)
-> CLI for the evolving harness test bed.
-
-### `lab/before-src/src/model.rs` (134 lines)
-> Pluggable model boundary. A "docked" local model implements [`ModelAdapter`];
-- **Types**: `TaskBrief`, `ModelResponse`, `ModelAdapter`, `ScriptedAdapter`
-- **Functions**: `plain`, `scripted`, `new`, `remaining`
-
-### `lab/before-src/src/needs.rs` (580 lines)
-> The tiny wire protocol a probed model uses to declare a needed function.
-- **Types**: `DeclaredNeed`, `ProtocolCheck`
-- **Functions**: `well_formed_need`, `parse_needs`, `is_finished`, `parse_tool_calls`, `ask_question`, `check_protocol`, `should_retry_protocol`, `adherence`, `no_progress`, `balance_budget`, `mitigate_token_risk`, `false_completion`
-
-### `lab/before-src/src/ports.rs` (66 lines)
-> Extendability seams. The round driver depends only on these traits, so a
-- **Types**: `EvidenceSink`, `FunctionSynthesizer`, `Judge`, `Answerer`, `DefaultSynthesizer`
-
-### `lab/before-src/src/prompt.rs` (486 lines)
-> PURE prompt construction. An agent must see the task and the current
-- **Functions**: `build_prompt`, `build_blind_prompt`, `build_analysis_prompt`, `build_analysis_prompt_with_draft`, `build_cold_start_review`, `build_malformed_retry_prompt`, `build_retry_prompt`, `build_recovery_prompt`, `build_short_answer_prompt`, `build_continue_prompt`, `build_answer_prompt`, `cap_prompt`, `adapt_budget`, `apply_defect_fixes`
-
-### `lab/before-src/src/quality.rs` (198 lines)
-> Shell-side quality gate: every named function added to `src/` must be
-- **Functions**: `orphaned_tests`, `untested_functions`, `lock_available`
-
-### `lab/before-src/src/revision.rs` (112 lines)
-> Shell helper: a stable fingerprint of the harness source and its git
-- **Functions**: `commit`, `current`
-
-### `lab/before-src/src/round.rs` (409 lines)
-> IMPERATIVE SHELL for one round.
-- **Types**: `RoundOutcome`
-- **Functions**: `summary`, `run_round`
-
-### `lab/before-src/src/state.rs` (170 lines)
-> Explicit state machine for a round's lifecycle.
-- **Types**: `Phase`, `Signal`, `InvalidTransition`, `RoundMachine`, `BlindPhase`, `BlindSignal`, `BlindError`
-- **Functions**: `transition`, `new`, `advance`, `blind_transition`
-
-### `lab/before-src/src/tasks.rs` (120 lines)
-> Concrete task briefs handed to each model under test.
-- **Types**: `Task`
-- **Functions**: `expected_answer`, `parse_tasks`, `builtin_tasks`
-
-### `lab/before-src/src/verify.rs` (163 lines)
-> Pure helpers for checking generated functions against task sample answers.
-- **Types**: `CallCheck`
-- **Functions**: `parse_check`, `render_runner`
 
 ### `lab/generated_functions.rs` (6 lines)
 - **Functions**: `add`

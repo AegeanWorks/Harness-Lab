@@ -31,6 +31,7 @@ cargo +stable-x86_64-pc-windows-gnu test
 ├── .gitignore
 ├── AGENTS.md <- judge role and default working mode
 ├── analysis/ <- reproducible scoring scripts and their tests
+├── assets/ <- brand logo and social preview
 ├── autopilot_state.json <- last autonomous cycle snapshot
 ├── Cargo.lock
 ├── Cargo.toml
