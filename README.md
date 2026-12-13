@@ -18,7 +18,7 @@ dependency on `anvil`. Rules for agents live in `.aikit/guidelines.md`
 
 ## Cold-Start Quick Reference
 
-- **Runtime Prerequisites**: Rust 1.85 with the `stable-x86_64-pc-windows-gnu` toolchain pinned by `rust-toolchain.toml`; Python 3.10 or newer only for `analysis/matrix.py`.
+- **Runtime Prerequisites**: stable Rust with the `stable-x86_64-pc-windows-gnu` channel pinned by `rust-toolchain.toml`; Python 3.10 or newer only for `analysis/matrix.py`.
 - **Canonical Regression Shield Gate**:
 ```bash
 cargo +stable-x86_64-pc-windows-gnu test
@@ -111,6 +111,8 @@ cargo run -- report --dir lab [--json]
 cargo run -- analyze --dir lab
 cargo run -- benchmark --dir lab [--json] [--write]   # lab/benchmark.json
 cargo run -- article --dir lab --out lab/article.md --title "Notes"
+cargo run -- repeat --dir lab --tasks tasks.txt --task my-long-task --repeats 5
+cargo run -- check-tests                   # G-027: every function has a test
 ```
 
 `--api` accepts `ollama` (`/api/generate`, `response` field) or `openai`
@@ -119,11 +121,16 @@ seconds. `--conversation` overrides the generated conversation id.
 
 ## Architecture
 
-- **Functional core** (`core.rs`, `state.rs`, `needs.rs`, `json.rs`,
-  `prompt.rs`, `harness.rs`, `bench.rs`, `analyze.rs`): pure; no fs/env/
-  process/net/clock. `tests/suite/architecture.rs` enforces it.
-- **Imperative shell** (`round.rs`, `http.rs`, `main.rs`): model calls, clock,
-  registry mutation, log writes, CLI.
+- **Functional core** (`core.rs`, `state.rs`, `needs.rs`, `harness.rs`,
+  `bench.rs`, `analyze.rs`, `json.rs`, `prompt.rs`): pure; no fs/env/process/
+  net/clock. `tests/suite/architecture.rs` enforces it.
+- **Pure decision helpers** (`answer.rs`, `defaults.rs`, `tasks.rs`, `tools.rs`,
+  `verify.rs`): parsing, scoring, task and verification logic; `lib.rs` is the
+  crate root.
+- **Imperative shell** (`round.rs`, `http.rs`, `model.rs`, `ports.rs`,
+  `events.rs`, `wait.rs`, `judge.rs`, `revision.rs`, `quality.rs`, `main.rs`,
+  `bin/compile_check.rs`): model calls, clock, registry mutation, log writes,
+  CLI and the compiler check.
 - **Explicit state machines**: round (`Idle -> Probing -> Evolving ->
   Answering -> Logged`, `Failed`/`Reset`) and blind (`Idle -> Solved ->
   Judged -> Logged`). Illegal transitions are rejected.
@@ -135,8 +142,8 @@ seconds. `--conversation` overrides the generated conversation id.
 
 | Question | Where it is satisfied |
 |---|---|
-| Can core business logic run without DB/network/filesystem/UI? | `src/core.rs`, `needs.rs`, `json.rs`, `prompt.rs`, `bench.rs`, `analyze.rs` are pure; `tests/suite/architecture.rs` scans them for `std::fs/env/process/net/time`. |
-| Can important decisions be tested with ordinary input/output tests? | 41 unit tests on pure functions (protocol parsing, deltas, median, verdicts, AI review). |
+| Can core business logic run without DB/network/filesystem/UI? | `src/core.rs`, `state.rs`, `needs.rs`, `harness.rs`, `bench.rs`, `analyze.rs`, `json.rs`, `prompt.rs` are pure; `tests/suite/architecture.rs` scans them for `std::fs/env/process/net/time`. |
+| Can important decisions be tested with ordinary input/output tests? | Hundreds of unit tests on pure functions (protocol parsing, deltas, median, verdicts, AI review); integration, HTTP and generated cycle benchmarks cover the rest. |
 | Are side effects visible at architectural boundaries? | `src/round.rs` owns model calls, clock, registry mutation and evidence writes; `src/main.rs` owns files and CLI. |
 | Are dependencies explicit, not hidden? | `run_round` receives adapter, sink and synthesizer as parameters; no globals. |
 | Are workflows valid states with well-defined transitions? | `state.rs` defines round and blind machines; illegal transitions are rejected. |
@@ -151,23 +158,37 @@ seconds. `--conversation` overrides the generated conversation id.
 ```text
 .aikit/guidelines.md  binding project rules G-001..G-028
 tasks.txt             built-in task briefs
+src/lib.rs            crate root and module list
 src/core.rs           pure probe/finish decisions, Failure, EventDraft
 src/state.rs          round + blind state machines
 src/needs.rs          NEED protocol parser
-src/prompt.rs         protocol-aware / blind / AI-review prompts (pure)
+src/harness.rs        function inventory, contracts and conformance gate
+src/bench.rs          median, arms, before/after verdicts, article renderer
+src/analyze.rs        audit-log analysis, AI-review parsing and rendering
 src/json.rs           pure JSON string helpers
+src/prompt.rs         protocol-aware / blind / AI-review prompts (pure)
+src/answer.rs         pure extraction of a structured answer
+src/defaults.rs       local endpoint/model/task/timeout defaults
+src/tasks.rs          concrete task briefs (built in + --tasks)
+src/tools.rs          deterministic CALL|<name>|<arg> tool protocol
+src/verify.rs         pure verifier for generated functions vs task samples
+src/judge.rs          pluggable judges (file/process/stdin)
+src/quality.rs        shell-side "every named function has a test" gate
+src/revision.rs       shell-side source/git revision fingerprint (G-021)
 src/http.rs           real HTTP ModelAdapter (Ollama / OpenAI-compatible)
 src/model.rs          ModelAdapter seam + scripted adapter
 src/ports.rs          sink / synthesizer seams
 src/round.rs          imperative shell for protocol-aware rounds
 src/events.rs         append-only fsynced JSONL log
-src/analyze.rs        findings, AI-review parsing and rendering
-src/bench.rs          median, arms, before/after verdicts, article renderer
-src/main.rs           CLI edge
-tests/suite/http.rs         real-socket sweep and blind tests
-tests/suite/architecture.rs purity enforcement
-tests/suite/bench.rs        benchmark artifacts
-tests/suite/integration.rs  CLI round flows
+src/wait.rs           bounded child-process wait (no pipe deadlock)
+src/main.rs           CLI edge and command dispatch
+src/bin/compile_check.rs  compiles recovered function inventories
+tests/all.rs          consolidated integration-test entry point
+tests/suite/          architecture, integration, HTTP, analyze, tools and
+                      generated cycle-benchmark tests
+tests/support/        judge, bridge, mock/local model-server fixtures
+analysis/matrix.py    reproducible scaffold/capability 2x2 scoring
+analysis/test_matrix.py  its unit tests
 ```
 
 ## Autonomous waves
@@ -212,12 +233,12 @@ executable contract.
 ## Local defaults
 
 `autopilot`, `sweep`, `multi` and `blind` default to the running local model
-at `http://127.0.0.1:8250/v1/chat/completions` (`--api openai`, `--models llama`,
-`autopilot` defaults to the conversation bridge judge: **you, the AI agent
-speaking with the operator (hy4 flash free in this session), are the judge** on every cold start (see `AGENTS.md`).
-Do not replace yourself with a support script in a real run; pass `--judge-file`,
-`--judge-command` or `--analyzer-model` to override. So a full autonomous wave
-is simply:
+at `http://127.0.0.1:8250/v1/chat/completions` (`--api openai`, `--models llama`;
+the task defaults to `sum-pair`). `autopilot` defaults to the conversation
+bridge judge: **the AI agent speaking with the operator is the judge** on every
+cold start (see `AGENTS.md`). Do not replace the judge with a support script in
+a real run; pass `--judge-file`, `--judge-command` or `--analyzer-model` to
+override. So a full autonomous wave is simply:
 
 ```bash
 cargo run -- autopilot --dir lab --cycles 2
