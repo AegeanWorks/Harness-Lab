@@ -1,4 +1,17 @@
-# harness-lab
+<p align="center"><img src="assets/social-preview.svg" alt="Harness-Lab social preview" width="100%"></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white&labelColor=0B1220" alt="Rust">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white&labelColor=0B1220" alt="Python">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AL--1.1-22D3EE?style=flat-square&labelColor=0B1220" alt="License AL-1.1"></a>
+  <img src="https://img.shields.io/badge/AIKit-integrated-6F42C1?style=flat-square&labelColor=0B1220" alt="AIKit integrated">
+  <img src="https://img.shields.io/badge/status-archived-8B5CF6?style=flat-square&labelColor=0B1220" alt="Archived">
+  <a href="https://github.com/AegeanWorks/Harness-Lab"><img src="https://img.shields.io/badge/GitHub-Harness--Lab-181717?style=flat-square&logo=github&logoColor=white&labelColor=0B1220" alt="GitHub"></a>
+</p>
+
+<h1 align="center">Harness-Lab</h1>
+
+<p align="center"><sub>Rust · protocol-aware and blind agent experiments · archived</sub></p>
 
 An evolving harness test bed. Two experimental conditions:
 
